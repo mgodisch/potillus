@@ -95,7 +95,8 @@ Derive the logical day from the reading
   green and amber text and dots are readable in light mode; the empty year
   cell is visible in dark mode.
 - Editing an entry on iOS lets you change its drink, as on Android.
-- The bundled fastlane was updated to 2.238.0.
+- The bundled fastlane is at 2.243.0 and runs on Ruby 3.3 or later.
+- `addressable` is at 2.10.0 and `rubyzip` at 3.9.0 in `fastlane/Gemfile.lock`.
 - iOS derives the running logical day through `DayResolver.today`, as Android
   does.
 - The abstinence streaks sit in an extension of the iOS `DayResolver`.

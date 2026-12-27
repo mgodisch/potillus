@@ -294,7 +294,7 @@ screenshots-android:
 	#    an actionable message instead — mirrors the pdftoppm pre-flight
 	#    checks in screenshots-pdf. `bundle check` only verifies
 	#    the bundle is satisfied (it does not load fastlane), so it is cheap.
-	command -v bundle >/dev/null 2>&1 || { echo "screenshots-android: 'bundle' (Ruby Bundler) not found -- install Ruby + Bundler 4.0.15, then run 'cd fastlane && bundle install'."; exit 1; }
+	command -v bundle >/dev/null 2>&1 || { echo "screenshots-android: 'bundle' (Ruby Bundler) not found -- install Ruby 3.3 or later + Bundler 4.0.15, then run 'cd fastlane && bundle install'."; exit 1; }
 	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-android: fastlane gems are not installed in fastlane -- run 'cd fastlane && bundle install' (gems vendor into fastlane/.vendor; Bundler 4.0.15 is pinned in fastlane/Gemfile.lock)."; exit 1; }
 	# 0b) Perspective-pin consistency guard (cheap; runs before the expensive build).
 	#     The captured perspective is pinned IN-APP (ScreenshotClock.pin() sets
@@ -413,7 +413,7 @@ screenshots-ios:
 	# 0) Pre-flight the macOS-only tools before any expensive build, mirroring the
 	#    screenshots-android checks. xcodegen is verified by `ios-project` itself.
 	command -v xcrun  >/dev/null 2>&1 || { echo "screenshots-ios: 'xcrun' not found -- install Xcode and its command-line tools."; exit 1; }
-	command -v bundle >/dev/null 2>&1 || { echo "screenshots-ios: 'bundle' (Ruby Bundler) not found -- install Homebrew Ruby + Bundler, then run 'cd fastlane && bundle install'."; exit 1; }
+	command -v bundle >/dev/null 2>&1 || { echo "screenshots-ios: 'bundle' (Ruby Bundler) not found -- install Homebrew Ruby (3.3 or later) + Bundler, then run 'cd fastlane && bundle install'."; exit 1; }
 	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-ios: fastlane gems are not installed -- run 'cd fastlane && bundle install'."; exit 1; }
 	$(call require-pdftoppm,screenshots-ios)
 	# Step 4 letterboxes the rendered report pages with Pillow, the same
