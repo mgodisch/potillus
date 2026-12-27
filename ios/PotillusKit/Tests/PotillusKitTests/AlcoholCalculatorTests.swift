@@ -331,6 +331,18 @@ final class AlcoholCalculatorTests: XCTestCase {
         XCTAssertNil(IsoDay.parse("not-a-date"))
         XCTAssertNil(IsoDay.parse(""))
     }
+
+    /// Android's `DayResolver.parseDate` accepts canonical dates only; so does
+    /// this side since v0.86.0. `Calendar` would otherwise roll an impossible
+    /// day over into the next month.
+    func testIsoDayRejectsNonCanonicalDates() {
+        XCTAssertNil(IsoDay.parse("2026-02-30"))
+        XCTAssertNil(IsoDay.parse("2026-13-01"))
+        XCTAssertNil(IsoDay.parse("2026-1-05"))
+        XCTAssertNil(IsoDay.parse("+2026-01-05"))
+        XCTAssertNil(IsoDay.parse("2026--01-05"))
+        XCTAssertNotNil(IsoDay.parse("2028-02-29"))
+    }
 }
 
 // =============================================================================

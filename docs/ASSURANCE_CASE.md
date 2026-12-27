@@ -60,7 +60,8 @@ platform, it means the preferences store and not the history.
 ### Adversaries and attacks considered in scope
 
 - **Another app on the same device** → the platform sandbox, reinforced against
-  automatic off-device copies by `allowBackup="false"` (Android) and
+  automatic off-device copies by `allowBackup="false"` and the
+  device-transfer exclusions in `data_extraction_rules.xml` (Android) and
   `isExcludedFromBackup` on the database (iOS).
 - **A bystander with brief access to the running device** → the optional
   biometric lock and the switcher cover. The screen defence differs by platform:

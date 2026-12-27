@@ -73,6 +73,7 @@ import de.godisch.potillus.domain.AlcoholCalculator
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.DrinkValidator
 import de.godisch.potillus.domain.EntryDayOrigin
+import de.godisch.potillus.domain.EntryEdit
 import de.godisch.potillus.domain.EntryReading
 import de.godisch.potillus.domain.EntrySheetDate
 import de.godisch.potillus.domain.model.ConsumptionEntry
@@ -189,7 +190,12 @@ fun AddEditEntryDialog(
     val utcOffsetSeconds = composed.utcOffsetSeconds
 
     val volume = volumeText.toIntOrNull() ?: 0
-    val previewGrams = selectedDrink?.let { AlcoholCalculator.calculateGrams(volume, it.alcoholPercent) } ?: 0.0
+    // An edit that keeps the entry's drink keeps its recorded alcohol content
+    // (EntryEdit), so the preview — and the traffic light fed from it — show
+    // what saving will store, not the drink's current strength.
+    val previewGrams = selectedDrink?.let {
+        AlcoholCalculator.calculateGrams(volume, EntryEdit.alcoholPercent(entry, it))
+    } ?: 0.0
     // The serving size an entry may record is the serving size a drink may have:
     // one constant, not a fourth copy of the same number.
     val canSave = selectedDrink != null &&

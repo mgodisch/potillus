@@ -135,6 +135,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Actions -->
     <string name="save">Salvar</string>
     <string name="cancel">Cancelar</string>
+    <string name="something_went_wrong">Algo deu errado</string>
     <string name="back">Voltar</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
          icon-only previous/next arrows. Screen-reader only; never shown on screen. -->

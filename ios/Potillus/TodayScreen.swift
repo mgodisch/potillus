@@ -145,21 +145,15 @@ struct TodayScreen: View {
                 if phase == .active { Task { await model.load() } }
             }
             .refreshable { await model.load() }
-            .sheet(isPresented: $isLogging) { logSheet }
-            .sheet(item: $editingEntry) { entry in editSheet(for: entry) }
-            .alert(
-                Loc.string("Something went wrong", locale: locale),
-                isPresented: .constant(model.failure != nil),
-                presenting: model.failure
-            ) { _ in
-                // OK acknowledges AND clears: `failure` is `private(set)`, so
-                // without this call the alert's still-true `isPresented` binding
-                // could re-present it until the next successful load. Mirrors
-                // the Drinks and Settings screens' OK buttons.
-                Button(Loc.string("OK", locale: locale), role: .cancel) { model.clearFailure() }
-            } message: { message in
-                Text(message)
+            .sheet(isPresented: $isLogging) {
+                logSheet.modifier(failureAlert(isActive: true))
             }
+            .sheet(item: $editingEntry) { entry in
+                editSheet(for: entry).modifier(failureAlert(isActive: true))
+            }
+            // For everything that fails without a sheet: a load, a delete, a tap
+            // on a favourite. A failed save reports on its sheet above.
+            .modifier(failureAlert(isActive: !isLogging && editingEntry == nil))
             // The delete confirmation, shown by both the swipe and the edit-mode
             // badge. It mirrors Android's Today `AlertDialog`: a red "Delete" and a
             // "Cancel", naming the drink, so removing a logged entry is always a
@@ -715,5 +709,20 @@ extension Emphasis {
         case .warning: return .statusWarning
         case .danger: return .statusDanger
         }
+    }
+}
+
+// =============================================================================
+// Failures
+// =============================================================================
+
+extension TodayScreen {
+
+    /// The alert for `model.failure`, for the screen and for its sheets.
+    private func failureAlert(isActive: Bool) -> FailureAlert {
+        FailureAlert(
+            title: Loc.string("Something went wrong", locale: locale),
+            failure: model.failure, locale: locale, isActive: isActive
+        ) { model.clearFailure() }
     }
 }

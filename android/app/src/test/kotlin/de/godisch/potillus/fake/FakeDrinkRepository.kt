@@ -47,19 +47,25 @@ class FakeDrinkRepository(
      */
     var entryCounts: Map<Long, Int> = emptyMap()
 
+    /** When set, [add], [update] and [delete] throw it; see [FakeEntryRepository.failWritesWith]. */
+    var failWritesWith: Exception? = null
+
     // ── IDrinkRepository ─────────────────────────────────────────────────────
 
     override suspend fun add(drink: DrinkDefinition): Long {
+        failWritesWith?.let { throw it }
         val id = nextId++
         _drinks.value = _drinks.value + drink.copy(id = id)
         return id
     }
 
     override suspend fun update(drink: DrinkDefinition) {
+        failWritesWith?.let { throw it }
         _drinks.value = _drinks.value.map { if (it.id == drink.id) drink else it }
     }
 
     override suspend fun delete(drink: DrinkDefinition) {
+        failWritesWith?.let { throw it }
         _drinks.value = _drinks.value.filter { it.id != drink.id }
     }
 

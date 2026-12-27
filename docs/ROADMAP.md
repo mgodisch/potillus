@@ -84,7 +84,7 @@ the software.
 Forward-looking directions, roughly in priority order:
 
 - **Split the CHANGELOG archive** (repository hygiene). `CHANGELOG.md` has grown
-  past 6,600 lines, and every review diff and several release gates read it
+  past 3,400 lines, and every review diff and several release gates read it
   whole. Moving the released entries into a `docs/CHANGELOG-archive.md` is a
   careful change rather than a cut: `md-syntax.py` requires the `## vX.Y.Z`
   headings to descend strictly across the whole file, and `version-consistency.sh`
@@ -101,14 +101,6 @@ Forward-looking directions, roughly in priority order:
 - **Small, in-scope UX and feature refinements.** Incremental improvements to the
   existing screens and reports that stay within the app's purpose, without
   expanding its scope or permissions.
-- **Android's colour design on iOS, as an opt-in.** iOS draws the status colours
-  from the system semantic palette where Android uses hand-tuned hexes picked for
-  contrast against each theme background. This item would carry Android's palette
-  over and put it behind a switch in the Appearance section, so a user of both
-  platforms can make them match. It revisits the porting stance recorded in
-  `StatsScreen.swift` — that a native app reads the native palette — and its
-  scope is a colour-source indirection plus one setting, which brings the
-  settings model, its sanitizer and the backup settings block with it.
 - **A guided tour on first launch, and from the help menu.** A short walkthrough
   of the main screens shown once after installation, and reachable afterwards
   from the overflow menu's "Help" entry — which today opens the user's guide and

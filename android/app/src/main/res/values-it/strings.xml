@@ -97,6 +97,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_current_abstinence">Astinenza attuale</string>
     <string name="save">Salva</string>
     <string name="cancel">Annulla</string>
+    <string name="something_went_wrong">Qualcosa è andato storto</string>
     <string name="back">Indietro</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
          icon-only previous/next arrows. Screen-reader only; never shown on screen. -->

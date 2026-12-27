@@ -426,10 +426,21 @@ object AlcoholCalculator {
      * Whole servings of [gramsPerDrink] that fit into [remainingGrams].
      * Negative remaining budget is treated as zero. Returns 0 when
      * [gramsPerDrink] ≤ 0 to avoid division by zero.
+     *
+     * "Fits" means what [isOverLimit] means: `k` servings fit when adding them
+     * leaves the total at most [LIMIT_EPSILON] above the limit. The budget is
+     * therefore widened by that tolerance before the division truncates.
+     * Without it, a serving that fills the budget exactly read as not fitting
+     * whenever the subtraction drifted below the 0.1 g grid: 20 − 12.3 is
+     * 7.699999999999999 in binary floating point, divided by 7.7 it truncates
+     * to 0, and the light showed RED for a drink that lands exactly on the
+     * limit, which [isOverLimit] accepts (v0.86.0 review). The tolerance cannot
+     * admit a real overrun: the smallest one is 0.1 g, five orders of magnitude
+     * above it.
      */
     private fun servingsFitting(remainingGrams: Double, gramsPerDrink: Double): Int {
         if (gramsPerDrink <= 0.0) return 0
-        val count = (remainingGrams.coerceAtLeast(0.0) / gramsPerDrink).toInt()
+        val count = ((remainingGrams + LIMIT_EPSILON).coerceAtLeast(0.0) / gramsPerDrink).toInt()
         // Invariant: the remaining budget is floored at 0 before the division, so
         // the whole-serving count can never come out negative.
         assert(count >= 0) { "servingsFitting: negative count $count" }

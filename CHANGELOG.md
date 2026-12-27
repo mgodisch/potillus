@@ -115,12 +115,21 @@ Derive the logical day from the reading
   ext:junit 1.3.0.
 - The screenshot run waits out an Activity that is being recreated.
 - `DayResolver.today` reads its offset from the zone of the pinned clock.
+- The iOS limit count accepts canonical dates only, as Android's does.
+- The privacy policy covers the Android device-to-device transfer.
 
 ### Fixed
 
 - Calendar entries from before v0.85.0 sit on the day they were booked for.
 - Imported entries take this device's logical days at the import, on both
   platforms.
+- A merge import keeps two servings of a drink from the same minute.
+- The traffic light is yellow for a serving that fills a limit exactly.
+- Editing an entry keeps its recorded name, strength and time unless changed.
+- Android reports a failed entry, drink or settings write in a snackbar.
+- The iOS calendar and drinks screens report a failed write in an alert.
+- A failed save on iOS shows its alert over the open sheet.
+- The Android app language switches after the choice is stored.
 
 ## v0.85.0
 

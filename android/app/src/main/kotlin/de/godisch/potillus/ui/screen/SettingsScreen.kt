@@ -170,8 +170,17 @@ fun SettingsScreen(
         vm.clearShareTarget()
     }
 
+    // A failed preference write is reported here rather than ending the app.
+    val snackbarHost = remember { SnackbarHostState() }
+    WriteFailureSnackbars(vm.writeFailures, snackbarHost)
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
+        // Padded by hand: this screen has no bottom bar to hold the snackbar
+        // clear of the system navigation bar (see the LazyColumn below).
+        snackbarHost = {
+            SnackbarHost(snackbarHost, Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+        },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings)) },
@@ -576,15 +585,18 @@ fun SettingsScreen(
                     LanguageDropdown(
                         selected = settings.language,
                         onSelect = { code ->
-                            vm.setLanguage(code)
-                            // "(System)" applies the detected system language at once,
-                            // the same tag PotillusApp applies at launch; an empty
-                            // locale list would leave nn → nb and zh-Hant-HK → zh-TW
-                            // to the platform, which folds neither.
-                            val applied = code.ifEmpty { PotillusApp.detectSystemLanguage() }
-                            androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
-                                androidx.core.os.LocaleListCompat.forLanguageTags(applied),
-                            )
+                            // The locale follows only once the tag is stored; see
+                            // SettingsViewModel.setLanguage.
+                            vm.setLanguage(code) {
+                                // "(System)" applies the detected system language at once,
+                                // the same tag PotillusApp applies at launch; an empty
+                                // locale list would leave nn → nb and zh-Hant-HK → zh-TW
+                                // to the platform, which folds neither.
+                                val applied = code.ifEmpty { PotillusApp.detectSystemLanguage() }
+                                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                                    androidx.core.os.LocaleListCompat.forLanguageTags(applied),
+                                )
+                            }
                         },
                     )
                 }

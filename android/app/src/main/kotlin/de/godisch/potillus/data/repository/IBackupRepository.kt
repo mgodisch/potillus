@@ -103,7 +103,9 @@ interface IBackupRepository {
     /**
      * Merges backup content into the existing database, skipping duplicates.
      *
-     * A duplicate is detected by (timestampMillis, drinkId) pair. Drink
+     * A duplicate is detected by (timestampMillis, drinkId) pair, counted: a
+     * pair the backup holds `k` times and the device `j` times adds `max(0, k − j)`
+     * rows, so two servings logged in the same minute both arrive. Drink
      * definitions in the backup are matched to existing local drinks by name;
      * if a match is found the existing ID is used, otherwise a new drink is
      * inserted.

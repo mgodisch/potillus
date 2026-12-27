@@ -124,6 +124,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Actions -->
     <string name="save">Зберегти</string>
     <string name="cancel">Скасувати</string>
+    <string name="something_went_wrong">Щось пішло не так</string>
     <string name="back">Назад</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
          icon-only previous/next arrows. Screen-reader only; never shown on screen. -->

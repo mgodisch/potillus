@@ -222,4 +222,68 @@ class BackupRepositoryInstrumentedTest {
         val pils = remaining.first { it.name == "Pils" }
         assertEquals("a preset in the backup keeps its isPreset flag", true, pils.isPreset)
     }
+
+    /**
+     * Regression test (v0.86.0): a MERGE keeps two servings that share a
+     * (timestamp, drink) pair.
+     *
+     * The entry sheet records readings at minute precision, so two shots logged
+     * in the same minute are two rows with one pair. The former check asked
+     * "does the pair exist?" after each insert and therefore skipped the second
+     * shot against the first one the same import had just written — even into
+     * an empty database.
+     */
+    @Test
+    fun importMerge_keepsTwoServingsLoggedInTheSameMinute() = runBlocking {
+        val stats = repo.importMerge(listOf(SHOT), listOf(shotAt(60_000L), shotAt(60_000L)), FOUR_AM)
+
+        assertEquals("both servings are new", 2, stats.imported)
+        assertEquals("nothing is a duplicate", 0, stats.skipped)
+        assertEquals(2, entryDao.getAll().size)
+    }
+
+    /**
+     * Counterpart to the test above: the counted check still makes a repeated
+     * MERGE of the same file a no-op, and a file with MORE servings of a pair than
+     * the device adds exactly the difference.
+     */
+    @Test
+    fun importMerge_addsOnlyTheServingsTheDeviceLacks() = runBlocking {
+        repo.importMerge(listOf(SHOT), listOf(shotAt(60_000L)), FOUR_AM)
+
+        val again = repo.importMerge(listOf(SHOT), listOf(shotAt(60_000L), shotAt(60_000L)), FOUR_AM)
+        assertEquals("one serving was already there", 1, again.imported)
+        assertEquals(1, again.skipped)
+
+        val third = repo.importMerge(listOf(SHOT), listOf(shotAt(60_000L), shotAt(60_000L)), FOUR_AM)
+        assertEquals("a repeated merge adds nothing", 0, third.imported)
+        assertEquals(2, third.skipped)
+        assertEquals(2, entryDao.getAll().size)
+    }
+
+    private companion object {
+        /** The day-change time both merge tests import under; it plays no part in them. */
+        val FOUR_AM = BackupDayChange(hour = 4, minute = 0)
+
+        /** One backup drink; its id is the file's own and is remapped on import. */
+        val SHOT = DrinkDefinition(
+            id = 7,
+            name = "Vodka Shot",
+            volumeMl = 40,
+            alcoholPercent = 40.0,
+            category = DrinkCategory.SPIRITS,
+        )
+
+        /** One serving of [SHOT] at [timestampMillis], UTC, as the backup file holds it. */
+        fun shotAt(timestampMillis: Long) = ConsumptionEntry(
+            drinkId = SHOT.id,
+            drinkName = SHOT.name,
+            volumeMl = SHOT.volumeMl,
+            alcoholPercent = SHOT.alcoholPercent,
+            gramsAlcohol = 12.6,
+            timestampMillis = timestampMillis,
+            logicalDate = "1969-12-31",
+            utcOffsetSeconds = 0,
+        )
+    }
 }

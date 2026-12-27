@@ -189,6 +189,22 @@ class BackupRepository(
      * MERGE import: keeps existing data and adds the backup, skipping entries that
      * duplicate an existing (timestamp, drink) pair. Runs in a single transaction.
      *
+     * DUPLICATES ARE COUNTED, NOT MERELY DETECTED:
+     *   The entry sheet composes every reading at minute precision, so two
+     *   servings of the same drink logged in the same minute share one
+     *   (timestamp, drink) pair while being two real entries. The check
+     *   therefore compares how often a pair occurs on each side: a pair the
+     *   backup holds `k` times and this device `j` times contributes
+     *   `max(0, k − j)` new rows, and the rest count as skipped. Re-importing
+     *   the same file stays a no-op (`k == j` after the first run), and a
+     *   backup can no longer lose its own second serving against the first one
+     *   it just inserted — which a plain "does the pair exist?" query did,
+     *   because that query also sees the rows this very transaction wrote.
+     *
+     *   The local counts are read ONCE, before the first insert, for exactly
+     *   that reason. Within one pair the rows are interchangeable for the count:
+     *   when only some of them are new, the first ones in file order are taken.
+     *
      * @param backupDrinks  Drinks from the backup file.
      * @param backupEntries Entries from the backup file.
      * @return [ImportStats] with the imported and skipped counts.
@@ -213,11 +229,28 @@ class BackupRepository(
 
             val idMap = buildIdMap(backupDrinks, existingByName)
 
-            incoming.forEach { entry ->
-                val remapped = entry.copy(id = 0, drinkId = requireMapped(idMap, entry.drinkId))
-                if (entryDao.countByTimestampAndDrink(remapped.timestampMillis, remapped.drinkId) > 0) {
+            val remappedEntries = incoming.map { entry ->
+                entry.copy(id = 0, drinkId = requireMapped(idMap, entry.drinkId))
+            }
+            // How many more rows each (timestamp, drink) pair may still add: the
+            // backup's count minus the count already on this device. Read before
+            // any insert, so the rows written below never count against their
+            // own file (see the KDoc).
+            val quota = remappedEntries
+                .groupingBy { it.timestampMillis to it.drinkId }
+                .eachCount()
+                .mapValues { (pair, inBackup) ->
+                    inBackup - entryDao.countByTimestampAndDrink(pair.first, pair.second)
+                }
+                .toMutableMap()
+
+            remappedEntries.forEach { remapped ->
+                val pair = remapped.timestampMillis to remapped.drinkId
+                val remaining = quota.getValue(pair)
+                if (remaining <= 0) {
                     skipped++
                 } else {
+                    quota[pair] = remaining - 1
                     // Same rationale as importReplace – entries are inserted
                     // with id=0 so REPLACE is equivalent to a normal insert here.
                     entryDao.insertOrReplace(remapped.toEntity())

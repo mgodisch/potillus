@@ -99,10 +99,13 @@ apply to it are stated in the accompanying COPYING.md file.
 
     <!--
         API-LEVEL NOTE (minSdk 30): android:dataExtractionRules below is honoured
-        only on API 31+. On API 30 the attribute is silently ignored, but this is
-        harmless — android:allowBackup="false" disables cloud/device-transfer
-        backup outright on EVERY supported version, so no personal health data can
-        leave the device regardless of API level.
+        only on API 31+. On API 30 the attribute is silently ignored, and
+        android:allowBackup="false" disables cloud and device-transfer backup
+        outright. From API 31 on, allowBackup="false" stops cloud and adb backup
+        only; a device-to-device transfer still runs, and the <device-transfer>
+        block of data_extraction_rules.xml is what excludes the database and the
+        preferences from it. Either way no personal health data leaves the device
+        through an automatic mechanism.
 
         LINT SUPPRESSIONS on <application>:
         - tools:targetApi="33" — android:localeConfig is an API-33+ attribute,

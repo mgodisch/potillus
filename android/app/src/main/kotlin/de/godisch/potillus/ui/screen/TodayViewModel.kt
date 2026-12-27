@@ -56,7 +56,6 @@ import de.godisch.potillus.l10n.shortDayMonthPattern
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -158,6 +157,16 @@ class TodayViewModel(
 
         private const val TAG = "TodayViewModel"
     }
+
+    /**
+     * The entry writes below run through this, so a failed one reaches the
+     * screen as [writeFailures] instead of ending the process (see
+     * `WriteFailures.kt`).
+     */
+    private val writes = WriteFailures()
+
+    /** One technical reason per failed entry write; the screen shows a snackbar. */
+    val writeFailures: SharedFlow<String> = writes.events
 
     /**
      * Exposed separately so CalendarScreen can show the full drink list via its own ViewModel.
@@ -451,7 +460,7 @@ class TodayViewModel(
             }
             return
         }
-        viewModelScope.launch {
+        writes.launch(viewModelScope) {
             // Read the settings from prefs.settingsFlow.first(), NOT from
             // uiState.value.settings. uiState is a hot StateFlow, but its value
             // only reflects real settings AFTER the first combine emission; before
@@ -482,13 +491,13 @@ class TodayViewModel(
      */
     fun updateEntry(entry: ConsumptionEntry) {
         // Same rationale as addEntry – read the authoritative settings snapshot.
-        viewModelScope.launch {
+        writes.launch(viewModelScope) {
             entryRepo.update(entry, prefs.settingsFlow.first())
         }
     }
 
     /** Deletes [entry] from the database. @param entry The entry to remove. */
     fun deleteEntry(entry: ConsumptionEntry) {
-        viewModelScope.launch { entryRepo.delete(entry) }
+        writes.launch(viewModelScope) { entryRepo.delete(entry) }
     }
 }

@@ -208,8 +208,9 @@ struct CalendarScreen: View {
                         drink: drink, volumeMl: volume,
                         timestampMillis: millis, utcOffsetSeconds: offset, note: note
                     )
-                    return model.failure == nil
+                    return model.writeFailure == nil
                 }
+                .modifier(writeFailureAlert(isActive: true))
             }
             // The edit sheet, moved here from the selected-day block: it now hangs
             // off the List rather than the VStack that block used to be. The whole
@@ -227,22 +228,18 @@ struct CalendarScreen: View {
                     dayChangeHour: model.state.dayChangeHour,
                     dayChangeMinute: model.state.dayChangeMinute
                 ) { drink, volume, millis, offset, note in
-                    var updated = entry
-                    updated.drinkId = drink.id
-                    updated.drinkName = drink.name
-                    updated.alcoholPercent = drink.alcoholPercent
-                    updated.volumeMl = volume
-                    updated.timestampMillis = millis
-                    // See the twin in TodayScreenSheets: the sheet owns the frame.
-                    updated.utcOffsetSeconds = offset
-                    updated.note = note
-                    updated.gramsAlcohol = AlcoholCalculator.calculateGrams(
-                        volumeMl: volume, alcoholPercent: drink.alcoholPercent
-                    )
-                    await model.updateEntry(updated)
-                    return model.failure == nil
+                    // See the twin in TodayScreenSheets: the sheet owns the frame,
+                    // `EntryEdit` keeps what the user did not change.
+                    await model.updateEntry(EntryEdit.apply(
+                        entry, drink: drink, volumeMl: volume,
+                        timestampMillis: millis, utcOffsetSeconds: offset, note: note
+                    ))
+                    return model.writeFailure == nil
                 }
+                .modifier(writeFailureAlert(isActive: true))
             }
+            // For a failed delete; a failed save reports on its sheet above.
+            .modifier(writeFailureAlert(isActive: !isLogging && editingEntry == nil))
             // The delete confirmation, shown by the swipe and the edit-mode badge
             // alike. It mirrors Android's calendar `AlertDialog`: a red "Delete" and
             // a "Cancel", naming the drink, so an entry is never removed by a single
@@ -728,5 +725,20 @@ extension CalendarScreen {
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.setLocalizedDateFormatFromTemplate("dMMMM")
         return formatter.string(from: day)
+    }
+}
+
+// =============================================================================
+// Failed writes
+// =============================================================================
+
+extension CalendarScreen {
+
+    /// The alert for a failed entry write, for the screen and for its sheets.
+    private func writeFailureAlert(isActive: Bool) -> FailureAlert {
+        FailureAlert(
+            title: Loc.string("Something went wrong", locale: locale),
+            failure: model.writeFailure, locale: locale, isActive: isActive
+        ) { model.clearWriteFailure() }
     }
 }

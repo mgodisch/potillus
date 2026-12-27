@@ -173,6 +173,16 @@ class CalendarViewModel(
         private const val TAG = "CalendarViewModel"
     }
 
+    /**
+     * The entry writes below run through this, so a failed one reaches the
+     * screen as [writeFailures] instead of ending the process (see
+     * `WriteFailures.kt`).
+     */
+    private val writes = WriteFailures()
+
+    /** One technical reason per failed entry write; the screen shows a snackbar. */
+    val writeFailures: SharedFlow<String> = writes.events
+
     private val _viewMode = MutableStateFlow(CalendarViewMode.MONTH)
 
     // Note: _month is seeded with the current CALENDAR month for initial
@@ -422,7 +432,7 @@ class CalendarViewModel(
             }
             return
         }
-        viewModelScope.launch {
+        writes.launch(viewModelScope) {
             val settings = prefs.settingsFlow.first()
             // THE INSTANT IS PASSED THROUGH, NOT PLACED. The sheet composes it
             // from its own date and time fields — and its date follows the tapped
@@ -442,13 +452,13 @@ class CalendarViewModel(
      * (`TodayViewModel.updateEntry`).
      */
     fun updateEntry(entry: ConsumptionEntry) {
-        viewModelScope.launch {
+        writes.launch(viewModelScope) {
             entryRepo.update(entry, prefs.settingsFlow.first())
         }
     }
 
     /** Deletes [entry] from the database. @param entry The entry to remove. */
     fun deleteEntry(entry: ConsumptionEntry) {
-        viewModelScope.launch { entryRepo.delete(entry) }
+        writes.launch(viewModelScope) { entryRepo.delete(entry) }
     }
 }

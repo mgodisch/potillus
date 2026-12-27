@@ -31,6 +31,7 @@ import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.fake.FakeDrinkRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -256,5 +257,31 @@ class DrinksViewModelTest {
             assertEquals(3, blocked.entryCount)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    // ── Failed writes (v0.86.0) ───────────────────────────────────────────────
+
+    /**
+     * A write the database refuses reaches the screen as
+     * [DrinksViewModel.writeFailures] instead of escaping `viewModelScope`,
+     * which used to end the process.
+     */
+    @Test fun `a failed write is reported, not thrown`() = runTest(dispatcher) {
+        val beer = DrinkDefinition(id = 1, name = "Lager", volumeMl = 500, alcoholPercent = 5.0)
+        drinkRepo = FakeDrinkRepository(listOf(beer))
+        drinkRepo.failWritesWith = IllegalStateException("database or disk is full")
+        val vm = DrinksViewModel(drinkRepo)
+
+        vm.writeFailures.test {
+            vm.addDrink("Wine", 150, 13.0, DrinkCategory.WINE)
+            assertEquals("database or disk is full", awaitItem())
+            vm.updateDrink(beer.copy(name = "Pils"))
+            assertEquals("database or disk is full", awaitItem())
+            vm.setFavorite(beer, true)
+            assertEquals("database or disk is full", awaitItem())
+            vm.deleteDrink(beer)
+            assertEquals("database or disk is full", awaitItem())
+        }
+        assertEquals("nothing was written", listOf(beer), drinkRepo.drinks.first())
     }
 }

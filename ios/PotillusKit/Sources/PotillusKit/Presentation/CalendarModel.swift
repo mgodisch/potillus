@@ -113,23 +113,24 @@ public struct CalendarState: Sendable, Equatable {
 public final class CalendarModel {
 
     public private(set) var state = CalendarState()
-    /// Set when a load or a write failed. Recorded, but NOT PRESENTED: no view
-    /// renders this value, and `CalendarScreen` reads it only as a success
-    /// predicate (`model.failure == nil`) after an edit. A failed load therefore
-    /// leaves the grid on its last good snapshot without telling the user.
+    /// Set when a LOAD failed. Recorded, but NOT PRESENTED: no view renders this
+    /// value, so a failed load leaves the grid on its last good snapshot without
+    /// telling the user. A failed write is `writeFailure`, which is shown.
     ///
-    /// This is the honest description of the current behaviour, corrected in the
-    /// 0.84.0 QA round: the comment used to claim the value was "never swallowed"
-    /// and point at the content policy on `TodayModel.failure`, whose first line
-    /// says "The view shows it" — true for Today, not here. Whether the three
-    /// unpresented surfaces (this one, `StatsModel.failure`, `DrinksModel.failure`)
-    /// should raise an alert like Today's is a product decision tracked in
-    /// docs/ROADMAP.md, and one that belongs to BOTH platforms: Android surfaces
-    /// no load failure on these screens either.
+    /// Whether the three unpresented surfaces (this one, `StatsModel.failure`,
+    /// `DrinksModel.failure`) should raise an alert like Today's is a product
+    /// decision tracked in docs/ROADMAP.md, and one that belongs to BOTH
+    /// platforms: Android surfaces no load failure on these screens either.
     ///
     /// If it ever is presented, the content policy on `TodayModel.failure` applies
     /// to its body — the raw `String(describing:)` is deliberate there.
     public private(set) var failure: String?
+
+    /// Set when adding, changing or deleting an entry failed; `CalendarScreen`
+    /// shows it and clears it on OK. Apart from `failure`, so that a sheet can ask
+    /// "was it stored?" without a failed RELOAD answering "no" for a write that
+    /// went through — the user would save the entry a second time.
+    public private(set) var writeFailure: String?
 
     private let entries: any EntryRepositoryProtocol
     private let drinks: any DrinkRepositoryProtocol
@@ -520,23 +521,11 @@ public final class CalendarModel {
             note: note,
             settings: settings
         )
-        do {
-            _ = try entries.add(entry, settings: settings)
-        } catch {
-            failure = String(describing: error)
-            return
-        }
-        await reloadVisiblePeriod()
+        await perform { _ = try entries.add(entry, settings: settings) }
     }
 
     public func deleteEntry(_ entry: ConsumptionEntry) async {
-        do {
-            try entries.delete(entry)
-        } catch {
-            failure = String(describing: error)
-            return
-        }
-        await reloadVisiblePeriod()
+        await perform { try entries.delete(entry) }
     }
 
     /// Applies an edited entry, then reloads the visible period so both the grid
@@ -634,10 +623,20 @@ extension CalendarModel {
     /// sheet said it would. The Today screen applies the same rule.
     public func updateEntry(_ entry: ConsumptionEntry) async {
         let settings = await preferences.load()
+        await perform { try entries.update(entry, settings: settings) }
+    }
+
+    /// Clears the surfaced write failure — the OK button of the screen's alert.
+    public func clearWriteFailure() { writeFailure = nil }
+
+    /// Runs a write, then reloads the visible period. A failed write leaves the
+    /// state untouched and records the reason in `writeFailure`.
+    private func perform(_ write: () throws -> Void) async {
+        writeFailure = nil
         do {
-            try entries.update(entry, settings: settings)
+            try write()
         } catch {
-            failure = String(describing: error)
+            writeFailure = String(describing: error)
             return
         }
         await reloadVisiblePeriod()

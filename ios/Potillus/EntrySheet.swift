@@ -309,8 +309,12 @@ struct EntrySheet: View {
                 }
 
                 if let drink = selection, let volume, canSave {
+                    // An edit that keeps the entry's drink keeps its recorded
+                    // strength (`EntryEdit`), so the figure and the dot show
+                    // what saving will store, not the drink's current strength.
                     let grams = AlcoholCalculator.calculateGrams(
-                        volumeMl: volume, alcoholPercent: drink.alcoholPercent
+                        volumeMl: volume,
+                        alcoholPercent: EntryEdit.alcoholPercent(entry: editing, drink: drink)
                     )
                     // Three stops became one: the caption, the dot's status and the
                     // figure each spoke for themselves, so a reader met "Alcohol

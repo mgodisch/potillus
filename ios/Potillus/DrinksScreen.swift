@@ -154,6 +154,7 @@ struct DrinksScreen: View {
                         name: name, volumeMl: volume, alcoholPercent: percent, category: category
                     )
                 }
+                .modifier(writeFailureAlert(isActive: true))
             }
             .sheet(item: $editing) { drink in
                 DrinkEditor(drink: drink) { name, volume, percent, category in
@@ -164,6 +165,7 @@ struct DrinksScreen: View {
                     edited.category = category
                     return model.update(edited)
                 }
+                .modifier(writeFailureAlert(isActive: true))
             }
             .sheet(item: $logging) { drink in
                 // One drink, so the sheet shows its name instead of a picker.
@@ -181,16 +183,15 @@ struct DrinksScreen: View {
                         timestampMillis: millis, utcOffsetSeconds: offset, note: note
                     )
                 }
+                // On the sheet only: this sheet is the one place that logs, and
+                // it stays open when the write fails (see FailureAlert.swift).
+                .modifier(FailureAlert(
+                    title: Loc.string("Could not log the drink", locale: locale),
+                    failure: logger.failure, locale: locale, isActive: true
+                ) { logger.clearFailure() })
             }
-            .alert(
-                Loc.string("Could not log the drink", locale: locale),
-                isPresented: .constant(logger.failure != nil),
-                presenting: logger.failure
-            ) { _ in
-                Button(Loc.string("OK", locale: locale), role: .cancel) { logger.clearFailure() }
-            } message: { message in
-                Text(message)
-            }
+            // For a failed star or delete; a failed save reports on its sheet.
+            .modifier(writeFailureAlert(isActive: !isAdding && editing == nil && logging == nil))
             .alert(
                 Loc.string("Cannot delete", locale: locale),
                 isPresented: .constant(model.deleteBlocked != nil),
@@ -565,5 +566,20 @@ private struct DrinkEditor: View {
         default:
             return Loc.string("Please check your input.", locale: locale)
         }
+    }
+}
+
+// =============================================================================
+// Failed writes
+// =============================================================================
+
+extension DrinksScreen {
+
+    /// The alert for a refused catalogue write, for the screen and its editors.
+    private func writeFailureAlert(isActive: Bool) -> FailureAlert {
+        FailureAlert(
+            title: Loc.string("Something went wrong", locale: locale),
+            failure: model.writeFailure, locale: locale, isActive: isActive
+        ) { model.clearErrors() }
     }
 }

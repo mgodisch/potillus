@@ -30,7 +30,8 @@ package de.godisch.potillus.ui.screen
 // =============================================================================
 //
 // RESPONSIBILITIES:
-//   - Reads and writes all user preferences via [IAppPreferences].
+//   - Reads and writes all user preferences via [IAppPreferences]; a failed
+//     write is reported through [SettingsViewModel.writeFailures].
 //   - Orchestrates CSV, PDF, and JSON export (delegates I/O to the util layer).
 //   - Runs backup import in REPLACE or MERGE mode via [IBackupRepository].
 //   - Exposes [SettingsUiState] with export/share status for the UI banner.
@@ -173,6 +174,17 @@ class SettingsViewModel(
         private const val TAG = "SettingsViewModel"
     }
 
+    /**
+     * The preference setters below run through this, so a failed write reaches
+     * the screen as [writeFailures] instead of ending the process (see
+     * `WriteFailures.kt`). The backup export and import do not use it: they
+     * report through [ExportStatus].
+     */
+    private val writes = WriteFailures()
+
+    /** One technical reason per failed preference write; the screen shows a snackbar. */
+    val writeFailures: SharedFlow<String> = writes.events
+
     private val _exportStatus = MutableStateFlow<ExportStatus?>(null)
     private val _shareTarget = MutableStateFlow<ExportResult?>(null)
 
@@ -187,42 +199,59 @@ class SettingsViewModel(
     // ── Preference setters ────────────────────────────────────────────────────
     // Each setter is a thin, fire-and-forget delegate to IAppPreferences, launched
     // on viewModelScope so the suspend write runs off the caller's thread and is
-    // cancelled automatically when the ViewModel is cleared. Value clamping (e.g.
-    // weight / limit ranges) lives in AppPreferences, not here, so every call-site
-    // (UI, tests, future callers) shares the same validation.
+    // cancelled automatically when the ViewModel is cleared. A write that fails is
+    // reported by [writes]. Value clamping (e.g. weight / limit ranges) lives in
+    // AppPreferences, not here, so every call-site (UI, tests, future callers)
+    // shares the same validation.
 
     /** Persists the selected [ThemeMode] (light / dark / follow system). */
-    fun setThemeMode(m: ThemeMode) = viewModelScope.launch { prefs.setTheme(m) }
+    fun setThemeMode(m: ThemeMode) = writes.launch(viewModelScope) { prefs.setTheme(m) }
 
     /** Persists the day-change time (hour [h], minute [m]) atomically. */
-    fun setDayChangeTime(h: Int, m: Int) = viewModelScope.launch { prefs.setDayChangeTime(h, m) }
+    fun setDayChangeTime(h: Int, m: Int) = writes.launch(viewModelScope) { prefs.setDayChangeTime(h, m) }
 
     /** Persists the daily pure-alcohol limit in grams [g] (clamped in AppPreferences). */
-    fun setDailyLimit(g: Double) = viewModelScope.launch { prefs.setDailyLimit(g) }
+    fun setDailyLimit(g: Double) = writes.launch(viewModelScope) { prefs.setDailyLimit(g) }
 
     /** Persists the weekly pure-alcohol limit in grams [g] (clamped in AppPreferences). */
-    fun setWeeklyLimit(g: Double) = viewModelScope.launch { prefs.setWeeklyLimit(g) }
+    fun setWeeklyLimit(g: Double) = writes.launch(viewModelScope) { prefs.setWeeklyLimit(g) }
 
     /** Persists the maximum number of drink days per week [days] (1–7). */
-    fun setMaxDrinkDaysPerWeek(days: Int) = viewModelScope.launch { prefs.setMaxDrinkDaysPerWeek(days) }
+    fun setMaxDrinkDaysPerWeek(days: Int) = writes.launch(viewModelScope) { prefs.setMaxDrinkDaysPerWeek(days) }
 
     /** Enables/disables the biometric app lock. */
-    fun setBiometric(v: Boolean) = viewModelScope.launch { prefs.setBiometric(v) }
+    fun setBiometric(v: Boolean) = writes.launch(viewModelScope) { prefs.setBiometric(v) }
 
     /** Clears or re-sets FLAG_SECURE to allow/block screenshots and screen recordings. */
-    fun setAllowScreenshots(v: Boolean) = viewModelScope.launch { prefs.setAllowScreenshots(v) }
+    fun setAllowScreenshots(v: Boolean) = writes.launch(viewModelScope) { prefs.setAllowScreenshots(v) }
 
     /** Enables/disables the glyph style of the traffic-light capacity indicator. */
-    fun setAlternativeStatusSymbols(v: Boolean) = viewModelScope.launch { prefs.setAlternativeStatusSymbols(v) }
+    fun setAlternativeStatusSymbols(v: Boolean) = writes.launch(viewModelScope) { prefs.setAlternativeStatusSymbols(v) }
 
-    /** Persists the UI language BCP-47 tag [lang] (empty = follow system). */
-    fun setLanguage(lang: String) = viewModelScope.launch { prefs.setLanguage(lang) }
+    /**
+     * Persists the UI language BCP-47 tag [lang] (empty = follow system), then
+     * runs [onStored].
+     *
+     * The app locale lives in a second store, AppCompat's own, and the two must
+     * name the same language. The screen therefore switches the locale in
+     * [onStored] rather than beside this call: a failed write leaves both on the
+     * old language, and since the switch recreates the Activity, holding it back
+     * also keeps the screen that reports the failure alive.
+     *
+     * @param onStored Runs on the main thread after the tag is stored, and not at
+     *                 all when the write fails. It may outlive the composition
+     *                 that passed it, so it must not hold an Activity.
+     */
+    fun setLanguage(lang: String, onStored: () -> Unit) = writes.launch(viewModelScope) {
+        prefs.setLanguage(lang)
+        onStored()
+    }
 
     /** Persists the user's body weight in kilograms [kg] (clamped in AppPreferences). */
-    fun setWeightKg(kg: Double) = viewModelScope.launch { prefs.setWeightKg(kg) }
+    fun setWeightKg(kg: Double) = writes.launch(viewModelScope) { prefs.setWeightKg(kg) }
 
     /** Persists the statistics start date [date] ("YYYY-MM-DD"). */
-    fun setStatsFromDate(date: String) = viewModelScope.launch { prefs.setStatsFromDate(date) }
+    fun setStatsFromDate(date: String) = writes.launch(viewModelScope) { prefs.setStatsFromDate(date) }
 
     /** Dismisses the export/import status banner. */
     fun clearExportStatus() {

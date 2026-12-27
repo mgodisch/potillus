@@ -503,4 +503,46 @@ class SettingsViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    // ── Failed writes (v0.86.0) ───────────────────────────────────────────────
+
+    /**
+     * Every setter reports a write the preferences store refuses as
+     * [SettingsViewModel.writeFailures] instead of letting it escape
+     * `viewModelScope`, which used to end the process.
+     */
+    @Test fun `a failed preference write is reported, not thrown`() = runTest(dispatcher) {
+        val before = prefs.currentSettings
+        prefs.failWritesWith = IllegalStateException("no space left on device")
+        val vm = buildVm()
+        val setters = listOf<Pair<String, () -> Unit>>(
+            "setThemeMode" to { vm.setThemeMode(ThemeMode.NIGHT) },
+            "setDayChangeTime" to { vm.setDayChangeTime(5, 30) },
+            "setDailyLimit" to { vm.setDailyLimit(33.0) },
+            "setWeeklyLimit" to { vm.setWeeklyLimit(99.0) },
+            "setMaxDrinkDaysPerWeek" to { vm.setMaxDrinkDaysPerWeek(2) },
+            "setBiometric" to { vm.setBiometric(true) },
+            "setAllowScreenshots" to { vm.setAllowScreenshots(true) },
+            "setAlternativeStatusSymbols" to { vm.setAlternativeStatusSymbols(true) },
+            "setLanguage" to { vm.setLanguage("de") { fail("the locale must not follow a failed write") } },
+            "setWeightKg" to { vm.setWeightKg(80.0) },
+            "setStatsFromDate" to { vm.setStatsFromDate("2026-01-01") },
+        )
+
+        vm.writeFailures.test {
+            setters.forEach { (name, set) ->
+                set()
+                assertEquals(name, "no space left on device", awaitItem())
+            }
+        }
+        assertEquals("nothing was written", before, prefs.currentSettings)
+    }
+
+    /** The app locale may follow the choice only after the choice is stored. */
+    @Test fun `setLanguage stores the tag before it reports back`() = runTest(dispatcher) {
+        val vm = buildVm()
+        var storedAtCallback: String? = null
+        vm.setLanguage("de") { storedAtCallback = prefs.currentSettings.language }
+        assertEquals("de", storedAtCallback)
+    }
 }

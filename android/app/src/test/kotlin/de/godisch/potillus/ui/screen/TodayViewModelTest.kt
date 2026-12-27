@@ -292,6 +292,31 @@ class TodayViewModelTest {
         assertTrue("Entry should be removed after deleteEntry", entryRepo.allEntries.isEmpty())
     }
 
+    // ── Failed writes (v0.86.0) ───────────────────────────────────────────────
+
+    /**
+     * A write the database refuses reaches the screen as [TodayViewModel.writeFailures]
+     * instead of escaping `viewModelScope`, which used to end the process.
+     */
+    @Test fun `a failed write is reported, not thrown`() = runTest(dispatcher) {
+        val beer = DrinkDefinition(id = 1, name = "Lager", volumeMl = 500, alcoholPercent = 5.0)
+        val now = System.currentTimeMillis()
+        val vm = TodayViewModel(entryRepo, drinkRepo, prefs)
+        vm.addEntry(beer, 500, now, "")
+        val stored = entryRepo.allEntries.single()
+        entryRepo.failWritesWith = IllegalStateException("database or disk is full")
+
+        vm.writeFailures.test {
+            vm.addEntry(beer, 500, now, "")
+            assertEquals("database or disk is full", awaitItem())
+            vm.updateEntry(stored.copy(note = "x"))
+            assertEquals("database or disk is full", awaitItem())
+            vm.deleteEntry(stored)
+            assertEquals("database or disk is full", awaitItem())
+        }
+        assertEquals("nothing was written", listOf(stored), entryRepo.allEntries)
+    }
+
     // ── Statistics start date inside the running month (v0.81.0 QA fix) ───────
 
     /**

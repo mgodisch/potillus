@@ -59,6 +59,7 @@ import de.godisch.potillus.R
 import de.godisch.potillus.domain.AlcoholCalculator
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.EntryDayOrigin
+import de.godisch.potillus.domain.EntryEdit
 import de.godisch.potillus.domain.MonthGrid
 import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.fmt0
@@ -136,8 +137,13 @@ fun CalendarScreen(
     // the in-app language rather than the system locale (see l10n/NumberFormat.kt).
     val locale = LocalContext.current.formattingLocale()
 
+    // A failed save, edit or delete is reported here rather than ending the app.
+    val snackbarHost = remember { SnackbarHostState() }
+    WriteFailureSnackbars(vm.writeFailures, snackbarHost)
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbarHost) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.calendar)) },
@@ -384,19 +390,9 @@ fun CalendarScreen(
             dayChangeHour = state.dayChangeHour,
             dayChangeMinute = state.dayChangeMinute,
             onSave = { drink, vol, ts, offset, note ->
-                vm.updateEntry(
-                    entry.copy(
-                        drinkId = drink.id,
-                        drinkName = drink.name,
-                        volumeMl = vol,
-                        alcoholPercent = drink.alcoholPercent,
-                        gramsAlcohol = AlcoholCalculator.calculateGrams(vol, drink.alcoholPercent),
-                        timestampMillis = ts,
-                        // See the twin in TodayScreen: the dialog owns the frame.
-                        utcOffsetSeconds = offset,
-                        note = note,
-                    ),
-                )
+                // See the twin in TodayScreen: the dialog owns the frame, and
+                // EntryEdit keeps what the user did not change.
+                vm.updateEntry(EntryEdit.apply(entry, drink, vol, ts, offset, note))
                 editEntry = null
             },
             onDismiss = { editEntry = null },

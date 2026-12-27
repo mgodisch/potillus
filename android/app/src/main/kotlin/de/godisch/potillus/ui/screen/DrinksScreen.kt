@@ -85,6 +85,11 @@ fun DrinksScreen(
     val todayState by todayVm.uiState.collectAsStateWithLifecycle()
     val todayDrinks by todayVm.drinks.collectAsStateWithLifecycle()
     val snackbarHost = remember { SnackbarHostState() }
+    // Failed changes to the catalogue itself.
+    WriteFailureSnackbars(vm.writeFailures, snackbarHost)
+    // Logging a drink from this list goes through the Today ViewModel; its
+    // failures are shown here, where the user is.
+    WriteFailureSnackbars(todayVm.writeFailures, snackbarHost)
     val drinks = state.drinks
     // Per-app locale for the per-drink gram preview, so its decimal separator
     // matches the in-app language rather than the system locale (l10n/NumberFormat.kt).

@@ -115,6 +115,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Actions -->
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>
+    <string name="something_went_wrong">Etwas ist schiefgelaufen</string>
     <string name="back">Zurück</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
          icon-only previous/next arrows. Screen-reader only; never shown on screen. -->

@@ -34,6 +34,7 @@ package de.godisch.potillus.ui.screen
 //   - Handles add / update / delete with input validation and FK-guard logic.
 //   - Emits one-shot [DrinksEvent] values for side effects the UI must handle
 //     exactly once (e.g. "delete blocked because entries exist").
+//   - Reports a failed write through [DrinksViewModel.writeFailures].
 //
 // See ViewModels.kt (package overview) for the shared Flow → StateFlow
 // pattern, @Immutable contract, manual-DI rationale, and Log-guard rule.
@@ -110,6 +111,16 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
     private val _events = MutableSharedFlow<DrinksEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<DrinksEvent> = _events
 
+    /**
+     * The catalogue writes below run through this, so a failed one reaches the
+     * screen as [writeFailures] instead of ending the process (see
+     * `WriteFailures.kt`).
+     */
+    private val writes = WriteFailures()
+
+    /** One technical reason per failed catalogue write; the screen shows a snackbar. */
+    val writeFailures: SharedFlow<String> = writes.events
+
     val uiState: StateFlow<DrinksUiState> = drinkRepo.drinks
         .map { DrinksUiState(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DrinksUiState())
@@ -132,7 +143,7 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
             reject("addDrink", violation)
             return
         }
-        viewModelScope.launch {
+        writes.launch(viewModelScope) {
             drinkRepo.add(
                 DrinkDefinition(
                     name = name.trim(),
@@ -162,7 +173,7 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
             reject("updateDrink", violation)
             return
         }
-        viewModelScope.launch { drinkRepo.update(drink.copy(name = drink.name.trim())) }
+        writes.launch(viewModelScope) { drinkRepo.update(drink.copy(name = drink.name.trim())) }
     }
 
     /**
@@ -188,7 +199,7 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
      * @param favorite The new favourite state.
      */
     fun setFavorite(drink: DrinkDefinition, favorite: Boolean) {
-        viewModelScope.launch { drinkRepo.update(drink.copy(isFavorite = favorite)) }
+        writes.launch(viewModelScope) { drinkRepo.update(drink.copy(isFavorite = favorite)) }
     }
 
     /**
@@ -227,10 +238,12 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
      *
      * If entries exist, a [DrinksEvent.DeleteBlocked] event is emitted so the
      * screen can show an informative message without relying on the FK constraint
-     * exception propagating to the UI.
+     * exception propagating to the UI. The constraint still guards the gap
+     * between the count and the delete; should it fire, the refusal arrives as
+     * one of the [writeFailures].
      */
     fun deleteDrink(drink: DrinkDefinition) {
-        viewModelScope.launch {
+        writes.launch(viewModelScope) {
             val count = drinkRepo.countEntriesForDrink(drink.id)
             if (count > 0) {
                 _events.emit(DrinksEvent.DeleteBlocked(drink.name, count))

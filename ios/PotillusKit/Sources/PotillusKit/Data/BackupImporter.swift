@@ -263,6 +263,9 @@ public struct BackupImporter: Sendable {
 
             var imported = 0
             var skipped = 0
+            // MERGE only: how many more rows each (instant, drink) pair may still
+            // add. Read before the first insert; see `mergeQuota`.
+            var quota = try mode == .merge ? Self.mergeQuota(db, incoming, idMap: idMap) : [:]
 
             for entry in incoming {
                 guard let localDrinkId = idMap[entry.drinkId] else {
@@ -270,9 +273,14 @@ public struct BackupImporter: Sendable {
                     throw ImportError.unmappedDrink(backupDrinkId: entry.drinkId)
                 }
 
-                if mode == .merge, try Self.entryExists(db, entry, drinkId: localDrinkId) {
-                    skipped += 1
-                    continue
+                if mode == .merge {
+                    let key = MergeKey(timestampMillis: entry.timestampMillis, drinkId: localDrinkId)
+                    let remaining = quota[key, default: 0]
+                    if remaining <= 0 {
+                        skipped += 1
+                        continue
+                    }
+                    quota[key] = remaining - 1
                 }
 
                 var record = Entry(entry)
@@ -329,15 +337,6 @@ public struct BackupImporter: Sendable {
         return idMap
     }
 
-    /// The MERGE de-duplication key: same instant, same drink.
-    private static func entryExists(
-        _ db: Database, _ entry: ConsumptionEntry, drinkId: Int64
-    ) throws -> Bool {
-        try Entry
-            .filter(Column("timestampMillis") == entry.timestampMillis && Column("drinkId") == drinkId)
-            .fetchCount(db) > 0
-    }
-
     // ── Settings ─────────────────────────────────────────────────────────────
 
     /// Sanitises and stores the backup's settings, if it has any.
@@ -374,5 +373,55 @@ public struct BackupImporter: Sendable {
         if lockNotRestored { merged.biometricEnabled = false }
         try await preferences.replace(with: merged)
         return lockNotRestored
+    }
+}
+
+// =============================================================================
+// MERGE: counting duplicates
+// =============================================================================
+//
+// IN AN EXTENSION, NOT IN THE TYPE BODY: `check-swift-length` holds the body to
+// what SwiftLint's `type_body_length` allows, and an extension is not counted.
+// =============================================================================
+
+extension BackupImporter {
+
+    /// The MERGE de-duplication key: same instant, same LOCAL drink.
+    struct MergeKey: Hashable {
+        let timestampMillis: Int64
+        let drinkId: Int64
+    }
+
+    /// How many more rows each key may add in a MERGE: the backup's count of the
+    /// key minus the count already on this device.
+    ///
+    /// WHY COUNT. The entry sheet composes every reading at minute precision, so
+    /// two servings of one drink logged in the same minute share a key while
+    /// being two real entries. Asking "does the key exist?" per row — the check
+    /// this replaces — also saw the rows the same transaction had just written,
+    /// so the second serving was skipped against the first, even on an empty
+    /// device. Comparing counts keeps both and still makes a repeated merge of
+    /// the same file a no-op, because afterwards both sides hold the key equally
+    /// often. Android's `BackupRepository.importMerge` counts the same way.
+    ///
+    /// Must run inside the import transaction and before its first insert, so
+    /// the local counts are the device's own. Entries whose drink the map does
+    /// not know are left out; the import loop rejects them anyway.
+    static func mergeQuota(
+        _ db: Database, _ incoming: [ConsumptionEntry], idMap: [Int64: Int64]
+    ) throws -> [MergeKey: Int] {
+        var inBackup: [MergeKey: Int] = [:]
+        for entry in incoming {
+            guard let drinkId = idMap[entry.drinkId] else { continue }
+            inBackup[MergeKey(timestampMillis: entry.timestampMillis, drinkId: drinkId), default: 0] += 1
+        }
+        var quota: [MergeKey: Int] = [:]
+        for (key, count) in inBackup {
+            let onDevice = try Entry
+                .filter(Column("timestampMillis") == key.timestampMillis && Column("drinkId") == key.drinkId)
+                .fetchCount(db)
+            quota[key] = count - onDevice
+        }
+        return quota
     }
 }

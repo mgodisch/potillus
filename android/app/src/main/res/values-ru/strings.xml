@@ -97,6 +97,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_current_abstinence">Текущее воздержание</string>
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
+    <string name="something_went_wrong">Что-то пошло не так</string>
     <string name="back">Назад</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
          icon-only previous/next arrows. Screen-reader only; never shown on screen. -->

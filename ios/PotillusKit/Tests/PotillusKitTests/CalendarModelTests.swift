@@ -341,6 +341,7 @@ final class CalendarModelTests: XCTestCase {
 
         XCTAssertNil(model.state.summaries["2026-01-10"])
         XCTAssertNil(model.failure)
+        XCTAssertNil(model.writeFailure)
     }
 
     // ── The month is live ────────────────────────────────────────────────────
@@ -471,5 +472,38 @@ extension CalendarModelTests {
             try await Task.sleep(nanoseconds: 5_000_000)
         }
         XCTFail("condition not met within \(timeout) s")
+    }
+}
+
+// In an extension for the reason `CalendarModel` itself has some: the class body
+// sits at SwiftLint's type_body_length limit. XCTest finds the methods here too.
+extension CalendarModelTests {
+
+    /// A refused write is reported apart from a failed load, and OK clears it. The
+    /// refusal is a real one: a drink that was never stored violates the
+    /// entries → drinks foreign key, as in `TodayModelTests`.
+    func testAFailedWriteIsReportedAndCanBeCleared() async throws {
+        try addEntry(on: "2026-01-10", grams: 19.3, at: 0)
+        let model = makeModel(at: midJanuary)
+        await model.load()
+        await model.select("2026-01-10")
+        let stored = try XCTUnwrap(model.state.selectedEntries.first)
+
+        let ghost = DrinkDefinition(id: 9_999, name: "Ghost", volumeMl: 500, alcoholPercent: 4.9)
+        await model.addEntry(drink: ghost, volumeMl: 500, timestampMillis: midJanuary)
+        XCTAssertNotNil(model.writeFailure, "a refused insert must be surfaced")
+        XCTAssertNil(model.failure, "it is not a failed load")
+
+        model.clearWriteFailure()
+        XCTAssertNil(model.writeFailure, "OK on the alert clears it")
+
+        var edited = stored
+        edited.drinkId = 9_999
+        await model.updateEntry(edited)
+        XCTAssertNotNil(model.writeFailure, "a refused update must be surfaced")
+        XCTAssertEqual(try environment.entries.all(), [stored], "nothing was written")
+
+        await model.deleteEntry(stored)
+        XCTAssertNil(model.writeFailure, "the next successful write clears the last refusal")
     }
 }

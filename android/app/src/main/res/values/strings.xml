@@ -205,6 +205,9 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="save">Save</string>
     <!-- Generic dismiss ('Cancel') button in dialogs. -->
     <string name="cancel">Cancel</string>
+    <!-- Title of the message shown when saving, changing or deleting an entry
+         fails; the technical reason follows on the next line. -->
+    <string name="something_went_wrong">Something went wrong</string>
     <!-- Back-arrow description (Settings, document viewer). -->
     <string name="back">Back</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for

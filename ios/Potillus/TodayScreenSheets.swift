@@ -81,8 +81,9 @@ extension TodayScreen {
         // preselected, as Android's dialog does (v0.86.0; until then a
         // one-element catalogue kept the drink fixed). Choosing another
         // drink rewrites the denormalised name and strength and the grams
-        // follow, exactly as when logging. The same scope, and the same
-        // code, as the calendar's edit.
+        // follow, exactly as when logging; keeping it keeps the recorded
+        // snapshot (`EntryEdit`). The same scope, and the same code, as the
+        // calendar's edit.
         EntrySheet(
             drinks: model.state.drinks,
             preselected: model.state.drinks.first { $0.id == entry.drinkId } ?? drink(from: entry),
@@ -93,21 +94,13 @@ extension TodayScreen {
             dayChangeHour: model.state.settings.dayChangeHour,
             dayChangeMinute: model.state.settings.dayChangeMinute
         ) { drink, volume, millis, offset, note in
-            var updated = entry
-            updated.drinkId = drink.id
-            updated.drinkName = drink.name
-            updated.alcoholPercent = drink.alcoholPercent
-            updated.volumeMl = volume
-            updated.timestampMillis = millis
             // The frame comes from the sheet, which knows whether the user moved
             // the date: a corrected time keeps the frame the reading was taken in,
             // a new date is read in this one.
-            updated.utcOffsetSeconds = offset
-            updated.note = note
-            updated.gramsAlcohol = AlcoholCalculator.calculateGrams(
-                volumeMl: volume, alcoholPercent: drink.alcoholPercent
-            )
-            await model.updateEntry(updated)
+            await model.updateEntry(EntryEdit.apply(
+                entry, drink: drink, volumeMl: volume,
+                timestampMillis: millis, utcOffsetSeconds: offset, note: note
+            ))
             return model.failure == nil
         }
     }

@@ -27,9 +27,17 @@ apply to it are stated in the accompanying COPYING.md file.
 <data-extraction-rules>
     <!--
         This app is fully offline and deliberately keeps all personal health data
-        on the device. android:allowBackup is "false", so these rules are not used
-        by the platform today; they are kept as a defensive, self-documenting
-        statement of intent in case backup is ever enabled.
+        on the device. android:allowBackup is "false", which on Android 12 and
+        later (targetSdk 31+) stops cloud and adb backups but NOT device-to-device
+        transfer: a D2D migration still copies the app's files, filtered by the
+        <device-transfer> block below. That block is therefore what keeps the
+        history on this device during a phone-to-phone move; <cloud-backup> stays
+        inert while allowBackup is "false" and states the intent should that change.
+        On Android 11 (minSdk 30) the attribute alone disables both transports.
+
+        An excluded database takes its "-journal" and "-wal" companions with it:
+        the platform's backup parser adds them for every file named in the
+        "database" domain.
 
         Both transports below EXCLUDE the database and the preferences DataStore,
         so personal data never leaves the device through an automatic mechanism.

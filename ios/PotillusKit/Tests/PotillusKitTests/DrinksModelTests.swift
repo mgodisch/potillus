@@ -165,7 +165,7 @@ final class DrinksModelTests: XCTestCase {
         XCTAssertFalse(model.delete(drink))
         XCTAssertEqual(model.deleteBlocked, DeleteBlocked(drinkName: "Pils", entryCount: 1))
         XCTAssertEqual(try stored().count, 1, "the drink survives")
-        XCTAssertNil(model.failure, "a blocked delete is not a failure")
+        XCTAssertNil(model.writeFailure, "a blocked delete is not a failure")
     }
 
     // ── The error surface ────────────────────────────────────────────────────
@@ -186,6 +186,28 @@ final class DrinksModelTests: XCTestCase {
         XCTAssertNil(model.violation)
         XCTAssertNil(model.deleteBlocked)
         XCTAssertNil(model.failure)
+        XCTAssertNil(model.writeFailure)
+    }
+
+    /// Every catalogue write the database refuses is reported as `writeFailure`,
+    /// and returns false so an open editor keeps the input.
+    func testARefusedWriteIsReported() {
+        let pils = DrinkDefinition(id: 1, name: "Pils", volumeMl: 500, alcoholPercent: 4.9)
+        let refusing = DrinksModel(drinks: RefusingDrinkRepository())
+        let writes: [(String, () -> Bool)] = [
+            ("add", { refusing.add(name: "Pils", volumeMl: 500, alcoholPercent: 4.9, category: .beer) }),
+            ("update", { refusing.update(pils) }),
+            ("toggleFavorite", { refusing.toggleFavorite(pils) }),
+            ("delete", { refusing.delete(pils) })
+        ]
+
+        for (name, write) in writes {
+            XCTAssertFalse(write(), name)
+            XCTAssertEqual(refusing.writeFailure, "DiskFull()", name)
+            XCTAssertNil(refusing.failure, "\(name): a refused write is not a failed load")
+            refusing.clearErrors()
+            XCTAssertNil(refusing.writeFailure, name)
+        }
     }
 
     // ── Observation ──────────────────────────────────────────────────────────
@@ -215,4 +237,20 @@ final class DrinksModelTests: XCTestCase {
         }
         XCTFail("condition not met within \(timeout) s")
     }
+}
+
+/// What `RefusingDrinkRepository` throws, standing in for SQLite's full disk.
+private struct DiskFull: Error {}
+
+/// A catalogue whose reads work and whose writes all fail. The foreign key, which
+/// the entry tests use for a real refusal, guards nothing on the drinks table.
+private struct RefusingDrinkRepository: DrinkRepositoryProtocol {
+    func observeDrinks() -> AsyncThrowingStream<[DrinkDefinition], Error> {
+        AsyncThrowingStream { $0.finish() }
+    }
+    func allOnce() throws -> [DrinkDefinition] { [] }
+    func add(_ drink: DrinkDefinition) throws -> Int64 { throw DiskFull() }
+    func update(_ drink: DrinkDefinition) throws { throw DiskFull() }
+    func delete(_ drink: DrinkDefinition) throws { throw DiskFull() }
+    func countEntries(forDrink drinkId: Int64) throws -> Int { 0 }
 }

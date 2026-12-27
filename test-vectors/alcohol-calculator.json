@@ -354,6 +354,50 @@
       "drinkDaysThisWeek": 5,
       "maxDrinkDaysPerWeek": 5,
       "expected": "GREEN"
+    },
+    {
+      "description": "A serving that fills the daily budget exactly is YELLOW, although 20 - 12.3 drifts below 7.7",
+      "gramsPerDrink": 7.7,
+      "todayGrams": 12.3,
+      "dailyLimitGrams": 20.0,
+      "weeklyTotalGrams": 0.0,
+      "weeklyLimitGrams": 1000.0,
+      "drinkDaysThisWeek": 0,
+      "maxDrinkDaysPerWeek": 5,
+      "expected": "YELLOW"
+    },
+    {
+      "description": "Two servings that fill the daily budget exactly are GREEN, although 20 - 12.8 drifts below 7.2",
+      "gramsPerDrink": 3.6,
+      "todayGrams": 12.8,
+      "dailyLimitGrams": 20.0,
+      "weeklyTotalGrams": 0.0,
+      "weeklyLimitGrams": 1000.0,
+      "drinkDaysThisWeek": 0,
+      "maxDrinkDaysPerWeek": 5,
+      "expected": "GREEN"
+    },
+    {
+      "description": "A serving that fills the weekly budget exactly is YELLOW, although 80 - 60.2 drifts below 19.8",
+      "gramsPerDrink": 19.8,
+      "todayGrams": 0.0,
+      "dailyLimitGrams": 100.0,
+      "weeklyTotalGrams": 60.2,
+      "weeklyLimitGrams": 80.0,
+      "drinkDaysThisWeek": 0,
+      "maxDrinkDaysPerWeek": 5,
+      "expected": "YELLOW"
+    },
+    {
+      "description": "A serving 0.1 g over the daily budget stays RED",
+      "gramsPerDrink": 7.7,
+      "todayGrams": 12.4,
+      "dailyLimitGrams": 20.0,
+      "weeklyTotalGrams": 0.0,
+      "weeklyLimitGrams": 1000.0,
+      "drinkDaysThisWeek": 0,
+      "maxDrinkDaysPerWeek": 5,
+      "expected": "RED"
     }
   ],
   "drinkDayLimitReached": [

@@ -436,4 +436,30 @@ class CalendarViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    /**
+     * A write the database refuses reaches the screen as
+     * [CalendarViewModel.writeFailures] instead of escaping `viewModelScope`,
+     * which used to end the process (v0.86.0).
+     */
+    @Test fun `a failed write is reported, not thrown`() = runTest {
+        val drink = DrinkDefinition(id = 1, name = "Pils", volumeMl = 500, alcoholPercent = 5.0)
+        drinkRepo = FakeDrinkRepository(listOf(drink))
+        val vm = makeVm()
+        val evening = java.time.LocalDate.parse("2026-01-10").atTime(20, 0)
+            .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        vm.addEntry(drink, 500, evening, note = "")
+        val stored = entryRepo.allEntries.single()
+        entryRepo.failWritesWith = IllegalStateException("database or disk is full")
+
+        vm.writeFailures.test {
+            vm.addEntry(drink, 500, evening, note = "")
+            assertEquals("database or disk is full", awaitItem())
+            vm.updateEntry(stored.copy(note = "x"))
+            assertEquals("database or disk is full", awaitItem())
+            vm.deleteEntry(stored)
+            assertEquals("database or disk is full", awaitItem())
+        }
+        assertEquals("nothing was written", listOf(stored), entryRepo.allEntries)
+    }
 }

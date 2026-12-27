@@ -83,6 +83,7 @@ import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.theme.dangerRedColor
 import de.godisch.potillus.ui.theme.successColor
 import de.godisch.potillus.ui.theme.warningColor
+import kotlinx.coroutines.flow.Flow
 
 // ════════════════════════════════════════════════════════════════════════════
 // LIST PADDING BELOW A FLOATING ACTION BUTTON
@@ -851,5 +852,29 @@ fun DrinkDaysBar(
             color = barColor,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
+    }
+}
+
+/**
+ * Shows each failed write from [failures] as a snackbar in [host]:
+ * "Something went wrong" over the technical reason, held for
+ * [SnackbarDuration.Long]. The emitting side is `WriteFailures` in the
+ * ui.screen package; its file header says why a write can fail and why the
+ * stream is an event rather than a state.
+ *
+ * Collected in a [LaunchedEffect] keyed on both arguments, so a new ViewModel
+ * or host restarts the collection. `showSnackbar` suspends until the snackbar
+ * is gone, so two failures in a row are shown one after the other.
+ *
+ * @param failures The ViewModel's failure stream.
+ * @param host     The screen's snackbar host, also passed to its Scaffold.
+ */
+@Composable
+fun WriteFailureSnackbars(failures: Flow<String>, host: SnackbarHostState) {
+    val title = stringResource(R.string.something_went_wrong)
+    LaunchedEffect(failures, host) {
+        failures.collect { reason ->
+            host.showSnackbar(message = "$title\n$reason", duration = SnackbarDuration.Long)
+        }
     }
 }

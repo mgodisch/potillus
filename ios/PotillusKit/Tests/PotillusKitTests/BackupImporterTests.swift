@@ -237,6 +237,40 @@ final class BackupImporterTests: XCTestCase {
         XCTAssertEqual(stats, ImportStats(imported: 2, skipped: 0))
     }
 
+    /// Two servings of one drink in the same minute share the key and are still
+    /// two entries. The former per-row existence check skipped the second one
+    /// against the first, which the same import had just written — even here,
+    /// on an empty device (v0.86.0).
+    func testMergeKeepsTwoServingsThatShareTheKey() async throws {
+        let file = backup(
+            drinks: [DrinkDefinition(id: 1, name: "Pils", volumeMl: 500, alcoholPercent: 4.9)],
+            entries: [entry(drinkId: 1, at: 1_000), entry(drinkId: 1, at: 1_000)]
+        )
+        let stats = try await makeImporter().restore(file, mode: .merge)
+        XCTAssertEqual(stats, ImportStats(imported: 2, skipped: 0))
+        XCTAssertEqual(try entries.all().count, 2)
+    }
+
+    /// The count decides: a file holding a key more often than the device adds
+    /// exactly the difference, and a repeated merge adds nothing.
+    func testMergeAddsOnlyTheServingsTheDeviceLacks() async throws {
+        let pils = DrinkDefinition(id: 1, name: "Pils", volumeMl: 500, alcoholPercent: 4.9)
+        try await makeImporter().restore(
+            backup(drinks: [pils], entries: [entry(drinkId: 1, at: 1_000)]), mode: .merge
+        )
+        let file = backup(
+            drinks: [pils],
+            entries: [entry(drinkId: 1, at: 1_000), entry(drinkId: 1, at: 1_000)]
+        )
+
+        let second = try await makeImporter().restore(file, mode: .merge)
+        XCTAssertEqual(second, ImportStats(imported: 1, skipped: 1))
+
+        let third = try await makeImporter().restore(file, mode: .merge)
+        XCTAssertEqual(third, ImportStats(imported: 0, skipped: 2))
+        XCTAssertEqual(try entries.all().count, 2)
+    }
+
     // ── Settings ─────────────────────────────────────────────────────────────
 
     /// The gap left open in the backup port: settings are now applied.

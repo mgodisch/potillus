@@ -353,6 +353,16 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      *   (e.g. after a factory reset that deleted the Keystore key), the file is
      *   replaced with empty preferences rather than crashing the app.
      *
+     * KNOWN RESIDUAL — THE LOCK FAILS OPEN HERE. Both fallbacks, this handler and
+     *   [recoverIoAsEmpty], read as the defaults, and the default of
+     *   `biometricEnabled` is `false`: a lost Keystore key or an unreadable file
+     *   starts the app unlocked, and the handler also discards the stored
+     *   choice for good. Arming the lock in that case was weighed in the v0.86.0
+     *   review and not adopted, because it would greet a user who never chose a
+     *   lock with an unexpected prompt. iOS behaves alike: its
+     *   `PreferencesStore.load` returns the defaults while the store cannot be
+     *   read.
+     *
      * [preferencesDataStoreFile] produces the same path as the old delegate:
      *   `files/datastore/potillus_settings.preferences_pb` – so a future migration
      *   to a plain DataStore (if encryption is ever removed) is trivial.
@@ -412,8 +422,8 @@ class AppPreferences(private val context: Context) : IAppPreferences {
 
     // ── Write functions ───────────────────────────────────────────────────────
     // Each function calls save{} which wraps DataStore's edit{} for a single key.
-    // All are suspend functions – they must be called from a coroutine (typically
-    // viewModelScope.launch in a ViewModel).
+    // All are suspend functions – they must be called from a coroutine. A failed
+    // write throws, so a ViewModel launches them through `WriteFailures`.
     //
     // These one-line overrides intentionally carry no KDoc of their own —
     // each inherits its contract documentation from the corresponding member of

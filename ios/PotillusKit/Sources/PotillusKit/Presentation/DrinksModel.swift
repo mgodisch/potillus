@@ -74,12 +74,15 @@ public final class DrinksModel {
     /// Set when a delete was refused because entries reference the drink.
     public private(set) var deleteBlocked: DeleteBlocked?
 
-    /// Anything else that went wrong. Recorded, but NOT PRESENTED: `DrinksScreen`
-    /// renders `deleteBlocked` (above) and the logger's own `failure`, never this
-    /// one, so a failed catalogue load leaves the list on its last good snapshot
-    /// without telling the user. See `CalendarModel.failure` for the full note on
-    /// the three unpresented surfaces (0.84.0 QA round).
+    /// Set when the catalogue could not be LOADED. Recorded, but NOT PRESENTED: a
+    /// failed load leaves the list on its last good snapshot without telling the
+    /// user. See `CalendarModel.failure` for the full note on the three
+    /// unpresented surfaces (0.84.0 QA round).
     public private(set) var failure: String?
+
+    /// Set when the database refused a write; `DrinksScreen` shows it and clears
+    /// it on OK. The content policy on `TodayModel.failure` applies.
+    public private(set) var writeFailure: String?
 
     private let drinks: any DrinkRepositoryProtocol
     private var observation: Task<Void, Never>?
@@ -191,7 +194,7 @@ public final class DrinksModel {
                 return false
             }
         } catch {
-            failure = String(describing: error)
+            writeFailure = String(describing: error)
             return false
         }
         return perform { try self.drinks.delete(drink) }
@@ -205,6 +208,7 @@ public final class DrinksModel {
         violation = nil
         deleteBlocked = nil
         failure = nil
+        writeFailure = nil
     }
 
     /// Validates and records the violation. Returns whether the write may proceed.
@@ -216,14 +220,14 @@ public final class DrinksModel {
         return violation == nil
     }
 
-    /// Runs a write, recording any failure. The catalogue refreshes through the
-    /// observation, so nothing is reloaded here.
+    /// Runs a write, recording a refusal in `writeFailure`. The catalogue
+    /// refreshes through the observation, so nothing is reloaded here.
     private func perform(_ write: () throws -> Void) -> Bool {
         do {
             try write()
             return true
         } catch {
-            failure = String(describing: error)
+            writeFailure = String(describing: error)
             return false
         }
     }

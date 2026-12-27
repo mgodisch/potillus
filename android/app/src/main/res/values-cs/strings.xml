@@ -97,6 +97,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_current_abstinence">Současná abstinence</string>
     <string name="save">Uložit</string>
     <string name="cancel">Zrušit</string>
+    <string name="something_went_wrong">Něco se pokazilo</string>
     <string name="back">Zpět</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
          icon-only previous/next arrows. Screen-reader only; never shown on screen. -->

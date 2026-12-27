@@ -50,6 +50,7 @@ import de.godisch.potillus.R
 import de.godisch.potillus.domain.AlcoholCalculator
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.EntryDayOrigin
+import de.godisch.potillus.domain.EntryEdit
 import de.godisch.potillus.domain.Trend
 import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.fmt0
@@ -98,6 +99,9 @@ fun TodayScreen(
     var preSelectedDrink by remember { mutableStateOf<DrinkDefinition?>(null) }
     var editEntry by remember { mutableStateOf<ConsumptionEntry?>(null) }
     var deleteEntry by remember { mutableStateOf<ConsumptionEntry?>(null) }
+    // A failed save, edit or delete is reported here rather than ending the app.
+    val snackbarHost = remember { SnackbarHostState() }
+    WriteFailureSnackbars(vm.writeFailures, snackbarHost)
 
     // Capacity snapshot for traffic-light indicators in AddEditEntryDialog
     val capacity = DrinkCapacity(
@@ -111,6 +115,7 @@ fun TodayScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbarHost) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.today)) },
@@ -510,21 +515,12 @@ fun TodayScreen(
             dayChangeHour = state.settings.dayChangeHour,
             dayChangeMinute = state.settings.dayChangeMinute,
             onSave = { drink, vol, ts, offset, note ->
-                vm.updateEntry(
-                    entry.copy(
-                        drinkId = drink.id,
-                        drinkName = drink.name,
-                        volumeMl = vol,
-                        alcoholPercent = drink.alcoholPercent,
-                        gramsAlcohol = AlcoholCalculator.calculateGrams(vol, drink.alcoholPercent),
-                        timestampMillis = ts,
-                        // The frame comes from the dialog, which knows whether the
-                        // user moved the date: a corrected time keeps the frame the
-                        // reading was taken in, a new date is read in this one.
-                        utcOffsetSeconds = offset,
-                        note = note,
-                    ),
-                )
+                // The frame comes from the dialog, which knows whether the user
+                // moved the date: a corrected time keeps the frame the reading
+                // was taken in, a new date is read in this one. EntryEdit keeps
+                // the recorded snapshot and timestamp where the user changed
+                // neither drink nor reading.
+                vm.updateEntry(EntryEdit.apply(entry, drink, vol, ts, offset, note))
                 editEntry = null
             },
             onDismiss = { editEntry = null },

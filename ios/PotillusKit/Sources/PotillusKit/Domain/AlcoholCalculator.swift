@@ -372,11 +372,20 @@ public enum AlcoholCalculator {
     ///
     /// A negative remaining budget counts as zero. Returns zero for a
     /// non-positive serving size, avoiding division by zero.
+    ///
+    /// "Fits" means what `isOverLimit` means: `k` servings fit when adding them
+    /// leaves the total at most `limitEpsilon` above the limit, so the budget is
+    /// widened by that tolerance before the division truncates. Without it, a
+    /// serving that fills the budget exactly read as not fitting whenever the
+    /// subtraction drifted below the 0.1 g grid: 20 − 12.3 is
+    /// 7.699999999999999, divided by 7.7 it truncates to 0, and the light showed
+    /// red for a drink that lands exactly on the limit (v0.86.0 review). The
+    /// tolerance cannot admit a real overrun, whose smallest size is 0.1 g.
     private static func servingsFitting(remainingGrams: Double, gramsPerDrink: Double) -> Int {
         guard gramsPerDrink > 0.0 else { return 0 }
         // `Int(_:)` truncates toward zero, matching Kotlin's `toInt()`. The
         // argument is clamped to >= 0 first, so truncation is a plain floor.
-        let count = Int(max(remainingGrams, 0.0) / gramsPerDrink)
+        let count = Int(max(remainingGrams + limitEpsilon, 0.0) / gramsPerDrink)
         // Invariant: the remaining budget is floored at 0 before the division, so
         // the whole-serving count can never come out negative.
         assert(count >= 0, "servingsFitting: negative count \(count)")
@@ -570,9 +579,18 @@ enum IsoDay {
 
     /// Parses a `yyyy-MM-dd` string into a `Date` at 12:00 UTC on that day.
     /// Returns `nil` for malformed input.
+    ///
+    /// CANONICAL DATES ONLY, as Android's `DayResolver.parseDate`. `Calendar`
+    /// normalises what it is given, so the components alone would turn
+    /// "2026-02-30" into 2 March and accept "2026-1-5" or "+2026-01-05"; Android
+    /// rejects all three. The shape is therefore checked first (four, two and
+    /// two ASCII digits) and the day is read back afterwards: a date the
+    /// calendar had to roll over is not one the string named.
     static func parse(_ isoDate: String) -> Date? {
-        let parts = isoDate.split(separator: "-")
+        let parts = isoDate.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count == 3,
+              parts.map(\.count) == [4, 2, 2],
+              parts.allSatisfy({ part in part.allSatisfy { $0.isASCII && $0.isNumber } }),
               let year = Int(parts[0]),
               let month = Int(parts[1]),
               let day = Int(parts[2])
@@ -583,7 +601,10 @@ enum IsoDay {
         components.month = month
         components.day = day
         components.hour = 12  // noon: immune to DST shifts
-        return calendar.date(from: components)
+        guard let date = calendar.date(from: components) else { return nil }
+        let readBack = calendar.dateComponents([.year, .month, .day], from: date)
+        guard readBack.year == year, readBack.month == month, readBack.day == day else { return nil }
+        return date
     }
 
     /// Returns the date `days` calendar days from `date` (negative to go back).

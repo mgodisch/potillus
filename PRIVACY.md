@@ -115,7 +115,9 @@ an automatic device backup. Libellus Potionis keeps your data out of these by
 default:
 
 - On **Android**, the app declares `android:allowBackup="false"`, so it is excluded
-  from Google's automatic cloud and device-transfer backup entirely.
+  from Google's automatic cloud backup. A device-to-device transfer, which
+  Android 12 and later still runs for such apps, skips the consumption log and
+  the settings: the app's data extraction rules exclude both.
 - On **iOS**, your consumption log is excluded from every device backup — both the
   iCloud backup and a local computer (Finder/iTunes) backup — by default. A setting
   ("Include in device backup") lets you opt in if you would rather your log be

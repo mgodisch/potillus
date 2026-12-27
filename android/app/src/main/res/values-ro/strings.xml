@@ -133,6 +133,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Actions -->
     <string name="save">Salvează</string>
     <string name="cancel">Anulare</string>
+    <string name="something_went_wrong">A apărut o eroare</string>
     <string name="back">Înapoi</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
          icon-only previous/next arrows. Screen-reader only; never shown on screen. -->

@@ -63,6 +63,13 @@ class FakeEntryRepository : IEntryRepository {
     // Convenience property for assertions in tests.
     val allEntries: List<ConsumptionEntry> get() = _entries.value
 
+    /**
+     * When set, [add], [update] and [delete] throw it instead of writing, the way
+     * Room throws on a full disk. Lets a view-model test show that a failed write
+     * reaches the screen rather than crashing the process.
+     */
+    var failWritesWith: Exception? = null
+
     // ── Reactive queries ──────────────────────────────────────────────────────
 
     override fun getEntriesForDate(date: String): Flow<List<ConsumptionEntry>> = _entries.map { it.filter { e -> e.logicalDate == date } }
@@ -105,6 +112,7 @@ class FakeEntryRepository : IEntryRepository {
      * would keep passing after the production path stopped honouring it.
      */
     override suspend fun add(entry: ConsumptionEntry, settings: AppSettings): Long {
+        failWritesWith?.let { throw it }
         val id = nextId++
         _entries.value = _entries.value + entry.copy(id = id, logicalDate = derive(entry, settings))
         return id
@@ -140,6 +148,7 @@ class FakeEntryRepository : IEntryRepository {
     )
 
     override suspend fun update(entry: ConsumptionEntry, settings: AppSettings) {
+        failWritesWith?.let { throw it }
         val stored = entry.copy(
             utcOffsetSeconds = DayResolver.utcOffsetSeconds(entry.timestampMillis),
         )
@@ -149,6 +158,7 @@ class FakeEntryRepository : IEntryRepository {
     }
 
     override suspend fun delete(entry: ConsumptionEntry) {
+        failWritesWith?.let { throw it }
         _entries.value = _entries.value.filter { it.id != entry.id }
     }
 

@@ -573,10 +573,10 @@ extension StatsScreen {
             totalGrams: bucket.avgPerDay,
             limitGrams: model.state.limitInfo.limitGrams
         )
-        // Color.red / Color.green, not Android's hand-tuned hexes: this screen
-        // already reads the system semantic colours (the trend arrow, the
-        // days-over counts, the dry-day ticks). Same meaning, native palette —
-        // the porting stance the rest of the app takes.
+        // The measured status red Android uses (`StatusPalette`), like the
+        // days-over counts, the dry-day ticks and the limit line on this
+        // screen; a bar within the limit keeps the app tint, as Android's
+        // primary.
         return over ? Color.statusDanger : Color.accentColor
     }
 
