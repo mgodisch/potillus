@@ -129,6 +129,7 @@ Derive the logical day from the reading
 - `DayResolver.today` reads its offset from the zone of the pinned clock.
 - The iOS limit count accepts canonical dates only, as Android's does.
 - The privacy policy covers the Android device-to-device transfer.
+- The iOS screenshots where updated.
 
 ### Fixed
 
