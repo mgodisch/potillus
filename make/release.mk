@@ -60,7 +60,7 @@ STAGED_SBOM  := $(RELEASES_DIR)/$(RELEASE_ID)_$(VERSION_CODE)_android_sbom.cdx.j
 # ── iOS release (Mac only) ───────────────────────────────────────────────────
 IOS_XCODEPROJ    := ios/Potillus.xcodeproj
 IOS_SCHEME       := Potillus
-XCODE_VERSION    := 26
+XCODE_VERSION    := 27
 IOS_BUILD_DIR    := ios/build
 IOS_ARCHIVE      := $(IOS_BUILD_DIR)/Potillus.xcarchive
 IOS_REPRO_DIR    := $(IOS_BUILD_DIR)/repro
@@ -160,7 +160,7 @@ require-ios-screenshots = \
 # scanner knows other advisories and may classify a file differently, which would
 # make the two gates disagree. require-osv-scanner below holds the LOCAL
 # installation to this value. Bump both places together.
-OSV_SCANNER_VERSION := 2.4.0
+OSV_SCANNER_VERSION := 2.8.1
 
 # require-osv-scanner: the pre-flight half of the SCA gate. $(1) is the calling
 # target (for the error message).
@@ -286,7 +286,7 @@ release-ios:
 		exit 1; \
 	fi
 	# Enforce the pinned major Xcode version, hard -- like the android/ Java-21 gate.
-	# `xcodebuild -version` prints e.g. "Xcode 26.5" on its first line; a different
+	# `xcodebuild -version` prints e.g. "Xcode 27.3" on its first line; a different
 	# major means a different compiler and SDK than this release is defined against.
 	xcode_major="$$(xcodebuild -version | sed -n '1s/^Xcode \([0-9][0-9]*\).*/\1/p')"
 	if [ "$$xcode_major" != "$(XCODE_VERSION)" ]; then \

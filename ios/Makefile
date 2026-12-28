@@ -82,7 +82,7 @@ help:
 # SwiftLint is PINNED: it changes its rules between releases, so a tree that is
 # green on one version can be red on the next. The Kotlin side gets this via the
 # Gradle ktlint plugin; Swift has no such mechanism, so the version is checked here.
-SWIFTLINT_VERSION := 0.65.0
+SWIFTLINT_VERSION := 0.65.1
 
 # The line-coverage floor the iOS coverage gate (cover-check) enforces over
 # PotillusKit's OWN sources -- the iOS counterpart of Android's Kover LINE bound.

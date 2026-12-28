@@ -872,8 +872,8 @@ dependencies {
     // Required for testing ViewModels that use viewModelScope and StateFlow.
     // Bumped from 1.9.0: that release was built against Kotlin 2.0 and, by the
     // same forward-compatibility rule that affects serialization above, is not
-    // guaranteed to load under the Kotlin 2.3.21 compiler. 1.11.0 is the current
-    // release (built against Kotlin 2.2.x) and is compatible with 2.3.21. The
+    // guaranteed to load under the Kotlin 2.4 compiler. 1.11.0 is the current
+    // release (built against Kotlin 2.2.x) and is compatible with 2.4. The
     // test-dispatcher semantics (StandardTestDispatcher as the runTest default,
     // advanceUntilIdle, UnconfinedTestDispatcher) are unchanged across this bump,
     // so the existing JVM unit tests keep behaving identically.

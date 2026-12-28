@@ -127,7 +127,7 @@ repository:
     tools:
       - name: osv-scanner
         type: SCA
-        version: 2.4.0
+        version: 2.8.1
         rulesets:
           - default
         integration:
@@ -172,7 +172,7 @@ repository:
           findings to GitHub code scanning as SARIF.
       - name: SwiftLint
         type: SAST
-        version: 0.65.0
+        version: 0.65.1
         rulesets:
           - default
         integration:
@@ -186,7 +186,7 @@ repository:
           reimplementations (tools/check-swift-*.py).
       - name: zizmor
         type: SAST
-        version: 1.28.0
+        version: 1.33.1
         rulesets:
           - default
         integration:

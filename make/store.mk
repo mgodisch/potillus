@@ -75,11 +75,17 @@ SCREENSHOT_CLOCK   := 1000
 SCREENSHOT_PIN_KT  := android/app/src/androidTest/kotlin/de/godisch/potillus/screenshot/ScreenshotClock.kt
 SCREENSHOT_FIXTURE := fastlane/screenshot-fixture.json
 
+# ── Installing the bundled fastlane ──────────────────────────────────────────
+# What the pre-flight checks here and in publish.mk tell the user to run when the
+# gems are missing. The path setting is per checkout (fastlane/.bundle is ignored
+# by git) and keeps the gems in fastlane/.vendor; fastlane/Gemfile says why.
+FASTLANE_SETUP := cd fastlane && bundle config set --local path .vendor && bundle install
+
 # ── In-app screenshot capture, iOS (strand A) ────────────────────────────────
 # IOS_SIM_DEVICE must match fastlane/Snapfile: it names both the simulator to query
 # and the "<device>-" filename prefix fastlane prepends to every shot, so 07/08
 # carry it too and sort after 06.
-IOS_SIM_DEVICE ?= iPhone 17 Pro
+IOS_SIM_DEVICE ?= iPhone 18 Pro
 IOS_APP_ID     := de.godisch.potillus
 IOS_SHOTS      := fastlane/screenshots/ios
 IOS_SCREENSHOT_LOCALES := $(patsubst fastlane/metadata/ios/%/name.txt,%,$(wildcard fastlane/metadata/ios/*/name.txt))
@@ -287,15 +293,15 @@ screenshots-android:
 	{ set +x; } 2>/dev/null
 	# 0) Pre-flight: the BUNDLED fastlane must be installed in fastlane before any
 	#    expensive work (the Gradle build and the device / Demo-Mode setup below).
-	#    The gems are vendored under fastlane/.vendor via `cd fastlane && bundle
-	#    install`; if that bundle is missing, the `bundle exec fastlane` capture in
+	#    The gems are vendored under fastlane/.vendor by $$(FASTLANE_SETUP);
+	#    if that bundle is missing, the `bundle exec fastlane` capture in
 	#    step 5 aborts late with the cryptic "bundler: command not found: fastlane"
 	#    (Error 127) AFTER a full build and after toggling Demo Mode. Fail fast with
 	#    an actionable message instead — mirrors the pdftoppm pre-flight
 	#    checks in screenshots-pdf. `bundle check` only verifies
 	#    the bundle is satisfied (it does not load fastlane), so it is cheap.
-	command -v bundle >/dev/null 2>&1 || { echo "screenshots-android: 'bundle' (Ruby Bundler) not found -- install Ruby 3.3 or later + Bundler 4.0.15, then run 'cd fastlane && bundle install'."; exit 1; }
-	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-android: fastlane gems are not installed in fastlane -- run 'cd fastlane && bundle install' (gems vendor into fastlane/.vendor; Bundler 4.0.15 is pinned in fastlane/Gemfile.lock)."; exit 1; }
+	command -v bundle >/dev/null 2>&1 || { echo "screenshots-android: 'bundle' (Ruby Bundler) not found -- install Ruby 3.3 or later + Bundler 4.0.15, then run '$(FASTLANE_SETUP)'."; exit 1; }
+	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-android: fastlane gems are not installed in fastlane -- run '$(FASTLANE_SETUP)' (gems vendor into fastlane/.vendor; Bundler 4.0.15 is pinned in fastlane/Gemfile.lock)."; exit 1; }
 	# 0b) Perspective-pin consistency guard (cheap; runs before the expensive build).
 	#     The captured perspective is pinned IN-APP (ScreenshotClock.pin() sets
 	#     DayResolver.clockOverride), so it no longer depends on the device date.
@@ -374,7 +380,7 @@ screenshots-android:
 	# 6) Capture the six in-app screenshots in every configured locale
 	#    (SCREENSHOT_LOCALES, derived from the metadata tree).
 	#    The BUNDLED fastlane is mandatory (reproducible, pinned in fastlane/
-	#    Gemfile) — install it once with `cd fastlane && bundle install`. It runs
+	#    Gemfile) — install it once with $$(FASTLANE_SETUP). It runs
 	#    in a SUBSHELL so the `cd fastlane` does not leak into the following steps
 	#    or the EXIT trap (which must run from the repository root, otherwise
 	#    `$(MAKE) screenshots-demo-off-android` finds no such target).
@@ -413,8 +419,8 @@ screenshots-ios:
 	# 0) Pre-flight the macOS-only tools before any expensive build, mirroring the
 	#    screenshots-android checks. xcodegen is verified by `ios-project` itself.
 	command -v xcrun  >/dev/null 2>&1 || { echo "screenshots-ios: 'xcrun' not found -- install Xcode and its command-line tools."; exit 1; }
-	command -v bundle >/dev/null 2>&1 || { echo "screenshots-ios: 'bundle' (Ruby Bundler) not found -- install Homebrew Ruby (3.3 or later) + Bundler, then run 'cd fastlane && bundle install'."; exit 1; }
-	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-ios: fastlane gems are not installed -- run 'cd fastlane && bundle install'."; exit 1; }
+	command -v bundle >/dev/null 2>&1 || { echo "screenshots-ios: 'bundle' (Ruby Bundler) not found -- install Homebrew Ruby (3.3 or later) + Bundler, then run '$(FASTLANE_SETUP)'."; exit 1; }
+	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-ios: fastlane gems are not installed -- run '$(FASTLANE_SETUP)'."; exit 1; }
 	$(call require-pdftoppm,screenshots-ios)
 	# Step 4 letterboxes the rendered report pages with Pillow, the same
 	# dependency the Android feature graphics already require.
@@ -435,11 +441,23 @@ screenshots-ios:
 	# 3) Render report pages 07..08 from the PDFs the app left in its data container.
 	#    `|| true` guards the lookups so a clean, explained failure replaces the raw
 	#    grep/simctl exit under `set -e -o pipefail`.
-	UDID="$$(xcrun simctl list devices available | grep -F "$(IOS_SIM_DEVICE) (" | grep -oE '[0-9A-Fa-f-]{36}' | head -n1 || true)"
-	if [ -z "$$UDID" ]; then echo "screenshots-ios: no available '$(IOS_SIM_DEVICE)' simulator found."; exit 1; fi
-	CONTAINER="$$(xcrun simctl get_app_container "$$UDID" $(IOS_APP_ID) data 2>/dev/null || true)"
-	if [ -z "$$CONTAINER" ] || [ ! -d "$$CONTAINER/Documents" ]; then
-	    echo "screenshots-ios: no Documents container for $(IOS_APP_ID) on $$UDID -- did the capture install and run the app?"; exit 1
+	#    A Mac with several iOS runtimes lists the device once per runtime. fastlane
+	#    captures on one of them, and another may still hold the PDFs of an earlier
+	#    run, so every match is examined and the container with the NEWEST report
+	#    wins: that is the one the capture above has just written. en-US stands for
+	#    the whole set because the Snapfile captures it in every run.
+	UDIDS="$$(xcrun simctl list devices available | grep -F "$(IOS_SIM_DEVICE) (" | grep -oE '[0-9A-Fa-f-]{36}' || true)"
+	if [ -z "$$UDIDS" ]; then echo "screenshots-ios: no available '$(IOS_SIM_DEVICE)' simulator found -- create it with: xcrun simctl create '$(IOS_SIM_DEVICE)' '$(IOS_SIM_DEVICE)'"; exit 1; fi
+	CONTAINER=""
+	for udid in $$UDIDS; do
+	    candidate="$$(xcrun simctl get_app_container "$$udid" $(IOS_APP_ID) data 2>/dev/null || true)"
+	    if [ -z "$$candidate" ] || [ ! -d "$$candidate/Documents" ]; then continue; fi
+	    if [ -z "$$CONTAINER" ] || [ "$$candidate/Documents/screenshot_report_en-US.pdf" -nt "$$CONTAINER/Documents/screenshot_report_en-US.pdf" ]; then
+	        CONTAINER="$$candidate"
+	    fi
+	done
+	if [ -z "$$CONTAINER" ]; then
+	    echo "screenshots-ios: no Documents container for $(IOS_APP_ID) on any '$(IOS_SIM_DEVICE)' simulator -- did the capture install and run the app?"; exit 1
 	fi
 	for loc in $(IOS_SCREENSHOT_LOCALES); do
 	    pdf="$$CONTAINER/Documents/screenshot_report_$$loc.pdf"

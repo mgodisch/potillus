@@ -94,6 +94,26 @@ Forward-looking directions, roughly in priority order:
   Gradle Plugin, Gradle, the Kotlin toolchain, and the AndroidX/Jetpack and
   Compose libraries — and track new stable Android API levels, without
   compromising the minimal-permission, offline-first design.
+- **Foldable devices, due April 2027 on both stores.** From then on the App Store
+  requires iPhone Duo screenshots (outer display 1398×2034, inner display
+  2007×2853) for every app built with the iOS 27.1 SDK or later, which the
+  project's Xcode 27 implies. Google Play asks for three foldable screenshots
+  beside the phone ones (unfolded 1:1, unfolded 4:3, folded 10:16) and for Tier 3
+  of its adaptive app quality guidelines: the app fills the display and keeps
+  scroll position and text input when the device is folded, rotated or resized.
+  An app that misses this can publish no update. The announcement does not say
+  whether phone-only apps are exempt. The work covers a second device in
+  `fastlane/Snapfile` and in the Android capture, screenshot checks that accept
+  more than one size, and a review of every screen on an inner display.
+  Sources: [App Store Connect](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/),
+  [Android Developers](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards).
+- **`targetSdk = 37`, due August 2027.** Google Play then accepts new apps and
+  updates only if they target Android 17. `compileSdk = 37` comes first and can
+  ship on its own; current Compose, Lifecycle, Navigation and `core-ktx` releases
+  need it as well. Raising the target changes runtime behaviour, so each entry of
+  Google's [list for Android 17](https://developer.android.com/about/versions/17/behavior-changes-17)
+  is checked against the app before the number moves. The end of the opt-out from
+  resizing on large screens costs nothing here: the manifest never used it.
 - **Improve the translations.** English and German are hand-authored; all other
   locales are machine-generated. Improve those locales as native-speaker
   corrections arrive (see the translation workflow in

@@ -110,19 +110,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: >-
             platform-tools
             platforms;android-36
             build-tools;36.0.0
 
-      - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # The whole battery in one step: environment probe, debug APK, JVM unit
       # tests, ktlint + Android Lint, the Kover floor, check-guides, the repo-wide
@@ -140,10 +140,10 @@ jobs:
         run: make qa-android
 
   ios:
-    # macos-26 for the same reason ios.yml names it: the image ships the Xcode
+    # xcode-27 for the same reason ios.yml names it: the image ships the Xcode
     # generation docs/INSTALL-IOS.md tells a human to install, and a floating
     # label would move that under the project without the project changing.
-    runs-on: macos-26
+    runs-on: xcode-27
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -165,8 +165,8 @@ jobs:
       # same tool would be a defect in itself.
       - name: Install the pinned SwiftLint
         env:
-          SWIFTLINT_VERSION: 0.65.0
-          SWIFTLINT_SHA256: d6cb0aa7a2f5f1ef306fc9e37bcb54dc9a26facc8f7784ac0c3dd3eccf5c6ba6
+          SWIFTLINT_VERSION: 0.65.1
+          SWIFTLINT_SHA256: c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -179,14 +179,15 @@ jobs:
           echo "$RUNNER_TEMP/swiftlint-bin" >> "$GITHUB_PATH"
 
       # SwiftPM compiles GRDB from source, which dominates the test steps. Keyed
-      # on the resolved-version file, so an upgrade invalidates the cache instead
-      # of restoring something stale across it.
+      # on the resolved-version file and the Xcode generation, so an upgrade of
+      # either invalidates the cache instead of restoring something stale across
+      # it.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ios/PotillusKit/.build
-          key: swiftpm-${{ runner.os }}-${{ hashFiles('ios/PotillusKit/Package.resolved') }}
+          key: swiftpm-${{ runner.os }}-xcode27-${{ hashFiles('ios/PotillusKit/Package.resolved') }}
           restore-keys: |
-            swiftpm-${{ runner.os }}-
+            swiftpm-${{ runner.os }}-xcode27-
 
       # `gmake`, not `make`: the recipes pass $(MAKE) down to every sub-make, so
       # naming the Homebrew binary once here is what keeps the whole tree on a

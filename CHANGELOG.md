@@ -97,6 +97,17 @@ Derive the logical day from the reading
 - Editing an entry on iOS lets you change its drink, as on Android.
 - The bundled fastlane is at 2.243.0 and runs on Ruby 3.3 or later.
 - `addressable` is at 2.10.0 and `rubyzip` at 3.9.0 in `fastlane/Gemfile.lock`.
+- The iOS release and its GitHub checks build with Xcode 27; CodeQL stays on
+  Xcode 26.
+- The fastlane setup hints name the local gem path.
+- `make screenshots-ios` captures on the iPhone 18 Pro.
+- The Android build uses Kotlin 2.4.21, KSP 2.3.16, and AGP 9.3.3.
+- GRDB is at 7.12.1 on iOS.
+- The Android unit tests use `org.json` 20261213 and Turbine 1.2.1.
+- The checks use osv-scanner 2.8.1, SwiftLint 0.65.1, zizmor 1.33.1,
+  CycloneDX 3.6.1, and Kover 0.9.11.
+- The GitHub workflows pin newer action releases.
+- The roadmap lists the 2027 store deadlines for foldables and API level 37.
 - iOS derives the running logical day through `DayResolver.today`, as Android
   does.
 - The abstinence streaks sit in an extension of the iOS `DayResolver`.
@@ -131,6 +142,7 @@ Derive the logical day from the reading
 - The iOS calendar and drinks screens report a failed write in an alert.
 - A failed save on iOS shows its alert over the open sheet.
 - The Android app language switches after the choice is stored.
+- The iOS report screenshots come from the simulator of the latest capture.
 
 ## v0.85.0
 

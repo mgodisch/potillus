@@ -73,10 +73,12 @@ languages(
      .sort_by { |l| [l == "en-US" ? 0 : 1, l] }
 )
 
-# The simulator device to render on. iPhone-only app; a single 6.7"/6.9" device
-# covers the required App Store screenshot dimension. PLACEHOLDER: pin to whatever
-# simulator the Mac has installed (e.g. "iPhone 16 Pro Max").
-devices(["iPhone 17 Pro"])
+# The simulator device to render on. iPhone-only app; one device of the App
+# Store's "Dynamic Island (medium display)" class covers the screenshot size a
+# submission requires. Must match IOS_SIM_DEVICE in make/store.mk, which also uses
+# the name as the file prefix of the report pages. 1206x2622, like the iPhone 17
+# Pro before it.
+devices(["iPhone 18 Pro"])
 
 # A clean status bar (full battery, strong signal, fixed time) like Android Demo
 # Mode. snapshot can override the simulator status bar for this.

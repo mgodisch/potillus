@@ -242,7 +242,7 @@ push-playstore-testing push-playstore-production:
 	got="$$("$$kt" -printcert -jarfile "$(STAGED_AAB)" | grep -oiE 'SHA-?256:[[:space:]]*[0-9A-F:]+' | sed -E 's/.*SHA-?256:[[:space:]]*//I; s/://g' | tr 'A-F' 'a-f' | sort -u)"
 	echo "$@: AAB signer certificate SHA-256: $$got"
 	test "$$got" = "$(SIGNING_KEY_FINGERPRINT)"
-	@( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "$@: fastlane gems not installed -- run 'cd fastlane && bundle install'." >&2; exit 1; }
+	@( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "$@: fastlane gems not installed -- run '$(FASTLANE_SETUP)'." >&2; exit 1; }
 	@test -f "$(PLAY_JSON_KEY)" || { echo "$@: Play service-account key not found at '$(PLAY_JSON_KEY)' -- place the JSON key there or set SUPPLY_JSON_KEY (see fastlane/Appfile)." >&2; exit 1; }
 	# 4) pre-flight: prove the key can actually reach the Play API BEFORE uploading
 	#    (the action never raises, so its success line is required explicitly).
@@ -409,7 +409,7 @@ push-appstore-testing push-appstore-production: push-appstore-preflight
 	got_team="$$(codesign -dv --verbose=4 "$$app" 2>&1 | awk 'seen == 0 && sub(/^TeamIdentifier=/, "") { print; seen = 1 }')"
 	echo "$@: .ipa signed by TeamIdentifier: $$got_team"
 	test "$$got_team" = "$$team" || { echo "$@: staged .ipa is signed by team '$$got_team', expected '$$team' -- it was exported with different credentials than this tree configures." >&2; exit 1; }
-	@( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "$@: fastlane gems not installed -- run 'cd fastlane && bundle install'." >&2; exit 1; }
+	@( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "$@: fastlane gems not installed -- run '$(FASTLANE_SETUP)'." >&2; exit 1; }
 	# 6) The listing itself, checked BEFORE it is sent. `make ios` already runs
 	#    check-ios-metadata, but nothing ran it HERE -- which is how this cycle
 	#    spent four upload attempts learning what a gate could have said in a
@@ -448,7 +448,7 @@ push-appstore-preflight:
 		test -n "$$val" || { echo "push-appstore-preflight: $$v is not set -- the App Store Connect API key is injected through the three APP_STORE_CONNECT_API_KEY_* variables (see fastlane/Fastfile, iOS block, and CONTRIBUTING.md §7)." >&2; exit 1; }; \
 	done
 	@test -f "$$APP_STORE_CONNECT_API_KEY_KEY_FILEPATH" || { echo "push-appstore-preflight: the API key file '$$APP_STORE_CONNECT_API_KEY_KEY_FILEPATH' (APP_STORE_CONNECT_API_KEY_KEY_FILEPATH) does not exist." >&2; exit 1; }
-	@( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "push-appstore-preflight: fastlane gems not installed -- run 'cd fastlane && bundle install'." >&2; exit 1; }
+	@( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "push-appstore-preflight: fastlane gems not installed -- run '$(FASTLANE_SETUP)'." >&2; exit 1; }
 	( cd fastlane && bundle exec fastlane ios preflight )
 
 # ── push-gitlab ── create a GitLab release for the ALREADY-PUSHED release tag

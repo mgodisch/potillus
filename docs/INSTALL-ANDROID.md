@@ -54,10 +54,10 @@ tool belongs to before installing anything.
 | **JDK** | **21** (LTS) | Gradle and the Kotlin/Java compiler run on the JVM. The build pins Java 21 (`JAVA_VERSION := 21` in `android/Makefile`; `sourceCompatibility`/`targetCompatibility = VERSION_21` in `app/build.gradle.kts`). | `apt` |
 | **Android SDK** | platform-tools, build-tools, `platforms;android-36` | The compiled bytecode is linked against a platform (`compileSdk = 36`) and packaged with `build-tools`; `platform-tools` provides `adb`. | `sdkmanager` (manual) |
 | **Gradle** | **9.6.1** | The build system. You do **not** install it: the repository ships a *Gradle wrapper* (`./gradlew`) that downloads exactly the pinned version on first use. | automatic |
-| **Android Gradle Plugin / Kotlin** | AGP **9.2.0**, Kotlin **2.4.0** | The plugins that turn Kotlin into an APK. Declared in `android/gradle/libs.versions.toml`; Gradle fetches them from Maven Central on the first build. | automatic |
+| **Android Gradle Plugin / Kotlin** | AGP **9.3.3**, Kotlin **2.4.21** | The plugins that turn Kotlin into an APK. Declared in `android/gradle/libs.versions.toml`; Gradle fetches them from Maven Central on the first build. | automatic |
 | **git, unzip, curl** | any | Clone the source; unpack the SDK command-line tools; download them. | `apt` |
 | **python3, make, bash** | any | The `make` targets regenerate a couple of bundled text files (the in-app copyright notice and the localized user guides) with small Python helpers before compiling. | `apt` |
-| **osv-scanner** | **2.4.0** | Only needed for `make release-android`, whose SCA gate scans the CycloneDX SBOM against the OSV database. The version is pinned in `make/release.mk` and `.gitlab-ci.yml`. Prebuilt binaries: <https://github.com/google/osv-scanner/releases>. **Not required** to build or run the app. | manual (optional) |
+| **osv-scanner** | **2.8.1** | Only needed for `make release-android`, whose SCA gate scans the CycloneDX SBOM against the OSV database. The version is pinned in `make/release.mk` and `.gitlab-ci.yml`. Prebuilt binaries: <https://github.com/google/osv-scanner/releases>. **Not required** to build or run the app. | manual (optional) |
 
 Two things are deliberately **not** on the list. There is **no NDK** — the app
 is pure Kotlin/Java, and the one-line `stripDebugDebugSymbols` warning a release

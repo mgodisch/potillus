@@ -50,14 +50,14 @@ every iOS target; project generation comes first there too, matching §5 below.
 
 | Tool | Version | Why it is needed | Installed how |
 |------|---------|------------------|---------------|
-| **Xcode** | **26** | Supplies the iOS **17** SDK, the Simulators, the Swift compiler and `xcodebuild`. The project targets iOS 17.0 (`deploymentTarget.iOS: "17.0"` in `ios/project.yml`). | App Store |
+| **Xcode** | **27** | Supplies the iOS SDK, the Simulators, the Swift compiler and `xcodebuild`. Needs macOS 26.6 or later. The project targets iOS 17.0 (`deploymentTarget.iOS: "17.0"` in `ios/project.yml`). | App Store |
 | **Command Line Tools** | bundled with Xcode | Provides `git`, `python3` and the CLI shims. | Xcode / `xcode-select` |
 | **Homebrew** | any | The package manager used for the Mac-side tools below. | script |
 | **GNU Make** | any recent (`gmake`) | The build is driven by the repository's `Makefile`, which uses GNU Make features. macOS ships **GNU Make 3.81**, too old to parse it, so a newer one is installed as `gmake`. | `brew` |
 | **XcodeGen** | any recent | `ios/Potillus.xcodeproj` is **generated** from `ios/project.yml`; XcodeGen does the generating. The `.xcodeproj` is not committed. | `brew` |
-| **GRDB.swift** | **7.11.1** | The SQLite layer (iOS's counterpart to Room). It is **not** installed by hand: the local Swift package `PotillusKit` depends on it, and Swift Package Manager resolves it automatically on the first build (needs network once). | automatic |
-| **SwiftLint** | 0.65.0 | Only needed to run the *full* `gmake ios` verification gate. **Not required** to build or run the app. | `brew` (optional) |
-| **osv-scanner** | **2.4.0** | Only needed for `gmake release-ios`, whose SCA gate scans the CycloneDX SBOM against the OSV database. The version is pinned in `make/release.mk` and `.gitlab-ci.yml`; `brew pin osv-scanner` holds it. **Not required** to build or run the app. | `brew` (optional) |
+| **GRDB.swift** | **7.12.1** | The SQLite layer (iOS's counterpart to Room). It is **not** installed by hand: the local Swift package `PotillusKit` depends on it, and Swift Package Manager resolves it automatically on the first build (needs network once). | automatic |
+| **SwiftLint** | 0.65.1 | Only needed to run the *full* `gmake ios` verification gate. **Not required** to build or run the app. | `brew` (optional) |
+| **osv-scanner** | **2.8.1** | Only needed for `gmake release-ios`, whose SCA gate scans the CycloneDX SBOM against the OSV database. The version is pinned in `make/release.mk` and `.gitlab-ci.yml`; `brew pin osv-scanner` holds it. **Not required** to build or run the app. | `brew` (optional) |
 
 Two consequences of that table are worth stating outright. The Xcode project is
 a **build artifact**: you never edit `Potillus.xcodeproj`, you edit
@@ -69,7 +69,8 @@ diff.
 
 ## 2. Install Xcode and the Command Line Tools
 
-1. Install **Xcode 26** from the App Store (a multi-gigabyte download).
+1. Install **Xcode 27** from the App Store (a multi-gigabyte download). It needs
+   macOS 26.6 or later.
 2. Launch it once so it finishes installing its components, and accept the
    license:
 
@@ -84,7 +85,7 @@ diff.
    Verify:
 
         xcodebuild -version
-        # Xcode 26.x
+        # Xcode 27.x
 
 `git` and `python3` come with the tools installed above; no separate step is
 needed for them.
@@ -163,7 +164,7 @@ Open the generated project:
 
 In Xcode, select the **`Potillus`** scheme and an **iPhone simulator** in the
 destination menu at the top, then press **Run** (⌘R). On the first build,
-Swift Package Manager fetches **GRDB 7.11.1**; give it a moment and a network
+Swift Package Manager fetches **GRDB 7.12.1**; give it a moment and a network
 connection.
 
 ### Command-line equivalent (headless)
@@ -200,14 +201,14 @@ scheme with ⌘U in Xcode, or on the command line:
 
     cd ios
     xcodebuild test -project Potillus.xcodeproj -scheme Potillus \
-      -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+      -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 
 ### (Optional) The full verification gate
 
     gmake ios
 
 This runs the container-side checks, the kit's `swift test`, SwiftLint
-(**0.65.0** required), regenerates the project, and does the Simulator build
+(**0.65.1** required), regenerates the project, and does the Simulator build
 above. It is the full local verification a contributor runs on a Mac; the GitLab
 CI pipeline deliberately runs only the device-free subset (a hosted Linux runner
 has no Mac), so this local gate is stricter. It is not needed just to run the
@@ -240,6 +241,11 @@ unpaid signing, not a project setting.
 - **`xcodebuild` says it "requires Xcode" but finds the command line tools.**
   Point it at the full Xcode once:
   `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
+- **`ld: tapi error: malformed file … unknown architecture`.** The linker comes
+  from Xcode and the SDK from a newer stand-alone Command Line Tools package,
+  which macOS updates separately. Update Xcode to the same version. The error
+  also surfaces as `You have to install development tools first` when
+  `bundle install` compiles a gem.
 - **XcodeGen cannot resolve the config / `Version.xcconfig` missing.** Run
   `gmake -C ios version` (or the whole `gmake -C ios project`) before
   `xcodegen generate`.

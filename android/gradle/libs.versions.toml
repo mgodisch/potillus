@@ -69,31 +69,39 @@
 
 [versions]
 # Android Gradle Plugin – compiles Kotlin/Java → APK.
-# 9.2.x is a major step up from 8.x: it requires Gradle 9.x (lock-step major
-# upgrade — see gradle/wrapper/gradle-wrapper.properties, now 9.6.1), JDK 17+
-# (we use 21), and supports compileSdk up to API 36.1 (we use 36). AGP 9 also
-# ships "built-in Kotlin" (it compiles Kotlin itself), which is why the
+# 9.3.x requires Gradle 9.5.0 or later (see
+# gradle/wrapper/gradle-wrapper.properties, now 9.6.1) and JDK 17+ (we use 21),
+# and supports compileSdk up to API 37 (we use 36).
+# WHY NOT A NEWER LINE: AGP, Gradle and Kotlin are raised together, within the
+# ranges JetBrains tests a Kotlin release against
+# (https://kotlinlang.org/docs/gradle-configure-project.html). For Kotlin
+# 2.4.20-2.4.21 these end at AGP 9.3.1 and Gradle 9.7.0; 9.3.3 adds only patch
+# releases to that line.
+# AGP 9 also ships "built-in Kotlin" (it compiles Kotlin itself), which is why the
 # org.jetbrains.kotlin.android plugin is removed in this version — see the
 # kotlin block below and the buildscript override in the root build.gradle.kts.
-agp                 = "9.2.0"
+agp                 = "9.3.3"
 
 # Kotlin compiler and standard library.
-# 2.4.0 is the current Kotlin language release (June 2026), one language
-# release ahead of the previous 2.3 line.
+# 2.4.21 is the latest release of the 2.4 line. 2.4.20 closed CVE-2026-53914, code
+# execution through manipulated build-cache metadata, so do not go below it.
+# WHY NOT 2.5: CodeQL, which scans this code on the GitHub mirror, reads Kotlin up
+# to 2.4.2x, and KSP 2.3.16 is itself based on Kotlin 2.4.21. Raise Kotlin to 2.5
+# once both support it.
 # NOTE: this drives several other versions that MUST move together with the
 # compiler — see ksp, kotlinx-serialization-core, kotlinx-coroutines-test and
 # kotlin-test below. The Kotlin Compose compiler plugin (kotlin-compose) and the
 # serialization plugin (kotlin-serialization) are versioned via this same key,
-# so bumping Kotlin automatically bumps the Compose compiler to 2.4.0, which is
+# so bumping Kotlin automatically bumps the Compose compiler to 2.4.21, which is
 # the compiler that pairs with the Compose 1.11 runtime pulled in by the BOM.
 #
 # AGP 9 INTERACTION (built-in Kotlin): AGP 9 compiles Kotlin itself and bundles
-# KGP 2.2.10 as a floor. To make the built-in compiler use OUR version (2.4.0)
+# KGP 2.2.10 as a floor. To make the built-in compiler use OUR version (2.4.21)
 # instead of the bundled 2.2.10, the root build.gradle.kts pins the Kotlin
-# Gradle plugin on the buildscript classpath. That pin is a hard-coded "2.4.0"
+# Gradle plugin on the buildscript classpath. That pin is a hard-coded "2.4.21"
 # (a Gradle buildscript block cannot read this version catalog), so it MUST be
 # kept in sync with the value here whenever Kotlin is bumped.
-kotlin              = "2.4.0"
+kotlin              = "2.4.21"
 
 # KSP = Kotlin Symbol Processing
 # Replaces kapt (Annotation Processor); faster, less RAM usage.
@@ -103,13 +111,13 @@ kotlin              = "2.4.0"
 #   Up to and including the 2.0.21-1.0.28 series, KSP versions were written as
 #   "<kotlin-version>-<ksp-patch>" and had to match the Kotlin version exactly.
 #   Since KSP 2.3.0, KSP is decoupled from the Kotlin version: the plugin now
-#   carries a plain "<major>.<minor>.<patch>" version (e.g. 2.3.9) and a single
+#   carries a plain "<major>.<minor>.<patch>" version (e.g. 2.3.16) and a single
 #   release is compatible with Kotlin 2.2.* and newer. Therefore we no longer
-#   mirror the Kotlin version here; 2.3.9 is the latest KSP 2.3 release and is
-#   the version the Kotlin 2.4.0 release notes pair with (KSP runs standalone
-#   and is not rebuilt per compiler). If a build reports a KSP/Kotlin mismatch,
-#   move to the newest KSP release that targets Kotlin 2.4.0.
-ksp                 = "2.3.9"
+#   mirror the Kotlin version here; 2.3.16 is the latest KSP 2.3 release and is
+#   itself based on Kotlin 2.4.21 (KSP runs standalone and is not rebuilt per
+#   compiler). If a build reports a KSP/Kotlin mismatch, move to the newest KSP
+#   release that targets Kotlin 2.4.21.
+ksp                 = "2.3.16"
 
 # Jetpack Compose BOM (Bill of Materials)
 # A BOM pins compatible versions for all Compose modules.
@@ -118,7 +126,7 @@ ksp                 = "2.3.9"
 # 2026.06.00 maps the core Compose modules (ui, foundation, material3, runtime,
 # animation) to 1.11.3. Two consequences matter for this project:
 #   1. The Compose compiler that processes @Composable must be 1.11-compatible;
-#      it is, because it ships with the Kotlin 2.4.0 plugin selected above.
+#      it is, because it ships with the Kotlin 2.4.21 plugin selected above.
 #   2. The Compose UI-test framework switches its v2 test APIs ON BY DEFAULT.
 #      The default test dispatcher inside the Compose test rule changes from
 #      UnconfinedTestDispatcher (eager) to StandardTestDispatcher (queued), so
@@ -208,8 +216,8 @@ androidx-test-ext-junit = "1.3.0"
 tracing                 = "1.1.0"     # androidx.tracing (see TEST classpath note)
 junit                   = "4.13.2"    # JUnit 4 (JVM unit tests)
 coroutines-test         = "1.11.0"    # kotlinx-coroutines-test
-turbine                 = "1.2.0"     # Flow/StateFlow test assertions
-org-json                = "20240303"  # real org.json impl for JVM unit tests
+turbine                 = "1.2.1"     # Flow/StateFlow test assertions
+org-json                = "20261213"  # real org.json impl for JVM unit tests
 androidx-test-runner    = "1.7.0"     # androidTest runner
 espresso-core           = "3.7.0"     # androidTest Espresso core
 uiautomator             = "2.3.0"     # full-screen capture incl. demo-mode status bar
@@ -228,18 +236,18 @@ screengrab              = "2.1.1"     # fastlane screengrab AAR (Screengrab + Lo
 # NoSuchMethodError. Desugaring removes this dependency on the device's module
 # version by shipping the implementation inside the APK.
 #
-# Version policy: the 2.x line requires AGP 7.4.0+ (we are on AGP 9.2.0, so this
+# Version policy: the 2.x line requires AGP 7.4.0+ (we are on AGP 9.3.3, so this
 # is satisfied with a wide margin). Keep this on the latest 2.x patch.
 desugar-jdk-libs        = "2.1.5"     # core library desugaring (java.time backport)
 
 # CycloneDX Gradle plugin – generates a standardized Software Bill of Materials
 # (SBOM) describing exactly the third-party components that ship in the release
 # APK. 3.x is the line that is fully compatible with Gradle 9 (each project is
-# evaluated/resolved independently); 3.2.4 is the current release. The plugin is
+# evaluated/resolved independently); 3.6.1 is the current release. The plugin is
 # build-time only — it adds nothing to the APK — so it does not affect the
 # versionCode. Applied in app/build.gradle.kts; see the cyclonedxDirectBom
 # configuration there for the Android-specific configuration scoping.
-cyclonedx               = "3.2.4"     # org.cyclonedx.bom (SBOM generation)
+cyclonedx               = "3.6.1"     # org.cyclonedx.bom (SBOM generation)
 
 # ktlint-gradle: automatic enforcement of the Kotlin coding style (silver
 # criterion coding_standards_enforced). 14.x is the line that supports AGP 9
@@ -268,7 +276,7 @@ ktlint                  = "14.2.0"    # org.jlleitschuh.gradle.ktlint
 #     The koverVerify bounds in app/build.gradle.kts are a ratchet with thin
 #     headroom, so the two figures are re-measured after a version change here
 #     rather than assumed to be stable.
-kover                   = "0.9.9"     # org.jetbrains.kotlinx.kover
+kover                   = "0.9.11"    # org.jetbrains.kotlinx.kover
 
 [libraries]
 # ── AndroidX base ─────────────────────────────────────────────────────────────
@@ -328,7 +336,7 @@ navigation-compose          = { group = "androidx.navigation",    name = "naviga
 # runtime built with Kotlin 2.Y works with 2.(Y+1) but not 2.(Y+2). The old
 # 1.7.3 runtime was built against Kotlin 2.0, so it was NOT valid under newer
 # compilers. 1.11.0 is the runtime in use; under this rule it must have been
-# built against Kotlin >= 2.3.x to stay valid with the 2.4.0 compiler. If the
+# built against Kotlin >= 2.3.x to stay valid with the 2.4 compiler. If the
 # build reports a kotlinx.serialization runtime/plugin mismatch, bump this to
 # the current kotlinx-serialization release.
 kotlinx-serialization-core  = { group = "org.jetbrains.kotlinx",  name = "kotlinx-serialization-core", version = "1.11.0" }

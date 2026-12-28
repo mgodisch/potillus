@@ -42,7 +42,7 @@
 #   own (it runs beside `check-swiftlint`, not instead of it).
 #
 # FAITHFULNESS
-#   The counts mirror SwiftLint 0.65.0's documented behaviour:
+#   The counts mirror SwiftLint 0.65.1's documented behaviour:
 #     - type_body_length: lines strictly between a type's braces, excluding
 #       comment-only and blank lines. (SwiftLint's message: "excluding comments
 #       and whitespace".) The limit is SwiftLint's DEFAULT, 250 — .swiftlint.yml

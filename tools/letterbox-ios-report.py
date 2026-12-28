@@ -72,7 +72,7 @@
 #   tools/letterbox-ios-report.py <shots-dir> <device-prefix>
 #       <shots-dir>       fastlane/screenshots/ios
 #       <device-prefix>   the "<device>-" filename prefix fastlane prepends,
-#                         e.g. "iPhone 17 Pro"
+#                         e.g. "iPhone 18 Pro"
 #
 #   Every locale directory below <shots-dir> is processed.  A page already at
 #   the target size is left untouched, so the tool is idempotent and safe to

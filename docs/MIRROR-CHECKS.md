@@ -111,7 +111,9 @@ The files themselves show *what* is set; these are the reasons.
   `ios/Makefile` alone. On macOS that means `gmake`: the system `make` is 3.81
   and `make/guard.mk` requires 4.3 or newer.
 - **Runner images are named, not floated,** so an Xcode generation changes under
-  the project only when the workflow changes. SwiftLint is fetched at the version
+  the project only when the workflow changes. `ios.yml` and `qa-logs.yml` run on
+  the image with the Xcode generation the release requires; `codeql.yml` stays
+  on the one before it until CodeQL supports Xcode 27. SwiftLint is fetched at the version
   `ios/Makefile` pins and verified against a recorded checksum, because its rules
   differ between releases.
 
