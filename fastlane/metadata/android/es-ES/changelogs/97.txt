@@ -1,0 +1,5 @@
+Novedades: las entradas tienen fecha además de hora. Si una entrada cuenta para otro día, la hoja lo indica. Cambiar «El nuevo día empieza a las» reasigna también las entradas anteriores. La exportación CSV muestra ambos días.
+
+La vista mensual marca hoy con un anillo. Si algo no se puede guardar, aparece un mensaje.
+
+Correcciones: la importación «Combinar» conserva dos bebidas iguales del mismo minuto. Al editar una entrada solo cambia lo que modificas.

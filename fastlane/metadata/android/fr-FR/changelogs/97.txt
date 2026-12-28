@@ -1,0 +1,5 @@
+Nouveautés : les entrées ont une date en plus de l’heure. Si une entrée compte pour un autre jour, la fiche l’indique. Modifier « Nouveau jour à partir de » reclasse aussi les entrées passées. L’export CSV montre les deux jours.
+
+La vue du mois entoure le jour actuel. Si quelque chose ne peut pas être enregistré, un message s’affiche.
+
+Corrections : l’import « Fusionner » conserve deux boissons identiques de la même minute. Modifier une entrée ne change que ce que vous modifiez.

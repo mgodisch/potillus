@@ -1,0 +1,5 @@
+Nieuw: een invoer heeft naast een tijd een datum. Telt die invoer mee voor een andere dag, dan staat dat in het invoervenster. Een wijziging van “Nieuwe dag begint om” deelt eerdere invoer opnieuw in. De CSV-export toont beide dagen.
+
+De maandweergave markeert vandaag met een ring. Kan iets niet worden opgeslagen, dan verschijnt een melding.
+
+Opgelost: de import “Samenvoegen” behoudt twee gelijke dranken uit dezelfde minuut. Bij het bewerken van een invoer verandert alleen wat je wijzigt.

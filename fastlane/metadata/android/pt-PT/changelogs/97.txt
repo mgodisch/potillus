@@ -1,0 +1,5 @@
+Novidades: os registos têm data além da hora. Se um registo conta para outro dia, a folha indica-o. Alterar «Novo dia começa às» reorganiza também os registos anteriores. A exportação CSV mostra ambos os dias.
+
+A vista mensal assinala hoje com um anel. Se algo não puder ser guardado, surge uma mensagem.
+
+Correções: a importação «Combinar» mantém duas bebidas iguais do mesmo minuto. Ao editar um registo, só muda o que for alterado.

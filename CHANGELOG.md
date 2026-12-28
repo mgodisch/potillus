@@ -46,110 +46,51 @@ Derive the logical day from the reading
 
 ### Added
 
-- A shared vector for the sealed-preferences byte layout.
-- A shared vector for the weekday chart.
-- A shared vector for the calendar's month alignment.
-- A shared vector for the statistics screen's hour and category aggregations.
-- A shared vector for the Today screen's two progress bars.
-- A shared vector for the licence header a backup carries.
-- A shared vector for the note the entry sheet shows when a reading counts
-  toward another day.
+- The entry sheet carries a date beside the time, and names the day an entry
+  counts toward when the two part company.
+- Editing an entry on iOS lets you change its drink.
+- The Android month view marks today with a ring.
 
 ### Changed
 
-- The biometric lock fails closed on Android when the device has lost every
-  credential, as it already did on iOS.
-- The iOS preferences store keeps settings it could not read while the
-  Keychain or the file is locked.
-- The abstinence streaks apply the statistics floor themselves; a drink day
-  before the floor stays outside every streak.
-- Android computes the calendar's month alignment in the domain.
+- The logical day of an entry follows from its timestamp and recorded offset,
+  and the day-change time it was derived under is stored beside it.
+- Changing the day-change time moves every entry to the day it falls on.
+- Editing the time of an entry moves it to the day that time falls on.
+- The CSV export opens with the calendar date of the reading and closes with
+  the day the entry counts toward.
 - The weekday chart counts a running day without alcohol as undecided, not as
   a dry day.
 - The trend arrow shows a rise against a previous period that existed but was
   abstinent.
-- A Nynorsk device locale selects the Bokmål translation on Android.
-- A backup with two drinks sharing one id, or an entry without a drink
-  reference, is rejected on both platforms.
+- The biometric lock fails closed on Android when the device has lost every
+  credential.
 - A restored backup arms the biometric lock only on a device that can
-  authenticate, and the import message says when it did not.
-- On iOS a restored backup leaves the local language, body weight and
-  statistics start in place where the backup carries none, as Android does.
-- The report charts' headroom factors live in `ReportChart` on both platforms
-  and are pinned by a shared vector.
-- The iOS report orders the weekday columns by the report's language, as
-  Android does.
-- The Statistics screen's hour and category aggregations and the progress
-  bars' rules live in the Android domain.
-- Paging the Android calendar clears the selected day, as iOS does.
-- The Android month view marks today with a ring, as iOS does.
-- Starring a drink on iOS leaves its validation untouched.
-- The contrast figures in the Android colour comments name the current shades.
-- The Statistics chart samples its axis labels through the same domain
-  function as the report on both platforms.
+  authenticate.
+- A restored backup on iOS leaves the language, body weight and statistics
+  start in place where the backup carries none.
+- A backup with two drinks sharing one id, or an entry without a drink
+  reference, is rejected.
+- The iOS settings survive a start while the Keychain or the file is locked.
+- The iOS report orders the weekday columns by the report's language.
+- Green and amber text and dots are readable in light mode on iOS.
+- An unset language follows the system on every start on Android.
+- A Nynorsk device language selects the Bokmål translation.
+- Paging the Android calendar clears the selected day.
 - TalkBack announces the selected language in the language picker.
-- An unset language follows the system on every start on Android, as on iOS.
-- A Nynorsk system language reads the Bokmål catalogue on iOS, as on Android.
-- A backup written on iOS carries the same licence header as one written on
-  Android; the Android day plurals are held to the shared vector too.
-- iOS draws its status colours from the measured palette Android uses, so
-  green and amber text and dots are readable in light mode; the empty year
-  cell is visible in dark mode.
-- Editing an entry on iOS lets you change its drink, as on Android.
-- The bundled fastlane is at 2.243.0 and runs on Ruby 3.3 or later.
-- `addressable` is at 2.10.0 and `rubyzip` at 3.9.0 in `fastlane/Gemfile.lock`.
-- The iOS release and its GitHub checks build with Xcode 27; CodeQL stays on
-  Xcode 26.
-- The fastlane setup hints name the local gem path.
-- `make screenshots-ios` captures on the iPhone 18 Pro.
-- The Android build uses Kotlin 2.4.21, KSP 2.3.16, and AGP 9.3.3.
-- GRDB is at 7.12.1 on iOS.
-- The Android unit tests use `org.json` 20261213 and Turbine 1.2.1.
-- The checks use osv-scanner 2.8.1, SwiftLint 0.65.1, zizmor 1.33.1,
-  CycloneDX 3.6.1, and Kover 0.9.11.
-- The GitHub workflows pin newer action releases.
-- The roadmap lists the 2027 store deadlines for foldables and API level 37.
-- `ios/project.yml` takes the app's languages from the String Catalogs.
-- The OpenSSF badge answers name tools and platforms without their versions.
-- iOS derives the running logical day through `DayResolver.today`, as Android
-  does.
-- The abstinence streaks sit in an extension of the iOS `DayResolver`.
-- The logical day of an entry follows from its timestamp and recorded offset,
-  and the day-change time it was derived under is stored beside it.
-- Changing the day-change time moves every entry to the day it falls on.
-- The entry sheet carries a date beside the time, and names the day an entry
-  counts toward when the two part company.
-- Editing the time of an entry keeps the frame it was recorded in and moves it
-  to the day that time falls on.
-- The CSV export opens with the calendar date of the reading and closes with
-  the day the entry counts toward.
-- The user's guide describes the entry sheet's date field in all 21 languages.
-- A build with assertions on checks that a stored logical day follows from the
-  entry's own reading.
-- The instrumented tests build against androidx.test 1.7.0, Espresso 3.7.0 and
-  ext:junit 1.3.0.
-- The screenshot run waits out an Activity that is being recreated.
-- `DayResolver.today` reads its offset from the zone of the pinned clock.
-- The iOS limit count accepts canonical dates only, as Android's does.
 - The privacy policy covers the Android device-to-device transfer.
-- The iOS screenshots where updated.
+- The iOS screenshots were updated.
+- Building needs Xcode 27 for iOS and Ruby 3.3 for fastlane.
+- Kotlin 2.4.21, AGP 9.3.3, and GRDB 7.12.1.
 
 ### Fixed
 
 - Calendar entries from before v0.85.0 sit on the day they were booked for.
-- Imported entries take this device's logical days at the import, on both
-  platforms.
+- Imported entries take this device's logical days.
 - A merge import keeps two servings of a drink from the same minute.
 - The traffic light is yellow for a serving that fills a limit exactly.
 - Editing an entry keeps its recorded name, strength and time unless changed.
-- Android reports a failed entry, drink or settings write in a snackbar.
-- The iOS calendar and drinks screens report a failed write in an alert.
-- A failed save on iOS shows its alert over the open sheet.
-- The Android app language switches after the choice is stored.
-- The iOS report screenshots come from the simulator of the latest capture.
-- The Android screenshot test follows the current Today, Calendar, and
-  Statistics screens.
-- The Android calendar has no day selected after the system restores the app.
+- A failed write shows a message on both platforms.
 
 ## v0.85.0
 

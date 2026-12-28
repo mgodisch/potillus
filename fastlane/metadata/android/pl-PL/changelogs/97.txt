@@ -1,0 +1,5 @@
+Nowości: wpisy mają oprócz godziny także datę. Jeśli wpis liczy się do innego dnia, arkusz o tym informuje. Zmiana ustawienia „Nowy dzień zaczyna się o” przypisuje na nowo także wcześniejsze wpisy. Eksport CSV pokazuje oba dni.
+
+Widok miesiąca oznacza dzisiejszy dzień pierścieniem. Gdy czegoś nie można zapisać, pojawia się komunikat.
+
+Poprawki: import „Scal” zachowuje dwa takie same napoje z tej samej minuty. Podczas edycji wpisu zmienia się tylko to, co zostało zmienione.

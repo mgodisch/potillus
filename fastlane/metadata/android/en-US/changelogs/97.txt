@@ -1,0 +1,5 @@
+New: entries have a date as well as a time. If an entry counts toward another day, the entry sheet says so. Changing “New Day Starts At” re-sorts past entries too. The CSV export shows both days.
+
+The month view marks today with a ring. If something cannot be saved, a message appears.
+
+Fixed: the “Merge” import keeps two servings of the same drink from the same minute. Editing an entry changes only what you change.

@@ -1,0 +1,5 @@
+Novinky: záznamy mají vedle času i datum. Pokud se záznam počítá k jinému dni, formulář to uvede. Změna nastavení „Nový den začíná v“ přeřadí i dřívější záznamy. Export CSV ukazuje oba dny.
+
+Měsíční zobrazení označuje dnešek kroužkem. Pokud něco nelze uložit, zobrazí se hlášení.
+
+Opravy: import „Sloučit“ zachová dva stejné nápoje ze stejné minuty. Při úpravě záznamu se změní jen to, co upravíte.

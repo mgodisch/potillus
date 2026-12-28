@@ -1,0 +1,5 @@
+Nytt: poster har nu ett datum utöver klockslaget. Räknas en post till en annan dag står det på bladet. Ändras ”Ny dag börjar kl.” sorteras även tidigare poster om. CSV-exporten visar båda dagarna.
+
+Månadsvyn markerar i dag med en ring. Om något inte kan sparas visas ett meddelande.
+
+Rättat: importen ”Sammanfoga” behåller två likadana drycker från samma minut. När en post redigeras ändras bara det du ändrar.
