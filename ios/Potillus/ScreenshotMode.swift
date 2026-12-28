@@ -43,6 +43,8 @@ import PotillusKit
 //   -screenshotMode                launch argument — enable this mode
 //   SCREENSHOT_FIXTURE_JSON  env   the demo backup, as JSON text
 //   SCREENSHOT_LOCALE        env   the store locale, for the report file name
+//   reportFinishedNotification     Darwin notification, app to test — the report is
+//                                  written, or has failed; the app may be ended
 //
 // The two report pages 07/08 are produced here as well: the report is rendered
 // to a PDF programmatically (no system "Save as PDF" dialog, unlike the manual
@@ -76,6 +78,13 @@ enum ScreenshotMode {
 
     /// The first day of the demo period; the report spans this to `pinnedDay`.
     static let periodStart = "2026-01-01"
+
+    /// Posted once the report attempt is over, whichever way it ended.
+    ///
+    /// A Darwin notification because the listener is another process: the UI test
+    /// cannot see the app's files or call into it. PotillusUITests spells the same
+    /// name, since the two targets share no code.
+    static let reportFinishedNotification = "de.godisch.potillus.screenshotReportFinished"
 
     /// Whether the app was launched for a screenshot run.
     static var isActive: Bool {
@@ -118,6 +127,11 @@ enum ScreenshotMode {
             _ = try? await environment.importer.restore(backup, mode: .replace)
         }
         await renderReport(from: environment)
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            CFNotificationName(reportFinishedNotification as CFString),
+            nil, nil, true
+        )
     }
 
     /// Renders the two-page report for the demo period to a PDF and writes it into
@@ -125,8 +139,19 @@ enum ScreenshotMode {
     /// three-step chain the export screen uses (data computes, renderer writes the
     /// HTML, printer paginates); only the destination differs — a file, not the
     /// document browser.
+    ///
+    /// A failure leaves its reason in `screenshot_report_<locale>.error.txt` beside
+    /// the PDF that is not there. Nobody watches this app run, and the recipe that
+    /// collects the PDFs can only say WHY one is missing if the app wrote it down.
     @MainActor
     private static func renderReport(from environment: AppEnvironment) async {
+        let locale = ProcessInfo.processInfo.environment["SCREENSHOT_LOCALE"]
+            ?? Locale.current.identifier
+        let directory = FileManager.default.urls(
+            for: .documentDirectory, in: .userDomainMask
+        )[0]
+        let report = directory.appendingPathComponent("screenshot_report_\(locale).pdf")
+        let failure = directory.appendingPathComponent("screenshot_report_\(locale).error.txt")
         do {
             let entries = try environment.entries.inRange(from: periodStart, to: pinnedDay)
             // A report of nothing is not a report; the seed should always land, but
@@ -162,15 +187,11 @@ enum ScreenshotMode {
             )
 
             let pdf = try await ReportPdfPrinter().pdfData(html: html)
-            let locale = ProcessInfo.processInfo.environment["SCREENSHOT_LOCALE"]
-                ?? Locale.current.identifier
-            let directory = FileManager.default.urls(
-                for: .documentDirectory, in: .userDomainMask
-            )[0]
-            try pdf.write(to: directory.appendingPathComponent("screenshot_report_\(locale).pdf"))
+            // Atomic: the UI test ends the app after a time limit even if the report is
+            // not done, and half a file would look like a report to the recipe.
+            try pdf.write(to: report, options: .atomic)
         } catch {
-            // Screenshot builds only: a missing PDF is the recipe's own signal that
-            // the report step failed, so there is nothing to surface from here.
+            try? Data(error.localizedDescription.utf8).write(to: failure, options: .atomic)
         }
     }
 }

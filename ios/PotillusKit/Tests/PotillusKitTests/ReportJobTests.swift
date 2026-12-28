@@ -100,8 +100,25 @@ final class ReportJobTests: XCTestCase {
 
     func testTheMarkerIsLanguageIndependent() {
         XCTAssertEqual(
-            ReportLabels.footerMarker, "Created with Libellus Potionis",
+            ReportLabels.footerMarker, "Created with",
             "the footer is English in all 21 languages, which is what makes it usable as a marker"
+        )
+    }
+
+    /// PDFKit read "Libellus" back as "Libelus" from a Korean report. A marker with a
+    /// double letter would refuse complete documents in whichever font sets it tightly.
+    func testTheMarkerHasNoDoubleLetters() {
+        let marker = ReportLabels.footerMarker
+        XCTAssertFalse(
+            zip(marker, marker.dropFirst()).contains { $0 == $1 },
+            "PDFKit may drop one of two equal letters, and the check would never match"
+        )
+    }
+
+    func testTheFooterNamesTheApp() {
+        XCTAssertTrue(
+            ReportLabels.footer2(appVersion: "0.84.0", systemVersion: "26.5")
+                .hasPrefix("Created with Libellus Potionis v0.84.0 on iOS 26.5")
         )
     }
 }

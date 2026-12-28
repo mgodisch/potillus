@@ -98,6 +98,13 @@ final class PotillusUITests: XCTestCase {
         // wait for the fresh tab bar and seeded content before continuing.
         app.terminate()
         app.launchArguments += ["-screenshotDark"]
+        // The relaunch renders the report afresh, and the end of the test waits for
+        // it. The expectation has to exist before the launch: a Darwin notification
+        // is not kept for a listener that arrives late. The name is
+        // `ScreenshotMode.reportFinishedNotification` in the app.
+        let reportFinished = XCTDarwinNotificationExpectation(
+            notificationName: "de.godisch.potillus.screenshotReportFinished"
+        )
         app.launch()
         XCTAssertTrue(tabBar.waitForExistence(timeout: 60), "the tab bar never reappeared")
         _ = app.cells.firstMatch.waitForExistence(timeout: 30)
@@ -142,6 +149,13 @@ final class PotillusUITests: XCTestCase {
         let entrySheet = app.buttons["sheet.entryCancel"]
         XCTAssertTrue(entrySheet.waitForExistence(timeout: 10), "the log-a-drink sheet never appeared")
         snapshot("05_add_drink")
+
+        // Ending the test ends the app, and with it a report still being printed. A
+        // report that needs several attempts to fit its pages takes longer than one
+        // that fits at once. The result is ignored on purpose: a failure here would
+        // stop the run for every locale that follows, while the recipe names a missing
+        // report at the end and keeps the rest.
+        _ = XCTWaiter.wait(for: [reportFinished], timeout: 60)
     }
 
     /// The store locale of the current snapshot run, e.g. "de-DE" or "zh-Hans".

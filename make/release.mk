@@ -105,18 +105,19 @@ require-android-report-pdfs = \
 	fi
 
 # iOS release gate: all of 01..08 are captured together by screenshots-ios, so
-# the gate checks the whole set for every iOS store locale.
+# the gate checks the whole set for every iOS store locale. The simulator's name is
+# part of each file name and has spaces in it, so the list is built line by line.
 require-ios-screenshots = \
 	missing=""; \
 	for loc in $(IOS_SCREENSHOT_LOCALES); do \
 	    for shot in 01_today 02_calendar 03_statistics 04_drinks 05_add_drink 06_settings 07_report_page_1 08_report_page_2; do \
 	        f="$(IOS_SHOTS)/$$loc/$(IOS_SIM_DEVICE)-$$shot.png"; \
-	        test -f "$$f" || missing="$$missing $$f"; \
+	        test -f "$$f" || missing="$$missing    $$f"$$'\n'; \
 	    done; \
 	done; \
 	if [ -n "$$missing" ]; then \
 	    echo "$(1): required iOS screenshots are missing:" >&2; \
-	    for f in $$missing; do echo "    $$f" >&2; done; \
+	    printf '%s' "$$missing" >&2; \
 	    echo "  These are captured on the simulator and never refreshed automatically." >&2; \
 	    echo "  Capture them first:  make screenshots-ios" >&2; \
 	    exit 1; \

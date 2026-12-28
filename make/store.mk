@@ -435,6 +435,13 @@ screenshots-ios:
 	fi
 	# 1) The one command that produces a buildable Xcode project.
 	$(MAKE) -C ios project
+	# 1b) Clear the report files of earlier runs. What step 3 finds afterwards then
+	#    comes from this run, and a report that fails cannot hide behind an old PDF.
+	#    No simulator or no installed app means there is nothing to clear.
+	for udid in $$(xcrun simctl list devices available | grep -F "$(IOS_SIM_DEVICE) (" | grep -oE '[0-9A-Fa-f-]{36}' || true); do
+	    container="$$(xcrun simctl get_app_container "$$udid" $(IOS_APP_ID) data 2>/dev/null || true)"
+	    if [ -n "$$container" ]; then rm -f "$$container"/Documents/screenshot_report_*; fi
+	done
 	# 2) Capture 01..06 for every locale. fastlane runs from fastlane/ so it finds
 	#    its Snapfile/Appfile; a SUBSHELL keeps the cd from leaking (.ONESHELL).
 	( cd fastlane && bundle exec fastlane ios screenshots )
@@ -459,16 +466,28 @@ screenshots-ios:
 	if [ -z "$$CONTAINER" ]; then
 	    echo "screenshots-ios: no Documents container for $(IOS_APP_ID) on any '$(IOS_SIM_DEVICE)' simulator -- did the capture install and run the app?"; exit 1
 	fi
+	#    A locale without a complete report is collected in FAILED, not skipped: the
+	#    release gate needs both pages of every locale, and the end of this run is a
+	#    better place to learn of a gap than the start of `make release-ios`. The app
+	#    leaves the reason in an .error.txt beside the missing PDF.
+	FAILED=""
 	for loc in $(IOS_SCREENSHOT_LOCALES); do
 	    pdf="$$CONTAINER/Documents/screenshot_report_$$loc.pdf"
+	    reason="$$CONTAINER/Documents/screenshot_report_$$loc.error.txt"
 	    dir="$(IOS_SHOTS)/$$loc"
 	    if [ -f "$$pdf" ]; then
 	        mkdir -p "$$dir"
 	        pdftoppm -png -singlefile -r $(SCREENSHOT_PDF_DPI) -f 1 -l 1 "$$pdf" "$$dir/$(IOS_SIM_DEVICE)-07_report_page_1"
-	        pdftoppm -png -singlefile -r $(SCREENSHOT_PDF_DPI) -f 2 -l 2 "$$pdf" "$$dir/$(IOS_SIM_DEVICE)-08_report_page_2" || echo "screenshots-ios: $$loc report has no page 2" >&2
-	        echo "screenshots-ios: $$loc <- report pages 07,08"
+	        pdftoppm -png -singlefile -r $(SCREENSHOT_PDF_DPI) -f 2 -l 2 "$$pdf" "$$dir/$(IOS_SIM_DEVICE)-08_report_page_2" || true
+	        if [ -f "$$dir/$(IOS_SIM_DEVICE)-08_report_page_2.png" ]; then
+	            echo "screenshots-ios: $$loc <- report pages 07,08"
+	        else
+	            FAILED="$$FAILED    $$loc: the report has no page 2"$$'\n'
+	        fi
+	    elif [ -f "$$reason" ]; then
+	        FAILED="$$FAILED    $$loc: $$(cat "$$reason")"$$'\n'
 	    else
-	        echo "screenshots-ios: WARNING no report PDF for $$loc ($$pdf)" >&2
+	        FAILED="$$FAILED    $$loc: the app ended before the report was written"$$'\n'
 	    fi
 	done
 	# 4) Fit those A4 pages onto the device canvas. Unlike Play, which takes any
@@ -480,6 +499,12 @@ screenshots-ios:
 	#    validate-screenshots.py. This is the last chance to catch a bad size
 	#    before App Store Connect does.
 	python3 tools/check-ios-screenshots.py
+	# 6) Last, so that the pages which did render are finished either way.
+	if [ -n "$$FAILED" ]; then
+	    echo "screenshots-ios: these locales have no complete report:" >&2
+	    printf '%s' "$$FAILED" >&2
+	    exit 1
+	fi
 
 # =============================================================================
 # ORCHESTRATOR

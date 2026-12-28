@@ -97,18 +97,41 @@ final class ReportPdfPrinter: NSObject {
     //   four pages, and the type never looked too large — which is exactly why the
     //   wrong theory survived a round.
     //
-    // `pageZoom` ends the argument. It scales the CONTENT, whatever the formatter
-    // then does with it, and 72/96 is 0.75 exactly. One CSS millimetre becomes one
-    // printed millimetre, and `min-height: 267mm` is precisely the printable height.
+    // `pageZoom` was the third attempt and does less than it seems. WebKit sets the
+    // zoom of a document that is being printed to 1 (StyleResolveForDocument.cpp), so
+    // text and boxes on the paper ignore it. What fitted the sheets to their pages is
+    // `ReportPageBox`. The value stays because the committed reports were laid out
+    // with it, and anything that has to change the size on paper goes through CSS.
 
     /// Points per millimetre: 72 dpi over 25.4 mm per inch.
     private static let pointsPerMm: CGFloat = 72.0 / 25.4
 
     /// Points per CSS pixel: 72 over 96, which is 0.75.
     ///
-    /// The whole bug, as a fraction. Given to `pageZoom`, it makes the web view lay
-    /// out in CSS pixels and print in points at the same physical size.
+    /// Given to `pageZoom`, it lays out the web view's own content in points. It does
+    /// not change the size of the print; see above.
     private static let printScale: CGFloat = 72.0 / 96.0
+
+    /// The scales tried in turn until every sheet fits its page.
+    ///
+    /// WHY ONE SCALE IS NOT ENOUGH
+    ///   A sheet's height depends on the font, and the font on the language. The
+    ///   Japanese report prints with taller lines than a Latin one, and its period
+    ///   needs two of them. Sheet one ran past the page by a few points.
+    ///   `numberOfPages` still said two, the last sheet fell off,
+    ///   `verifyLastSheetReachedThePaper` refused the document, and the export failed.
+    ///
+    /// WHY SHRINK RATHER THAN SET A LINE HEIGHT
+    ///   Which face the system picks, and how tall its lines are, is Apple's to
+    ///   change with every release. Shrinking until the document is complete does
+    ///   not need to know. It also leaves the languages that fit at full size
+    ///   exactly as they were: they never get past the first entry.
+    ///
+    /// WHERE IT STOPS
+    ///   WebKit prints the template's 9 pt body text at 10.8 pt, so 80 % is still
+    ///   8.7 pt on paper. A report that does not fit by then has another problem,
+    ///   and the export reports it.
+    private static let fitSteps: [Double] = [1.0, 0.95, 0.9, 0.85, 0.8]
 
     /// A4: 210 × 297 mm, in points.
     private static let a4Paper = CGRect(
@@ -141,9 +164,41 @@ final class ReportPdfPrinter: NSObject {
 
     /// Lays out `html` and returns the finished PDF.
     ///
+    /// Tries the scales of `fitSteps` from full size downwards and returns the first
+    /// document that has one page per sheet. An overflowing sheet shows in one of two
+    /// ways, depending on what the formatter counted: the document is truncated, or it
+    /// is complete with a page too many. Both ask for the next smaller scale. Any other
+    /// failure would repeat itself and is thrown at once.
+    ///
+    /// If no scale gives one page per sheet, a complete document with extra pages is
+    /// still a usable report and is returned; only a truncated one is an error.
+    func pdfData(html: String) async throws -> Data {
+        // Counted in the document rather than written down here, so the template can
+        // gain a sheet without this file hearing of it.
+        let sheets = html.components(separatedBy: "class=\"sheet\"").count - 1
+        var complete: Data?
+        var drawnPages = 0
+        for step in Self.fitSteps {
+            do {
+                let data = try await pdfData(html: html, scale: step)
+                if PDFDocument(data: data)?.pageCount == sheets { return data }
+                complete = complete ?? data
+            } catch Failure.truncated(let pages) {
+                drawnPages = pages
+            }
+        }
+        guard let complete else { throw Failure.truncated(pages: drawnPages) }
+        return complete
+    }
+
+    /// Lays out `html` at one scale and returns the PDF.
+    ///
     /// Suspends until the web view reports the page loaded. A load that fails
     /// resumes the continuation with the error rather than hanging the caller.
-    func pdfData(html: String) async throws -> Data {
+    ///
+    /// The scale is part of the stylesheet, so each attempt is a load of its own, in a
+    /// web view of its own, and ends in `didFinish` like the first.
+    private func pdfData(html: String, scale: Double) async throws -> Data {
         // JavaScript stays OFF. The template ships no scripts, every substituted
         // value is HTML-escaped (vector-pinned), and the base URL below is nil —
         // but WKWebView's DEFAULT is JavaScript ON, unlike Android's WebView,
@@ -153,9 +208,7 @@ final class ReportPdfPrinter: NSObject {
         let configuration = WKWebViewConfiguration()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = false
 
-        // The view is exactly the printable box, in points. `pageZoom` then gives
-        // the page a layout viewport of box ÷ 0.75 CSS pixels — 703 px for 186 mm —
-        // so the template's millimetres survive the trip onto the paper.
+        // The view is exactly the printable box, in points.
         let webView = WKWebView(frame: Self.printableBox, configuration: configuration)
         webView.pageZoom = Self.printScale
         webView.navigationDelegate = self
@@ -170,11 +223,11 @@ final class ReportPdfPrinter: NSObject {
             self.continuation = continuation
             // `nil` base URL: the template is self-contained, and a base URL would
             // let a future edit reach the network from a report about drinking.
-            // `ReportPageBox` restates the sheet height in page units. WebKit's
-            // print layout inflates absolute lengths by a factor a little over 1.2
-            // — measured, not guessed — and `100vh` is one page whatever that
-            // factor is. See ReportPageBox.swift.
-            webView.loadHTMLString(ReportPageBox.inject(into: html), baseURL: nil)
+            // `ReportPageBox` frees the sheets from their fixed height. WebKit's print
+            // layout inflates absolute lengths by a factor a little over 1.2 —
+            // measured, not guessed — so a 267 mm sheet would not fit its page.
+            // See ReportPageBox.swift.
+            webView.loadHTMLString(ReportPageBox.inject(into: html, scale: scale), baseURL: nil)
         }
     }
 
@@ -258,6 +311,10 @@ final class ReportPdfPrinter: NSObject {
     ///   language, so one substring settles the question for all 21. A page count
     ///   would not: the failure produced exactly the page count the renderer
     ///   expected, and a report over a long period may legitimately need more pages.
+    ///
+    ///   The text comes back from the page's glyphs, not from the HTML, and PDFKit
+    ///   may lose a letter on the way. `ReportLabels.footerMarker` says which words
+    ///   are safe to look for.
     ///
     /// WHY IT READS THE OUTPUT
     ///   The bug is a disagreement between what the renderer measured and what it

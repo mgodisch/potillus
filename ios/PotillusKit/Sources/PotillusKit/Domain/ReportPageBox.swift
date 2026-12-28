@@ -102,6 +102,13 @@ public enum ReportPageBox {
 
     /// Returns `html` with the override placed last in its `<head>`.
     ///
+    /// `scale` shrinks the sheets for a report that does not fit its pages at full
+    /// size; `ReportPdfPrinter` chooses it. It becomes the CSS property `zoom`, which
+    /// shrinks text, spacing and line heights together and keeps a sheet as wide as
+    /// the page. The web view's own `pageZoom` cannot do this: WebKit ignores it while
+    /// printing. At 1 nothing is added, so a report that fits is laid out by the
+    /// stylesheet above alone.
+    ///
     /// Last, so it wins on specificity ties with the template's own rule, which is
     /// written with the same single-class selector.
     ///
@@ -109,10 +116,11 @@ public enum ReportPageBox {
     /// The template has one; if a future edit removes it, the report will print at
     /// the wrong size, and that is a visible failure. Silently splicing a `<style>`
     /// into an unknown position would be an invisible one.
-    public static func inject(into html: String) -> String {
+    public static func inject(into html: String, scale: Double = 1) -> String {
         guard let head = html.range(of: "</head>", options: .caseInsensitive) else {
             return html
         }
-        return html.replacingCharacters(in: head, with: "\(stylesheet)\n</head>")
+        let shrink = scale == 1 ? "" : "<style>.sheet { zoom: \(scale); }</style>\n"
+        return html.replacingCharacters(in: head, with: "\(stylesheet)\n\(shrink)</head>")
     }
 }

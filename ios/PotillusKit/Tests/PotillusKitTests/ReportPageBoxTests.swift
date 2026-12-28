@@ -75,6 +75,26 @@ final class ReportPageBoxTests: XCTestCase {
         XCTAssertEqual(out.components(separatedBy: "min-height: 0;").count - 1, 1)
     }
 
+    /// A report that fits must be laid out by the stylesheet alone, so that adding the
+    /// smaller scales changes nothing for it.
+    func testFullSizeAddsNoZoom() {
+        let html = "<html><head></head><body></body></html>"
+        XCTAssertFalse(ReportPageBox.inject(into: html).contains("zoom"))
+        XCTAssertEqual(
+            ReportPageBox.inject(into: html, scale: 1), ReportPageBox.inject(into: html)
+        )
+    }
+
+    func testASmallerScaleShrinksTheSheets() throws {
+        let html = "<html><head></head><body></body></html>"
+        let out = ReportPageBox.inject(into: html, scale: 0.95)
+
+        let zoom = try XCTUnwrap(out.range(of: ".sheet { zoom: 0.95; }"))
+        let head = try XCTUnwrap(out.range(of: "</head>"))
+        XCTAssertLessThan(zoom.lowerBound, head.lowerBound)
+        XCTAssertTrue(out.contains(ReportPageBox.stylesheet), "the page box must stay in force")
+    }
+
     /// Nothing here may clip: a sheet whose content one day outgrows a page must
     /// break across two, not lose rows from an alcohol report in silence.
     func testTheOverrideNeverClips() {

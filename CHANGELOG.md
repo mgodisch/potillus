@@ -91,6 +91,7 @@ Derive the logical day from the reading
 - The traffic light is yellow for a serving that fills a limit exactly.
 - Editing an entry keeps its recorded name, strength and time unless changed.
 - A failed write shows a message on both platforms.
+- The PDF report exports in Japanese and Korean on iOS.
 
 ## v0.85.0
 

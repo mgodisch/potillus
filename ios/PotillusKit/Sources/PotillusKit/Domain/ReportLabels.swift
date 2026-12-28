@@ -151,7 +151,7 @@ public struct ReportLabels: Sendable {
     ///   - appVersion: `MAJOR.MINOR.PATCH`, with any build suffix stripped.
     ///   - systemVersion: The user-facing iOS version, e.g. `"17.4"`.
     public static func footer2(appVersion: String, systemVersion: String) -> String {
-        "\(footerMarker) v\(appVersion) on iOS \(systemVersion), "
+        "\(footerMarker) Libellus Potionis v\(appVersion) on iOS \(systemVersion), "
             + "free software under the GNU GPL v3, WITHOUT ANY WARRANTY."
     }
 
@@ -165,5 +165,11 @@ public struct ReportLabels: Sendable {
     ///
     /// English on both platforms by the same decision as [footer2], which is what
     /// makes it usable as a marker in all 21 languages.
-    public static let footerMarker = "Created with Libellus Potionis"
+    ///
+    /// It stops before the app's name because of the double l. The printer reads the
+    /// words back from the finished PDF, and PDFKit drops the second of two equal
+    /// letters that stand very close together. In the Korean system font it returned
+    /// "Libelus", and a complete report was refused. The marker therefore has to do
+    /// without double letters.
+    public static let footerMarker = "Created with"
 }
