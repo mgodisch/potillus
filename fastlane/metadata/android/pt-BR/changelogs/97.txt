@@ -1,4 +1,4 @@
-Novidades: os registros têm data além do horário. Se um registro conta para outro dia, a folha informa. Alterar “Novo dia começa às” também reorganiza os registros anteriores. A exportação CSV mostra os dois dias.
+Novidades: agora é possível definir a data de um registro, não só o horário. Se um registro conta para outro dia, a folha informa. Alterar “Novo dia começa às” também reorganiza os registros anteriores. A exportação CSV mostra os dois dias.
 
 A visualização mensal marca hoje com um anel. Se algo não puder ser salvo, aparece uma mensagem.
 

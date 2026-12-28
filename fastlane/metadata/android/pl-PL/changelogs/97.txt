@@ -1,4 +1,4 @@
-Nowości: wpisy mają oprócz godziny także datę. Jeśli wpis liczy się do innego dnia, arkusz o tym informuje. Zmiana ustawienia „Nowy dzień zaczyna się o” przypisuje na nowo także wcześniejsze wpisy. Eksport CSV pokazuje oba dni.
+Nowości: można ustawić datę wpisu, a nie tylko godzinę. Jeśli wpis liczy się do innego dnia, arkusz o tym informuje. Zmiana ustawienia „Nowy dzień zaczyna się o” przypisuje na nowo także wcześniejsze wpisy. Eksport CSV pokazuje oba dni.
 
 Widok miesiąca oznacza dzisiejszy dzień pierścieniem. Gdy czegoś nie można zapisać, pojawia się komunikat.
 

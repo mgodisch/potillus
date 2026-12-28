@@ -1,4 +1,4 @@
-Novedades: las entradas tienen fecha además de hora. Si una entrada cuenta para otro día, la hoja lo indica. Cambiar «El nuevo día empieza a las» reasigna también las entradas anteriores. Al editar una entrada ahora también se puede cambiar la bebida.
+Novedades: ahora se puede elegir la fecha de una entrada, no solo la hora. Si una entrada cuenta para otro día, la hoja lo indica. Cambiar «El nuevo día empieza a las» reasigna también las entradas anteriores. Al editar una entrada ahora también se puede cambiar la bebida.
 
 La exportación CSV empieza con la fecha del calendario y termina con el día para el que cuenta la entrada.
 

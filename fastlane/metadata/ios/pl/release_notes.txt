@@ -1,4 +1,4 @@
-Nowości: wpisy mają oprócz godziny także datę. Jeśli wpis liczy się do innego dnia, arkusz o tym informuje. Zmiana ustawienia „Nowy dzień zaczyna się o” przypisuje na nowo także wcześniejsze wpisy. Podczas edycji wpisu można teraz zmienić także napój.
+Nowości: można ustawić datę wpisu, a nie tylko godzinę. Jeśli wpis liczy się do innego dnia, arkusz o tym informuje. Zmiana ustawienia „Nowy dzień zaczyna się o” przypisuje na nowo także wcześniejsze wpisy. Podczas edycji wpisu można teraz zmienić także napój.
 
 Eksport CSV zaczyna się datą kalendarzową, a kończy dniem, do którego wpis się liczy.
 

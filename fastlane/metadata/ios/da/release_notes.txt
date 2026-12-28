@@ -1,4 +1,4 @@
-Nyt: poster har nu en dato ud over klokkeslættet. Tæller en post med til en anden dag, står det på arket. Ændres „Ny dag starter kl.“, flyttes også tidligere poster til den rigtige dag. Når en post redigeres, kan drikken nu også skiftes.
+Nyt: du kan nu vælge datoen for en post, ikke kun klokkeslættet. Tæller en post med til en anden dag, står det på arket. Ændres „Ny dag starter kl.“, flyttes også tidligere poster til den rigtige dag. Når en post redigeres, kan drikken nu også skiftes.
 
 CSV-eksporten begynder med kalenderdatoen og slutter med den dag, posten tæller med til.
 

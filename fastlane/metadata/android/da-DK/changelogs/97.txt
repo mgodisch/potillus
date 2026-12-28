@@ -1,4 +1,4 @@
-Nyt: poster har nu en dato ud over klokkeslættet. Tæller en post med til en anden dag, står det på arket. Ændres „Ny dag starter kl.“, flyttes også tidligere poster til den rigtige dag. CSV-eksporten viser begge dage.
+Nyt: du kan nu vælge datoen for en post, ikke kun klokkeslættet. Tæller en post med til en anden dag, står det på arket. Ændres „Ny dag starter kl.“, flyttes også tidligere poster til den rigtige dag. CSV-eksporten viser begge dage.
 
 Månedsvisningen markerer i dag med en ring. Hvis noget ikke kan gemmes, vises en meddelelse.
 

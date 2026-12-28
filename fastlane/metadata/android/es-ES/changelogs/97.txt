@@ -1,4 +1,4 @@
-Novedades: las entradas tienen fecha además de hora. Si una entrada cuenta para otro día, la hoja lo indica. Cambiar «El nuevo día empieza a las» reasigna también las entradas anteriores. La exportación CSV muestra ambos días.
+Novedades: ahora se puede elegir la fecha de una entrada, no solo la hora. Si una entrada cuenta para otro día, la hoja lo indica. Cambiar «El nuevo día empieza a las» reasigna también las entradas anteriores. La exportación CSV muestra ambos días.
 
 La vista mensual marca hoy con un anillo. Si algo no se puede guardar, aparece un mensaje.
 

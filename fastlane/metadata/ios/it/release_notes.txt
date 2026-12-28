@@ -1,4 +1,4 @@
-Novità: le registrazioni hanno una data oltre all’ora. Se una registrazione conta per un altro giorno, il foglio lo indica. Cambiare «Il nuovo giorno inizia alle» riassegna anche le registrazioni passate. Modificando una registrazione ora si può cambiare anche la bevanda.
+Novità: si può impostare la data di una registrazione, non solo l’ora. Se una registrazione conta per un altro giorno, il foglio lo indica. Cambiare «Il nuovo giorno inizia alle» riassegna anche le registrazioni passate. Modificando una registrazione ora si può cambiare anche la bevanda.
 
 L’esportazione CSV inizia con la data del calendario e termina con il giorno per cui conta la registrazione.
 

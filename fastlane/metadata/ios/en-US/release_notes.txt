@@ -1,4 +1,4 @@
-New: entries have a date as well as a time. If an entry counts toward another day, the entry sheet says so. Changing “New Day Starts At” re-sorts past entries too. Editing an entry now lets you switch its drink.
+New: you can now set the date of an entry, not just the time. If an entry counts toward another day, the entry sheet says so. Changing “New Day Starts At” re-sorts past entries too. Editing an entry now lets you switch its drink.
 
 The CSV export starts with the calendar date and ends with the day the entry counts toward.
 

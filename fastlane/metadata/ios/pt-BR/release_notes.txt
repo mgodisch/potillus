@@ -1,4 +1,4 @@
-Novidades: os registros têm data além do horário. Se um registro conta para outro dia, a folha informa. Alterar “Novo dia começa às” também reorganiza os registros anteriores. Ao editar um registro, agora também dá para trocar a bebida.
+Novidades: agora é possível definir a data de um registro, não só o horário. Se um registro conta para outro dia, a folha informa. Alterar “Novo dia começa às” também reorganiza os registros anteriores. Ao editar um registro, agora também dá para trocar a bebida.
 
 A exportação CSV começa com a data do calendário e termina com o dia para o qual o registro conta.
 

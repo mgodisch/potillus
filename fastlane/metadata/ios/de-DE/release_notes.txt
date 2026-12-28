@@ -1,4 +1,4 @@
-Neu: Einträge haben neben der Uhrzeit ein Datum. Zählt ein Eintrag zu einem anderen Tag, steht das im Eintragsblatt. Eine Änderung bei „Neuer Tag beginnt um“ ordnet frühere Einträge neu zu. Beim Bearbeiten eines Eintrags lässt sich jetzt auch das Getränk wechseln.
+Neu: Bei Einträgen lässt sich neben der Uhrzeit auch das Datum einstellen. Zählt ein Eintrag zu einem anderen Tag, steht das im Eintragsblatt. Eine Änderung bei „Neuer Tag beginnt um“ ordnet frühere Einträge neu zu. Beim Bearbeiten eines Eintrags lässt sich jetzt auch das Getränk wechseln.
 
 Der CSV-Export beginnt mit dem Kalenderdatum und endet mit dem Tag, zu dem der Eintrag zählt.
 

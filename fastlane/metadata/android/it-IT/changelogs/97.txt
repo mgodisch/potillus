@@ -1,5 +1,5 @@
-Novità: le registrazioni hanno una data oltre all’ora. Se una registrazione conta per un altro giorno, il foglio lo indica. Cambiare «Il nuovo giorno inizia alle» riassegna anche le registrazioni passate. L’esportazione CSV mostra entrambi i giorni.
+Novità: si può impostare la data di una registrazione, non solo l’ora. Se una registrazione conta per un altro giorno, il foglio lo indica. Cambiare «Il nuovo giorno inizia alle» riassegna anche le registrazioni passate. Il CSV mostra entrambi i giorni.
 
-La vista mensile segna oggi con un anello. Se qualcosa non può essere salvato, compare un messaggio.
+La vista mensile segna oggi con un anello. Se un salvataggio non riesce, compare un messaggio.
 
 Correzioni: l’importazione «Unisci» conserva due bevande uguali dello stesso minuto. Modificando una registrazione cambia solo ciò che modifichi.

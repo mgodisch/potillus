@@ -1,4 +1,4 @@
-Nytt: registreringer har nå en dato i tillegg til klokkeslettet. Teller en registrering med på en annen dag, står det på arket. Endres «Ny dag starter klokken», flyttes også tidligere registreringer til riktig dag. Når en registrering redigeres, kan også drikken byttes.
+Nytt: du kan nå velge datoen for en registrering, ikke bare klokkeslettet. Teller en registrering med på en annen dag, står det på arket. Endres «Ny dag starter klokken», flyttes også tidligere registreringer til riktig dag. Når en registrering redigeres, kan også drikken byttes.
 
 CSV-eksporten begynner med kalenderdatoen og slutter med dagen registreringen teller med på.
 

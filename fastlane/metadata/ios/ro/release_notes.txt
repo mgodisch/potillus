@@ -1,4 +1,4 @@
-Nou: înregistrările au și dată, pe lângă oră. Dacă o înregistrare se socotește la altă zi, fișa arată acest lucru. Modificarea opțiunii „Ziua nouă începe la” reașază și înregistrările anterioare. La editarea unei înregistrări se poate schimba acum și băutura.
+Nou: se poate seta și data unei înregistrări, nu doar ora. Dacă o înregistrare se socotește la altă zi, fișa arată acest lucru. Modificarea opțiunii „Ziua nouă începe la” reașază și înregistrările anterioare. La editarea unei înregistrări se poate schimba acum și băutura.
 
 Exportul CSV începe cu data calendaristică și se termină cu ziua la care se socotește înregistrarea.
 

@@ -1,4 +1,4 @@
-Nou: înregistrările au și dată, pe lângă oră. Dacă o înregistrare se socotește la altă zi, fișa arată acest lucru. Modificarea opțiunii „Ziua nouă începe la” reașază și înregistrările anterioare. Exportul CSV arată ambele zile.
+Nou: se poate seta și data unei înregistrări, nu doar ora. Dacă o înregistrare se socotește la altă zi, fișa arată acest lucru. Modificarea opțiunii „Ziua nouă începe la” reașază și înregistrările anterioare. Exportul CSV arată ambele zile.
 
 Vizualizarea lunară marchează ziua de azi cu un inel. Dacă ceva nu poate fi salvat, apare un mesaj.
 

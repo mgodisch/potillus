@@ -1,4 +1,4 @@
-Nouveautés : les entrées ont une date en plus de l’heure. Si une entrée compte pour un autre jour, la fiche l’indique. Modifier « Nouveau jour à partir de » reclasse aussi les entrées passées. La boisson d’une entrée peut désormais être changée.
+Nouveautés : on peut régler la date d’une entrée, pas seulement l’heure. Si une entrée compte pour un autre jour, la fiche l’indique. Modifier « Nouveau jour à partir de » reclasse aussi les entrées passées. La boisson d’une entrée peut désormais être changée.
 
 L’export CSV commence par la date du calendrier et se termine par le jour pour lequel l’entrée compte.
 

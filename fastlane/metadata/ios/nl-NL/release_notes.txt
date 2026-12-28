@@ -1,4 +1,4 @@
-Nieuw: een invoer heeft naast een tijd een datum. Telt die invoer mee voor een andere dag, dan staat dat in het invoervenster. Een wijziging van “Nieuwe dag begint om” deelt eerdere invoer opnieuw in. Bij het bewerken van een invoer kan nu ook de drank worden gewijzigd.
+Nieuw: je kunt de datum van een invoer instellen, niet alleen de tijd. Telt die invoer mee voor een andere dag, dan staat dat in het invoervenster. Een wijziging van “Nieuwe dag begint om” deelt eerdere invoer opnieuw in. Bij het bewerken van een invoer kan nu ook de drank worden gewijzigd.
 
 De CSV-export begint met de kalenderdatum en eindigt met de dag waarvoor de invoer telt.
 

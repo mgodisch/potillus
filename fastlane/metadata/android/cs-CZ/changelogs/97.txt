@@ -1,4 +1,4 @@
-Novinky: záznamy mají vedle času i datum. Pokud se záznam počítá k jinému dni, formulář to uvede. Změna nastavení „Nový den začíná v“ přeřadí i dřívější záznamy. Export CSV ukazuje oba dny.
+Novinky: u záznamu lze nastavit nejen čas, ale i datum. Pokud se záznam počítá k jinému dni, formulář to uvede. Změna nastavení „Nový den začíná v“ přeřadí i dřívější záznamy. Export CSV ukazuje oba dny.
 
 Měsíční zobrazení označuje dnešek kroužkem. Pokud něco nelze uložit, zobrazí se hlášení.
 

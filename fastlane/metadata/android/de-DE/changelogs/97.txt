@@ -1,5 +1,5 @@
-Neu: Einträge haben neben der Uhrzeit ein Datum. Zählt ein Eintrag zu einem anderen Tag, steht das im Eintragsblatt. Eine Änderung bei „Neuer Tag beginnt um“ ordnet frühere Einträge neu zu. Der CSV-Export zeigt beide Tage.
+Neu: Bei Einträgen lässt sich neben der Uhrzeit auch das Datum einstellen. Zählt ein Eintrag zu einem anderen Tag, steht das im Eintragsblatt. Eine Änderung bei „Neuer Tag beginnt um“ ordnet frühere Einträge neu zu. Der CSV-Export zeigt beide Tage.
 
-Die Monatsansicht markiert heute mit einem Ring. Lässt sich etwas nicht speichern, erscheint eine Meldung.
+Die Monatsansicht markiert heute mit einem Ring. Lässt sich etwas nicht speichern, kommt eine Meldung.
 
-Korrigiert: Der Import „Zusammenführen“ behält zwei gleiche Getränke aus derselben Minute. Beim Bearbeiten eines Eintrags ändert sich nur, was geändert wurde.
+Korrigiert: Der Import „Zusammenführen“ behält zwei gleiche Getränke aus derselben Minute. Beim Bearbeiten ändert sich nur, was geändert wurde.

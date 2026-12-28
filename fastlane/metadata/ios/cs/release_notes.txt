@@ -1,4 +1,4 @@
-Novinky: záznamy mají vedle času i datum. Pokud se záznam počítá k jinému dni, formulář to uvede. Změna nastavení „Nový den začíná v“ přeřadí i dřívější záznamy. Při úpravě záznamu lze nyní změnit i nápoj.
+Novinky: u záznamu lze nastavit nejen čas, ale i datum. Pokud se záznam počítá k jinému dni, formulář to uvede. Změna nastavení „Nový den začíná v“ přeřadí i dřívější záznamy. Při úpravě záznamu lze nyní změnit i nápoj.
 
 Export CSV začíná kalendářním datem a končí dnem, ke kterému se záznam počítá.
 

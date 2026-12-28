@@ -1,4 +1,4 @@
-New: entries have a date as well as a time. If an entry counts toward another day, the entry sheet says so. Changing “New Day Starts At” re-sorts past entries too. The CSV export shows both days.
+New: you can now set the date of an entry, not just the time. If an entry counts toward another day, the entry sheet says so. Changing “New Day Starts At” re-sorts past entries too. The CSV export shows both days.
 
 The month view marks today with a ring. If something cannot be saved, a message appears.
 

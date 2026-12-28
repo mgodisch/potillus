@@ -1,4 +1,4 @@
-Nytt: poster har nu ett datum utöver klockslaget. Räknas en post till en annan dag står det på bladet. Ändras ”Ny dag börjar kl.” sorteras även tidigare poster om. När en post redigeras går det nu även att byta dryck.
+Nytt: du kan nu ange datum för en post, inte bara klockslag. Räknas en post till en annan dag står det på bladet. Ändras ”Ny dag börjar kl.” sorteras även tidigare poster om. När en post redigeras går det nu även att byta dryck.
 
 CSV-exporten börjar med kalenderdatumet och slutar med den dag posten räknas till.
 
