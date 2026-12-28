@@ -46,9 +46,10 @@ package de.godisch.potillus
 // =============================================================================
 
 import android.app.Application
-import android.content.res.Resources
+import android.content.Context
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.LocaleManagerCompat
 import androidx.core.os.LocaleListCompat
 import de.godisch.potillus.data.db.AppDatabase
 import de.godisch.potillus.data.prefs.AppPreferences
@@ -70,6 +71,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /**
  * Application class for Libellus Potionis (Potillus).
@@ -238,7 +240,8 @@ class PotillusApp : Application() {
      *
      * THE SYSTEM LOCALE, NOT `Locale.getDefault()`. AppCompat sets the process
      * default to the per-app locale it applied last time, so reading it back
-     * would detect last launch's answer instead of the phone's language.
+     * would detect last launch's answer instead of the phone's language. The same
+     * holds for `Resources.getSystem()`; see [detectSystemLanguage].
      *
      * CANDIDATE SET – derived from [SupportedLocales.ALL], never hard-coded:
      *   The candidate set is taken directly from [SupportedLocales.TAGS] rather
@@ -267,7 +270,7 @@ class PotillusApp : Application() {
         val stored = startupSettings.language
         if (stored.isNotEmpty()) return // chosen explicitly; AppCompat restores it itself
 
-        val chosen = detectSystemLanguage()
+        val chosen = detectSystemLanguage(this)
         // AppCompatDelegate.setApplicationLocales() internally calls
         // Activity.recreate() and must run on the Main thread. The surrounding
         // coroutine runs on Dispatchers.IO (applicationScope), so we switch
@@ -284,10 +287,22 @@ class PotillusApp : Application() {
          * The supported language the phone's SYSTEM locale maps to, via
          * [LocaleDetector]. Used at launch while no language is chosen, and by
          * the Settings picker when the user returns to "(System)", so both
-         * paths apply the same tag. Reads `Resources.getSystem()` rather than
-         * `Locale.getDefault()`; see [applySystemLanguage].
+         * paths apply the same tag.
+         *
+         * WHY [LocaleManagerCompat]: since API 33 the platform applies the per-app
+         * locale to the whole process, and `Resources.getSystem()` reports it like
+         * every other configuration does. With the app set to English on a German
+         * phone it answers English, and "(System)" would select the language the
+         * user is leaving. `getSystemLocales` asks the platform's `LocaleManager`,
+         * which keeps the phone's list apart from the app's; below API 33 it reads
+         * `Resources.getSystem()`, which no per-app locale reaches there.
+         *
+         * The list is empty only if the platform has no `LocaleManager` to ask. The
+         * process default is then the best answer left.
          */
-        fun detectSystemLanguage(): String =
-            LocaleDetector.detect(Resources.getSystem().configuration.locales[0], SupportedLocales.TAGS)
+        fun detectSystemLanguage(context: Context): String {
+            val system = LocaleManagerCompat.getSystemLocales(context).get(0) ?: Locale.getDefault()
+            return LocaleDetector.detect(system, SupportedLocales.TAGS)
+        }
     }
 }

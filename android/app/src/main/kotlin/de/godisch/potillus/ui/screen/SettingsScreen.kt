@@ -585,14 +585,15 @@ fun SettingsScreen(
                     LanguageDropdown(
                         selected = settings.language,
                         onSelect = { code ->
+                            // "(System)" applies the detected system language at once,
+                            // the same tag PotillusApp applies at launch; an empty
+                            // locale list would leave nn → nb and zh-Hant-HK → zh-TW
+                            // to the platform, which folds neither. Detected out here,
+                            // so that the callback holds a tag and not the Activity.
+                            val applied = code.ifEmpty { PotillusApp.detectSystemLanguage(context) }
                             // The locale follows only once the tag is stored; see
                             // SettingsViewModel.setLanguage.
                             vm.setLanguage(code) {
-                                // "(System)" applies the detected system language at once,
-                                // the same tag PotillusApp applies at launch; an empty
-                                // locale list would leave nn → nb and zh-Hant-HK → zh-TW
-                                // to the platform, which folds neither.
-                                val applied = code.ifEmpty { PotillusApp.detectSystemLanguage() }
                                 androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
                                     androidx.core.os.LocaleListCompat.forLanguageTags(applied),
                                 )
