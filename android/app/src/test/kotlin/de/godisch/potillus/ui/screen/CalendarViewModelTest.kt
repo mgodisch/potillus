@@ -68,6 +68,14 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModelTest {
 
+    private companion object {
+        /**
+         * A day-change minute other than the default 0. A test that must look at a
+         * loaded state rather than at the `stateIn` seed stores it and waits for it.
+         */
+        const val STORED_MINUTE = 30
+    }
+
     private val dispatcher = UnconfinedTestDispatcher()
 
     private lateinit var entryRepo: FakeEntryRepository
@@ -89,22 +97,22 @@ class CalendarViewModelTest {
     // ── Initial state ─────────────────────────────────────────────────────────
 
     /**
-     * On construction the ViewModel starts in MONTH view and
-     * pre-selects the logical "today" so the day-detail panel opens populated.
-     * The pre-selection is seeded asynchronously from settings, so the first
-     * emission may still carry the default (null) selection before "today" lands;
-     * we therefore await until the selection is populated.
+     * The ViewModel starts in MONTH view with no day selected, as iOS does.
      *
-     * With an empty entry repository, the selected day has no entries.
+     * The seed of `uiState` has no selection either, so the assertion proves
+     * something only on a LOADED state. The day-change minute tells the two apart:
+     * the seed carries the default, the first real emission the stored value.
      */
-    @Test fun `initial state pre-selects logical today with empty entries`() = runTest {
+    @Test fun `the calendar opens with no day selected`() = runTest {
+        prefs = FakeAppPreferences(
+            AppSettings(dayChangeHour = 4, dayChangeMinute = STORED_MINUTE),
+        )
         val vm = makeVm()
-        val today = DayResolver.today(4, 0) // matches the day-change time in setUp
         vm.uiState.test {
             var state = awaitItem()
-            while (state.selectedDate == null) state = awaitItem()
+            while (state.dayChangeMinute != STORED_MINUTE) state = awaitItem()
             assertEquals(CalendarViewMode.MONTH, state.viewMode)
-            assertEquals(today, state.selectedDate)
+            assertNull(state.selectedDate)
             assertTrue(state.selectedEntries.isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
@@ -124,8 +132,8 @@ class CalendarViewModelTest {
             assertEquals(CalendarViewMode.MONTH, awaitItem().viewMode)
 
             vm.toggleViewMode() // MONTH -> YEAR
-            // The async "today" pre-selection can interleave an extra MONTH
-            // emission here, so drain until the view mode actually flips.
+            // The first real emission can still follow the seed here, so drain
+            // until the view mode actually flips.
             var s = awaitItem()
             while (s.viewMode != CalendarViewMode.YEAR) s = awaitItem()
             assertEquals(CalendarViewMode.YEAR, s.viewMode)
@@ -166,12 +174,12 @@ class CalendarViewModelTest {
      */
     @Test fun `empty statistics start leaves the floor unset`() = runTest {
         prefs = FakeAppPreferences(
-            AppSettings(dayChangeHour = 4, dayChangeMinute = 0, statsFromDate = ""),
+            AppSettings(dayChangeHour = 4, dayChangeMinute = STORED_MINUTE, statsFromDate = ""),
         )
         val vm = makeVm()
         vm.uiState.test {
             var s = awaitItem()
-            while (s.selectedDate == null) s = awaitItem()
+            while (s.dayChangeMinute != STORED_MINUTE) s = awaitItem()
             assertNull(s.statsFrom)
             cancelAndIgnoreRemainingEvents()
         }
@@ -186,12 +194,12 @@ class CalendarViewModelTest {
      */
     @Test fun `unparseable statistics start is treated as no floor`() = runTest {
         prefs = FakeAppPreferences(
-            AppSettings(dayChangeHour = 4, dayChangeMinute = 0, statsFromDate = "2026-02-30"),
+            AppSettings(dayChangeHour = 4, dayChangeMinute = STORED_MINUTE, statsFromDate = "2026-02-30"),
         )
         val vm = makeVm()
         vm.uiState.test {
             var s = awaitItem()
-            while (s.selectedDate == null) s = awaitItem()
+            while (s.dayChangeMinute != STORED_MINUTE) s = awaitItem()
             assertNull(s.statsFrom)
             cancelAndIgnoreRemainingEvents()
         }

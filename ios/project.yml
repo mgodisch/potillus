@@ -52,28 +52,9 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
   developmentLanguage: en
-  knownRegions:
-    - en
-    - da
-    - de
-    - es
-    - fr
-    - it
-    - nl
-    - nb
-    - pl
-    - pt
-    - pt-BR
-    - ro
-    - sv
-    - cs
-    - el
-    - ru
-    - uk
-    - zh-Hans
-    - zh-Hant
-    - ja
-    - ko
+  # The languages are NOT listed here. XcodeGen has no such option and reads them
+  # from the two String Catalogs, so a language added there reaches the project's
+  # known regions by itself.
 
 settings:
   base:

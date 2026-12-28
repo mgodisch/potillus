@@ -62,7 +62,6 @@ import de.godisch.potillus.domain.model.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 // ════════════════════════════════════════════════════════════════════════════
@@ -204,22 +203,10 @@ class CalendarViewModel(
     // had advanced one but not the other. Deriving currentYear = _month.value.year
     // makes the two values structurally consistent with zero extra state.
     private val _month = MutableStateFlow(YearMonth.now(DayResolver.clock()))
-    private val _selectedDate = MutableStateFlow<String?>(null)
 
-    init {
-        // UX: open the Calendar with the current day already selected, so the
-        // day-detail panel shows today's entries immediately instead of an empty
-        // "nothing selected" state. We read the day-change settings once (the
-        // logical "today" depends on the configured day-change time) and seed the
-        // selection. This is a one-time default: selectDate()/clearSelection()
-        // remain fully in control afterwards, and navigating to another month does
-        // not re-trigger it.
-        viewModelScope.launch {
-            val settings = prefs.settingsFlow.first()
-            _selectedDate.value =
-                DayResolver.today(settings.dayChangeHour, settings.dayChangeMinute)
-        }
-    }
+    // Starts empty and is filled by a tap alone: the calendar opens with no day
+    // selected, here as after [resetToCurrentMonth] and as on iOS.
+    private val _selectedDate = MutableStateFlow<String?>(null)
 
     val drinks: StateFlow<List<DrinkDefinition>> = drinkRepo.drinks
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

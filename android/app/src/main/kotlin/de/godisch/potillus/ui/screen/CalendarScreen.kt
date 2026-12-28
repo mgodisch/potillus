@@ -31,6 +31,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -294,6 +295,7 @@ fun CalendarScreen(
                         currentMonth = state.currentMonth,
                         daySummaries = state.daySummaries,
                         limitGrams = state.limitInfo.limitGrams,
+                        today = state.today,
                         selectedDate = state.selectedDate,
                         weekStart = state.weekStartDay,
                         onSelectDate = { vm.selectDate(it) },
@@ -440,11 +442,12 @@ private fun formatLogicalDate(dateStr: String): String {
  * Renders one month as a 7-column day grid.
  *
  * Each day cell is tinted according to its total grams relative to [limitGrams],
- * and the [selectedDate] cell is highlighted.
+ * the [selectedDate] cell is highlighted, and [today] carries a ring.
  *
  * @param currentMonth The month to render.
  * @param daySummaries Map of "YYYY-MM-DD" → [de.godisch.potillus.domain.model.DaySummary].
  * @param limitGrams   Active daily limit, used to pick each cell's colour band.
+ * @param today        Logical today (from [de.godisch.potillus.domain.DayResolver]).
  * @param selectedDate Currently selected day ("YYYY-MM-DD"), or `null`.
  * @param onSelectDate Invoked with the tapped day's ISO date string.
  */
@@ -453,6 +456,7 @@ private fun MonthCalendar(
     currentMonth: YearMonth,
     daySummaries: Map<String, de.godisch.potillus.domain.model.DaySummary>,
     limitGrams: Double,
+    today: LocalDate,
     selectedDate: String?,
     weekStart: Int,
     onSelectDate: (String) -> Unit,
@@ -553,6 +557,7 @@ private fun MonthCalendar(
                         val date = DayResolver.formatDate(currentMonth.atDay(day))
                         val summary = daySummaries[date]
                         val isSelected = date == selectedDate
+                        val isToday = currentMonth.atDay(day) == today
                         // Accessibility label: the under/over-limit state is shown
                         // on screen by the dot's COLOUR only, so a screen reader
                         // would otherwise miss it (WCAG 1.4.1 / 1.1.1).
@@ -642,6 +647,35 @@ private fun MonthCalendar(
                                 .clickable(role = Role.Button) { onSelectDate(date) },
                             contentAlignment = Alignment.Center,
                         ) {
+                            // TODAY'S RING, as on iOS. A circle inscribed in the
+                            // cell rather than one fitted to the number: it holds
+                            // the number and the dot at every font scale, and a
+                            // circle cannot be taken for the focus ring, which
+                            // follows the cell's rounded corners. A layer of its
+                            // own, sized to the cell, so that it moves neither the
+                            // number nor the dot.
+                            //
+                            // The colour follows the fill for the reason given at
+                            // the focus ring: on a selected cell the background IS
+                            // `primary`, so the ring switches to onPrimary there.
+                            // Contrast against what lies under it: 10.21:1 light
+                            // and 4.54:1 dark on the card, 10.21:1 and 5.67:1 on a
+                            // selected cell.
+                            if (isToday) {
+                                Box(
+                                    Modifier.matchParentSize()
+                                        .padding(3.dp)
+                                        .border(
+                                            1.5.dp,
+                                            if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimary
+                                            } else {
+                                                MaterialTheme.colorScheme.primary
+                                            },
+                                            CircleShape,
+                                        ),
+                                )
+                            }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     day.toString(),

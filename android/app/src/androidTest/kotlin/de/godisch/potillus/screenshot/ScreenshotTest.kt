@@ -105,7 +105,7 @@ package de.godisch.potillus.screenshot
 //         8.0 g/day, 6 of 21 had a Calendar with no day markers and no detail
 //         card, and 7 of 21 had an EMPTY Drinks list. Each wait therefore now
 //         keys on a POSITIVE, DATA-DERIVED marker that cannot exist in the seed
-//         state (the month name in the Today caption, the day-detail label the
+//         state (the month name in the Today average, the day-detail label the
 //         Calendar only renders once a day is selected, the fixture's period
 //         total on Statistics, a drink row's edit icon on Drinks).
 //
@@ -120,6 +120,15 @@ package de.godisch.potillus.screenshot
 //         DEVICE's accessibility tree via UiAutomator and then for the device to
 //         go idle (no window updates), which is the observable signal that the
 //         transition has finished.
+//
+//         THE MARKER MUST BE SOMETHING TALKBACK READS. UiAutomator looks at the
+//         screen through the accessibility tree and skips every node that is not
+//         "visible to user", and Compose reports a node carrying
+//         `hideFromAccessibility()` as exactly that, however plainly it is drawn.
+//         The Today captions and the Statistics rows hide their visible texts,
+//         because the enclosing row speaks label and figure as one sentence. For
+//         those two screens the marker is therefore the SENTENCE, i.e. the row's
+//         contentDescription, and not the text on display.
 //
 //   Both stages FAIL LOUDLY on timeout (ComposeTimeoutException / an explicit
 //   check()). That is the point: a red test is cheap, a silently wrong store
@@ -225,6 +234,9 @@ class ScreenshotTest {
     // ── Capture timing constants ──────────────────────────────────────────────
     private val readyTimeoutMs = 15_000L
     private val uiTimeoutMs = 8_000L
+
+    /** Stands in for the figure in [spokenAverageOpening]; occurs in no translation. */
+    private val figureSlot = "{figure}"
 
     /**
      * Prepares a clean, deterministic starting state for every run (screengrab
@@ -387,25 +399,29 @@ class ScreenshotTest {
             waitUntilReady()
 
             // Today is the pager start page, so it is already on screen. Its marker
-            // is the summary card's average caption WITH the month name: the seed
-            // state renders the same string with an empty month ("Ø "), so the
-            // month's presence proves the first DB emission has landed.
-            capture("01_today", avgOfMonthCaption())
+            // is the opening of the sentence TalkBack reads for the summary card's
+            // average, WITH the month name: the seed state builds the same sentence
+            // around an empty month, so the month's presence proves the first DB
+            // emission has landed.
+            captureByDescriptionPart("01_today", spokenAverageOpening())
 
             navigateToTab(R.string.calendar)
-            // The day-detail label below the month grid is rendered only once
-            // CalendarUiState.selectedDate is non-null, which happens with the first
-            // emission; the seed state shows the bare grid without markers.
+            // The calendar opens with no day selected and shows the day-detail panel
+            // only for a selected one, so the capture day is tapped first. The label
+            // below the grid then arrives with the emission that carries the
+            // selection, and that emission carries the month's day markers too; the
+            // seed state shows the bare grid without either.
+            selectCaptureDay()
             capture("02_calendar", label(R.string.no_entries_day))
 
             // The Statistics tab renders `nav_statistics` (a short synonym of the
             // screen title), so the tab must be located by that label — in some
             // locales (e.g. fr: "Stats") it differs from `statistics`.
             navigateToTab(R.string.nav_statistics)
-            // Marker: the "Total in Period" VALUE for the capture month, computed
-            // from the fixture and formatted exactly as the screen formats it. The
-            // seed state shows "0.0 g" there.
-            capture("03_statistics", expectedPeriodTotalText())
+            // Marker: the sentence TalkBack reads for the "Total in Period" row,
+            // with the capture month's total computed from the fixture and formatted
+            // exactly as the screen formats it. The seed state says "0.0" there.
+            captureByDescription("03_statistics", spokenPeriodTotal())
         }
 
         // ── DARK phase: Drinks, Add-drink dialog, Settings ────────────────────
@@ -450,13 +466,25 @@ class ScreenshotTest {
     /**
      * Same contract as [capture], but keyed on a `contentDescription` instead of a
      * text node — used where the loaded state is proven by an ICON (the Drinks
-     * rows' edit pencil, the Settings back arrow) rather than by a string.
+     * rows' edit pencil, the Settings back arrow) or by a row that hides its texts
+     * from accessibility and speaks one sentence for them (Statistics).
      *
      * @param name   screengrab asset name.
      * @param marker localized contentDescription of the marker node.
      */
     private fun captureByDescription(name: String, marker: String) =
         captureWhen(name, hasContentDescription(marker), By.desc(marker))
+
+    /**
+     * Same contract as [captureByDescription], but satisfied by a `contentDescription`
+     * that merely CONTAINS [part] — used where the test can derive only part of the
+     * sentence without repeating the ViewModel's arithmetic (Today).
+     *
+     * @param name screengrab asset name.
+     * @param part localized fragment of the marker node's contentDescription.
+     */
+    private fun captureByDescriptionPart(name: String, part: String) =
+        captureWhen(name, hasContentDescription(part, substring = true), By.descContains(part))
 
     /**
      * The shared implementation of the readiness contract.
@@ -476,7 +504,9 @@ class ScreenshotTest {
      *
      * @param name      screengrab asset name.
      * @param semantics Compose matcher for stage (a).
-     * @param selector  equivalent UiAutomator selector for stage (b).
+     * @param selector  equivalent UiAutomator selector for stage (b). It must match
+     *                  a node that is NOT hidden from accessibility; see the file
+     *                  header.
      */
     private fun captureWhen(name: String, semantics: SemanticsMatcher, selector: BySelector) {
         composeRule.waitUntil(readyTimeoutMs) { hasNodes(semantics) }
@@ -489,31 +519,44 @@ class ScreenshotTest {
     }
 
     /**
-     * The Today card's average caption exactly as the card renders it for the
-     * pinned capture date, e.g. `Ø June` / `Ø Juni` / `Ø 6月`.
+     * The opening of the sentence TalkBack reads for the Today card's average, up to
+     * the figure, e.g. `Average June: ` / `Durchschnitt Juni: ` / `6月の平均：1日あたり `.
      *
      * It mirrors [de.godisch.potillus.ui.screen.TodayViewModel]'s own derivation:
      * the STANDALONE month name of the logical today, resolved in the app language
-     * tag (not `Locale.getDefault()`), substituted into `R.string.avg_of_month`.
-     * The seed state substitutes an empty string there, which is precisely why this
-     * caption is a sound data-ready marker.
+     * tag (not `Locale.getDefault()`), substituted into
+     * `R.string.a11y_average_per_day`. The seed state substitutes an empty string
+     * there, which is precisely why this sentence is a sound data-ready marker.
+     *
+     * WHY ONLY THE OPENING: the figure behind it is an average over the days elapsed,
+     * and computing it here would copy that rule into the test. The string is filled
+     * with [figureSlot] where the figure goes and cut there. That works because the
+     * month precedes the figure in all 21 translations; one that turned them round
+     * would yield a fragment without the month, which the check() reports.
      */
-    private fun avgOfMonthCaption(): String {
+    private fun spokenAverageOpening(): String {
         val month = LocalDate.parse(ScreenshotClock.SCREENSHOT_DATE).month
         val monthName = month.getDisplayName(TextStyle.FULL_STANDALONE, captureLocale())
-        return localizedContext().getString(R.string.avg_of_month, monthName)
+        val opening = localizedContext()
+            .getString(R.string.a11y_average_per_day, monthName, figureSlot)
+            .substringBefore(figureSlot)
+        check(monthName in opening) {
+            "a11y_average_per_day names the figure before the month — no Today marker"
+        }
+        return opening
     }
 
     /**
-     * The Statistics screen's "Total in Period" value for the default MONTH period,
-     * formatted the way `StatsScreen` formats it (`Double.fmt1(locale) + " g"`).
+     * The sentence TalkBack reads for the Statistics screen's "Total in Period" row in
+     * the default MONTH period, built the way `StatsScreen` builds it: the row's label
+     * and `Double.fmt1(locale)` in `R.string.a11y_caption_grams`.
      *
      * The grams are summed from the fixture's entries whose logical date falls in
      * the capture month, so the marker follows the demo data instead of pinning a
      * magic number. Summation-order differences against the ViewModel's per-day
      * SQL sums cannot matter: `%.1f` rounds far above the floating-point noise.
      */
-    private fun expectedPeriodTotalText(): String {
+    private fun spokenPeriodTotal(): String {
         val monthPrefix = ScreenshotClock.SCREENSHOT_DATE.substring(0, 7) // "YYYY-MM"
         val total = fixture.entries
             .filter { it.logicalDate.startsWith(monthPrefix) }
@@ -521,7 +564,11 @@ class ScreenshotTest {
         check(total > 0.0) {
             "Demo fixture has no entries in the capture month $monthPrefix — no Statistics marker"
         }
-        return "${total.fmt1(captureLocale())} g"
+        return localizedContext().getString(
+            R.string.a11y_caption_grams,
+            label(R.string.total_period),
+            total.fmt1(captureLocale()),
+        )
     }
 
     /** The [Locale] the app renders this run in — see [targetLanguageTag]. */
@@ -611,6 +658,26 @@ class ScreenshotTest {
      */
     private fun navigateToTab(labelRes: Int) {
         composeRule.onNode(hasText(label(labelRes)) and hasClickAction()).performClick()
+        composeRule.waitForIdle()
+    }
+
+    /**
+     * Taps the capture day in the calendar's month grid, which opens its day panel.
+     *
+     * The cell is found by its day NUMBER combined with a click action: the number
+     * is drawn with `toString()` and so reads the same in every language, unlike the
+     * cell's contentDescription, and no other clickable node on the screen consists
+     * of a number. The number itself is hidden from accessibility, which does not
+     * matter here: this lookup goes through Compose's semantics tree, not through
+     * UiAutomator.
+     *
+     * No wait precedes the tap. The grid is laid out from the pinned month in the
+     * first frame, and [navigateToTab] has already let the screen's own entry effect
+     * run, which CLEARS the selection and would undo an earlier tap.
+     */
+    private fun selectCaptureDay() {
+        val day = LocalDate.parse(ScreenshotClock.SCREENSHOT_DATE).dayOfMonth
+        composeRule.onNode(hasText(day.toString()) and hasClickAction()).performClick()
         composeRule.waitForIdle()
     }
 

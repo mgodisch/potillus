@@ -82,6 +82,7 @@ Derive the logical day from the reading
 - The Statistics screen's hour and category aggregations and the progress
   bars' rules live in the Android domain.
 - Paging the Android calendar clears the selected day, as iOS does.
+- The Android month view marks today with a ring, as iOS does.
 - Starring a drink on iOS leaves its validation untouched.
 - The contrast figures in the Android colour comments name the current shades.
 - The Statistics chart samples its axis labels through the same domain
@@ -108,6 +109,8 @@ Derive the logical day from the reading
   CycloneDX 3.6.1, and Kover 0.9.11.
 - The GitHub workflows pin newer action releases.
 - The roadmap lists the 2027 store deadlines for foldables and API level 37.
+- `ios/project.yml` takes the app's languages from the String Catalogs.
+- The OpenSSF badge answers name tools and platforms without their versions.
 - iOS derives the running logical day through `DayResolver.today`, as Android
   does.
 - The abstinence streaks sit in an extension of the iOS `DayResolver`.
@@ -144,6 +147,9 @@ Derive the logical day from the reading
 - A failed save on iOS shows its alert over the open sheet.
 - The Android app language switches after the choice is stored.
 - The iOS report screenshots come from the simulator of the latest capture.
+- The Android screenshot test follows the current Today, Calendar, and
+  Statistics screens.
+- The Android calendar has no day selected after the system restores the app.
 
 ## v0.85.0
 
