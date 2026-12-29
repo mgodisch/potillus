@@ -28,7 +28,8 @@ diff-bestpractices.py -- show which committed badge answers still differ upstrea
 
 WHY THIS EXISTS
     The project's OpenSSF badge answers live in two places: the committed
-    .bestpractices.json (the maintainer's SOURCE OF TRUTH, edited by hand) and
+    .bestpractices.json (the maintainer's SOURCE OF TRUTH, edited by hand; it
+    describes the present only, see check-bestpractices-levels.py) and
     the live bestpractices.dev form (what the badge site actually publishes).
     bestpractices.dev does not ingest the committed file, so
     keeping the two in step is a manual transcription: the maintainer edits the

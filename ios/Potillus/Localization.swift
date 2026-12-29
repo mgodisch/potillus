@@ -54,6 +54,13 @@ import SwiftUI
 // numbers while every text stayed as it was. "(System)" always looked right, and so
 // did the store screenshots, which set the language from outside the app.
 //
+// NUMBERS CARRY THOUSANDS SEPARATORS, all of them: grams, volumes and counts, on
+// every screen and in the PDF report, as on Android. An amount therefore reaches a
+// text through `Loc.number`, `Loc.count` or `Loc.percent`, or as the `%lld` of a
+// catalogue string. Swift's own interpolation, "\(volume) ml", leaves the separator
+// out. It is right only for what is no amount, such as a year, or cannot reach four
+// digits, such as the drinking days out of seven.
+//
 // THE KEY is the English source text, as Apple's String Catalog uses it.
 // `Loc.string("Today")` looks up "Today" in Localizable.xcstrings — the committed,
 // hand-maintained catalogue (no generator, no android/). A missing key returns

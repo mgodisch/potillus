@@ -513,6 +513,12 @@ app strings, the report labels, the user guides and the store listings alike;
 both `make ios` and `make android`. Published release notes are exempt — they
 record what shipped and are not edited afterwards.
 
+**Numbers.** Every number of four digits or more carries the thousands separator of
+the app language: grams, volumes and counts, on every screen, in the PDF report and
+on both platforms. It comes from the helpers in `l10n/NumberFormat.kt` and from `Loc`
+in `Localization.swift`, whose headers say what is exempt (the CSV export, input
+fields, years). A bare `toString()`, `"$count"`, `%d` or `"\(count)"` leaves it out.
+
 **Adding a new locale on iOS.** After adding it on the Android side (above):
 1. In `Localizable.xcstrings`, add the language (in Xcode: the "+" in the language
    list, or add its `localizations` entry in the JSON) and translate every key.

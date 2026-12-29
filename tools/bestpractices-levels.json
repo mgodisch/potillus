@@ -31,7 +31,8 @@
     "    requirement's 'applicability': maturity-1/2/3 -> level 1/2/3).",
     "Regenerate and re-verify when either source adds or moves criteria.",
     "check-bestpractices-levels.py fails the build if .bestpractices.json holds",
-    "a criterion absent from the maps below."
+    "a criterion absent from the maps below, or an answer that names a version or",
+    "tells history: the answers describe the present, they are not a changelog."
   ],
   "metal": {
     "access_continuity": "silver",

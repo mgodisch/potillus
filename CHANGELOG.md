@@ -49,6 +49,8 @@ Fix language, app lock and restore
 - `make device-tests-ios` runs the tests of the iOS app on a simulator.
 - The device tests write `device-tests-android.log` and `device-tests-ios.log`.
 - The iOS app carries a privacy manifest.
+- Tests cover the chart axis labels, the adaptive rows and the Tab key.
+- `make check-static` rejects version numbers and history in the badge answers.
 
 ### Changed
 

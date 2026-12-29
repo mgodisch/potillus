@@ -56,7 +56,7 @@ import java.util.Locale
 //   They are pure, Android-free functions and therefore unit-testable on the JVM
 //   without a device or a Context (see NumberFormatTest).
 //
-// THOUSANDS
+// THOUSANDS (a rule for the whole app, not a choice of the single screen)
 //   Every figure of four digits or more carries the locale's grouping mark:
 //   "3.650,3" for de, "3,650.3" for en. That holds for grams, volumes and counts,
 //   on the screens and in the PDF report, and iOS does the same

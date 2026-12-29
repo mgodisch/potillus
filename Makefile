@@ -267,8 +267,14 @@ install-debug: ../downloads/potillus-$(VERSION)-debug.apk
 # plain text search.
 #
 # The two device-tests-* targets write their logs the same way, to
-# device-tests-android.log and device-tests-ios.log. They stay out of the qa-*
-# batteries because they need a device or a booted simulator.
+# device-tests-android.log and device-tests-ios.log.
+#
+# THE DEVICE TESTS STAY OUT OF THE qa-* BATTERIES, ON BOTH PLATFORMS. They need a
+# device or a booted simulator, and a battery that waits for one is no longer a run
+# that can be started anywhere. The two batteries are also meant to answer the same
+# question about their platform: device tests in one of them alone would make two
+# green logs mean two different things. The maintainer decided this for iOS as well,
+# where the simulator would make it easy to add them.
 #
 # QA_PROLOGUE / QA_EPILOGUE hold the shared shell scaffolding ONCE, expanded
 # into all four recipes (make splices a multi-line variable into a recipe line by
@@ -332,6 +338,9 @@ endef
 # component with its version and license -- because the file itself is
 # git-ignored build output that never reaches a reviewer, while the log does.
 # It is a REPORTING step like the two above.
+#
+# NO DEVICE TESTS HERE: they are `make device-tests-android`. See the head of this
+# section before adding a step that needs a device.
 qa-android:
 	@log="qa-android.log"
 	$(QA_PROLOGUE)
@@ -364,6 +373,9 @@ qa-android:
 # the log either way. The Android battery's SECTION 12 argument has no twin
 # here -- release-check is Android's gate and runs in qa-android -- so on this
 # side the pair is purely the reporting one.
+#
+# NO DEVICE TESTS HERE: they are `make device-tests-ios`. See the head of this
+# section before adding a step that needs a simulator.
 qa-ios:
 	@log="qa-ios.log"
 	$(QA_PROLOGUE)

@@ -110,7 +110,8 @@ check-ui-string-parity:
 	python3 tools/check-ui-string-parity.py
 
 # check-bestpractices-levels: the OpenSSF .bestpractices criteria map is complete
-# and consistent (every criterion mapped to a level).
+# and consistent (every criterion mapped to a level), and the answers describe the
+# present: no version numbers, no history.
 check-bestpractices-levels:
 	python3 tools/check-bestpractices-levels.py
 

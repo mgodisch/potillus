@@ -100,7 +100,7 @@ public enum ReportFormatting {
         formatter.locale = locale
         formatter.numberStyle = .decimal
         // Thousands carry the locale's mark, "1,234.5", as on Android and on the
-        // screens. The formatter knows which languages leave four digits together.
+        // screens; that is a rule for the whole app. The formatter knows which languages leave four digits together.
         formatter.usesGroupingSeparator = true
         formatter.minimumFractionDigits = fractionDigits
         formatter.maximumFractionDigits = fractionDigits

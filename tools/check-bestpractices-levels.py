@@ -24,7 +24,8 @@
 # =============================================================================
 
 """
-check-bestpractices-levels.py -- keep the level map in step with the answers.
+check-bestpractices-levels.py -- keep the level map in step with the answers,
+and the answers to the present.
 
 WHY
     filter-bestpractices.py and diff-bestpractices.py both look up every
@@ -40,13 +41,31 @@ WHY
     in the answers file. That is harmless -- an over-complete map still renders
     correctly -- but flagging it keeps the map from accreting dead entries.
 
+THE ANSWERS DESCRIBE THE PRESENT
+    A justification says how the project meets a criterion TODAY. It is not a
+    changelog: what used to be the case, when something was added or removed, and
+    which review found it belong into CHANGELOG.md, or beside the code. It names
+    no version numbers either, neither the app's nor a tool's. Each answer is
+    copied into the badge form by hand, so a sentence that ages costs a second
+    transcription, and until then the badge site states something untrue.
+
+    JSON has no comments to say this in the file itself, so this check says it.
+    It FAILS on a version number and on a few phrases that only a look back
+    needs. The phrases are a net with wide meshes: a history told in other words
+    passes, and is wrong all the same.
+
+    Not taken for versions: the names of licenses and standards ("GPL-3.0",
+    "WCAG 2.2"), which have two parts, and in the accessibility answers the
+    numbers of WCAG's success criteria ("1.4.11"), which have three.
+
 GRACEFUL SKIP
     If .bestpractices.json is absent (a source drop without the badge
     snapshot), the check prints an informational line and exits 0.
 
 USAGE
     tools/check-bestpractices-levels.py
-    Exit status: 0 = clean or skipped, 1 = a criterion has no level.
+    Exit status: 0 = clean or skipped, 1 = a criterion has no level, or an
+    answer names a version or tells history.
 """
 
 import json
@@ -61,6 +80,32 @@ ANSWERS_PATH = os.path.join(ROOT, ".bestpractices.json")
 LEVELS_PATH = os.path.join(ROOT, "tools", "bestpractices-levels.json")
 
 _SUFFIX = re.compile(r"_(status|justification)$")
+
+# Three numbers, with or without the "v" of a tag: "v0.73.0", "9.9.4".
+_VERSION = re.compile(r"(?<![\w.])v?\d+\.\d+\.\d+(?![\w])")
+# A success criterion of WCAG: four principles, up to five guidelines each.
+_WCAG_CRITERION = re.compile(r"[1-4]\.[1-5]\.\d{1,2}")
+# Phrases with no use in a description of the present.
+_HISTORY = re.compile(
+    r"\b(QA round|previously|formerly|recently|no longer|newly added|"
+    r"used to be|(?:was|were) (?:added|removed|corrected|restored))\b",
+    re.IGNORECASE,
+)
+
+
+def looks_back(answers):
+    """The (criterion, passage) pairs that name a version or tell history."""
+    found = []
+    for key, text in answers.items():
+        if not key.endswith("_justification") or not text:
+            continue
+        criterion = _SUFFIX.sub("", key)
+        for match in _VERSION.finditer(text):
+            is_wcag = criterion.startswith("accessibility") and _WCAG_CRITERION.fullmatch(match[0])
+            if not is_wcag:
+                found.append((criterion, match[0]))
+        found.extend((criterion, match[0]) for match in _HISTORY.finditer(text))
+    return found
 
 
 def main():
@@ -102,10 +147,27 @@ def main():
             f"regenerate the map from the sources named in its _comment",
             file=sys.stderr,
         )
+
+    backward = looks_back(answers)
+    for criterion, passage in backward:
+        print(
+            f"check-bestpractices-levels: '{criterion}' looks back: \"{passage}\"",
+            file=sys.stderr,
+        )
+    if backward:
+        print(
+            "check-bestpractices-levels: the answers in .bestpractices.json describe "
+            "the present, without version numbers and without history -- what changed "
+            "belongs into CHANGELOG.md",
+            file=sys.stderr,
+        )
+
+    if unmapped or backward:
         return 1
 
     print(
-        f"check-bestpractices-levels: OK ({len(answered)} criteria, all mapped)"
+        f"check-bestpractices-levels: OK ({len(answered)} criteria, all mapped, "
+        f"none looks back)"
     )
     return 0
 

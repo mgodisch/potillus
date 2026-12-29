@@ -36,6 +36,10 @@
 #  reads the site's own answers, not a file in the tree), keeping the site in step
 #  with the committed answers is a manual transcription.
 #
+#  THE ANSWERS DESCRIBE THE PRESENT. No version numbers, and nothing about how it
+#  used to be: the file is not a changelog. tools/check-bestpractices-levels.py
+#  gives the reasons and fails on both.
+#
 #  `make bestpractices` supports exactly that: it downloads the current site
 #  export, reduces it to the tracked shape with the SAME filter that produced the
 #  committed file (tools/filter-bestpractices.py), and hands both to

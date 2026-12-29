@@ -35,6 +35,13 @@ apply to it are stated in the accompanying COPYING.md file.
              in at runtime. Keep the same number and type as the English; being
              positional, they MAY be reordered within the sentence if the target
              grammar needs it.
+           * COUNTS AND AMOUNTS ARE %1$s, NOT %1$d. Every number of four digits
+             or more carries the thousands separator of the app language, in the
+             whole app and in the PDF report. %d leaves it out, so the code
+             formats the number first (fmtCount, fmt0, fmt1 in
+             l10n/NumberFormat.kt) and passes text. %d is left for what is no
+             amount or cannot reach four digits: a version, a clock time, the 5
+             in "5/7".
            * {name}, {count}: custom SimpleTemplate placeholders (only in
              drink_delete_blocked) — keep the braces and identifiers verbatim.
            * Typographic quote escapes (\u201e \u201c \u201d …): use your locale's
