@@ -483,15 +483,18 @@ interruttori:
   dispositivo.{{/ios}} Attivare o disattivare il blocco richiede la stessa
   autenticazione. Vale anche quando esci dall’app e torni, ma non se torni
   entro trenta secondi. Il menu in alto a destra porta anche _{{lock_app}}_,
-  che blocca l’app all’istante.
+  che blocca l’app all’istante. Resta bloccata finché non la sblocchi, anche
+  se nel frattempo la chiudi.
 - _{{allow_screenshots}}_ è disattivato di serie. Finché {{#android}}gli
   screenshot sono disattivati, della finestra dell’app non si può fare alcuno
   screenshot, e il suo contenuto resta coperto nell’elenco delle app usate di
   recente.{{/android}}{{#ios}}l’interruttore è disattivato, il contenuto
   resta coperto nel selettore app.{{/ios}} Chi prende in mano il tuo
   dispositivo sbloccato e sfoglia le app aperte lì non vede niente.
-  {{#ios}}Impedire uno screenshot è fuori dalla portata dell’app iOS; iOS non
-  offre alcuna interfaccia per farlo.{{/ios}}
+  Con _{{biometric_lock}}_ attivo, lì il contenuto resta coperto anche se è
+  attivo pure questo interruttore. {{#ios}}Impedire uno screenshot è fuori
+  dalla portata dell’app iOS; iOS non offre alcuna interfaccia per
+  farlo.{{/ios}}
 {{#ios}}- _{{device_backup}}_ è anch’esso disattivato di serie. Finché
 l’interruttore è disattivato, i dati dell’app restano fuori da ogni backup
 del dispositivo, sia iCloud sia i backup su un computer. Se lo attivi, i dati

@@ -63,6 +63,7 @@ struct PotillusApp: App {
     /// injected now; the tests inject a fake into the same model.
     @State private var lock = AppLockModel(
         authenticator: DeviceBiometricAuthenticator(),
+        manualLock: ManualLockStore(),
         uptime: { PotillusApp.continuousUptime() }
     )
 
@@ -93,14 +94,19 @@ struct PotillusApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
 
-    /// Whether the user has allowed screenshots. Default false — secure by default,
-    /// as on Android. Observed from the environment once it is ready, so a change in
-    /// Settings takes effect without a relaunch.
-    @State private var allowScreenshots = false
+    /// The window the lock screen and the switcher cover live in.
+    @State private var coverWindow = CoverWindow()
 
-    /// The chosen language, for the covers that sit above the root and so cannot
-    /// read `\.appLocale`. Observed alongside `allowScreenshots`.
-    @State private var language = ""
+    /// The user's settings, for the covers: they sit outside the root view, so its
+    /// language and its colour scheme do not reach them. Observed from the
+    /// environment once it is ready.
+    @State private var settings = AppSettings()
+
+    private var coverAppearance: CoverAppearance {
+        CoverAppearance(
+            cover: lock.cover, language: settings.language, themeMode: settings.themeMode
+        )
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -122,30 +128,13 @@ struct PotillusApp: App {
                     StartupFailureView(message: message)
                 }
             }
-            // The cover sits ABOVE everything, including the failure view: a locked
-            // app reveals nothing, not even why it could not start.
-            .overlay {
-                // The app-switcher cover sits UNDER the lock cover: when both apply
-                // the lock wins, but neither depends on the other. It shows in the
-                // transient .inactive phase too, so the switcher never photographs
-                // the diary. `allowScreenshots` lets the user opt out.
-                if PrivacyCoverDecision.isCovered(
-                    isActive: scenePhase == .active, allowScreenshots: allowScreenshots
-                ) {
-                    PrivacyCover(locale: Loc.locale(for: language))
-                }
-                if lock.state != .unlocked {
-                    // The glyph is probed per render of the locked branch, so it
-                    // tracks enrolment changes (Face ID disabled overnight, a
-                    // passcode dropped) instead of freezing at launch. The probe
-                    // is one `canEvaluatePolicy` on a throwaway context — cheap,
-                    // and this branch only exists while the cover is up.
-                    AppLockCover(
-                        state: lock.state,
-                        locale: Loc.locale(for: language),
-                        unlockSymbol: DeviceBiometricAuthenticator().unlockSymbolName()
-                    ) { await lock.retry() }
-                }
+            // The cover lies ABOVE everything, including the failure view: a locked
+            // app reveals nothing, not even why it could not start. It is a window
+            // and not an `.overlay`, because an overlay on the root view stays below
+            // every sheet and alert; see CoverWindow.
+            .background(WindowReader { coverWindow.attach(to: $0) }.accessibilityHidden(true))
+            .onChange(of: coverAppearance, initial: true) { _, appearance in
+                coverWindow.show(appearance, lock: lock)
             }
             // NOTE: the cold-start lock prompt is NOT fired here with a bare
             // `.task { await lock.onLaunch() }`. That call raced the settings
@@ -157,19 +146,19 @@ struct PotillusApp: App {
             // view exists.
             // Keyed on readiness so the observing task RESTARTS when the
             // environment appears. A plain `.task` fires once, while `startup` is
-            // still `.loading`, sees no environment, and never observes the flag —
-            // leaving the cover stuck on. `.task(id:)` re-runs when the id changes.
+            // still `.loading`, sees no environment, and never observes the settings —
+            // leaving the covers in the system language. `.task(id:)` re-runs when
+            // the id changes.
             .task(id: startup.isReady) {
                 if case .ready(let environment) = startup {
                     for await updated in await environment.preferences.observe() {
-                        allowScreenshots = updated.allowScreenshots
-                        language = updated.language
+                        settings = updated
                     }
                 }
             }
             // A SECOND observation of the same store, deliberately not folded into
-            // the one above. That one belongs to the scene: it drives two pieces
-            // of chrome that sit outside the root view. This one belongs to the
+            // the one above. That one belongs to the scene: it dresses the covers,
+            // which sit outside the root view. This one belongs to the
             // kit and touches the database; sharing a loop would tie a long
             // rewrite of the entries table to the cover that hides the diary in
             // the app switcher. Keyed on readiness for the same reason as its
@@ -180,19 +169,21 @@ struct PotillusApp: App {
                     await environment.realignment.run()
                 }
             }
-            .onChange(of: scenePhase) { _, phase in
-                // .inactive is the transient state during the switcher animation;
-                // only .background is a real departure, and only .active a real
-                // return. Acting on .inactive would prompt every time the app
-                // briefly lost focus.
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                // .inactive is the transient state during the switcher animation. It
+                // covers the content, but only .background is a real departure that
+                // starts the clock of the lock.
                 switch phase {
                 case .background: lock.onBackground()
                 case .active:
+                    // Outside the task: the lock has to be settled before anything
+                    // is drawn, and a task starts later.
+                    let promptIsDue = lock.onForeground()
                     Task {
-                        await lock.onForeground()
+                        if promptIsDue { await lock.retry() }
                         await retryUnreadableSettings()
                     }
-                default: break
+                default: lock.onInactive()
                 }
             }
         }

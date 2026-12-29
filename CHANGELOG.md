@@ -42,12 +42,13 @@ apply to it are stated in the accompanying COPYING.md file.
 
 ## v0.87.0
 
-Update toolchain, fix restore, lock and dialogs
+Fix language, app lock and restore
 
 ### Added
 
 - `make device-tests-ios` runs the tests of the iOS app on a simulator.
 - The device tests write `device-tests-android.log` and `device-tests-ios.log`.
+- The iOS app carries a privacy manifest.
 
 ### Changed
 
@@ -58,6 +59,7 @@ Update toolchain, fix restore, lock and dialogs
 - ktlint 1.8.0 checks the Kotlin sources.
 - The seven-day statistics period on iOS is called “7 Days”.
 - Grams, volumes and counts carry thousands separators, also in the PDF report.
+- The iOS build guide covers Device Hub and Developer Mode for running on an iPhone.
 
 ### Fixed
 
@@ -78,6 +80,9 @@ Update toolchain, fix restore, lock and dialogs
 - The language picked in the settings applies to all texts and date pickers on iOS.
 - Figures on iOS round half up, as on Android.
 - “Português” formats dates and numbers as in Portugal.
+- “Lock app” holds until the app is unlocked, even after closing it.
+- The content stays covered when returning to an app with the biometric lock on.
+- The lock screen on iOS lies above open sheets and dialogs.
 
 ---
 

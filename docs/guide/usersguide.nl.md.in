@@ -481,15 +481,17 @@ schakelaars:
   apparaat.{{/ios}} Het slot aan- of uitzetten vraagt dezelfde authenticatie.
   Het geldt ook wanneer je de app verlaat en terugkeert, alleen niet bij een
   terugkeer binnen dertig seconden. Het menu rechtsboven draagt ook
-  _{{lock_app}}_, waarmee de app op slag wordt vergrendeld.
+  _{{lock_app}}_, waarmee de app op slag wordt vergrendeld. De app blijft
+  vergrendeld tot je hem ontgrendelt, ook als je hem tussendoor sluit.
 - _{{allow_screenshots}}_ staat standaard uit. Zolang
   {{#android}}schermafbeeldingen uit staan, is er van het app-venster geen
   schermafbeelding te maken en blijft de inhoud afgedekt in het overzicht van
   recent gebruikte apps.{{/android}}{{#ios}}de schakelaar uit staat, blijft
   de inhoud afgedekt in de app-wisselaar.{{/ios}} Wie je ontgrendelde
-  apparaat oppakt en door de open apps bladert, ziet daar niets. {{#ios}}Een
-  schermafbeelding verhinderen ligt buiten het bereik van de iOS-app; iOS
-  biedt daar geen voorziening voor.{{/ios}}
+  apparaat oppakt en door de open apps bladert, ziet daar niets. Met
+  _{{biometric_lock}}_ aan blijft de inhoud daar ook afgedekt als deze
+  schakelaar aan staat. {{#ios}}Een schermafbeelding verhinderen ligt buiten
+  het bereik van de iOS-app; iOS biedt daar geen voorziening voor.{{/ios}}
 {{#ios}}- _{{device_backup}}_ staat eveneens standaard uit. Zolang de
 schakelaar uit staat, blijven de gegevens van de app buiten elke
 apparaatback-up, zowel die in iCloud als die op een computer. Zet je hem aan,

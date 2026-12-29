@@ -467,15 +467,17 @@ brytere:
   Å slå låsen på eller av krever den samme autentiseringen. Den gjelder også
   når du forlater appen og kommer tilbake, men ikke ved en retur innen tretti
   sekunder. Menyen øverst til høyre bærer også _{{lock_app}}_, som låser
-  appen på flekken.
+  appen på flekken. Den forblir låst til du låser den opp, også om du lukker
+  den i mellomtiden.
 - _{{allow_screenshots}}_ er av som standard. Så lenge
   {{#android}}skjermbilder er av, kan det ikke tas noe skjermbilde av
   appvinduet, og innholdet blir tildekket i oversikten over sist brukte
   apper.{{/android}}{{#ios}}bryteren er av, blir innholdet tildekket i
   app-veksleren.{{/ios}} Den som tar opp den ulåste enheten din og blar
-  gjennom de åpne appene, ser ingenting der. {{#ios}}Å hindre et skjermbilde
-  ligger utenfor rekkevidden til iOS-appen; iOS tilbyr ikke noe grensesnitt
-  for det.{{/ios}}
+  gjennom de åpne appene, ser ingenting der. Med _{{biometric_lock}}_ på
+  forblir innholdet tildekket der, også når denne bryteren er på. {{#ios}}Å
+  hindre et skjermbilde ligger utenfor rekkevidden til iOS-appen; iOS tilbyr
+  ikke noe grensesnitt for det.{{/ios}}
 {{#ios}}- _{{device_backup}}_ er likeledes av som standard. Så lenge bryteren
 er av, holdes dataene i appen utenfor enhver sikkerhetskopi av enheten, både
 iCloud og sikkerhetskopier på en datamaskin. Slår du den på, overlever

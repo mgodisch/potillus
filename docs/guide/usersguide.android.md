@@ -403,12 +403,15 @@ two switches:
   fingerprint, a face, or the device lock. Turning the lock on or off requires that
   same authentication. It applies again when you leave the app and come back,
   though not if you come back within thirty seconds. The menu at the top
-  right also carries _Lock app_, which locks the app there and then.
+  right also carries _Lock app_, which locks the app there and then. It
+  stays locked until you unlock it, even if you close the app in between.
 - _Allow Screenshots_ is off by default. While screenshots
   are off, no screenshot can be taken of the app window, and its content
   stays covered in the list of recently used
   apps. Someone who picks up your unlocked device and thumbs
-  through the open apps sees nothing there. 
+  through the open apps sees nothing there. With _Biometric Lock_ on,
+  the content stays covered there even if this switch is on as
+  well. 
 
 ### Appearance and language
 

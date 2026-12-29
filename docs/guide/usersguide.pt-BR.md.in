@@ -474,15 +474,18 @@ chaves:
   dispositivo.{{/ios}} Ligar ou desligar o bloqueio exige a mesma
   autenticação. Ele vale também quando você sai do app e volta, mas não se
   voltar dentro de trinta segundos. O menu no alto à direita traz também
-  _{{lock_app}}_, que bloqueia o app na hora.
+  _{{lock_app}}_, que bloqueia o app na hora. Ele continua bloqueado até você
+  desbloqueá-lo, mesmo que o feche nesse meio-tempo.
 - _{{allow_screenshots}}_ vem desligado. Enquanto {{#android}}as capturas de
   tela estiverem desligadas, não dá para fazer nenhuma captura da janela do
   app, e o conteúdo dela fica coberto na lista dos apps
   recentes.{{/android}}{{#ios}}a chave estiver desligada, o conteúdo fica
   coberto no alternador de apps.{{/ios}} Quem pegar seu dispositivo
-  desbloqueado e folhear os apps abertos não vê nada ali. {{#ios}}Impedir uma
-  captura de tela está fora do alcance do app iOS; o iOS não oferece nenhuma
-  interface para isso.{{/ios}}
+  desbloqueado e folhear os apps abertos não vê nada ali. Com
+  _{{biometric_lock}}_ ligado, o conteúdo fica coberto ali mesmo que esta
+  chave também esteja ligada. {{#ios}}Impedir uma captura de tela está fora
+  do alcance do app iOS; o iOS não oferece nenhuma interface para
+  isso.{{/ios}}
 {{#ios}}- _{{device_backup}}_ também vem desligada. Enquanto a chave estiver
 desligada, os dados do app ficam fora de todo backup do dispositivo, tanto do
 iCloud quanto dos backups num computador. Se você a ligar, os dados

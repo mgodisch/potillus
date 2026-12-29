@@ -463,15 +463,17 @@ reglage:
   ID, Touch ID eller enhetens lösenkod.{{/ios}} Att slå på eller av låset
   kräver samma autentisering. Det gäller också när du lämnar appen och kommer
   tillbaka, dock inte vid en återkomst inom trettio sekunder. Menyn uppe till
-  höger bär även _{{lock_app}}_, som låser appen på fläcken.
+  höger bär även _{{lock_app}}_, som låser appen på fläcken. Den förblir låst
+  tills du låser upp den, även om du stänger den under tiden.
 - _{{allow_screenshots}}_ är avslaget som standard. Så länge
   {{#android}}skärmdumpar är avslagna går det inte att ta någon skärmdump av
   appfönstret, och innehållet förblir övertäckt i översikten över senast
   använda appar.{{/android}}{{#ios}}reglaget är avslaget förblir innehållet
   övertäckt i appväxlaren.{{/ios}} Den som tar upp din upplåsta enhet och
-  bläddrar genom de öppna apparna ser ingenting där. {{#ios}}Att förhindra en
-  skärmdump ligger utanför iOS-appens räckvidd; iOS erbjuder inget gränssnitt
-  för det.{{/ios}}
+  bläddrar genom de öppna apparna ser ingenting där. Med _{{biometric_lock}}_
+  påslaget förblir innehållet övertäckt där, även när det här reglaget är
+  påslaget. {{#ios}}Att förhindra en skärmdump ligger utanför iOS-appens
+  räckvidd; iOS erbjuder inget gränssnitt för det.{{/ios}}
 {{#ios}}- _{{device_backup}}_ är likaså avslaget som standard. Så länge
 reglaget är avslaget hålls appens uppgifter utanför varje säkerhetskopia av
 enheten, både iCloud och säkerhetskopior på en dator. Slår du på det

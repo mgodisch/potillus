@@ -232,4 +232,6 @@ legal question, not a technical one.
 The App Privacy answers (App Store Connect) and the Data Safety form (Play).
 Both reduce to "no data collected", and the reason is not a judgement call but
 a fact of the code — no network, no SDKs, one permission. `PRIVACY.md` is the
-record for those, and it is the document both stores link to.
+record for those, and it is the document both stores link to. On iOS, the
+privacy manifest (`ios/Potillus/PrivacyInfo.xcprivacy`) makes the same
+statement in the form App Store Connect reads.

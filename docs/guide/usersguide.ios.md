@@ -412,12 +412,14 @@ three switches:
   ID or the device passcode. Turning the lock on or off requires that
   same authentication. It applies again when you leave the app and come back,
   though not if you come back within thirty seconds. The menu at the top
-  right also carries _Lock app_, which locks the app there and then.
+  right also carries _Lock app_, which locks the app there and then. It
+  stays locked until you unlock it, even if you close the app in between.
 - _Show in app switcher_ is off by default. While disabled, the content stays covered in the app
   switcher. Someone who picks up your unlocked device and thumbs
-  through the open apps sees nothing there. Preventing a screenshot
-  is beyond the reach of the iOS app; iOS offers no interface for doing
-  so.
+  through the open apps sees nothing there. With _Biometric Lock_ on,
+  the content stays covered there even if this switch is on as
+  well. Preventing a screenshot is beyond the reach of the iOS app;
+  iOS offers no interface for doing so.
 - _Include in device backup_ is off by default as well. While the switch is
 off, the app’s data stays out of every device backup, iCloud and computer
 backups alike. Turn it on and the data survives restoring a device from its

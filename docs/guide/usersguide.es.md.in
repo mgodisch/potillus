@@ -489,15 +489,17 @@ interruptores:
   autenticación. Rige también cuando sales de la aplicación y vuelves, aunque
   no si vuelves dentro de los treinta segundos. El menú de arriba a la
   derecha lleva además _{{lock_app}}_, que bloquea la aplicación en el acto.
+  Sigue bloqueada hasta que la desbloqueas, aunque la cierres entretanto.
 - _{{allow_screenshots}}_ está desactivado por omisión. Mientras
   {{#android}}las capturas de pantalla estén desactivadas, no se puede hacer
   ninguna captura de la ventana de la aplicación, y su contenido queda tapado
   en la lista de aplicaciones recientes.{{/android}}{{#ios}}el interruptor
   esté desactivado, el contenido queda tapado en el selector de
   aplicaciones.{{/ios}} Quien coge tu dispositivo desbloqueado y pasa por las
-  aplicaciones abiertas no ve nada ahí. {{#ios}}Impedir una captura de
-  pantalla queda fuera del alcance de la aplicación de iOS; iOS no ofrece
-  ninguna interfaz para ello.{{/ios}}
+  aplicaciones abiertas no ve nada ahí. Con _{{biometric_lock}}_ activado, el
+  contenido queda tapado ahí aunque este interruptor también esté activado.
+  {{#ios}}Impedir una captura de pantalla queda fuera del alcance de la
+  aplicación de iOS; iOS no ofrece ninguna interfaz para ello.{{/ios}}
 {{#ios}}- _{{device_backup}}_ está igualmente desactivado por omisión.
 Mientras el interruptor esté desactivado, los datos de la aplicación quedan
 fuera de toda copia de seguridad del dispositivo, tanto de iCloud como de las

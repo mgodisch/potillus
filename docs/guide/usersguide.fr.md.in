@@ -505,15 +505,18 @@ Sous _{{security}}_ figurent
   authentification. Il vaut aussi quand vous quittez l’application et y
   revenez, mais pas si vous revenez dans les trente secondes. Le menu en haut
   à droite porte également _{{lock_app}}_, qui verrouille l’application
-  sur-le-champ.
+  sur-le-champ. Elle reste verrouillée jusqu’à ce que vous la déverrouilliez,
+  même si vous la fermez entre-temps.
 - _{{allow_screenshots}}_ est désactivé par défaut. Tant que {{#android}}les
   captures d’écran sont désactivées, aucune capture de la fenêtre de
   l’application n’est possible, et son contenu reste masqué dans la liste des
   applications récentes.{{/android}}{{#ios}}l’interrupteur est désactivé, le
   contenu reste masqué dans le sélecteur d’applications.{{/ios}} Qui prend
   votre appareil déverrouillé et feuillette les applications ouvertes n’y
-  voit rien. {{#ios}}Empêcher une capture d’écran dépasse la portée de
-  l’application iOS ; iOS n’offre aucune interface pour cela.{{/ios}}
+  voit rien. Avec _{{biometric_lock}}_ activé, le contenu y reste masqué même
+  si cet interrupteur est activé lui aussi. {{#ios}}Empêcher une capture
+  d’écran dépasse la portée de l’application iOS ; iOS n’offre aucune
+  interface pour cela.{{/ios}}
 {{#ios}}- _{{device_backup}}_ est lui aussi désactivé par défaut. Tant que
 l’interrupteur est désactivé, les données de l’application restent à l’écart
 de toute sauvegarde de l’appareil, aussi bien iCloud que les sauvegardes sur

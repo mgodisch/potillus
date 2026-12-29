@@ -66,7 +66,8 @@ platform, it means the preferences store and not the history.
 - **A bystander with brief access to the running device** → the optional
   biometric lock and the switcher cover. The screen defence differs by platform:
   Android's `FLAG_SECURE` blocks screenshots, recording and the Recents
-  thumbnail alike, while iOS covers only the switcher snapshot.
+  thumbnail alike, while iOS covers only the switcher snapshot. A user can allow
+  both; with the lock on, the snapshot stays hidden all the same.
 - **Someone who obtains the locked device** → the platform's storage encryption
   and the sealed preferences, whose iOS key never leaves the device. For the
   history the platform is the whole of the defence: the biometric lock gates the
@@ -100,10 +101,14 @@ leave the app. SECURITY.md states each of them and why it is not defended.
    device that has lost every credential stays locked rather than opening
    (SECURITY.md, "Optional biometric lock"); the rule is pinned by
    `AppLockModelTests` on iOS and enforced by the prompt's own error path on
-   Android. Settings that cannot be read at start keep the app closed too, pinned
-   by `PreferencesStoreTests` and `AppPreferencesIoSafetyTest`. The residual risk
-   is a sealing key lost for good: the lock setting is lost with it, and the app
-   opens without a lock.
+   Android. The content is covered from the moment the app leaves the front until
+   the lock has decided, on iOS by a window above everything the app presents. A
+   lock set by hand is stored and survives the end of the process. Both rules are
+   pinned by `AppLockModelTests` and `CoverWindowTests` on iOS and, for the stored
+   lock, by `AppLockPromptTest` on Android. Settings that cannot be read at start
+   keep the app closed too, pinned by `PreferencesStoreTests` and
+   `AppPreferencesIoSafetyTest`. The residual risk is a sealing key lost for good:
+   the lock setting is lost with it, and the app opens without a lock.
 5. **Export boundary** — data crossing to user-chosen file locations, explicitly
    **outside** the app's trust boundary.
 6. **No network boundary** — nothing crosses one, because neither app has

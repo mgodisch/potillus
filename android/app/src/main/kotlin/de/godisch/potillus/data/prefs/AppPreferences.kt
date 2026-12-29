@@ -310,6 +310,9 @@ internal fun Preferences.toAppSettings(installDate: String): AppSettings {
     )
 }
 
+/** Whether a raw snapshot says that the app was locked from the menu; absent means no. */
+internal fun Preferences.isLockedByHand(): Boolean = this[AppPreferences.KEY_LOCKED_BY_HAND] ?: false
+
 /**
  * Reads and writes all user preferences via an encrypted Jetpack DataStore.
  *
@@ -356,6 +359,11 @@ class AppPreferences(private val context: Context) : IAppPreferences {
         internal val KEY_LANGUAGE = stringPreferencesKey("language")
         internal val KEY_WEIGHT_KG = doublePreferencesKey("weight_kg")
         internal val KEY_STATS_FROM = stringPreferencesKey("stats_from_date")
+
+        // No setting but a state, and therefore not part of toAppSettings; see
+        // IAppPreferences.isLockedByHand.
+        internal val KEY_LOCKED_BY_HAND = booleanPreferencesKey("locked_by_hand")
+
         // Removed in the three-limit refactor: "gender", "limit_mode" and
         // "weekly_gram_mode". Removed in the rolling-window refactor (v0.62.0):
         // "week_start_day" — the app no longer has a configurable first weekday and
@@ -451,6 +459,9 @@ class AppPreferences(private val context: Context) : IAppPreferences {
     override suspend fun readOrNull(): AppSettings? =
         firstOrNullIfUnreadable(dataStore.data)?.toAppSettings(installDate)
 
+    override suspend fun isLockedByHand(): Boolean? =
+        firstOrNullIfUnreadable(dataStore.data)?.isLockedByHand()
+
     // ── Write functions ───────────────────────────────────────────────────────
     // Each function calls save{} which wraps DataStore's edit{} for a single key.
     // All are suspend functions – they must be called from a coroutine. A failed
@@ -466,6 +477,7 @@ class AppPreferences(private val context: Context) : IAppPreferences {
     override suspend fun setDailyLimit(g: Double) = save { it[KEY_DAILY_LIMIT] = g.coerceIn(1.0, 500.0) }
     override suspend fun setWeeklyLimit(g: Double) = save { it[KEY_WEEKLY_LIMIT] = g.coerceIn(1.0, 3500.0) }
     override suspend fun setBiometric(v: Boolean) = save { it[KEY_BIOMETRIC] = v }
+    override suspend fun setLockedByHand(v: Boolean) = save { it[KEY_LOCKED_BY_HAND] = v }
     override suspend fun setAllowScreenshots(v: Boolean) = save { it[KEY_ALLOW_SCREENSHOTS] = v }
     override suspend fun setAlternativeStatusSymbols(v: Boolean) = save { it[KEY_ALT_STATUS_SYMBOLS] = v }
     override suspend fun setLanguage(lang: String) = save { it[KEY_LANGUAGE] = lang }

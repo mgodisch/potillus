@@ -460,14 +460,18 @@ przełączniki:
   uwierzytelnienia. Obowiązuje ona także wtedy, gdy opuścisz aplikację i
   wrócisz, ale nie przy powrocie w ciągu trzydziestu sekund. Menu u góry po
   prawej niesie także _{{lock_app}}_, które blokuje aplikację od razu.
+  Pozostaje zablokowana, dopóki jej nie odblokujesz, nawet jeśli w
+  międzyczasie ją zamkniesz.
 - _{{allow_screenshots}}_ jest domyślnie wyłączone. Dopóki {{#android}}zrzuty
   ekranu są wyłączone, z okna aplikacji nie da się zrobić zrzutu, a jego
   treść zostaje zakryta na liście ostatnio używanych
   aplikacji.{{/android}}{{#ios}}przełącznik jest wyłączony, treść zostaje
   zakryta w przełączniku aplikacji.{{/ios}} Kto weźmie Twoje odblokowane
   urządzenie i przewertuje otwarte aplikacje, nic tam nie zobaczy.
-  {{#ios}}Zapobieżenie zrzutowi ekranu leży poza zasięgiem aplikacji iOS; iOS
-  nie udostępnia do tego żadnego interfejsu.{{/ios}}
+  Przy włączonej opcji _{{biometric_lock}}_ treść zostaje tam zakryta także
+  wtedy, gdy ten przełącznik jest włączony. {{#ios}}Zapobieżenie zrzutowi
+  ekranu leży poza zasięgiem aplikacji iOS; iOS nie udostępnia do tego
+  żadnego interfejsu.{{/ios}}
 {{#ios}}- _{{device_backup}}_ jest tak samo domyślnie wyłączony. Dopóki
 przełącznik jest wyłączony, dane aplikacji zostają poza każdą kopią zapasową
 urządzenia, zarówno iCloud, jak i kopiami na komputerze. Jeśli go włączysz,

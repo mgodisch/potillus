@@ -447,14 +447,17 @@ přepínače:
   Touch ID nebo kód zařízení.{{/ios}} Zapnutí i vypnutí zámku vyžaduje totéž
   ověření. Zámek platí i tehdy, když aplikaci opustíte a vrátíte se, ale ne
   při návratu do třiceti sekund. Nabídka vpravo nahoře nese také
-  _{{lock_app}}_, které aplikaci okamžitě zamkne.
+  _{{lock_app}}_, které aplikaci okamžitě zamkne. Zůstane zamčená, dokud ji
+  neodemknete, i když ji mezitím zavřete.
 - _{{allow_screenshots}}_ je ve výchozím stavu vypnuto. Dokud jsou
   {{#android}}snímky obrazovky vypnuté, nelze z okna aplikace pořídit snímek
   a jeho obsah zůstává zakrytý v přehledu naposledy použitých
   aplikací.{{/android}}{{#ios}}vypnuté, zůstává obsah zakrytý v přepínači
   aplikací.{{/ios}} Kdo vezme vaše odemčené zařízení a prolistuje otevřené
-  aplikace, nic tam neuvidí. {{#ios}}Zabránit snímku obrazovky je mimo dosah
-  aplikace pro iOS; iOS k tomu nenabízí žádné rozhraní.{{/ios}}
+  aplikace, nic tam neuvidí. Se zapnutou volbou _{{biometric_lock}}_ zůstává
+  obsah v přehledu zakrytý i tehdy, když je zapnutý také tento přepínač.
+  {{#ios}}Zabránit snímku obrazovky je mimo dosah aplikace pro iOS; iOS k
+  tomu nenabízí žádné rozhraní.{{/ios}}
 {{#ios}}- _{{device_backup}}_ je ve výchozím stavu rovněž vypnutý. Dokud je
 přepínač vypnutý, zůstávají data aplikace mimo každou zálohu zařízení, iCloud
 i zálohy na počítači. Zapnete-li jej, data přečkají obnovu zařízení z jeho

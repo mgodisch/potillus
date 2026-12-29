@@ -74,9 +74,14 @@ requirements are met — including the threat model and trust boundaries — is 
   at start, the app stays closed as well, because it does not know whether a lock
   is set. There is one limit: if the key that seals the settings is lost for good,
   the settings are lost with it, and the app opens without a lock.
+- **Locking by hand.** "Lock app" in the menu locks the app at once, whether or not
+  the biometric lock is on. The app stays locked until you unlock it, even if it is
+  closed or the device restarts in between.
 - **App-switcher privacy.** On both platforms the app hides its own contents in
   the app switcher / recents preview by default, so a glance at the running-apps
-  list does not reveal the diary; a setting lets you turn this off.
+  list does not reveal the diary; a setting lets you turn this off. With the
+  biometric lock on, the preview stays hidden whatever that setting says, because
+  the system shows it once more while the app returns, before the lock can ask.
 - **Backup control.** On **Android**, `android:allowBackup="false"` removes the
   app from Google's automatic cloud backup. A device-to-device transfer ignores
   that attribute from Android 12 on; there the app's data extraction rules leave

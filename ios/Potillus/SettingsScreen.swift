@@ -494,11 +494,11 @@ extension SettingsScreen {
             Text(Loc.string(
                 """
                 When the app lock is on, Libellus Potionis asks to unlock after 30 \
-                seconds in the background. When %1$@ is off, the app’s preview stays \
-                hidden while the app is in the background. When %2$@ is off, your \
-                consumption log is kept out of every device backup, iCloud and \
-                computer alike; the JSON backup remains the way to move data to a \
-                new device.
+                seconds in the background. When %1$@ is off or the app lock is on, \
+                the app’s preview stays hidden while the app is in the background. \
+                When %2$@ is off, your consumption log is kept out of every device \
+                backup, iCloud and computer alike; the JSON backup remains the way \
+                to move data to a new device.
                 """,
                 Loc.string("Show in app switcher", locale: locale),
                 Loc.string("Include in device backup", locale: locale),

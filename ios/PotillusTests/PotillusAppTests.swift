@@ -40,36 +40,25 @@ final class PotillusAppTests: XCTestCase {
         XCTAssertFalse(PotillusKit.about().isEmpty)
     }
 
-    // ── The app-switcher privacy cover ───────────────────────────────────────
-    //
-    // The cover has no arithmetic, but its VISIBILITY RULE is a truth table, and a
-    // truth table can be got wrong. Secure by default (Android's stance): covered
-    // whenever the app is not active, unless the user opted out.
+    // ── Privacy manifest ─────────────────────────────────────────────────────
 
-    func testCoveredWhenBackgroundedAndScreenshotsDisallowed() {
-        XCTAssertTrue(
-            PrivacyCoverDecision.isCovered(isActive: false, allowScreenshots: false)
-        )
-    }
+    /// A manifest missing from the bundle fails no build; App Store Connect is the
+    /// first to notice. This also pins what it declares: no tracking, no collected
+    /// data, and the reason for using `UserDefaults`.
+    func testThePrivacyManifestIsInTheBundle() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+        let manifest = try XCTUnwrap(plist as? [String: Any])
 
-    func testNotCoveredWhileActive() {
-        XCTAssertFalse(
-            PrivacyCoverDecision.isCovered(isActive: true, allowScreenshots: false),
-            "the cover must never hide the app the user is using"
-        )
-    }
+        XCTAssertEqual(manifest["NSPrivacyTracking"] as? Bool, false)
+        XCTAssertEqual((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
 
-    func testNotCoveredWhenScreenshotsAllowed() {
-        XCTAssertFalse(
-            PrivacyCoverDecision.isCovered(isActive: false, allowScreenshots: true)
+        let accessed = try XCTUnwrap(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        XCTAssertEqual(
+            accessed.compactMap { $0["NSPrivacyAccessedAPIType"] as? String },
+            ["NSPrivacyAccessedAPICategoryUserDefaults"]
         )
-    }
-
-    /// Allowing screenshots wins even while active — the app is simply never hidden.
-    func testAllowedAndActiveIsNotCovered() {
-        XCTAssertFalse(
-            PrivacyCoverDecision.isCovered(isActive: true, allowScreenshots: true)
-        )
+        XCTAssertEqual(accessed.first?["NSPrivacyAccessedAPITypeReasons"] as? [String], ["CA92.1"])
     }
 
     // ── About screen ─────────────────────────────────────────────────────────

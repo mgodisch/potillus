@@ -476,15 +476,18 @@ interruptores:
   dispositivo.{{/ios}} Ligar ou desligar o bloqueio exige essa mesma
   autenticação. Vale também quando sai da aplicação e volta, mas não se
   voltar dentro de trinta segundos. O menu em cima à direita traz também
-  _{{lock_app}}_, que bloqueia a aplicação de imediato.
+  _{{lock_app}}_, que bloqueia a aplicação de imediato. Fica bloqueada até a
+  desbloquear, mesmo que entretanto a feche.
 - _{{allow_screenshots}}_ está desligado por omissão. Enquanto {{#android}}as
   capturas de ecrã estiverem desligadas, não se pode fazer nenhuma captura da
   janela da aplicação, e o conteúdo dela fica tapado na lista das aplicações
   recentes.{{/android}}{{#ios}}o interruptor estiver desligado, o conteúdo
   fica tapado no seletor de aplicações.{{/ios}} Quem pegar no seu dispositivo
   desbloqueado e folhear as aplicações abertas não vê ali nada.
-  {{#ios}}Impedir uma captura de ecrã está fora do alcance da aplicação iOS;
-  o iOS não oferece nenhuma interface para isso.{{/ios}}
+  Com _{{biometric_lock}}_ ligado, o conteúdo fica ali tapado mesmo que este
+  interruptor também esteja ligado. {{#ios}}Impedir uma captura de ecrã está
+  fora do alcance da aplicação iOS; o iOS não oferece nenhuma interface para
+  isso.{{/ios}}
 {{#ios}}- _{{device_backup}}_ está igualmente desligado por omissão. Enquanto
 o interruptor estiver desligado, os dados da aplicação ficam fora de qualquer
 cópia de segurança do dispositivo, tanto do iCloud como das cópias num

@@ -89,4 +89,26 @@ object AppLock {
         if (elapsed < 0L) return false
         return elapsed >= REAUTH_THRESHOLD_MS
     }
+
+    /**
+     * Whether the app has to ask for authentication before it opens.
+     *
+     * Two locks lead here: the setting, and "Lock app" in the menu. The second does
+     * not depend on the first, and it holds until someone unlocks the app, even if
+     * the app was closed in between. Up to v0.86.0 only the setting was asked, so
+     * closing the app opened a lock set by hand.
+     *
+     * @param lockEnabled   The biometric-lock setting.
+     * @param lockedByHand  Whether the app was locked from the menu and not unlocked
+     *                      since.
+     * @param authenticated Whether the user has authenticated in this process.
+     * @param expired       Whether the absence since then was too long, see
+     *                      [requiresReauth].
+     */
+    fun requiresPrompt(
+        lockEnabled: Boolean,
+        lockedByHand: Boolean,
+        authenticated: Boolean,
+        expired: Boolean,
+    ): Boolean = (lockEnabled || lockedByHand) && (!authenticated || expired)
 }

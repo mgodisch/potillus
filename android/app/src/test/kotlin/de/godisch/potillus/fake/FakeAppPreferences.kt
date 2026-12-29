@@ -42,6 +42,12 @@ class FakeAppPreferences(
     override val settingsFlow: Flow<AppSettings> = _settings
     override suspend fun readOrNull(): AppSettings? = _settings.value
 
+    private var lockedByHand = false
+    override suspend fun isLockedByHand(): Boolean? = lockedByHand
+    override suspend fun setLockedByHand(v: Boolean) {
+        lockedByHand = v
+    }
+
     // Expose current value for synchronous assertions in tests.
     val currentSettings: AppSettings get() = _settings.value
 

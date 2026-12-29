@@ -58,6 +58,18 @@ interface IAppPreferences {
      */
     suspend fun readOrNull(): AppSettings?
 
+    /**
+     * Whether the app was locked from the menu and not unlocked since, or `null` if
+     * the store cannot be read now.
+     *
+     * Not a field of [AppSettings]: it is a state, not a setting. The settings travel
+     * in the backup, and a backup must not lock another device.
+     */
+    suspend fun isLockedByHand(): Boolean?
+
+    /** Records that the app was locked from the menu, or that it was unlocked. */
+    suspend fun setLockedByHand(v: Boolean)
+
     /** Persists the UI [mode] (light / dark / follow system). */
     suspend fun setTheme(mode: ThemeMode)
 

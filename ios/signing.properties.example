@@ -35,12 +35,11 @@
 #   provisioning profile when the build runs head-less under xcodebuild.
 #
 # WHY IT IS NOT IN project.yml
-#   `ios/project.yml` sets `DEVELOPMENT_TEAM: ""` under `settings.base` on
-#   purpose: a value there is account-specific and would be committed, and a
-#   non-empty `settings` value also OVERRIDES any xcconfig (see the comment in
-#   project.yml), which would defeat the version generator. Keeping the Team ID
+#   `ios/project.yml` takes `DEVELOPMENT_TEAM` from the environment when the
+#   project is generated, and leaves it empty if the variable is not set. A value
+#   written there would be account-specific and committed. Keeping the Team ID
 #   out of the tree entirely — here, next to the Play signing secrets — avoids
-#   both problems. `make release-ios` injects the value as an xcodebuild
+#   that. `make release-ios` injects the value as an xcodebuild
 #   command-line build setting (`DEVELOPMENT_TEAM=…`), which takes precedence
 #   over the empty project value for that one invocation, and also writes it as
 #   the `teamID` of the generated ExportOptions.plist so the export step re-signs

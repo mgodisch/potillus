@@ -153,8 +153,7 @@ android {
         // 30 = Android 11. Lowered from 35 (Android 15) in v0.60.1.
         //
         // WHY 30 IS SAFE — every version-sensitive API this app actually uses is
-        // available at API 30 or below, so NO `Build.VERSION.SDK_INT` branches are
-        // required anywhere in the codebase:
+        // available at API 30 or below, with ONE exception named at the end:
         //   • MediaStore Downloads + RELATIVE_PATH (CsvExporter, PdfExporter,
         //     BackupManager) — API 29. This is also the FLOOR: it lets the app
         //     write to the public Downloads folder WITHOUT WRITE_EXTERNAL_STORAGE.
@@ -167,6 +166,9 @@ android {
         //   • Runtime locale switching via AppCompatDelegate — back-ported to all.
         //   • Adaptive launcher icons (mipmap-anydpi-v26) with PNG fallbacks — OK.
         //   • No dynamicColor / Material You, so no API-31 colour branch is needed.
+        // The exception, and the only `Build.VERSION.SDK_INT` branch in the app:
+        //   • Activity.setRecentsScreenshotEnabled — API 33. MainActivity uses
+        //     FLAG_SECURE in its place on 30–32; see protectWindow() there.
         //
         // GRACEFUL DEGRADATION on API 30–32 (documented, no code needed):
         //   • The SYSTEM per-app language picker (android:localeConfig) is API 33+.

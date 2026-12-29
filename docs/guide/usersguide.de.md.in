@@ -492,15 +492,18 @@ Schalter:
   wenn die App verlassen wird und man dann zurückkehrt, nicht jedoch bei
   einer Rückkehr innerhalb von dreißig Sekunden. Im Menü oben rechts ist
   außerdem _{{lock_app}}_ zu finden, womit die App unmittelbar gesperrt wird.
+  Sie bleibt gesperrt, bis sie entsperrt wird, auch wenn sie zwischendurch
+  geschlossen wird.
 - _{{allow_screenshots}}_ ist standardmäßig aus. Solange
   {{#android}}Screenshots deaktiviert sind, lässt sich vom App-Fenster kein
   Bildschirmfoto anfertigen, und in der Übersicht der zuletzt benutzten Apps
   bleibt der Inhalt verdeckt.{{/android}}{{#ios}}der Schalter aus ist, bleibt
   der Inhalt in der App-Übersicht verdeckt.{{/ios}} Wer das entsperrte Gerät
   in die Hand nimmt und durch die offenen Apps blättert, sieht dort nichts.
-  {{#ios}}Ein
-  Bildschirmfoto kann die iOS-App dagegen nicht verhindern; iOS stellt hierzu
-  keine Schnittstelle zur Verfügung.{{/ios}}
+  Ist _{{biometric_lock}}_ an, bleibt der Inhalt dort auch dann verdeckt,
+  wenn dieser Schalter an ist. {{#ios}}Ein Bildschirmfoto kann die iOS-App
+  dagegen nicht verhindern; iOS stellt hierzu keine Schnittstelle zur
+  Verfügung.{{/ios}}
 {{#ios}}- _{{device_backup}}_ ist ebenfalls standardmäßig aus. Solange der
 Schalter aus ist, bleiben die App-Daten aus jeder Gerätesicherung
 ausgeschlossen, aus iCloud wie aus der Sicherung auf einem Rechner. Ist er

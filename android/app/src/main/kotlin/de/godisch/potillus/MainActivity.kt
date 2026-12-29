@@ -50,7 +50,9 @@ package de.godisch.potillus
 //         this path checked isBiometricAvailable() and silently opened.
 //      c. On success: set UiGate to READY.
 //      d. On error/cancel: finish() the Activity.
-//   3. If biometric is disabled: set UiGate to READY immediately.
+//   3. If biometric is disabled: set UiGate to READY immediately — unless the app
+//      was locked from the menu and not unlocked since. That lock is stored
+//      (IAppPreferences.isLockedByHand) and leads to step 2 as well.
 //   4. setContent observes UiGate; only renders MainContent when READY.
 //      LOADING: shows a centered CircularProgressIndicator.
 //      BIOMETRIC: shows a blank surface (no data visible behind the prompt).
@@ -74,6 +76,18 @@ package de.godisch.potillus
 //      checks the elapsed time; once it reaches AppLock.REAUTH_THRESHOLD_MS
 //      the flag is cleared and the prompt is shown again.
 //
+//   Two pictures of the old content can reach the screen on such a return, before
+//   the blank surface of the gate does. Both showed the diary up to v0.86.0:
+//
+//   c) The system's picture. Android photographs the app when it goes to the
+//      background and shows that picture until the app has drawn its first frame.
+//      With FLAG_SECURE set the picture is empty, but "Allow screenshots" clears
+//      the flag. See protectWindow().
+//
+//   d) The app's own first frame. The screens and open dialogs are still composed,
+//      and Compose replaces them only when it gets to the next recomposition. See
+//      discardContent().
+//
 // VIEWMODEL FACTORY (MainContent):
 //   Jetpack's ViewModelProvider needs a Factory to create ViewModels that have
 //   constructor parameters (repositories, preferences). The anonymous Factory
@@ -87,9 +101,11 @@ package de.godisch.potillus
 //     the ViewModelStore (which survives configuration changes).
 // =============================================================================
 
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -103,6 +119,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -116,6 +133,8 @@ import de.godisch.potillus.ui.component.SettingsUnreadableNotice
 import de.godisch.potillus.ui.nav.AppNavigation
 import de.godisch.potillus.ui.screen.*
 import de.godisch.potillus.ui.theme.PotillusTheme
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -210,6 +229,12 @@ class MainActivity : AppCompatActivity() {
      */
     private var biometricEnabled = false
 
+    /** The "Allow screenshots" setting, kept in sync like [biometricEnabled]. */
+    private var allowScreenshots = false
+
+    /** Whether the Activity is resumed; see [protectWindow]. */
+    private var isInFront = false
+
     /**
      * Sets up window security, edge-to-edge rendering, the biometric gate and
      * the Compose content tree.
@@ -268,8 +293,9 @@ class MainActivity : AppCompatActivity() {
         // collection when the Activity stops and restarts it on the next start, so
         // it never collects while the app is in the background.
         //
-        // FLAG_SECURE is also updated here: when the user enables "allow screenshots"
-        // in Settings the flag is cleared immediately without requiring a restart.
+        // FLAG_SECURE is also updated here, through protectWindow(): when the user
+        // enables "allow screenshots" in Settings the flag is cleared immediately
+        // without requiring a restart.
         // The cold-start default (FLAG_SECURE set unconditionally in onCreate above)
         // stays in place until this collector fires for the first time, so there is
         // never an un-secured frame even during first launch.
@@ -277,11 +303,8 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 app.appPreferences.settingsFlow.collect {
                     biometricEnabled = it.biometricEnabled
-                    if (it.allowScreenshots) {
-                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    } else {
-                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    }
+                    allowScreenshots = it.allowScreenshots
+                    protectWindow()
                 }
             }
         }
@@ -334,13 +357,14 @@ class MainActivity : AppCompatActivity() {
         _uiGate.value = UiGate.LOADING
         lifecycleScope.launch {
             val settings = app.appPreferences.readOrNull()
-            if (settings == null) {
+            val lockedByHand = app.appPreferences.isLockedByHand()
+            if (settings == null || lockedByHand == null) {
                 _uiGate.value = UiGate.UNREADABLE
                 return@launch
             }
             biometricEnabled = settings.biometricEnabled
 
-            // Require authentication when the lock is on AND either we have never
+            // Require authentication when a lock is set AND either we have never
             // authenticated in this process OR the app has been backgrounded longer
             // than the inactivity threshold. The staleness term is what closes the
             // warm-start hole: a recreated Activity whose process kept the static
@@ -349,9 +373,13 @@ class MainActivity : AppCompatActivity() {
             // No isBiometricAvailable() term here, on purpose: an armed lock on a
             // device that can no longer authenticate must fail CLOSED (the prompt
             // errors, the Activity finishes), not open. See STARTUP SEQUENCE 2b.
-            if (biometricEnabled &&
-                (!isAuthenticatedThisSession || isReauthDueToInactivity())
-            ) {
+            val promptFirst = AppLock.requiresPrompt(
+                lockEnabled = biometricEnabled,
+                lockedByHand = lockedByHand,
+                authenticated = isAuthenticatedThisSession,
+                expired = isReauthDueToInactivity(),
+            )
+            if (promptFirst) {
                 isAuthenticatedThisSession = false
                 backgroundedAt = 0L
                 _uiGate.value = UiGate.BIOMETRIC
@@ -407,6 +435,7 @@ class MainActivity : AppCompatActivity() {
                 /** Authentication succeeded → mark the session authenticated and reveal the UI. */
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     isAuthenticatedThisSession = true
+                    storeLockedByHand(app, false)
                     _uiGate.value = UiGate.READY
                 }
 
@@ -540,13 +569,101 @@ class MainActivity : AppCompatActivity() {
      * the user with no way back in, so the call is a no-op (and the menu entry is
      * hidden in that case; see AppOverflowMenu). On a cancelled prompt the gate's
      * usual policy applies (the Activity finishes), consistent with start-up.
+     *
+     * The lock is also stored, so that it holds until someone unlocks the app: the
+     * flags of this class end with the process, and [openGate] would otherwise find
+     * no lock at the next start.
      */
     fun lockNow() {
         if (!isBiometricAvailable()) return
+        val app = application as PotillusApp
+        storeLockedByHand(app, true)
         isAuthenticatedThisSession = false
         backgroundedAt = 0L
         _uiGate.value = UiGate.BIOMETRIC
-        showBiometricPrompt(application as PotillusApp)
+        showBiometricPrompt(app)
+    }
+
+    /**
+     * Stores whether the app is locked by hand.
+     *
+     * In the application's scope, because a cancelled prompt finishes this Activity
+     * and would cancel the write with it. On the main thread, so that locking and
+     * unlocking are queued in the order they happened; DataStore does the file work
+     * on its own threads.
+     *
+     * A failed write is logged in a debug build and otherwise ignored, as in
+     * [PotillusApp.reconcileLanguage]: the app is locked or unlocked on the screen
+     * either way.
+     */
+    private fun storeLockedByHand(app: PotillusApp, locked: Boolean) {
+        app.applicationScope.launch(Dispatchers.Main) {
+            try {
+                app.appPreferences.setLockedByHand(locked)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (BuildConfig.DEBUG) Log.w(TAG, "the manual lock could not be stored", e)
+            }
+        }
+    }
+
+    // ── What others may see ──────────────────────────────────────────────────
+
+    /**
+     * Applies the two settings that decide who may see the window.
+     *
+     * Without "Allow screenshots", FLAG_SECURE keeps the window out of screenshots,
+     * recordings and the system's own picture of the app. With it, screenshots work,
+     * and so does that picture, which Android shows in the list of recent apps and
+     * once more while the app returns. With the lock on, the second use would show
+     * the diary before the prompt, so the picture alone is switched off then.
+     *
+     * Android 13 has a call for exactly that. On Android 11 and 12, FLAG_SECURE is set
+     * for the time the app is not in front, which is when the picture is taken.
+     */
+    private fun protectWindow() {
+        val hidePicture = biometricEnabled || !allowScreenshots
+        var secure = !allowScreenshots
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!hidePicture)
+        } else {
+            secure = secure || (hidePicture && !isInFront)
+        }
+        if (secure) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isInFront = true
+        protectWindow()
+    }
+
+    override fun onPause() {
+        isInFront = false
+        protectWindow()
+        super.onPause()
+    }
+
+    /**
+     * Takes everything Compose has on the screen away at once, open dialogs included.
+     *
+     * Setting [_uiGate] alone replaces the content at the next recomposition, and the
+     * window may draw before that. Disposing of the composition is immediate, and the
+     * view builds a new one, from the current gate, when it is laid out for its first
+     * frame. Nothing is lost that the gate would have kept: the screens leave the
+     * composition either way, and the ViewModels belong to the Activity.
+     *
+     * Only for [onStart]. A lock from the menu needs no such haste, and there the
+     * call would dispose of the composition whose click handler is still running.
+     */
+    private fun discardContent() {
+        val content = findViewById<ViewGroup>(android.R.id.content)
+        (content.getChildAt(0) as? ComposeView)?.disposeComposition()
     }
 
     /**
@@ -568,7 +685,8 @@ class MainActivity : AppCompatActivity() {
      * visible again after a background period.
      *
      * Called before [onResume], so the gate is set before the first frame is
-     * drawn – the user never sees app content before the prompt appears.
+     * drawn. [discardContent] sees to it that this frame no longer holds the old
+     * content; without it the diary was visible for a moment.
      *
      * Only acts once [biometricEnabled] is known (it is `false` on the very first
      * onStart of a freshly created Activity, before the onCreate coroutine has read
@@ -588,6 +706,7 @@ class MainActivity : AppCompatActivity() {
             // isBiometricAvailable() guard left the gate READY here, i.e. the
             // diary stayed visible and the lock never re-engaged.
             _uiGate.value = UiGate.BIOMETRIC
+            discardContent()
             showBiometricPrompt(application as PotillusApp)
         } else {
             backgroundedAt = 0L

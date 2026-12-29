@@ -37,6 +37,8 @@ import Observation
 //   • returning re-locks only if `AppLock.requiresReauth` says the gap was long
 //     enough — otherwise a glance at a notification does not force Face ID
 //   • a cancelled or failed prompt leaves the cover up, with a way to retry
+//   • a lock set by hand is written down (`ManualLockStoring`) and holds until a
+//     prompt succeeds, even if the app is ended in between
 //   • an armed lock whose device can no longer authenticate — the passcode was
 //     removed, which on iOS also disables Face ID and Touch ID — stays LOCKED.
 //     `onLaunch` and `onForeground` deliberately do not consult `canEvaluate`:
@@ -46,6 +48,15 @@ import Observation
 //     finishing when the prompt cannot be satisfied. (Until the v0.86.0 review
 //     Android silently opened in this case while this model locked, and
 //     neither side had written the rule down.)
+//
+// ONE ANSWER TO "WHAT MAY BE SEEN"
+//   `cover` is derived here from the lock and from whether the app is in front,
+//   and nothing else decides about visibility. The two used to be separate: the
+//   shell removed its switcher cover as soon as the scene became active, and the
+//   lock engaged one asynchronous step later. In between, the diary was readable
+//   (v0.87.0). `onForeground()` therefore settles the lock BEFORE it says that the
+//   app is in front, in one synchronous call on the main actor, so no observer can
+//   see the state in between. The prompt, which takes time, comes after it.
 //
 // It talks to the sensor through `BiometricAuthenticator`, so every path here is
 // testable with a fake. The monotonic clock is injected as a closure for the same
@@ -67,7 +78,26 @@ public final class AppLockModel {
         didSet { enabledChanged(from: oldValue) }
     }
 
+    /// Whether the user lets the app switcher show the content. Mirrors
+    /// `AppSettings.allowScreenshots`; `false` until the settings have been read.
+    public var allowsPreview: Bool = false
+
+    /// Whether the app is the one in front, i.e. the scene phase is `.active`.
+    private var isInFront = false
+
+    /// What has to lie over the content now.
+    ///
+    /// With the lock on, the content is covered whenever the app is not in front,
+    /// even if the user lets the switcher show it: iOS puts the switcher's picture
+    /// on the screen while the app returns, before the lock can engage.
+    public var cover: ContentCover {
+        if state != .unlocked { return .lock }
+        if isInFront || (allowsPreview && !isEnabled) { return .uncovered }
+        return .privacy
+    }
+
     private let authenticator: any BiometricAuthenticator
+    private let manualLock: any ManualLockStoring
     private let uptime: @Sendable () -> TimeInterval
     /// The prompt message shown when the lock asks to unlock. A settable `var`
     /// because the shell localizes it: the model is built once at launch, before
@@ -77,15 +107,17 @@ public final class AppLockModel {
     public var reason: String
 
     /// The monotonic reading taken when the app last went to the background, or
-    /// `nil` if it has not since it unlocked.
+    /// `nil` if it has not since it unlocked or since it last returned.
     private var backgroundedAtUptime: TimeInterval?
 
     public init(
         authenticator: any BiometricAuthenticator,
+        manualLock: any ManualLockStoring,
         reason: String = "Please authenticate",
         uptime: @escaping @Sendable () -> TimeInterval
     ) {
         self.authenticator = authenticator
+        self.manualLock = manualLock
         self.reason = reason
         self.uptime = uptime
     }
@@ -100,7 +132,8 @@ public final class AppLockModel {
     // ── Lifecycle, driven by the shell's scene phase ─────────────────────────
 
     /// Called once when the app becomes active for the first time. Locks if the
-    /// setting is on, so a cold start behind an enabled lock shows the cover.
+    /// setting is on, so a cold start behind an enabled lock shows the cover, and
+    /// if the app was locked by hand and never unlocked since.
     ///
     /// PRECONDITION: `isEnabled` must already reflect the STORED setting. On a
     /// cold start that value lives in the encrypted preferences and arrives
@@ -109,7 +142,7 @@ public final class AppLockModel {
     /// unlocked. Shells therefore go through [armAndLaunch], which takes the
     /// freshly loaded setting as a parameter and cannot be called too early.
     public func onLaunch() async {
-        guard isEnabled else { return }
+        guard isEnabled || manualLock.isSet else { return }
         state = .locked
         await authenticate()
     }
@@ -141,30 +174,43 @@ public final class AppLockModel {
         await onLaunch()
     }
 
+    /// The app is no longer in front, but not in the background either: the app
+    /// switcher, the Control Center or a system prompt is over it. Covers the
+    /// content and leaves the lock alone.
+    public func onInactive() {
+        isInFront = false
+    }
+
     /// The app went to the background. Record when, so the return can measure the
     /// gap. Recorded even when unlocked; the value is only consulted on return.
     public func onBackground() {
+        isInFront = false
         backgroundedAtUptime = uptime()
     }
 
-    /// The app came back. Re-lock only if enough background time passed.
-    public func onForeground() async {
-        guard isEnabled, state == .unlocked else {
-            // Already locked or authenticating: leave it. A return while the prompt
-            // is up must not start a second prompt. A return while locked reprompts
-            // regardless of `isEnabled`, so a manual lock stays openable.
-            if state == .locked { await authenticate() }
-            return
-        }
-        if AppLock.requiresReauth(
-            backgroundedAtUptime: backgroundedAtUptime, nowUptime: uptime()
-        ) {
+    /// The app is in front. Re-locks if enough background time passed.
+    ///
+    /// Synchronous on purpose; see ONE ANSWER TO "WHAT MAY BE SEEN" above.
+    ///
+    /// - Returns: Whether the shell should prompt now, by calling `retry()`. That is
+    ///   the case after a return from the background to a locked app, whatever
+    ///   `isEnabled` says, so a manual lock stays openable. It is not the case
+    ///   - while a prompt is up: a second one must not start;
+    ///   - after a mere `.inactive`. The prompt itself causes one, so asking then
+    ///     would bring a prompt back that the user has just cancelled.
+    public func onForeground() -> Bool {
+        let backgroundedAt = backgroundedAtUptime
+        backgroundedAtUptime = nil
+        if isEnabled, state == .unlocked,
+           AppLock.requiresReauth(backgroundedAtUptime: backgroundedAt, nowUptime: uptime()) {
             state = .locked
-            await authenticate()
         }
+        isInFront = true
+        return state == .locked && backgroundedAt != nil
     }
 
-    /// Retry from the cover's button after a cancel or failure.
+    /// Prompt again: from the cover's button after a cancel or failure, and when
+    /// `onForeground()` asks for it.
     ///
     /// Guarded only on being locked, not on `isEnabled`: a manual lock (below) can
     /// raise the cover while auto-lock is off, and the retry button must still be
@@ -188,8 +234,12 @@ public final class AppLockModel {
     /// `onForeground` while already locked) no longer depends on `isEnabled`, so a
     /// manual lock with auto-lock off can always be opened again. A no-op when
     /// already locked or authenticating.
+    ///
+    /// Written down before the prompt appears, so the lock survives the end of the
+    /// app; only a successful prompt takes the note back.
     public func lockNow() async {
         guard state == .unlocked, deviceCanAuthenticate() else { return }
+        manualLock.isSet = true
         state = .locked
         await authenticate()
     }
@@ -203,7 +253,10 @@ public final class AppLockModel {
         // past: an alcohol diary behind a lock the owner asked for should not open
         // because Face ID was dismissed.
         state = passed ? .unlocked : .locked
-        if passed { backgroundedAtUptime = nil }
+        if passed {
+            backgroundedAtUptime = nil
+            manualLock.isSet = false
+        }
     }
 
     private func enabledChanged(from wasEnabled: Bool) {
@@ -211,8 +264,9 @@ public final class AppLockModel {
         if isEnabled {
             // Turning the lock on mid-session does not slam the cover down on the
             // screen the user is looking at; it takes effect on the next background
-            // return, as on Android. Turning it off unlocks immediately.
-        } else {
+            // return, as on Android. Turning it off unlocks immediately, unless the
+            // user locked the app by hand: that lock does not hang on the setting.
+        } else if !manualLock.isSet {
             state = .unlocked
             backgroundedAtUptime = nil
         }

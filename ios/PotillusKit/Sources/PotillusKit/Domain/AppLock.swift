@@ -84,6 +84,17 @@ public enum AppLockState: Equatable, Sendable {
     case locked
 }
 
+/// What lies over the app's content right now.
+public enum ContentCover: Equatable, Sendable {
+    /// Nothing: the content is visible.
+    case uncovered
+    /// The plain cover for the moments the app is not in front. It hides the
+    /// content from the app switcher and goes away by itself on the return.
+    case privacy
+    /// The lock screen. Only a successful prompt removes it.
+    case lock
+}
+
 public enum AppLock {
 
     /// Re-authenticate after this many seconds in the background.

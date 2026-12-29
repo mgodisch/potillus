@@ -42,6 +42,13 @@ private final class FakeAuthenticator: BiometricAuthenticator, @unchecked Sendab
     }
 }
 
+/// Stands in for `UserDefaults`. It outlives a model, as the real store outlives the
+/// process, so a test can start a second model on it.
+@MainActor
+private final class FakeManualLock: ManualLockStoring {
+    var isSet = false
+}
+
 /// A mutable clock the test can advance at will, held in a reference type so the
 /// `@Sendable` `uptime` closure can read it. The model's `uptime` parameter is
 /// `@Sendable`, so it cannot capture a `@MainActor`-isolated stored property of
@@ -57,15 +64,22 @@ private final class TestClock: @unchecked Sendable {
 final class AppLockModelTests: XCTestCase {
 
     private var fake: FakeAuthenticator!
+    private var manualLock: FakeManualLock!
     private let clock = TestClock()
 
     private func makeModel() -> AppLockModel {
-        AppLockModel(authenticator: fake, uptime: { [clock] in clock.now })
+        AppLockModel(authenticator: fake, manualLock: manualLock, uptime: { [clock] in clock.now })
+    }
+
+    /// What the shell does on a return: the decision, then the prompt it asks for.
+    private func returnToFront(_ model: AppLockModel) async {
+        if model.onForeground() { await model.retry() }
     }
 
     override func setUp() {
         super.setUp()
         fake = FakeAuthenticator()
+        manualLock = FakeManualLock()
         clock.now = 1000
     }
 
@@ -76,7 +90,7 @@ final class AppLockModelTests: XCTestCase {
         await model.onLaunch()
         model.onBackground()
         clock.now += 10_000
-        await model.onForeground()
+        await returnToFront(model)
 
         XCTAssertEqual(model.state, .unlocked)
         XCTAssertEqual(fake.evaluateCount, 0)
@@ -111,7 +125,7 @@ final class AppLockModelTests: XCTestCase {
         fake.willSucceed = false
         model.onBackground()
         clock.now += AppLock.reauthAfterSeconds
-        await model.onForeground()
+        await returnToFront(model)
 
         XCTAssertEqual(model.state, .locked)
         XCTAssertEqual(fake.evaluateCount, 2)
@@ -146,7 +160,7 @@ final class AppLockModelTests: XCTestCase {
 
         model.onBackground()
         clock.now += 29                 // under 30
-        await model.onForeground()
+        await returnToFront(model)
 
         XCTAssertEqual(model.state, .unlocked)
         XCTAssertEqual(fake.evaluateCount, 1, "no second prompt for a brief background")
@@ -159,7 +173,7 @@ final class AppLockModelTests: XCTestCase {
 
         model.onBackground()
         clock.now += 30                 // exactly the threshold
-        await model.onForeground()
+        await returnToFront(model)
 
         XCTAssertEqual(model.state, .unlocked, "re-auth succeeded")
         XCTAssertEqual(fake.evaluateCount, 2, "a second prompt was shown")
@@ -173,7 +187,7 @@ final class AppLockModelTests: XCTestCase {
         fake.willSucceed = false
         model.onBackground()
         clock.now += 60
-        await model.onForeground()
+        await returnToFront(model)
 
         XCTAssertEqual(model.state, .locked)
     }
@@ -283,5 +297,155 @@ final class AppLockModelTests: XCTestCase {
 
         XCTAssertEqual(model.state, .unlocked)
         XCTAssertEqual(fake.evaluateCount, 0, "no lock configured, no prompt")
+    }
+}
+
+// The cases below sit in extensions: SwiftLint counts only the class body against
+// `type_body_length`.
+
+// =============================================================================
+// The lock set by hand outlives the app
+// =============================================================================
+
+extension AppLockModelTests {
+
+    /// A second model on the same store is what the next launch finds.
+    func testAManualLockSurvivesTheEndOfTheApp() async {
+        fake.willSucceed = false
+        await makeModel().lockNow()
+
+        let next = makeModel()
+        await next.armAndLaunch(enabled: false, reason: "x")
+
+        XCTAssertEqual(next.state, .locked, "ending the app must not open it")
+        XCTAssertEqual(fake.evaluateCount, 2, "the launch prompts, although the setting is off")
+    }
+
+    func testUnlockingEndsTheManualLock() async {
+        fake.willSucceed = false
+        await makeModel().lockNow()
+        fake.willSucceed = true
+        await makeModel().armAndLaunch(enabled: false, reason: "x")
+        XCTAssertFalse(manualLock.isSet)
+
+        let next = makeModel()
+        await next.armAndLaunch(enabled: false, reason: "x")
+
+        XCTAssertEqual(next.state, .unlocked)
+        XCTAssertEqual(fake.evaluateCount, 2, "no prompt after the lock was opened")
+    }
+
+    /// The setting and the menu entry are two locks; switching off the one does not
+    /// open the other.
+    func testTurningTheSettingOffDoesNotOpenAManualLock() async {
+        fake.willSucceed = false
+        let model = makeModel()
+        model.isEnabled = true
+        await model.lockNow()
+
+        model.isEnabled = false
+
+        XCTAssertEqual(model.state, .locked)
+    }
+
+    func testALockThatCannotBeOpenedIsNotWrittenDown() async {
+        fake.capable = false
+        await makeModel().lockNow()
+        XCTAssertFalse(manualLock.isSet)
+    }
+}
+
+// =============================================================================
+// What may be seen
+// =============================================================================
+
+extension AppLockModelTests {
+
+    /// One line of the table below: the two settings, and the cover while the app is
+    /// not in front.
+    private struct CoverCase {
+        let lockOn: Bool
+        let previewAllowed: Bool
+        let expected: ContentCover
+    }
+
+    /// An unlocked app: nothing covers it in front, and only without a lock may the
+    /// app switcher show it.
+    func testTheCoverFollowsTheTwoSettings() {
+        let cases = [
+            CoverCase(lockOn: false, previewAllowed: false, expected: .privacy),
+            CoverCase(lockOn: false, previewAllowed: true, expected: .uncovered),
+            CoverCase(lockOn: true, previewAllowed: false, expected: .privacy),
+            CoverCase(lockOn: true, previewAllowed: true, expected: .privacy),
+        ]
+        let model = makeModel()
+        for testCase in cases {
+            model.isEnabled = testCase.lockOn
+            model.allowsPreview = testCase.previewAllowed
+            model.onInactive()
+            XCTAssertEqual(model.cover, testCase.expected, "\(testCase)")
+            XCTAssertFalse(model.onForeground())
+            XCTAssertEqual(model.cover, .uncovered, "the cover must never hide the app in use")
+        }
+    }
+
+    /// Before the settings are read, nobody knows whether the preview is allowed.
+    func testTheContentIsCoveredUntilTheAppIsInFront() {
+        let model = makeModel()
+        XCTAssertEqual(model.cover, .privacy)
+        XCTAssertFalse(model.onForeground())
+        XCTAssertEqual(model.cover, .uncovered)
+    }
+
+    /// The diary must not be readable between the return and the lock (v0.87.0). The
+    /// lock therefore stands when `onForeground()` returns, before any prompt.
+    func testALongAbsenceLocksBeforeTheContentIsUncovered() {
+        let model = makeModel()
+        model.isEnabled = true
+        model.allowsPreview = true
+        XCTAssertFalse(model.onForeground())
+
+        model.onInactive()
+        XCTAssertEqual(model.cover, .privacy, "covered on the way out")
+        model.onBackground()
+        XCTAssertEqual(model.cover, .privacy, "this is what iOS photographs")
+        clock.now += AppLock.reauthAfterSeconds
+        model.onInactive()
+        XCTAssertEqual(model.cover, .privacy, "still covered on the way in")
+
+        XCTAssertTrue(model.onForeground(), "a prompt is due")
+        XCTAssertEqual(model.cover, .lock)
+        XCTAssertEqual(fake.evaluateCount, 0, "locked without waiting for the prompt")
+    }
+
+    func testAShortAbsenceUncoversTheContentAtOnce() {
+        let model = makeModel()
+        model.isEnabled = true
+        model.onBackground()
+        clock.now += 5
+
+        XCTAssertFalse(model.onForeground())
+        XCTAssertEqual(model.cover, .uncovered)
+    }
+
+    /// The system prompt takes the scene to `.inactive` and back. Prompting on that
+    /// would bring back the prompt the user has just cancelled.
+    func testACancelledPromptDoesNotReturnByItself() async {
+        fake.willSucceed = false
+        let model = makeModel()
+        await model.armAndLaunch(enabled: true, reason: "x")
+        model.onInactive()
+
+        XCTAssertFalse(model.onForeground())
+        XCTAssertEqual(model.cover, .lock)
+    }
+
+    func testAReturnFromTheBackgroundToALockedAppPrompts() async {
+        fake.willSucceed = false
+        let model = makeModel()
+        await model.lockNow()
+        model.onBackground()
+
+        XCTAssertTrue(model.onForeground(), "whatever the setting says")
     }
 }

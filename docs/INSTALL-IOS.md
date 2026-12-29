@@ -222,15 +222,28 @@ The Simulator needs no Apple account; a real device does, because iOS only runs
 signed apps. A **free** Apple ID is enough — you do not need a paid Developer
 Program membership for a debug install.
 
-1. In Xcode, open the project's **Signing & Capabilities** tab for the
-   `Potillus` target.
-2. Under **Team**, add your Apple ID and select the automatically created
-   **Personal Team**. If Xcode reports the bundle identifier is unavailable,
-   change it to something unique to you (this only affects your local build).
-3. Connect the iPhone, select it as the run destination, and press **Run**.
-4. The first launch is blocked by iOS until you trust the developer profile on
-   the device: **Settings → General → VPN & Device Management → Developer App**
-   → trust your Apple ID.
+1. In Xcode, open **Settings → Accounts** and add your Apple ID. A free account
+   gets a **Personal Team**. Note the team's 10-character ID.
+2. Hand the ID to XcodeGen and generate the project again:
+
+       export DEVELOPMENT_TEAM=ABCDE12345
+       gmake -C ios project
+
+   Do not pick the team in the **Signing & Capabilities** tab: the project is
+   generated, so the next `gmake -C ios project` discards the choice. Put the
+   `export` line into `~/.zprofile` to keep it.
+3. Connect the iPhone by cable, unlock it and confirm **Trust This Computer?**.
+   Xcode lists it in **Device Hub**, together with the simulators.
+4. Turn on Developer Mode on the iPhone: **Settings → Privacy & Security →
+   Developer Mode**. The iPhone restarts and asks once more. The entry shows up
+   only after the iPhone was connected to Xcode.
+5. Select the iPhone as the run destination and press **Run**. If Xcode reports
+   that the bundle identifier is unavailable, set `PRODUCT_BUNDLE_IDENTIFIER` of
+   the `Potillus` target in `ios/project.yml` to something of your own, generate
+   the project again, and keep that change out of your commits.
+6. With a Personal Team, iOS blocks the first launch until you trust the
+   developer profile on the device: **Settings → General → VPN & Device
+   Management → Developer App** → trust your Apple ID.
 
 Note that free personal-team signing produces builds that expire after a few
 days and must be re-installed from Xcode; that is an Apple limitation of

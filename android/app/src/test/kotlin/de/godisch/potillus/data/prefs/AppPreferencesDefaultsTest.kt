@@ -30,6 +30,8 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import de.godisch.potillus.domain.model.AppSettings
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 // =============================================================================
 // AppPreferencesDefaultsTest – what a fresh install is handed
@@ -123,5 +125,21 @@ class AppPreferencesDefaultsTest {
         val settings = stored.toAppSettings(INSTALL_DATE)
 
         assertEquals("", settings.statsFromDate, "an empty floor must not fall back to the install date")
+    }
+
+    /** A new installation, and every one from before the key existed, is not locked by hand. */
+    @Test
+    fun `an app that was never locked by hand is not locked`() {
+        assertFalse(emptyPreferences().isLockedByHand())
+        assertTrue(mutablePreferencesOf(AppPreferences.KEY_LOCKED_BY_HAND to true).isLockedByHand())
+    }
+
+    /** The settings go into the backup, and a backup must not carry the lock along. */
+    @Test
+    fun `the lock set by hand is no setting`() {
+        assertEquals(
+            emptyPreferences().toAppSettings(INSTALL_DATE),
+            mutablePreferencesOf(AppPreferences.KEY_LOCKED_BY_HAND to true).toAppSettings(INSTALL_DATE),
+        )
     }
 }

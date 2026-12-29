@@ -469,15 +469,17 @@ kontakter:
   kræver den samme godkendelse. Den gælder også, når du forlader appen og
   kommer tilbage, dog ikke ved en tilbagevenden inden for tredive sekunder.
   Menuen øverst til højre bærer også _{{lock_app}}_, som låser appen på
-  stedet.
+  stedet. Den forbliver låst, indtil du låser den op, også hvis du lukker den
+  imens.
 - _{{allow_screenshots}}_ er slået fra som standard. Så længe
   {{#android}}skærmbilleder er slået fra, kan der ikke tages skærmbillede af
   appvinduet, og indholdet forbliver tildækket i oversigten over senest
   brugte apps.{{/android}}{{#ios}}kontakten er slået fra, forbliver indholdet
   tildækket i app-skifteren.{{/ios}} Den, der tager din oplåste enhed op og
-  bladrer gennem de åbne apps, ser intet der. {{#ios}}At forhindre et
-  skærmbillede ligger uden for iOS-appens rækkevidde; iOS stiller ingen
-  grænseflade til rådighed for det.{{/ios}}
+  bladrer gennem de åbne apps, ser intet der. Med _{{biometric_lock}}_ slået
+  til forbliver indholdet tildækket der, også når denne kontakt er slået til.
+  {{#ios}}At forhindre et skærmbillede ligger uden for iOS-appens rækkevidde;
+  iOS stiller ingen grænseflade til rådighed for det.{{/ios}}
 {{#ios}}- _{{device_backup}}_ er ligeledes slået fra som standard. Så længe
 kontakten er slået fra, holdes appens data uden for enhver sikkerhedskopi af
 enheden, både iCloud og sikkerhedskopier på en computer. Slår du den til,

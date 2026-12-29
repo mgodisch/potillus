@@ -474,16 +474,18 @@ comutatoare:
   dispozitivului.{{/ios}} Pornirea sau oprirea blocării cere aceeași
   autentificare. Ea se aplică și când părăsești aplicația și te întorci, însă
   nu la o întoarcere în treizeci de secunde. Meniul din dreapta sus poartă și
-  _{{lock_app}}_, care blochează aplicația pe loc.
+  _{{lock_app}}_, care blochează aplicația pe loc. Rămâne blocată până o
+  deblochezi, chiar dacă o închizi între timp.
 - _{{allow_screenshots}}_ este oprit din start. Cât timp
   {{#android}}capturile de ecran sunt oprite, nu se poate face nicio captură
   a ferestrei aplicației, iar conținutul ei rămâne acoperit în lista
   aplicațiilor folosite de curând.{{/android}}{{#ios}}comutatorul este oprit,
   conținutul rămâne acoperit în comutatorul de aplicații.{{/ios}} Cine îți ia
   dispozitivul deblocat în mână și răsfoiește aplicațiile deschise nu vede
-  nimic acolo. {{#ios}}Împiedicarea unei capturi de ecran depășește puterile
-  aplicației iOS; iOS nu pune la dispoziție nicio interfață pentru
-  asta.{{/ios}}
+  nimic acolo. Cu opțiunea _{{biometric_lock}}_ pornită, conținutul rămâne
+  acoperit acolo chiar dacă și acest comutator este pornit.
+  {{#ios}}Împiedicarea unei capturi de ecran depășește puterile aplicației
+  iOS; iOS nu pune la dispoziție nicio interfață pentru asta.{{/ios}}
 {{#ios}}- _{{device_backup}}_ este la fel oprit din start. Cât timp
 comutatorul este oprit, datele aplicației rămân în afara oricărei copii de
 rezervă a dispozitivului, atât iCloud cât și copiile de pe un calculator.

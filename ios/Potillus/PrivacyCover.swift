@@ -36,8 +36,9 @@ import SwiftUI
 // WHAT THIS DOES: the app-switcher thumbnail.
 //   When the app leaves the foreground, iOS snapshots the window for the switcher.
 //   Placing an opaque cover over the content during the `.inactive`/`.background`
-//   phases means the snapshot is of the cover, not of the diary. This is ordinary
-//   SwiftUI; no private API, nothing App Review can object to.
+//   phases means the snapshot is of the cover, not of the diary. `.inactive` counts
+//   on purpose: waiting for `.background` could photograph the diary a frame too
+//   early. No private API, nothing App Review can object to.
 //
 // WHAT THIS DELIBERATELY DOES NOT DO: block an ACTIVE screenshot.
 //   The only known way to stop a foreground screenshot on iOS is the
@@ -49,30 +50,12 @@ import SwiftUI
 //   deliberately screenshots their own diary may do so.
 //
 // DEFAULT ON, as on Android, where FLAG_SECURE is set unless the user allows
-// screenshots. The cover appears unless `allowScreenshots` is true.
+// screenshots.
 //
-// INDEPENDENT OF THE APP LOCK. When the lock is on, the lock cover is already up on
-// background, so this is redundant then; when the lock is off, this is the only
-// thing protecting the thumbnail. Keeping them separate means either can be removed
-// without touching the other, and neither has to reason about the other's state.
+// WHEN IT SHOWS is decided by `AppLockModel.cover`, together with the lock, because
+// the two hand over to each other when the app returns. With the lock on, the cover
+// shows even if the user allows the preview. WHERE it shows is `CoverWindow`.
 // =============================================================================
-
-enum PrivacyCoverDecision {
-
-    /// Whether the switcher cover should be showing.
-    ///
-    /// Covered whenever the app is NOT active, unless the user allowed screenshots.
-    /// `.inactive` counts as not-active on purpose: the switcher snapshot is taken
-    /// during that transient phase, so waiting for `.background` would photograph
-    /// the diary a frame too early.
-    ///
-    /// - Parameters:
-    ///   - isActive: whether the scene phase is `.active`.
-    ///   - allowScreenshots: the user's opt-out.
-    static func isCovered(isActive: Bool, allowScreenshots: Bool) -> Bool {
-        !allowScreenshots && !isActive
-    }
-}
 
 struct PrivacyCover: View {
 
