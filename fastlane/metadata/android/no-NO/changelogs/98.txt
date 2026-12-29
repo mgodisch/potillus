@@ -2,4 +2,4 @@ Rettet: «Lås appen» gjelder til appen låses opp, også om den lukkes i mello
 
 Importen «Erstatt» gjenoppretter språket «(System)» og holder drikker med samme navn atskilt. Et språk som er valgt i Android-innstillingene, beholdes.
 
-Skjermer og dialoger tilpasser seg stor tekst. Store tall har tusenskilletegn, også i PDF-rapporten.
+Klokkeslett kan også tastes inn. Store tall har tusenskilletegn, også i PDF-rapporten.

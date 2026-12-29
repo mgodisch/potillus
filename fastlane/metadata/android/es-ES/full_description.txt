@@ -1,4 +1,4 @@
-Libellus Potionis es un registro de consumo de alcohol centrado en la privacidad, de código abierto, gratuito y sin publicidad, pensado para ayudar a controlar, dosificar y gestionar los hábitos de consumo por completo sin conexión. No requiere permisos invasivos del dispositivo —ni cámara, ni micrófono, ni ubicación— y funciona totalmente sin conexión de red.
+Libellus Potionis es un registro de consumo de alcohol con contador de bebidas y diario, centrado en la privacidad, de código abierto, gratuito y sin publicidad, pensado para ayudar a controlar, dosificar y gestionar los hábitos de consumo por completo sin conexión. No requiere permisos invasivos del dispositivo —ni cámara, ni micrófono, ni ubicación— y funciona totalmente sin conexión de red.
 
 CARACTERÍSTICAS PRINCIPALES
 

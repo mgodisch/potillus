@@ -2,6 +2,8 @@ Correzioni: la lingua scelta nell’app vale per tutti i testi e i selettori di 
 
 «Blocca l’app» resta attivo finché l’app non viene sbloccata, anche se nel frattempo viene chiusa. Con il blocco biometrico attivo, le registrazioni non si vedono più un attimo prima del blocco. La schermata di blocco copre anche i fogli e le finestre di dialogo aperti.
 
+Un tocco su una bevanda preferita apre la finestra di registrazione già compilata; «Salva» la registra.
+
 L’importazione «Sostituisci» ripristina la lingua «(Sistema)» e le statistiche su tutta la cronologia, e tiene distinte le bevande con lo stesso nome.
 
 Schermate e dialoghi si adattano al testo grande. I numeri grandi hanno il separatore delle migliaia, anche nel PDF. Il periodo di sette giorni nelle statistiche ora si chiama «7 giorni».

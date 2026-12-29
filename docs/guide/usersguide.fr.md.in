@@ -249,9 +249,10 @@ pour qu’une entrée à moitié faite ne disparaisse pas par accident.{{/ios}}
 
 Les boissons marquées comme favorites dans le catalogue apparaissent sur
 l’écran _{{today}}_ sous forme d’une rangée de boutons au-dessus de la liste
-du jour. Une pression enregistre la boisson avec sa portion habituelle, sans
-fenêtre intermédiaire. Pour la bière d’après le travail, qui est toujours la
-même bière, c’est le chemin le plus court.
+du jour. Une pression ouvre la fenêtre de saisie, où la boisson et sa portion
+habituelle sont déjà remplies ; il ne reste qu’à enregistrer. Pour la bière
+d’après le travail, qui est toujours la même bière, c’est le chemin le plus
+court.
 
 ### Corriger ou supprimer une entrée
 
@@ -442,7 +443,7 @@ Calc](https://www.libreoffice.org/). Les nombres y sont écrits de façon
 lisible par une machine, avec un point décimal, quelle que soit la langue de
 l’application.
 
-Les deux premières colonnes sont la date et l’heure du relevé ; ensemble
+Les deux premières colonnes sont la date et l’heure du relevé ; ensemble
 elles nomment le moment de la consommation. La dernière colonne porte le jour
 auquel l’entrée compte — pour une entrée nocturne, donc, la veille. Ce n’est
 que par cette colonne que l’attribution quitte l’application : l’heure de
@@ -582,7 +583,7 @@ les changements d’heure.
 
 Une boisson conserve en outre l’heure sous laquelle elle a été enregistrée.
 Après un vol vers un autre fuseau, la bière de la semaine dernière marque
-toujours onze heures et demie, le jour où elle a été bue ; par-dessus un
+toujours onze heures et demie, le jour où elle a été bue ; par-dessus un
 changement d’heure, il en va de même. Ce qui bouge, c’est ce que
 l’application calcule à partir de ce relevé : si vous changez
 _{{day_starts_at}}_, chaque entrée compte pour le jour où la nouvelle limite

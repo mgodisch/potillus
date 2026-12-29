@@ -228,9 +228,10 @@ inte kan försvinna av misstag.{{/ios}}
 ### Snabbknappar för de drycker du registrerar ofta
 
 Drycker som är markerade som favoriter i katalogen visas på skärmen
-_{{today}}_ som en rad knappar ovanför dagens lista. En tryckning registrerar
-drycken med dess vanliga portion, utan ruta emellan. För ölen efter jobbet,
-som alltid är samma öl, är det den kortaste vägen.
+_{{today}}_ som en rad knappar ovanför dagens lista. En tryckning öppnar
+registreringsrutan, där drycken och dess vanliga portion redan är ifyllda; det
+återstår bara att spara. För ölen efter jobbet, som alltid är samma öl, är det
+den kortaste vägen.
 
 ### Rätta eller ta bort en post
 

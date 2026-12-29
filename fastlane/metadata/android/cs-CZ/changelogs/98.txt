@@ -2,4 +2,4 @@ Opravy: „Zamknout aplikaci“ platí, dokud aplikaci neodemknete, i když ji m
 
 Import „Nahradit“ obnoví jazyk „(Systémové)“ a nesloučí nápoje se stejným názvem. Jazyk zvolený v nastavení Androidu zůstává v platnosti.
 
-Obrazovky a dialogy se přizpůsobí velkému písmu. Velká čísla mají oddělené tisíce, i v PDF zprávě.
+Čas lze zadat i z klávesnice. Velká čísla mají oddělené tisíce, i v PDF zprávě.

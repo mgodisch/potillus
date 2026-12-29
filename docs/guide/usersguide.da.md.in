@@ -231,9 +231,10 @@ kan forsvinde ved et uheld.{{/ios}}
 ### Genvejsknapper til de drikke, du registrerer ofte
 
 Drikke, der er markeret som favoritter i kataloget, vises på skærmen
-_{{today}}_ som en række knapper over dagens liste. Ét tryk registrerer
-drikken med dens sædvanlige portion, uden vindue imellem. Til fyraftensøllen,
-der altid er den samme øl, er det den korteste vej.
+_{{today}}_ som en række knapper over dagens liste. Et tryk åbner
+registreringsvinduet, hvor drikken og dens sædvanlige portion allerede er
+udfyldt; så mangler du kun at gemme. Til fyraftensøllen, der altid er den
+samme øl, er det den korteste vej.
 
 ### Ret eller fjern en post
 

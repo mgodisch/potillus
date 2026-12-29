@@ -2,4 +2,4 @@ Korrigiert: „App sperren“ gilt, bis die App entsperrt wird, auch wenn sie zw
 
 Der Import „Ersetzen“ übernimmt die Sprache „(System)“ und hält gleichnamige Getränke auseinander. Eine in den Android-Einstellungen gewählte Sprache bleibt erhalten.
 
-Ansichten und Dialoge passen sich großer Schrift an. Große Zahlen haben Tausendertrennzeichen, auch im PDF-Bericht.
+Uhrzeiten lassen sich auch eintippen. Große Zahlen haben Tausendertrennzeichen, auch im PDF-Bericht.

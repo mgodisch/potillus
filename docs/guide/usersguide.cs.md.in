@@ -219,9 +219,9 @@ nezmizela.{{/ios}}
 ### Rychlá tlačítka pro nápoje, které zaznamenáváte často
 
 Nápoje označené v katalogu jako oblíbené se objeví na obrazovce _{{today}}_
-jako řada tlačítek nad seznamem dne. Jedno klepnutí zaznamená nápoj v jeho
-obvyklé porci, bez okna mezi tím. Pro pivo po práci, které je vždy tímtéž
-pivem, je to nejkratší cesta.
+jako řada tlačítek nad seznamem dne. Klepnutí otevře okno záznamu, ve kterém
+je nápoj i jeho obvyklá porce už vyplněná; zbývá jen uložit. Pro pivo po
+práci, které je vždy tímtéž pivem, je to nejkratší cesta.
 
 ### Oprava nebo smazání záznamu
 

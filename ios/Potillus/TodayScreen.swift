@@ -53,6 +53,10 @@ struct TodayScreen: View {
     /// Set while the entry sheet is open.
     @State var isLogging = false
 
+    /// The favourite whose button was tapped, if any — drives a log sheet that
+    /// opens on that drink.
+    @State var favouriteToLog: DrinkDefinition?
+
     /// The entry being edited, if any — drives the edit sheet, as on the calendar.
     @State var editingEntry: ConsumptionEntry?
 
@@ -147,14 +151,21 @@ struct TodayScreen: View {
             }
             .refreshable { await model.load() }
             .sheet(isPresented: $isLogging) {
-                logSheet.modifier(failureAlert(isActive: true))
+                // People tend to repeat what they just had.
+                logSheet(preselected: model.state.preselectionForLogging)
+                    .modifier(failureAlert(isActive: true))
+            }
+            .sheet(item: $favouriteToLog) { drink in
+                logSheet(preselected: drink).modifier(failureAlert(isActive: true))
             }
             .sheet(item: $editingEntry) { entry in
                 editSheet(for: entry).modifier(failureAlert(isActive: true))
             }
-            // For everything that fails without a sheet: a load, a delete, a tap
-            // on a favourite. A failed save reports on its sheet above.
-            .modifier(failureAlert(isActive: !isLogging && editingEntry == nil))
+            // For everything that fails without a sheet: a load, a delete. A failed
+            // save reports on its sheet above.
+            .modifier(failureAlert(
+                isActive: !isLogging && favouriteToLog == nil && editingEntry == nil
+            ))
             // The delete confirmation, shown by both the swipe and the edit-mode
             // badge. It mirrors Android's Today `AlertDialog`: a red "Delete" and a
             // "Cancel", naming the drink, so removing a logged entry is always a
@@ -187,13 +198,17 @@ struct TodayScreen: View {
     // The summary section sits in the extension below, with the formatting it
     // needs; see the note there.
 
-    /// One tap logs the favourite at its own serving size — the shortcut the
-    /// whole screen exists for. The sheet is for anything else.
+    /// A tap opens the log sheet on the favourite, with its own serving size
+    /// filled in, so a drink is logged in two taps, as on Android.
+    ///
+    /// WHY NOT LOG ON THE FIRST TAP: the rows fill the width of a screen that is
+    /// scrolled, and a stray touch would put a drink into the record that nobody
+    /// had. "Save" is the second, deliberate tap.
     private var favouritesSection: some View {
         Section(Loc.string("Quick Selection Favorites", locale: locale)) {
             ForEach(model.state.favorites, id: \.id) { drink in
                 Button {
-                    Task { await model.addEntry(drink: drink, volumeMl: drink.volumeMl) }
+                    favouriteToLog = drink
                 } label: {
                     LabeledContent(drink.name) {
                         Text("\(Loc.count(drink.volumeMl, locale: locale)) ml")

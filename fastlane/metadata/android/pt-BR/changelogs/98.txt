@@ -2,4 +2,4 @@ Correções: “Bloquear aplicativo” vale até o app ser desbloqueado, mesmo q
 
 A importação “Substituir” restaura o idioma “(Sistema)” e mantém separadas as bebidas de mesmo nome. O idioma escolhido nas configurações do Android é mantido.
 
-As telas e os diálogos se adaptam ao texto grande. Números grandes têm separador de milhar, também no relatório PDF.
+A hora também pode ser digitada. Números grandes têm separador de milhar, também no relatório PDF.

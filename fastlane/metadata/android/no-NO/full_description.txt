@@ -1,4 +1,4 @@
-Libellus Potionis er en personvernvennlig alkoholteller med åpen kildekode, gratis og uten reklame, som hjelper deg med å følge med på, dosere og styre drikkevanene dine helt offline. Den krever ingen inngripende enhetstillatelser – verken kamera, mikrofon eller posisjon – og fungerer helt uten nettverkstilkobling.
+Libellus Potionis er en personvernvennlig alkoholteller med drikkedagbok, åpen kildekode, gratis og uten reklame, som hjelper deg med å følge med på, dosere og styre drikkevanene dine helt offline. Den krever ingen inngripende enhetstillatelser – verken kamera, mikrofon eller posisjon – og fungerer helt uten nettverkstilkobling.
 
 HOVEDFUNKSJONER
 

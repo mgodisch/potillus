@@ -1,1 +1,1 @@
-alcohol,rastreador,beber,alcoholemia,límite,unidades,diario,informe,gratis,privacidad,salud
+rastreador,contador,beber,bebidas,alcoholemia,límite,cerveza,vino,informe,gratis,privacidad,salud

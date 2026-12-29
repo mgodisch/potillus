@@ -1,1 +1,1 @@
-alkohol,tracker,dricka,promille,gräns,enheter,dagbok,rapport,gratis,integritet,offline,hälsa
+alkohol,tracker,räknare,dricka,promille,gräns,dagbok,öl,vin,rapport,gratis,integritet,offline,hälsa

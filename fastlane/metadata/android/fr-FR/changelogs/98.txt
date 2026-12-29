@@ -2,4 +2,4 @@ Corrections : « Verrouiller l’appli » reste actif jusqu’au déverrouill
 
 L’import « Remplacer » rétablit la langue « (Système) » et ne fusionne pas les boissons de même nom. La langue choisie dans les réglages Android est conservée.
 
-L’affichage s’adapte aux grands caractères. Les grands nombres ont un séparateur de milliers, aussi dans le PDF.
+L’heure peut aussi être saisie au clavier. Les grands nombres ont un séparateur de milliers, aussi dans le PDF.

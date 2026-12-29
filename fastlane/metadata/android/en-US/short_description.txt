@@ -1,1 +1,1 @@
-Privacy-friendly alcohol tracker: limits, BAC estimate, PDF reports.
+Private alcohol tracker and drink counter: limits, BAC estimate, PDF reports.

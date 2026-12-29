@@ -2,6 +2,8 @@ Correções: o idioma escolhido na app aplica-se a todos os textos e seletores d
 
 «Bloquear aplicação» mantém-se até a app ser desbloqueada, mesmo que seja fechada entretanto. Com o bloqueio biométrico ligado, os registos já não aparecem por um instante antes do bloqueio. O ecrã de bloqueio cobre também as folhas e os diálogos abertos.
 
+Um toque numa bebida favorita abre a janela de registo já preenchida; «Guardar» regista a bebida.
+
 A importação «Substituir» repõe o idioma «(Sistema)» e as estatísticas de todo o histórico, e mantém separadas as bebidas com o mesmo nome.
 
 Os ecrãs e os diálogos adaptam-se ao texto grande. Os números grandes têm separador de milhares, também no relatório PDF. O período de sete dias nas estatísticas chama-se agora «7 dias».

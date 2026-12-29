@@ -2,4 +2,4 @@ Rettet: „Lås appen“ gælder, indtil appen låses op, også hvis den lukkes 
 
 Importen „Erstat“ gendanner sproget „(System)“ og holder drikke med samme navn adskilt. Et sprog, der er valgt i Android-indstillingerne, bevares.
 
-Skærme og dialoger tilpasser sig stor tekst. Store tal har tusindtalsseparator, også i PDF-rapporten.
+Klokkeslæt kan også tastes ind. Store tal har tusindtalsseparator, også i PDF-rapporten.

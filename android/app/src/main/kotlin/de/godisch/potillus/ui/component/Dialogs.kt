@@ -31,7 +31,7 @@ package de.godisch.potillus.ui.component
 //
 // CONTENTS:
 //   AddEditEntryDialog   – Log or edit a consumption event (Today + Calendar + Drinks)
-//   TimePickerDialog     – Clock-style time picker (entry timestamp + day-change time)
+//   TimePickerDialog     – Time picker, clock face or typed (entry timestamp + day-change time)
 //   AddEditDrinkDialog   – Create or edit a drink definition (Drinks screen)
 //   ExportDateRangeDialog– Pick a from/to date range for CSV/PDF export (Settings)
 //
@@ -69,6 +69,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.*
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -514,7 +515,7 @@ fun AddEditEntryDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 
-    // Clock-style time picker, opened by tapping the HH:MM field above.
+    // Time picker, opened by tapping the HH:MM field above.
     if (showTimePicker) {
         TimePickerDialog(
             title = stringResource(R.string.time),
@@ -621,7 +622,8 @@ fun EntryDatePickerDialog(
 
 /**
  * Modal dialog hosting the Material 3 clock-style [TimePicker] — the same
- * interaction users know from setting an alarm.
+ * interaction users know from setting an alarm — with a button that swaps the
+ * clock face for two number fields ([TimeInput]).
  *
  * Shared by [AddEditEntryDialog] (entry timestamp) and the Settings screen
  * (day-change time), so the time-entry experience is identical everywhere and
@@ -629,8 +631,18 @@ fun EntryDatePickerDialog(
  *
  * WHY a clock picker instead of two HH/MM dropdowns?
  *   The dropdowns required two separate taps-and-scrolls and felt unlike the
- *   rest of Android. The system clock picker is faster, more familiar, and lets
- *   the user drag the clock hands or type the time directly.
+ *   rest of Android. The clock picker is faster and more familiar.
+ *
+ * WHY the number fields as well?
+ *   A tap on the clock face snaps to five minutes, and any other minute takes a
+ *   careful drag. Typing four digits is quicker for a time that is known, and it
+ *   is the only way in that asks for no aim at all.
+ *
+ * BOTH INPUTS EDIT ONE [TimePickerState], so the time survives the swap in either
+ * direction. The fields can hold a number that is no time ("77"); `hour` and
+ * `minute` then keep the last valid reading, and "Save" is disabled so that this
+ * reading is not stored in place of what the field shows. Going back to the clock
+ * drops the invalid number, because the clock has no way to show or correct it.
  *
  * The clock is forced to 24-hour mode (`is24Hour = true`) for consistency with
  * the rest of the app (the previous dropdowns were 0–23 / 0–59).
@@ -651,14 +663,44 @@ fun TimePickerDialog(
     onDismiss: () -> Unit,
 ) {
     val state = rememberTimePickerState(initialHour, initialMinute, is24Hour = true)
+    // Saveable like the picker state itself, so a rotation keeps the chosen input.
+    var typing by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        // Dragging the clock hand does not scroll: the clock face sits deeper in
-        // the tree, sees the gesture first and consumes it.
-        text = { TimePicker(state = state, modifier = Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = { onConfirm(state.hour, state.minute) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        text = {
+            // Dragging the clock hand does not scroll: the clock face sits deeper in
+            // the tree, sees the gesture first and consumes it.
+            val scrolling = Modifier.verticalScroll(rememberScrollState())
+            if (typing) {
+                TimeInput(state = state, modifier = scrolling)
+            } else {
+                TimePicker(state = state, modifier = scrolling)
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(state.hour, state.minute) },
+                enabled = state.isInputValid,
+            ) { Text(stringResource(R.string.save)) }
+        },
+        // The swap button shares this slot because AlertDialog has no third one. The
+        // dialog lays its buttons out from the trailing edge inwards, one by one, so
+        // the button written last here stands first on screen, where Material's own
+        // time dialog has it. With large text the row wraps and nothing is cut off.
+        // Material brings the icon and its translated description.
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TimePickerDialogDefaults.DisplayModeToggle(
+                onDisplayModeChange = {
+                    // Overwrites an invalid number with the last valid reading.
+                    state.hourInput = state.hour
+                    state.minuteInput = state.minute
+                    typing = !typing
+                },
+                displayMode = if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker,
+            )
+        },
     )
 }
 

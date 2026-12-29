@@ -236,10 +236,10 @@ que media entrada no desaparezca sin querer.{{/ios}}
 ### Botones rápidos para las bebidas que registras a menudo
 
 Las bebidas marcadas como favoritas en el catálogo aparecen en la pantalla
-_{{today}}_ como una fila de botones sobre la lista del día. Un toque
-registra la bebida con su ración habitual, sin ventana de por medio. Para la
-cerveza de después del trabajo, que siempre es la misma cerveza, este es el
-camino más corto.
+_{{today}}_ como una fila de botones sobre la lista del día. Un toque abre la
+ventana de registro con la bebida y su ración habitual ya rellenadas; solo
+queda guardar. Para la cerveza de después del trabajo, que siempre es la misma
+cerveza, este es el camino más corto.
 
 ### Corregir o eliminar una entrada
 

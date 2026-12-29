@@ -1,4 +1,4 @@
-Libellus Potionis är en integritetsfokuserad alkoholdagbok med öppen källkod, gratis och utan reklam, som hjälper dig att följa, dosera och hantera dina dryckesvanor helt offline. Den kräver inga närgångna enhetsbehörigheter – varken kamera, mikrofon eller plats – och fungerar helt utan nätverksanslutning.
+Libellus Potionis är en integritetsfokuserad alkoholdagbok med dryckesräknare, öppen källkod, gratis och utan reklam, som hjälper dig att följa, dosera och hantera dina dryckesvanor helt offline. Den kräver inga närgångna enhetsbehörigheter – varken kamera, mikrofon eller plats – och fungerar helt utan nätverksanslutning.
 
 HUVUDFUNKTIONER
 

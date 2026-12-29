@@ -42,13 +42,13 @@ import SwiftUI
 
 extension TodayScreen {
 
-    /// The sheet that logs a new entry for today.
+    /// The sheet that logs a new entry for today, opened by the plus button and by
+    /// the favourites, which differ in the drink it starts on.
     @ViewBuilder
-    var logSheet: some View {
+    func logSheet(preselected: DrinkDefinition?) -> some View {
         EntrySheet(
             drinks: model.state.drinks,
-            // People tend to repeat what they just had.
-            preselected: model.state.preselectionForLogging,
+            preselected: preselected,
             now: environment.clock.now(),
             // The Today model already holds the day's totals and limits,
             // so the log sheet gets the capacity dot too, as on Android.

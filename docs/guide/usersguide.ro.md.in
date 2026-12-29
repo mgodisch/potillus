@@ -231,9 +231,10 @@ din greșeală o înregistrare pe jumătate făcută.{{/ios}}
 ### Butoane rapide pentru băuturile pe care le înregistrezi des
 
 Băuturile marcate ca favorite în catalog apar pe ecranul _{{today}}_ ca un
-rând de butoane deasupra listei zilei. O atingere înregistrează băutura cu
-porția ei obișnuită, fără fereastră între. Pentru berea de după program, care
-este mereu aceeași bere, acesta este drumul cel mai scurt.
+rând de butoane deasupra listei zilei. O atingere deschide fereastra de
+înregistrare, în care băutura și porția ei obișnuită sunt deja completate;
+rămâne doar să salvezi. Pentru berea de după program, care este mereu aceeași
+bere, acesta este drumul cel mai scurt.
 
 ### Corectarea sau ștergerea unei înregistrări
 

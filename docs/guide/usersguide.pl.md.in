@@ -228,9 +228,10 @@ przepadł przez przypadek.{{/ios}}
 ### Szybkie przyciski do napojów zapisywanych często
 
 Napoje oznaczone w katalogu jako ulubione pojawiają się na ekranie
-_{{today}}_ jako rząd przycisków nad listą dnia. Jedno dotknięcie zapisuje
-napój w jego zwykłej porcji, bez okna po drodze. Dla piwa po pracy, które
-zawsze jest tym samym piwem, to najkrótsza droga.
+_{{today}}_ jako rząd przycisków nad listą dnia. Dotknięcie otwiera okno
+zapisu, w którym napój i jego zwykła porcja są już wpisane; pozostaje tylko
+zapisać. Dla piwa po pracy, które zawsze jest tym samym piwem, to najkrótsza
+droga.
 
 ### Poprawienie lub usunięcie wpisu
 

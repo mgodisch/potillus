@@ -2,4 +2,4 @@ Corecții: „Blochează aplicația” rămâne activ până la deblocare, chiar
 
 Importul „Înlocuiește” restabilește limba „(Sistem)” și păstrează separat băuturile cu același nume. Limba aleasă în setările Android se păstrează.
 
-Ecranele și dialogurile se adaptează la textul mare. Numerele mari au separator de mii, și în raportul PDF.
+Ora poate fi și tastată. Numerele mari au separator de mii, și în raportul PDF.

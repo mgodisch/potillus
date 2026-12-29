@@ -2,6 +2,8 @@ Rettet: språket som er valgt i appen, gjelder for alle tekster og datovelgere.
 
 «Lås appen» gjelder til appen låses opp, også om den lukkes i mellomtiden. Når den biometriske låsen er på, vises ikke registreringene lenger et øyeblikk før låsen kommer. Låseskjermen dekker også åpne ark og dialoger.
 
+Et trykk på en favoritt åpner det utfylte registreringsvinduet; «Lagre» registrerer drikken.
+
 Importen «Erstatt» gjenoppretter språket «(System)» og statistikk over hele historikken, og holder drikker med samme navn atskilt.
 
 Skjermer og dialoger tilpasser seg stor tekst. Store tall har tusenskilletegn, også i PDF-rapporten. Perioden på sju dager i statistikken heter nå «7 dager».

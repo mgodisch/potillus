@@ -1,4 +1,4 @@
-Libellus Potionis to dbający o prywatność, otwartoźródłowy, bezpłatny i wolny od reklam licznik spożycia alkoholu, który pomaga śledzić, rozkładać w czasie i kontrolować własne picie całkowicie offline. Nie wymaga żadnych inwazyjnych uprawnień urządzenia – ani aparatu, ani mikrofonu, ani lokalizacji – i działa całkowicie bez połączenia sieciowego.
+Libellus Potionis to dbający o prywatność, otwartoźródłowy, bezpłatny i wolny od reklam monitor spożycia alkoholu z licznikiem napojów i dziennikiem picia, który pomaga śledzić, rozkładać w czasie i kontrolować własne picie całkowicie offline. Nie wymaga żadnych inwazyjnych uprawnień urządzenia – ani aparatu, ani mikrofonu, ani lokalizacji – i działa całkowicie bez połączenia sieciowego.
 
 NAJWAŻNIEJSZE FUNKCJE
 

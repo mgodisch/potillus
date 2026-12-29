@@ -1,4 +1,4 @@
-Libellus Potionis is een privacygerichte, opensource, gratis en reclamevrije alcoholtracker die helpt om drinkgewoonten volledig offline bij te houden, te doseren en te beheren. De app vraagt geen ingrijpende apparaatrechten – geen camera, microfoon of locatie – en werkt volledig zonder netwerkverbinding.
+Libellus Potionis is een privacygerichte, opensource, gratis en reclamevrije alcoholtracker met drankjesteller en drinkdagboek, die helpt om drinkgewoonten volledig offline bij te houden, te doseren en te beheren. De app vraagt geen ingrijpende apparaatrechten – geen camera, microfoon of locatie – en werkt volledig zonder netwerkverbinding.
 
 BELANGRIJKSTE FUNCTIES
 

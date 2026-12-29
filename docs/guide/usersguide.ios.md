@@ -193,9 +193,9 @@ cannot vanish by accident.
 ### Quick buttons for the drinks you log often
 
 Drinks marked as favorites in the catalog appear on the _Today_ screen as
-a row of buttons above the day’s list. One tap logs the drink at its usual
-serving, with no sheet in between. For the beer after work that is always the
-same beer, this is the shortest way.
+a row of buttons above the day’s list. A tap opens the entry sheet with the
+drink and its usual serving already filled in, and all that is left is to save.
+For the beer after work that is always the same beer, this is the shortest way.
 
 ### Fixing or removing an entry
 

@@ -40,7 +40,7 @@ import SwiftUI
 //
 //   The alert therefore hangs in two places that share one model value: on the
 //   content of each sheet, and on the screen itself for the writes made without
-//   a sheet (deleting, starring, the favourites row).
+//   a sheet (deleting, starring).
 //
 // WHY `isActive`
 //   With both attached, both would react to the same value. The screen passes

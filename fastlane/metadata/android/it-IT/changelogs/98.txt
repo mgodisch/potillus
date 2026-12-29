@@ -2,4 +2,4 @@ Correzioni: «Blocca l’app» resta attivo finché l’app non viene sbloccata,
 
 L’importazione «Sostituisci» ripristina la lingua «(Sistema)» e tiene distinte le bevande con lo stesso nome. La lingua scelta nelle impostazioni di Android viene mantenuta.
 
-Schermate e dialoghi si adattano al testo grande. I numeri grandi hanno il separatore delle migliaia, anche nel PDF.
+L’ora si può anche digitare. I numeri grandi hanno il separatore delle migliaia, anche nel PDF.

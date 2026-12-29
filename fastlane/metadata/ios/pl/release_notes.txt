@@ -2,6 +2,8 @@ Poprawki: język wybrany w aplikacji obowiązuje we wszystkich tekstach i przy w
 
 „Zablokuj aplikację” działa aż do odblokowania, nawet jeśli w międzyczasie zamkniesz aplikację. Przy włączonej blokadzie biometrycznej wpisy nie są już przez chwilę widoczne, zanim pojawi się blokada. Ekran blokady zasłania także otwarte arkusze i okna dialogowe.
 
+Dotknięcie ulubionego napoju otwiera wypełnione okno zapisu; „Zapisz” dodaje wpis.
+
 Import „Zastąp” przywraca język „(Systemowy)” oraz statystyki z całej historii i nie łączy napojów o tej samej nazwie.
 
 Ekrany i okna dialogowe dopasowują się do dużego tekstu. Duże liczby mają separator tysięcy, także w raporcie PDF. Okres siedmiu dni w statystykach nazywa się teraz „7 dni”.

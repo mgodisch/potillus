@@ -2,6 +2,8 @@ Corecții: limba aleasă în aplicație se aplică tuturor textelor și selectoa
 
 „Blochează aplicația” rămâne activ până la deblocare, chiar dacă aplicația este închisă între timp. Cu blocarea biometrică pornită, înregistrările nu se mai văd o clipă înainte de blocare. Ecranul de blocare acoperă și foile și dialogurile deschise.
 
+O atingere pe o băutură favorită deschide fereastra de înregistrare completată; „Salvează” o înregistrează.
+
 Importul „Înlocuiește” restabilește limba „(Sistem)” și statisticile pe tot istoricul și păstrează separat băuturile cu același nume.
 
 Ecranele și dialogurile se adaptează la textul mare. Numerele mari au separator de mii, și în raportul PDF. Perioada de șapte zile din statistici se numește acum „7 zile”.

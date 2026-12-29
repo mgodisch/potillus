@@ -1,1 +1,1 @@
-alcol,tracker,bere,alcolemia,limite,unità,diario,report,gratis,privacy,offline,salute
+tracker,contatore,bere,bevande,alcolemia,limite,birra,vino,report,gratis,privacy,offline,salute

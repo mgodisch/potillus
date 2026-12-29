@@ -49,7 +49,8 @@ Fix language, app lock and restore
 - `make device-tests-ios` runs the tests of the iOS app on a simulator.
 - The device tests write `device-tests-android.log` and `device-tests-ios.log`.
 - The iOS app carries a privacy manifest.
-- Tests cover the chart axis labels, the adaptive rows and the Tab key.
+- Tests cover the chart axis labels, the adaptive rows, the Tab key and typed times.
+- The time picker on Android offers number fields next to the clock face.
 - `make check-static` rejects version numbers and history in the badge answers.
 
 ### Changed
@@ -61,6 +62,8 @@ Fix language, app lock and restore
 - ktlint 1.8.0 checks the Kotlin sources.
 - The seven-day statistics period on iOS is called “7 Days”.
 - Grams, volumes and counts carry thousands separators, also in the PDF report.
+- A tap on a favorite on iOS opens the entry sheet with the drink filled in.
+- The store texts call the app a drink counter in all languages.
 - The iOS build guide covers Device Hub and Developer Mode for running on an iPhone.
 
 ### Fixed
@@ -73,6 +76,7 @@ Fix language, app lock and restore
 - Dialogs on Android scroll when their content outgrows the screen.
 - The alcohol content of drinks and entries follows the number format of the app language.
 - The app stays closed and offers a retry while its settings cannot be read.
+- The user’s guide describes that favorites open the entry sheet.
 - The import question and the security notes on iOS follow the app language.
 - The consumption chart on iOS labels selected days legibly over a month.
 - Today, the calendar, the statistics and the dialogs rearrange themselves for large text.

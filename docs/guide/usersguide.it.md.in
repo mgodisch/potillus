@@ -235,9 +235,9 @@ mezza registrazione non sparisca per sbaglio.{{/ios}}
 
 Le bevande contrassegnate come preferite nel catalogo compaiono sulla
 schermata _{{today}}_ come una fila di pulsanti sopra l’elenco del giorno. Un
-tocco registra la bevanda con la sua porzione abituale, senza finestra di
-mezzo. Per la birra di fine giornata, che è sempre la stessa birra, è la
-strada più breve.
+tocco apre la finestra di registrazione con la bevanda e la sua porzione
+abituale già inserite; resta solo da salvare. Per la birra di fine giornata,
+che è sempre la stessa birra, è la strada più breve.
 
 ### Correggere o eliminare una registrazione
 

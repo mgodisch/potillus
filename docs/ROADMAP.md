@@ -260,8 +260,21 @@ input so it is not lost.
 - **Optional standard-drink equivalent for gram totals.** Grams stay the primary
   unit, but an optional standard-drink equivalent could be shown alongside them,
   with a short note on the regional definition in use, so users can interpret a
-  total without losing the app's precise gram-based calculation. (QA report #4294,
-  S-02.)
+  total without losing the app's precise gram-based calculation. The size of one
+  standard drink would be a setting, as it differs by country: 10 g in New Zealand,
+  14 g in the United States. Raised twice, therefore first in line after 1.0.0.
+  (QA report #4294, S-02; tester feedback.)
+- **Rolling statistics periods.** Month and year start on the first of the calendar
+  month or year, which leaves little to evaluate in the first days of either. "Last
+  30 days" and "last 12 months" would follow the rolling pattern the seven-day
+  period already has. (Tester feedback.)
+- **A free date range in the statistics.** The PDF and CSV exports already take a
+  start and an end date; the statistics screen would take the same, with one bar per
+  day, week or month depending on the length of the range. (Tester feedback.)
+- **Calories of the alcohol in a drink.** 7 kcal per gram of pure alcohol follow
+  from data the app already has. The figure leaves out sugar and mixers and thus
+  understates most drinks, and the app is not meant to become a general health
+  tracker, so this needs a decision before it needs code. (Tester feedback.)
 
 ## Explicitly out of scope (what the project will not do)
 

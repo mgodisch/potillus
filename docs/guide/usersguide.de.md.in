@@ -241,8 +241,9 @@ halbe Eingabe nicht verloren geht.{{/ios}}
 
 Getränke, die im Katalog als Favoriten markiert sind, erscheinen auf der
 _{{today}}_-Ansicht als eine Reihe von Knöpfen über der Tagesliste. Ein
-Tippen bucht das Getränk mit seiner Standardmenge sofort ein, ohne Dialog.
-Für das Feierabendbier, das immer das gleiche ist, ist dies der kürzeste Weg.
+Tippen öffnet den Buchungsdialog, in dem das Getränk und seine Standardmenge
+schon eingetragen sind; es bleibt nur noch das Speichern. Für das
+Feierabendbier, das immer das gleiche ist, ist dies der kürzeste Weg.
 
 ### Etwas korrigieren oder löschen
 

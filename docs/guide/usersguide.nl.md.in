@@ -234,9 +234,10 @@ invoer niet per ongeluk verdwijnt.{{/ios}}
 ### Snelknoppen voor dranken die je vaak noteert
 
 Dranken die in de catalogus als favoriet zijn gemarkeerd, verschijnen op het
-scherm _{{today}}_ als een rij knoppen boven de daglijst. Eén tik noteert de
-drank met de gebruikelijke portie, zonder venster ertussen. Voor het biertje
-na het werk dat altijd hetzelfde biertje is, is dit de kortste weg.
+scherm _{{today}}_ als een rij knoppen boven de daglijst. Een tik opent het
+invoervenster, waarin de drank en de gebruikelijke portie al zijn ingevuld; je
+hoeft alleen nog op te slaan. Voor het biertje na het werk dat altijd
+hetzelfde biertje is, is dit de kortste weg.
 
 ### Een invoer corrigeren of verwijderen
 

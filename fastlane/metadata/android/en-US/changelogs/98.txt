@@ -2,4 +2,4 @@ Fixed: “Lock app” holds until the app is unlocked, even if it is closed in b
 
 The “Replace” import restores the language “(System)” and keeps drinks with the same name apart. A language chosen in the Android settings stays in force.
 
-Screens and dialogs adapt to large text sizes. Large numbers carry thousands separators, in the PDF report too.
+Times can also be typed in. Large numbers carry thousands separators, in the PDF report too.

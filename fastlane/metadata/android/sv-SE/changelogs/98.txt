@@ -2,4 +2,4 @@ Rättat: ”Lås appen” gäller tills appen låses upp, även om den stängs u
 
 Importen ”Ersätt” återställer språket ”(System)” och håller isär drycker med samma namn. Ett språk som valts i Android-inställningarna behålls.
 
-Skärmar och dialogrutor anpassar sig till stor text. Stora tal har tusentalsavgränsare, även i PDF-rapporten.
+Klockslag kan också skrivas in. Stora tal har tusentalsavgränsare, även i PDF-rapporten.

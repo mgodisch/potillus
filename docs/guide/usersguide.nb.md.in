@@ -230,9 +230,10 @@ registrering ikke kan forsvinne ved et uhell.{{/ios}}
 ### Hurtigknapper for drikkene du registrerer ofte
 
 Drikker som er merket som favoritter i katalogen, vises på skjermen
-_{{today}}_ som en rad knapper over dagslisten. Ett trykk registrerer drikken
-med den vanlige porsjonen sin, uten vindu imellom. For ølen etter jobb, som
-alltid er den samme ølen, er dette den korteste veien.
+_{{today}}_ som en rad knapper over dagslisten. Et trykk åpner
+registreringsvinduet, der drikken og den vanlige porsjonen allerede er fylt
+ut; da gjenstår det bare å lagre. For ølen etter jobb, som alltid er den samme
+ølen, er dette den korteste veien.
 
 ### Rette eller fjerne en registrering
 

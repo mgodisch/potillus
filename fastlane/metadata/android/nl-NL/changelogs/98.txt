@@ -2,4 +2,4 @@ Opgelost: “App vergrendelen” geldt tot je de app ontgrendelt, ook als je die
 
 De import “Vervangen” herstelt de taal “(Systeem)” en houdt dranken met dezelfde naam uit elkaar. Een taal die in de Android-instellingen is gekozen, blijft behouden.
 
-Schermen en dialogen passen zich aan grote tekst aan. Grote getallen hebben scheidingstekens voor duizendtallen, ook in het PDF-rapport.
+Tijden kun je ook intypen. Grote getallen hebben scheidingstekens voor duizendtallen, ook in het PDF-rapport.

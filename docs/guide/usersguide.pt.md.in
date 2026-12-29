@@ -234,9 +234,10 @@ registo não desapareça sem querer.{{/ios}}
 ### Botões rápidos para as bebidas que regista com frequência
 
 As bebidas marcadas como favoritas no catálogo aparecem no ecrã _{{today}}_
-como uma fila de botões por cima da lista do dia. Um toque regista a bebida
-com a sua dose habitual, sem janela pelo meio. Para a cerveja do fim do dia
-de trabalho, que é sempre a mesma cerveja, este é o caminho mais curto.
+como uma fila de botões por cima da lista do dia. Um toque abre a janela de
+registo com a bebida e a sua dose habitual já preenchidas; só falta guardar.
+Para a cerveja do fim do dia de trabalho, que é sempre a mesma cerveja, este é
+o caminho mais curto.
 
 ### Corrigir ou eliminar um registo
 

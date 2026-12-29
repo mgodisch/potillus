@@ -1,1 +1,1 @@
-Alkohol,Tracker,Trinken,Promille,Limit,Einheiten,Tagebuch,Bericht,gratis,Datenschutz,offline,Sucht
+Tracker,Zähler,Trinken,Getränke,Promille,Limit,Bier,Wein,Bericht,gratis,Datenschutz,offline,Sucht
