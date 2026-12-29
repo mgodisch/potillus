@@ -1,7 +1,7 @@
-Nowości: można ustawić datę wpisu, a nie tylko godzinę. Jeśli wpis liczy się do innego dnia, arkusz o tym informuje. Zmiana ustawienia „Nowy dzień zaczyna się o” przypisuje na nowo także wcześniejsze wpisy. Podczas edycji wpisu można teraz zmienić także napój.
+Poprawki: język wybrany w aplikacji obowiązuje we wszystkich tekstach i przy wyborze daty.
 
-Eksport CSV zaczyna się datą kalendarzową, a kończy dniem, do którego wpis się liczy.
+„Zablokuj aplikację” działa aż do odblokowania, nawet jeśli w międzyczasie zamkniesz aplikację. Przy włączonej blokadzie biometrycznej wpisy nie są już przez chwilę widoczne, zanim pojawi się blokada. Ekran blokady zasłania także otwarte arkusze i okna dialogowe.
 
-Gdy nie można zapisać wpisu lub napoju, pojawia się komunikat. Zielony i żółty są czytelniejsze w jasnym motywie.
+Import „Zastąp” przywraca język „(Systemowy)” oraz statystyki z całej historii i nie łączy napojów o tej samej nazwie.
 
-Poprawki: import „Scal” zachowuje dwa takie same napoje z tej samej minuty. Podczas edycji wpisu zmienia się tylko to, co zostało zmienione. Przywrócenie kopii zapasowej nie zmienia języka, masy ciała ani początku statystyk, jeśli kopia ich nie zawiera.
+Ekrany i okna dialogowe dopasowują się do dużego tekstu. Duże liczby mają separator tysięcy, także w raporcie PDF. Okres siedmiu dni w statystykach nazywa się teraz „7 dni”.

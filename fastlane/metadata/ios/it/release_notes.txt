@@ -1,7 +1,7 @@
-Novità: si può impostare la data di una registrazione, non solo l’ora. Se una registrazione conta per un altro giorno, il foglio lo indica. Cambiare «Il nuovo giorno inizia alle» riassegna anche le registrazioni passate. Modificando una registrazione ora si può cambiare anche la bevanda.
+Correzioni: la lingua scelta nell’app vale per tutti i testi e i selettori di data.
 
-L’esportazione CSV inizia con la data del calendario e termina con il giorno per cui conta la registrazione.
+«Blocca l’app» resta attivo finché l’app non viene sbloccata, anche se nel frattempo viene chiusa. Con il blocco biometrico attivo, le registrazioni non si vedono più un attimo prima del blocco. La schermata di blocco copre anche i fogli e le finestre di dialogo aperti.
 
-Se una registrazione o una bevanda non può essere salvata, compare un messaggio. Verde e ambra si leggono meglio in modalità chiara.
+L’importazione «Sostituisci» ripristina la lingua «(Sistema)» e le statistiche su tutta la cronologia, e tiene distinte le bevande con lo stesso nome.
 
-Correzioni: l’importazione «Unisci» conserva due bevande uguali dello stesso minuto. Modificando una registrazione cambia solo ciò che modifichi. Il ripristino di un backup lascia invariati lingua, peso corporeo e inizio delle statistiche se il backup non li contiene.
+Schermate e dialoghi si adattano al testo grande. I numeri grandi hanno il separatore delle migliaia, anche nel PDF. Il periodo di sette giorni nelle statistiche ora si chiama «7 giorni».

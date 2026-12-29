@@ -665,17 +665,29 @@ struct LimitBar: View {
             // the left, the caption (with its limit) on the right. iOS
             // previously had the caption on the left and the value on the
             // right; the 0.83.0 UI-parity pass flips them so the two platforms
-            // read alike. The right group is pinned to one line and allowed to
-            // shrink rather than wrap into the value — the rule Android's
-            // layout hardening settled on for Greek and Russian.
-            HStack {
-                Text(value)
-                    .monospacedDigit()
-                Spacer(minLength: 8)
-                Text("\(caption) · \(limit)")
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+            // read alike.
+            //
+            // Side by side while both fit on one line, else the caption below the
+            // value with the whole width to itself. Pinned to one line it was cut
+            // off at large text, and the limit, which stands last, went first.
+            // `StatsScreenMetrics` explains why both parts ask for their natural
+            // width in the first arrangement.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    valueText
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 8)
+                    captionText
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    valueText
+                    captionText
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.subheadline)
 
@@ -699,6 +711,16 @@ struct LimitBar: View {
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenSummary)
+    }
+
+    private var valueText: some View {
+        Text(value)
+            .monospacedDigit()
+    }
+
+    private var captionText: some View {
+        Text("\(caption) · \(limit)")
+            .foregroundStyle(.secondary)
     }
 }
 

@@ -51,6 +51,12 @@ package de.godisch.potillus.ui.component
 //   `text` slot the height that title and buttons leave over and cuts off the
 //   rest. With large text, on a small display or in landscape that hid the note
 //   field and the grams preview, with no way to reach them.
+//
+// KEYBOARD: Tab leads out of every text field. Compose takes the key for itself in
+//   a field that can hold several lines and types a tab character; only a field
+//   with `singleLine = true` lets it through to the focus system. The number
+//   fields are therefore single-line, and the note, which may wrap, carries
+//   [moveFocusOnTab]. Shift+Tab needs no help: Compose binds nothing to it.
 // =============================================================================
 
 import androidx.compose.foundation.layout.*
@@ -65,7 +71,16 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -301,6 +316,8 @@ fun AddEditEntryDialog(
                     // would take it back, and with it the editable text and the set
                     // action that make the field usable at all.
                     label = { Text(stringResource(R.string.volume_ml_unit)) },
+                    // One line, for the Tab key too: see KEYBOARD in the file header.
+                    singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = volumeText.isNotEmpty() &&
                         (volumeText.toIntOrNull() ?: 0) !in DrinkValidator.VOLUME_ML_RANGE,
@@ -325,14 +342,25 @@ fun AddEditEntryDialog(
                     stringResource(R.string.date),
                     dateLabel,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text(
-                        stringResource(R.string.date),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.semantics { hideFromAccessibility() },
-                    )
-                    Spacer(Modifier.weight(1f))
+                // A FlowRow: with large text the button moves below its caption
+                // rather than breaking the date in the middle.
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(R.string.date),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { hideFromAccessibility() },
+                        )
+                    }
                     OutlinedButton(
                         onClick = { showDatePicker = true },
                         modifier = Modifier.semantics { contentDescription = spokenDate },
@@ -346,14 +374,23 @@ fun AddEditEntryDialog(
                     stringResource(R.string.time),
                     "%02d:%02d".format(hour, minute),
                 )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.AccessTime, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text(
-                        stringResource(R.string.time),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.semantics { hideFromAccessibility() },
-                    )
-                    Spacer(Modifier.weight(1f))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(Icons.Default.AccessTime, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(R.string.time),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { hideFromAccessibility() },
+                        )
+                    }
                     OutlinedButton(
                         onClick = { showTimePicker = true },
                         modifier = Modifier.semantics { contentDescription = spokenTime },
@@ -412,7 +449,7 @@ fun AddEditEntryDialog(
                     onValueChange = { noteText = it },
                     label = { Text(stringResource(R.string.note)) },
                     maxLines = 2,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().moveFocusOnTab(LocalFocusManager.current),
                 )
 
                 // ── Grams preview + traffic-light dot ─────────────────────────
@@ -710,6 +747,7 @@ fun AddEditDrinkDialog(
                     onValueChange = { volText = it.filter { c -> c.isDigit() } },
                     label = { Text(stringResource(R.string.volume_ml)) },
                     suffix = { Text("ml") },
+                    singleLine = true,
                     isError = volText.isNotEmpty() && !volumeValid,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
@@ -719,6 +757,7 @@ fun AddEditDrinkDialog(
                     onValueChange = { pctText = it.replace(',', '.') },
                     label = { Text(stringResource(R.string.alcohol_percent)) },
                     suffix = { Text("Vol.-%") },
+                    singleLine = true,
                     isError = pctText.isNotEmpty() && !percentValid,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -862,17 +901,18 @@ fun ExportDateRangeDialog(
 
                 HorizontalDivider()
 
-                Row(
+                // A FlowRow: with large text the second button moves to a line of its
+                // own rather than breaking its word.
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = onDismiss) {
                         Text(stringResource(R.string.cancel))
                     }
-                    Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = {
                             // No `!!`: same defensive-guard pattern as the drink
@@ -892,3 +932,21 @@ fun ExportDateRangeDialog(
         }
     }
 }
+
+/**
+ * Makes Tab move the focus to the next control in a text field that may wrap.
+ *
+ * For the reason see KEYBOARD in the file header. The key is caught in the preview
+ * phase, before the field sees it. A tab character cannot be typed into such a
+ * field, which nobody misses in a note.
+ *
+ * @param focusManager The manager of the DIALOG: a dialog is a window of its own
+ *                     with a focus system of its own, so it has to be read inside
+ *                     the dialog's content.
+ */
+private fun Modifier.moveFocusOnTab(focusManager: FocusManager): Modifier =
+    onPreviewKeyEvent { event ->
+        val isTab = event.key == Key.Tab && !event.isShiftPressed && event.type == KeyEventType.KeyDown
+        if (isTab) focusManager.moveFocus(FocusDirection.Next)
+        isTab
+    }

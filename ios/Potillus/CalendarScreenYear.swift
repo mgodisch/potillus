@@ -230,27 +230,36 @@ extension CalendarScreen {
 
     /// The three states, named. Without it the colours are a code the screen
     /// never explains.
+    ///
+    /// On one line while it fits, else one entry per line: three texts sharing a
+    /// line that is too short break in the middle of their words.
     var yearLegend: some View {
-        HStack(spacing: 4) {
-            Spacer()
-            Text(Loc.string("no entry", locale: locale))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            legendSwatch(emptyCellFill)
-            Text(Loc.string("under limit", locale: locale))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            legendSwatch(.accentColor)
-            Text(Loc.string("over limit", locale: locale))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            legendSwatch(.statusDanger)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) { legendEntries }
+            VStack(alignment: .trailing, spacing: 4) { legendEntries }
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal)
         .padding(.top, 4)
         // One label for the row: read swatch by swatch it would be three colours
         // with no names attached.
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var legendEntries: some View {
+        legendEntry(Loc.string("no entry", locale: locale), colour: emptyCellFill)
+        legendEntry(Loc.string("under limit", locale: locale), colour: .accentColor)
+        legendEntry(Loc.string("over limit", locale: locale), colour: .statusDanger)
+    }
+
+    private func legendEntry(_ caption: String, colour: Color) -> some View {
+        HStack(spacing: 4) {
+            Text(caption)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            legendSwatch(colour)
+        }
     }
 
     private func legendSwatch(_ colour: Color) -> some View {

@@ -68,14 +68,18 @@ struct PagerArrow: View {
 
     /// Which way this arrow travels. The glyph follows from it, so no call site
     /// has to name a chevron.
+    ///
+    /// `chevron.backward`, not `chevron.left`: in a right-to-left layout the header
+    /// swaps the places of its two arrows, and a glyph named after a side would
+    /// keep its direction and point inwards.
     enum Direction {
         case backward
         case forward
 
         var systemImage: String {
             switch self {
-            case .backward: return "chevron.left"
-            case .forward: return "chevron.right"
+            case .backward: return "chevron.backward"
+            case .forward: return "chevron.forward"
             }
         }
     }

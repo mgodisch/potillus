@@ -334,7 +334,16 @@ fun DrinksScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.semantics { hideFromAccessibility() },
                                 ) {
-                                    Text(drink.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                    // The weight makes the Row measure the icon first: a
+                                    // name that wraps took the whole width and left the
+                                    // icon none. `fill = false` keeps the icon next to a
+                                    // short name.
+                                    Text(
+                                        drink.name,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                    )
                                     Spacer(Modifier.width(6.dp))
                                     DrinkCategoryIcon(drink.category)
                                 }

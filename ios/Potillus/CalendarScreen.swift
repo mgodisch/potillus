@@ -52,6 +52,9 @@ struct CalendarScreen: View {
     /// white needs to be stronger against the dark theme's near-black surface.
     @Environment(\.colorScheme) var colorScheme
 
+    /// Decides the shape of today's marker; see `todayRing`.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State var model: CalendarModel
 
     /// The entry being edited, if any — drives the edit sheet (UI parity with
@@ -366,9 +369,13 @@ struct CalendarScreen: View {
             Task { await model.select(date) }
         } label: {
             VStack(spacing: 2) {
+                // Shrinks at the largest sizes, where two digits are wider than a
+                // seventh of the screen: "28" would break into a "2" above an "8".
                 Text(dayNumber(date))
                     .font(.callout)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                 // A dot only when alcohol was consumed: it is drawn in the neutral
                 // or the over-limit colour, and neither reading fits a day of
                 // alcohol-free entries. Such a day looks like a dry one here, as
@@ -388,16 +395,31 @@ struct CalendarScreen: View {
             // `accentColor` is a dynamic system colour, so its resulting contrast
             // cannot be computed from a literal and has to be looked at).
             .background(isSelected ? Color.accentColor.opacity(colorScheme == .dark ? 0.35 : 0.2) : .clear)
-            .overlay(
-                Circle()
-                    .strokeBorder(isToday ? Color.accentColor : .clear, lineWidth: 1)
-                    .frame(width: 30, height: 30)
-                    .offset(y: -6)
-            )
+            .overlay { if isToday { todayRing } }
             .clipShape(RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel(date, summary: summary))
+    }
+
+    /// The marker around today: a circle about the number, or the outline of the
+    /// cell once the number has outgrown the circle.
+    ///
+    /// The circle cannot simply grow with the text. Seven columns leave a cell
+    /// about 46 points of width on a 4.7-inch screen, and from `.xxLarge` on a
+    /// circle large enough for two digits would run through the dot below them or
+    /// be cut off at the edge of the cell.
+    @ViewBuilder
+    private var todayRing: some View {
+        if dynamicTypeSize >= .xxLarge {
+            RoundedRectangle(cornerRadius: 6)
+                .strokeBorder(Color.accentColor, lineWidth: 1)
+        } else {
+            Circle()
+                .strokeBorder(Color.accentColor, lineWidth: 1)
+                .frame(width: 30, height: 30)
+                .offset(y: -6)
+        }
     }
 
     /// "2026-01-02" → "2". Sliced, not parsed: the string is the truth.

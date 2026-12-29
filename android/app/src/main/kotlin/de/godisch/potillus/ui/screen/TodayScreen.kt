@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -181,26 +180,26 @@ fun TodayScreen(
                         //   today stands at 0.0 g. Testing the grams here as well
                         //   would add a second, redundant source for one decision.
                         val showAbstinence = state.currentAbstinence > 0
-                        // Row 1: captions — "Today's total" (left) vs "Ø <month>"
-                        // (right, the current month's per-day average), mirrored
-                        // across the card width.
+                        // TWO BLOCKS, each a caption over its figure: today on the
+                        // left, "Ø <month>" (the current month's per-day average)
+                        // on the right.
                         //
-                        // LAYOUT HARDENING (v0.81.0 QA, eighth round): the left
-                        // caption carries the weight, the right one is pinned to a
-                        // single line — the same rule LimitBar / DrinkDaysBar and
-                        // StatsScreen's StatRow follow. Both captions are localized
-                        // and the right one additionally embeds a month name, so in
-                        // a verbose language pair (e.g. el "Σύνολο σήμερα" +
-                        // "Ø Σεπτέμβριος") the unweighted layout would let the left
-                        // caption eat the row and break the month name across lines.
+                        // LAYOUT HARDENING: a FlowRow, so the right block moves
+                        // below the left one when the two do not fit side by side.
+                        // That is the case at large text and on a small display,
+                        // and there a Row had to take the missing width from one
+                        // of them: "12 days" became "12 d…", and in Greek, whose
+                        // unit is long (el "γρ./ημέρα"), the gram total was cut.
+                        // Caption and figure sit in ONE block, because a break
+                        // between two rows of captions and figures would separate
+                        // what belongs together.
                         //
                         // TALKBACK: both captions are silent HERE and are spoken
-                        // with their figures in row 2 below. The pairing is what
-                        // carries the meaning, and the two halves sit in different
-                        // Rows because the layout needs them to; a reader met four
-                        // nodes, of which "Ø August" and a bare "19,7" then "g" say
-                        // nothing on their own. Empty semantics rather than a
-                        // repeated sentence, so nothing is announced twice.
+                        // with their figures below them. The pairing is what
+                        // carries the meaning; a reader met four nodes, of which
+                        // "Ø August" and a bare "19,7" then "g" say nothing on
+                        // their own. Empty semantics rather than a repeated
+                        // sentence, so nothing is announced twice.
                         val spokenTotal = if (showAbstinence) {
                             stringResource(
                                 R.string.a11y_caption_value,
@@ -219,139 +218,118 @@ fun TodayScreen(
                             state.currentMonthLabel,
                             state.monthlyAvgPerDay.fmt1(locale),
                         )
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                stringResource(
-                                    if (showAbstinence) R.string.current_streak else R.string.total_today,
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f).semantics { hideFromAccessibility() },
-                            )
-                            Text(
-                                stringResource(R.string.avg_of_month, state.currentMonthLabel),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 8.dp).semantics { hideFromAccessibility() },
-                                softWrap = false,
-                                maxLines = 1,
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        // Row 2: left shows today's own total in grams, right shows
-                        // the month's per-day average. Both use the same headline
-                        // figure + unit styling so the two values read as a pair.
-                        //
-                        // LAYOUT HARDENING (v0.81.0 QA, eighth round): the left
-                        // figure+unit group is weighted so the right group — whose
-                        // unit string is localized and can be long (el "γρ./ημέρα",
-                        // ru "г/день") — is measured first at its natural width and
-                        // never wraps. Without the weight the two headline figures
-                        // are measured in order and the right group can be squeezed.
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.Bottom,
-                                modifier = Modifier.weight(1f)
-                                    .semantics(mergeDescendants = true) { contentDescription = spokenTotal },
-                            ) {
-                                if (showAbstinence) {
-                                    // Count and noun in ONE headline string, not a
-                                    // figure with a small unit beside it like the
-                                    // grams: the plural form depends on the count in
-                                    // most of the shipped languages (pl has four, ru
-                                    // three, ja none), so the two cannot be separated
-                                    // without inflecting the noun by hand. The
-                                    // catalogue does it correctly for every locale.
-                                    //
-                                    // Ellipsis, not the default clipping: the right
-                                    // group is measured first at its natural width
-                                    // (see the layout note above), so a long pairing
-                                    // — el "365 ημέρες" beside a wide "Ø <month>" —
-                                    // runs out of room on THIS side, and it should
-                                    // end in a visible … rather than a half glyph.
-                                    // `maxLines = 1` alone holds the single line
-                                    // here; `softWrap = false`, which the gram figure
-                                    // beside it uses, measures the line at unbounded
-                                    // width and leaves the ellipsis nothing to fit
-                                    // into.
+                            // The padding is the smallest gap between the two blocks.
+                            Column(Modifier.padding(end = 8.dp)) {
+                                Text(
+                                    stringResource(
+                                        if (showAbstinence) R.string.current_streak else R.string.total_today,
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.semantics { hideFromAccessibility() },
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    verticalAlignment = Alignment.Bottom,
+                                    modifier = Modifier
+                                        .semantics(mergeDescendants = true) { contentDescription = spokenTotal },
+                                ) {
+                                    if (showAbstinence) {
+                                        // Count and noun in ONE headline string, not a
+                                        // figure with a small unit beside it like the
+                                        // grams: the plural form depends on the count in
+                                        // most of the shipped languages (pl has four, ru
+                                        // three, ja none), so the two cannot be separated
+                                        // without inflecting the noun by hand. The
+                                        // catalogue does it correctly for every locale.
+                                        Text(
+                                            pluralStringResource(
+                                                R.plurals.days,
+                                                state.currentAbstinence,
+                                                state.currentAbstinence.fmtCount(locale),
+                                            ),
+                                            style = MaterialTheme.typography.headlineLarge,
+                                            color = successColor(),
+                                            modifier = Modifier.semantics { hideFromAccessibility() },
+                                        )
+                                    } else {
+                                        Text(
+                                            state.totalGrams.fmt1(locale),
+                                            style = MaterialTheme.typography.headlineLarge,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            softWrap = false,
+                                            maxLines = 1,
+                                            modifier = Modifier.semantics { hideFromAccessibility() },
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            "g",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(bottom = 4.dp)
+                                                .semantics { hideFromAccessibility() },
+                                        )
+                                    }
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    stringResource(R.string.avg_of_month, state.currentMonthLabel),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.semantics { hideFromAccessibility() },
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                // The trend arrow inside is silent as a consequence:
+                                // it repeats the direction of a figure the sentence has
+                                // just given, and iOS leaves it unspoken too.
+                                Row(
+                                    verticalAlignment = Alignment.Bottom,
+                                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = spokenAverage },
+                                ) {
                                     Text(
-                                        pluralStringResource(
-                                            R.plurals.days,
-                                            state.currentAbstinence,
-                                            state.currentAbstinence.fmtCount(locale),
-                                        ),
-                                        style = MaterialTheme.typography.headlineLarge,
-                                        color = successColor(),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.semantics { hideFromAccessibility() },
-                                    )
-                                } else {
-                                    Text(
-                                        state.totalGrams.fmt1(locale),
+                                        state.monthlyAvgPerDay.fmt1(locale),
                                         style = MaterialTheme.typography.headlineLarge,
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        softWrap = false,
-                                        maxLines = 1,
                                         modifier = Modifier.semantics { hideFromAccessibility() },
                                     )
                                     Spacer(Modifier.width(4.dp))
                                     Text(
-                                        "g",
+                                        stringResource(R.string.grams_per_day),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(bottom = 4.dp)
                                             .semantics { hideFromAccessibility() },
                                     )
-                                }
-                            }
-                            // The trend arrow inside is silent as a consequence:
-                            // it repeats the direction of a figure the sentence has
-                            // just given, and iOS leaves it unspoken too.
-                            Row(
-                                verticalAlignment = Alignment.Bottom,
-                                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = spokenAverage },
-                            ) {
-                                Text(
-                                    state.monthlyAvgPerDay.fmt1(locale),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.semantics { hideFromAccessibility() },
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    stringResource(R.string.grams_per_day),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(bottom = 4.dp)
-                                        .semantics { hideFromAccessibility() },
-                                )
-                                // Trend vs. last month: ↓ green = fewer grams/day,
-                                // ↑ red = more. Nothing when equal (at 0.1 g) or when
-                                // there is no previous-month value (Trend.FLAT). Same
-                                // convention as the Statistics screen's month trend.
-                                if (state.monthTrend != Trend.FLAT) {
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(
-                                        if (state.monthTrend == Trend.DOWN) "↓" else "↑",
-                                        // Same text style as the "g/day" label beside it
-                                        // (bodyMedium) so the arrow shares its baseline and
-                                        // size; only the weight differs. Using a larger style
-                                        // here (e.g. titleMedium) misaligns the glyph because
-                                        // Alignment.Bottom aligns bounding boxes, not baselines.
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (state.monthTrend == Trend.DOWN) {
-                                            successColor()
-                                        } else {
-                                            dangerTextColor()
-                                        },
-                                        modifier = Modifier.padding(bottom = 4.dp)
-                                            .semantics { hideFromAccessibility() },
-                                    )
+                                    // Trend vs. last month: ↓ green = fewer grams/day,
+                                    // ↑ red = more. Nothing when equal (at 0.1 g) or when
+                                    // there is no previous-month value (Trend.FLAT). Same
+                                    // convention as the Statistics screen's month trend.
+                                    if (state.monthTrend != Trend.FLAT) {
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            if (state.monthTrend == Trend.DOWN) "↓" else "↑",
+                                            // Same text style as the "g/day" label beside it
+                                            // (bodyMedium) so the arrow shares its baseline and
+                                            // size; only the weight differs. Using a larger style
+                                            // here (e.g. titleMedium) misaligns the glyph because
+                                            // Alignment.Bottom aligns bounding boxes, not baselines.
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (state.monthTrend == Trend.DOWN) {
+                                                successColor()
+                                            } else {
+                                                dangerTextColor()
+                                            },
+                                            modifier = Modifier.padding(bottom = 4.dp)
+                                                .semantics { hideFromAccessibility() },
+                                        )
+                                    }
                                 }
                             }
                         }

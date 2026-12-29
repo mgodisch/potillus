@@ -75,6 +75,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -83,6 +84,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.compose.*
 import de.godisch.potillus.R
 import de.godisch.potillus.ui.screen.*
@@ -345,7 +347,25 @@ private fun MainScreenHost(
                         // page carries its own fully-translated label string; the
                         // Statistics tab uses a short synonym (see `mainPages`) so
                         // long translations do not wrap.
-                        label = { Text(stringResource(page.titleRes)) },
+                        //
+                        // ONE LINE AT EVERY TEXT SIZE. A quarter of the width is not
+                        // enough for "Statistics" at 200 %, and the word would break
+                        // in the middle. The label shrinks just as far as it has to,
+                        // at the most to half its size, which at 200 % is the default
+                        // size. The icon above it and the spoken name are unaffected.
+                        // The bar provides the text style, so the upper bound is
+                        // read from it.
+                        label = {
+                            Text(
+                                stringResource(page.titleRes),
+                                autoSize = TextAutoSize.StepBased(
+                                    minFontSize = LocalTextStyle.current.fontSize * 0.5f,
+                                    maxFontSize = LocalTextStyle.current.fontSize,
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                         // The shown screen and the highlighted tab are the same
                         // value, so they cannot disagree.
                         selected = selectedPage == index,

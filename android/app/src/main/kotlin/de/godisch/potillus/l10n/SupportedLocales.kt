@@ -71,10 +71,10 @@ package de.godisch.potillus.l10n
 //
 //   What they do NOT mirror is anything drawn from coordinates the code works
 //   out itself: the Canvas charts in ui/component/ChartComponents.kt place bars
-//   and dry-day ticks at an x they compute, so they would keep running
-//   left-to-right inside a mirrored screen. The PDF template
-//   (report/report_template.html) carries no `dir` attribute either, and a
-//   handful of Compose call sites pin an explicit alignment. Adding the first
+//   and dry-day ticks at an x they compute. They run from left to right inside a
+//   mirrored screen, and their axis labels and focus stops do the same on
+//   purpose (see that file's header). The PDF template
+//   (report/report_template.html) carries no `dir` attribute. Adding the first
 //   RTL language therefore means visiting those places, not only steps 1 to 4
 //   above. docs/ROADMAP.md records the full list under the Hebrew entry.
 // =============================================================================

@@ -47,6 +47,14 @@ package de.godisch.potillus.ui.component
 //   lambda (which is a DrawScope, not a composable context). They must be
 //   captured in local variables in the enclosing @Composable function before
 //   entering Canvas.
+//
+// THE BAR CHARTS RUN FROM LEFT TO RIGHT IN EVERY LAYOUT DIRECTION:
+//   The Canvas coordinates above know no layout direction, while a Row turns its
+//   children round when the direction is right-to-left. That is the case today on
+//   a phone set to Arabic or Hebrew: the texts are English, the layout is mirrored.
+//   Everything laid out beside the bars, that is the axis labels and the focus
+//   stops, is therefore placed with absolute positions. Otherwise Monday's label
+//   would stand below Sunday's bar.
 // =============================================================================
 
 import androidx.compose.foundation.Canvas
@@ -65,13 +73,14 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.godisch.potillus.R
@@ -84,6 +93,7 @@ import de.godisch.potillus.l10n.fmt1
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.theme.dangerRedColor
 import de.godisch.potillus.ui.theme.successColor
+import kotlin.math.roundToInt
 
 // ════════════════════════════════════════════════════════════════════════════
 // BAR CHART
@@ -327,7 +337,7 @@ fun AlcoholBarChart(
         // why the columns take their width from weight(1f) rather than from a
         // second copy of the DrawScope's arithmetic.
         if (spoken != null) {
-            Row(Modifier.matchParentSize()) {
+            Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.Absolute.Left) {
                 buckets.indices.forEach { i ->
                     val sentence = spoken.getOrElse(i) { "" }
                     Box(
@@ -341,41 +351,23 @@ fun AlcoholBarChart(
         }
     }
 
-    // X-axis labels. For a short series, one aligned label per bar; for a dense
-    // series, a handful of evenly spaced labels for axis context.
+    // X-axis labels. For a short series, a label below its bar (BarAxisLabels
+    // leaves some out when they would touch); for a dense series, a handful of
+    // evenly spaced labels for axis context.
     //
     // Hidden on EACH Text when the bars speak: a Text keeps its own semantics
     // whatever sits around it, and the thinned axis reaches a reader as loose
     // fragments — "01", "06" — after the bars have already said the dates in
     // full. Visible it stays; it is useful to an eye.
     if (buckets.size <= 12) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-            buckets.forEach { bucket ->
-                Text(
-                    text = labelFn(bucket),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                        .then(
-                            if (spoken != null) {
-                                Modifier.semantics { hideFromAccessibility() }
-                            } else {
-                                Modifier
-                            },
-                        ),
-                )
-            }
-        }
+        BarAxisLabels(labels = buckets.map(labelFn), silent = spoken != null)
     } else {
         // ~6 evenly spaced samples (first … last). Not column-aligned, but
         // readable. The choice is the domain's (ReportChart.labelIndices, pinned
         // by test-vectors/report-chart.json), shared with iOS and the report.
         val sampled = ReportChart.labelIndices(buckets.size, ReportChart.SCREEN_AXIS_LABELS)
             .map { buckets[it] }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Absolute.SpaceBetween) {
             sampled.forEach { bucket ->
                 Text(
                     text = labelFn(bucket),
@@ -551,7 +543,7 @@ fun ValueBarChart(
         // reader that is the better shape anyway: the empty space above a short
         // bar belongs to the same three hours.
         if (spoken != null) {
-            Row(Modifier.matchParentSize()) {
+            Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.Absolute.Left) {
                 values.indices.forEach { i ->
                     val sentence = spoken.getOrElse(i) { "" }
                     Box(
@@ -565,8 +557,8 @@ fun ValueBarChart(
         }
     }
 
-    // Axis labels, one weighted cell per column; labelFor returns "" for the
-    // thinned-out slots so dense (hourly) axes stay readable.
+    // Axis labels, one below each column; labelFor returns "" for a slot that is
+    // to stay blank, and BarAxisLabels leaves out what would touch its neighbour.
     //
     // Silent when the columns speak: the axis abbreviates to what fits — "00",
     // "03", "Mo", "Di" — and a reader given those gets digits and fragments. The
@@ -579,27 +571,84 @@ fun ValueBarChart(
     // limit bars in Components.kt hide their children one by one for the same
     // reason — there the parent merges, here it does not, and either way the
     // child is what has to be hidden.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-        values.indices.forEach { i ->
-            Text(
-                text = labelFor(i),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-                    .then(
-                        if (spoken != null) {
-                            Modifier.semantics { hideFromAccessibility() }
-                        } else {
-                            Modifier
-                        },
-                    ),
-            )
+    BarAxisLabels(labels = values.indices.map(labelFor), silent = spoken != null)
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// AXIS LABELS BELOW THE BARS
+// ════════════════════════════════════════════════════════════════════════════
+
+/**
+ * The axis of a bar chart: each label centred below its bar, as many of them as
+ * fit side by side.
+ *
+ * WHY NOT ONE WEIGHTED CELL PER BAR
+ *   A cell is as wide as its bar's slice, about 25 dp for twelve months on a
+ *   360 dp display. "Dec" fits there at the default text size and shrinks to "D…"
+ *   from about 130 %. A label may be wider than its slice as long as it does not
+ *   touch the next one, so every second or third label is shown in full where
+ *   there is no room for all. The bars left without one still speak their name.
+ *
+ * `place`, not `placeRelative`: the bars do not mirror either, see the file header.
+ *
+ * @param labels One text per bar, "" for a bar without a label.
+ * @param silent True if the bars speak for themselves; see the call sites.
+ */
+@Composable
+private fun BarAxisLabels(labels: List<String>, silent: Boolean) {
+    Layout(
+        content = {
+            labels.forEach { label ->
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    softWrap = false,
+                    maxLines = 1,
+                    modifier = if (silent) {
+                        Modifier.semantics { hideFromAccessibility() }
+                    } else {
+                        Modifier
+                    },
+                )
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        // Without limits, so that each label reports the width it needs.
+        val placeables = measurables.map { it.measure(Constraints()) }
+        val slice = constraints.maxWidth.toFloat() / placeables.size.coerceAtLeast(1)
+        val step = axisLabelStep(placeables.map { it.width }, slice)
+        layout(constraints.maxWidth, placeables.maxOfOrNull { it.height } ?: 0) {
+            for (i in placeables.indices step step) {
+                val label = placeables[i]
+                label.place(x = ((i + 0.5f) * slice - label.width / 2f).roundToInt(), y = 0)
+            }
         }
     }
 }
+
+/**
+ * Which labels an axis can show: every one (1), every second (2), every third (3)
+ * and so on, counted from the first.
+ *
+ * The answer is the smallest step at which no two shown labels overlap. Two
+ * neighbours have room if half of the one and half of the other fit into the
+ * distance between their centres. If no step satisfies that, only the first label
+ * is left.
+ *
+ * `internal` for the unit test, `AxisLabelStepTest`. `SparseChartAxis.labelStep`
+ * is the same rule on iOS.
+ *
+ * @param widths The width of each label.
+ * @param slice  The width of one bar's slice, in the same unit.
+ */
+internal fun axisLabelStep(widths: List<Int>, slice: Float): Int =
+    (1 until widths.size).firstOrNull { step ->
+        (widths.indices step step).zipWithNext().all { (left, right) ->
+            (widths[left] + widths[right]) / 2f <= (right - left) * slice
+        }
+    } ?: widths.size.coerceAtLeast(1)
 
 // ════════════════════════════════════════════════════════════════════════════
 // CATEGORY DONUT CHART
@@ -707,64 +756,55 @@ fun CategoryDonutChart(
         }
     }
 
-    // Legend: entries arranged in two columns via chunked(2)
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        entries.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                row.forEach { (category, grams) ->
-                    // ONE SENTENCE PER SLICE, in the order the entries are already
-                    // sorted: largest share first. Left alone the two-column
-                    // layout announced the two NAMES first and their two VALUES
-                    // afterwards — Compose sorts by position, and both names sit
-                    // on the same line — so a reader met "Wine" and "Beer", then
-                    // two figures with nothing to attach them to. The share leads
-                    // the sentence because that is what the ring draws; the
-                    // visible line leads with the grams, where the column
-                    // alignment does that work instead.
-                    val spokenSlice = stringResource(
-                        R.string.a11y_category_slice,
-                        category.displayLabel(),
-                        (grams / total * 100).fmt0(locale),
-                        grams.fmt1(locale),
+    // Legend: two columns, or one as soon as a category name needs more than half
+    // the width. A cut-off name ("Longdrin…") leaves only the colour to tell the
+    // slices apart.
+    AdaptiveGrid(columns = 2, modifier = Modifier.padding(top = 10.dp), verticalSpacing = 4.dp) {
+        entries.forEach { (category, grams) ->
+            // ONE SENTENCE PER SLICE, in the order the entries are already
+            // sorted: largest share first. Left alone the two-column
+            // layout announced the two NAMES first and their two VALUES
+            // afterwards — Compose sorts by position, and both names sit
+            // on the same line — so a reader met "Wine" and "Beer", then
+            // two figures with nothing to attach them to. The share leads
+            // the sentence because that is what the ring draws; the
+            // visible line leads with the grams, where the column
+            // alignment does that work instead.
+            val spokenSlice = stringResource(
+                R.string.a11y_category_slice,
+                category.displayLabel(),
+                (grams / total * 100).fmt0(locale),
+                grams.fmt1(locale),
+            )
+            Row(
+                modifier = Modifier
+                    .semantics(mergeDescendants = true) { contentDescription = spokenSlice },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Colour swatch drawn via drawBehind to avoid an extra composable
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .then(
+                            Modifier.drawBehind {
+                                drawCircle(color = CATEGORY_COLORS[category] ?: Color.Gray)
+                            },
+                        ),
+                )
+                Spacer(Modifier.width(6.dp))
+                // Hidden, not cleared: the parent's contentDescription is
+                // read IN ADDITION to what these two contribute, so the
+                // entry said its sentence and then the name and figures
+                // over again. Hiding keeps them in the unmerged tree for
+                // `onNodeWithText`.
+                Column(modifier = Modifier.semantics { hideFromAccessibility() }) {
+                    Text(category.displayLabel(), style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        "${grams.fmt1(locale)} g · ${(grams / total * 100).fmt0(locale)} %",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Row(
-                        modifier = Modifier.weight(1f)
-                            .semantics(mergeDescendants = true) { contentDescription = spokenSlice },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // Colour swatch drawn via drawBehind to avoid an extra composable
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .then(
-                                    Modifier.drawBehind {
-                                        drawCircle(color = CATEGORY_COLORS[category] ?: Color.Gray)
-                                    },
-                                ),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        // Hidden, not cleared: the parent's contentDescription is
-                        // read IN ADDITION to what these two contribute, so the
-                        // entry said its sentence and then the name and figures
-                        // over again. Hiding keeps them in the unmerged tree for
-                        // `onNodeWithText`.
-                        Column(modifier = Modifier.semantics { hideFromAccessibility() }) {
-                            Text(
-                                category.displayLabel(),
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                "${grams.fmt1(locale)} g · ${(grams / total * 100).fmt0(locale)} %",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
                 }
-                // Pad the row to two columns if it only has one entry
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

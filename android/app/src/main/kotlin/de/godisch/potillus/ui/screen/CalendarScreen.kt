@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -492,12 +491,11 @@ private fun MonthCalendar(
                 // left over, pushing the "next month" arrow off the row. The
                 // weight bounds it; centring is preserved explicitly because the
                 // weighted child now fills the gap that SpaceBetween used to
-                // create, and a long name (el "Σεπτέμβριος 2026") ellipsizes
-                // instead of displacing a control.
+                // create, and a long name (el "Σεπτέμβριος 2026") wraps instead of
+                // displacing a control. It is not cut off: the year stands last
+                // and would be the first thing to go.
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             IconButton(onClick = onNextMonth) {
                 Icon(

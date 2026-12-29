@@ -1,7 +1,7 @@
-Nyt: du kan nu vælge datoen for en post, ikke kun klokkeslættet. Tæller en post med til en anden dag, står det på arket. Ændres „Ny dag starter kl.“, flyttes også tidligere poster til den rigtige dag. Når en post redigeres, kan drikken nu også skiftes.
+Rettet: det sprog, der er valgt i appen, gælder for alle tekster og datovælgere.
 
-CSV-eksporten begynder med kalenderdatoen og slutter med den dag, posten tæller med til.
+„Lås appen“ gælder, indtil appen låses op, også hvis den lukkes imens. Når den biometriske lås er slået til, ses posterne ikke længere et øjeblik, før låsen vises. Låseskærmen dækker også åbne ark og dialoger.
 
-Hvis en post eller en drik ikke kan gemmes, vises en meddelelse. Grøn og gul er lettere at læse i lyst tema.
+Importen „Erstat“ gendanner sproget „(System)“ og statistik over hele historikken og holder drikke med samme navn adskilt.
 
-Rettet: importen „Flet“ beholder to ens drikke fra samme minut. Når en post redigeres, ændres kun det, du ændrer. Gendannelse af en sikkerhedskopi lader sprog, legemsvægt og statistikstart være uændret, hvis kopien ikke indeholder dem.
+Skærme og dialoger tilpasser sig stor tekst. Store tal har tusindtalsseparator, også i PDF-rapporten. Perioden på syv dage i statistikken hedder nu „7 dage“.

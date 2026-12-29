@@ -1,0 +1,5 @@
+Corecții: „Blochează aplicația” rămâne activ până la deblocare, chiar dacă aplicația este închisă între timp. Cu blocarea biometrică pornită, înregistrările nu se mai văd o clipă înainte de blocare.
+
+Importul „Înlocuiește” restabilește limba „(Sistem)” și păstrează separat băuturile cu același nume. Limba aleasă în setările Android se păstrează.
+
+Ecranele și dialogurile se adaptează la textul mare. Numerele mari au separator de mii, și în raportul PDF.

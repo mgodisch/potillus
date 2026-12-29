@@ -1,0 +1,5 @@
+Rettet: „Lås appen“ gælder, indtil appen låses op, også hvis den lukkes imens. Når den biometriske lås er slået til, ses posterne ikke længere et øjeblik, før låsen vises.
+
+Importen „Erstat“ gendanner sproget „(System)“ og holder drikke med samme navn adskilt. Et sprog, der er valgt i Android-indstillingerne, bevares.
+
+Skærme og dialoger tilpasser sig stor tekst. Store tal har tusindtalsseparator, også i PDF-rapporten.

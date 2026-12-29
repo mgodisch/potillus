@@ -1,7 +1,7 @@
-Nieuw: je kunt de datum van een invoer instellen, niet alleen de tijd. Telt die invoer mee voor een andere dag, dan staat dat in het invoervenster. Een wijziging van “Nieuwe dag begint om” deelt eerdere invoer opnieuw in. Bij het bewerken van een invoer kan nu ook de drank worden gewijzigd.
+Opgelost: de taal die je in de app kiest, geldt voor alle teksten en datumkiezers.
 
-De CSV-export begint met de kalenderdatum en eindigt met de dag waarvoor de invoer telt.
+“App vergrendelen” geldt tot je de app ontgrendelt, ook als je die tussendoor sluit. Met het biometrische slot aan is je invoer niet meer even te zien voordat het slot verschijnt. Het vergrendelscherm bedekt ook geopende vensters en dialogen.
 
-Kan een invoer of drank niet worden opgeslagen, dan verschijnt een melding. Groen en geel zijn beter leesbaar in de lichte modus.
+De import “Vervangen” herstelt de taal “(Systeem)” en statistieken over de hele geschiedenis, en houdt dranken met dezelfde naam uit elkaar.
 
-Opgelost: de import “Samenvoegen” behoudt twee gelijke dranken uit dezelfde minuut. Bij het bewerken van een invoer verandert alleen wat je wijzigt. Een back-up herstellen laat taal, lichaamsgewicht en begin van de statistieken ongewijzigd als de back-up ze niet bevat.
+Schermen en dialogen passen zich aan grote tekst aan. Grote getallen hebben scheidingstekens voor duizendtallen, ook in het PDF-rapport. De periode van zeven dagen in de statistieken heet nu “7 dagen”.

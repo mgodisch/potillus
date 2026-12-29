@@ -1,0 +1,5 @@
+Poprawki: „Zablokuj aplikację” działa aż do odblokowania, nawet jeśli w międzyczasie zamkniesz aplikację. Przy włączonej blokadzie biometrycznej wpisy nie są już przez chwilę widoczne, zanim pojawi się blokada.
+
+Import „Zastąp” przywraca język „(Systemowy)” i nie łączy napojów o tej samej nazwie. Język wybrany w ustawieniach Androida zostaje zachowany.
+
+Ekrany i okna dialogowe dopasowują się do dużego tekstu. Duże liczby mają separator tysięcy, także w raporcie PDF.

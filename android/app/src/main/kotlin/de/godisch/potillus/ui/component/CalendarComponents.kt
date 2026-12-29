@@ -57,7 +57,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -389,30 +391,35 @@ fun YearCalendarView(
             Spacer(Modifier.height(10.dp))
         }
 
-        // Colour legend at the bottom
-        Row(
+        // Colour legend at the bottom. A FlowRow, so that an entry without room moves
+        // to the next line: in a Row the first two took what they needed, and at
+        // large text the third shrank to a column of letters without its swatch.
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
         ) {
-            Text(
-                stringResource(R.string.year_calendar_no_entry),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Box(Modifier.padding(horizontal = 4.dp).size(10.dp).background(empty, RoundedCornerShape(1.dp)))
-            Text(
-                stringResource(R.string.year_calendar_under_limit),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Box(Modifier.padding(horizontal = 4.dp).size(10.dp).background(green, RoundedCornerShape(1.dp)))
-            Text(
-                stringResource(R.string.year_calendar_over_limit),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Box(Modifier.padding(start = 4.dp).size(10.dp).background(red, RoundedCornerShape(1.dp)))
+            LegendEntry(stringResource(R.string.year_calendar_no_entry), empty)
+            LegendEntry(stringResource(R.string.year_calendar_under_limit), green)
+            LegendEntry(stringResource(R.string.year_calendar_over_limit), red)
         }
+    }
+}
+
+/**
+ * One caption of the year view's legend with the colour it names.
+ *
+ * The text takes the width that the swatch leaves over (`fill = false`: no more
+ * than it needs), so a caption that wraps cannot push its colour out of the line.
+ */
+@Composable
+private fun LegendEntry(caption: String, colour: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            caption,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Box(Modifier.padding(start = 4.dp).size(10.dp).background(colour, RoundedCornerShape(1.dp)))
     }
 }

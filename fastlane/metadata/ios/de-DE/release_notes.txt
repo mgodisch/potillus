@@ -1,7 +1,7 @@
-Neu: Bei Einträgen lässt sich neben der Uhrzeit auch das Datum einstellen. Zählt ein Eintrag zu einem anderen Tag, steht das im Eintragsblatt. Eine Änderung bei „Neuer Tag beginnt um“ ordnet frühere Einträge neu zu. Beim Bearbeiten eines Eintrags lässt sich jetzt auch das Getränk wechseln.
+Korrigiert: Die in der App gewählte Sprache gilt für alle Texte und Datumsfelder.
 
-Der CSV-Export beginnt mit dem Kalenderdatum und endet mit dem Tag, zu dem der Eintrag zählt.
+„App sperren“ gilt, bis die App entsperrt wird, auch wenn sie zwischendurch geschlossen wird. Bei aktiver biometrischer Sperre sind die Einträge nicht mehr kurz zu sehen, bevor die Sperre erscheint. Der Sperrbildschirm verdeckt auch geöffnete Blätter und Dialoge.
 
-Lässt sich ein Eintrag oder ein Getränk nicht speichern, erscheint eine Meldung. Grün und Gelb sind im hellen Design besser lesbar.
+Der Import „Ersetzen“ übernimmt die Sprache „(System)“ und die Statistik über den gesamten Verlauf und hält gleichnamige Getränke auseinander.
 
-Korrigiert: Der Import „Zusammenführen“ behält zwei gleiche Getränke aus derselben Minute. Beim Bearbeiten eines Eintrags ändert sich nur, was geändert wurde. Eine Wiederherstellung lässt Sprache, Körpergewicht und Statistikbeginn unverändert, wenn das Backup sie nicht enthält.
+Ansichten und Dialoge passen sich großer Schrift an. Große Zahlen haben Tausendertrennzeichen, auch im PDF-Bericht. Der Zeitraum von sieben Tagen in der Statistik heißt jetzt „7 Tage“.

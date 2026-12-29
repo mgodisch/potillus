@@ -440,8 +440,6 @@ fun EntryListItem(entry: ConsumptionEntry, onEdit: () -> Unit, onDelete: () -> U
                     entry.drinkName,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { hideFromAccessibility() },
                 )
                 Text(
@@ -723,10 +721,12 @@ fun TrafficLightDot(
                     // white glyph).
                     color = android.graphics.Color.BLACK
                     textAlign = android.graphics.Paint.Align.CENTER
-                    // 8 sp (a touch smaller than the 10 dp vector icons) at normal
+                    // 8 dp (a touch smaller than the 10 dp vector icons) at normal
                     // weight: synthetic bold (isFakeBoldText) thickened the strokes
                     // so the "1" read heavier than the cross/arrow, so it is left off.
-                    textSize = 8.sp.toPx()
+                    // dp, not sp: the dot and the two icons keep their size at every
+                    // text size, and a digit that grows alone would outgrow the dot.
+                    textSize = 8.dp.toPx()
                 }
                 val baselineY = cy - (glyphPaint.ascent() + glyphPaint.descent()) / 2f
                 drawContext.canvas.nativeCanvas.drawText("1", cx, baselineY, glyphPaint)

@@ -209,7 +209,9 @@ fun StatsScreen(
         ) {
             // ── Period selector ───────────────────────────────────────────
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Three equal chips, or one below the other when a word needs more
+                // than a third of the width (large text, small display).
+                AdaptiveGrid(columns = StatsPeriod.entries.size) {
                     StatsPeriod.entries.forEach { p ->
                         val labelRes = when (p) {
                             StatsPeriod.WEEK -> R.string.week
@@ -220,7 +222,6 @@ fun StatsScreen(
                             selected = state.period == p,
                             onClick = { vm.setPeriod(p) },
                             label = { Text(stringResource(labelRes)) },
-                            modifier = Modifier.weight(1f),
                         )
                     }
                 }

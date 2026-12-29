@@ -1,7 +1,7 @@
-Novidades: agora é possível definir a data de um registro, não só o horário. Se um registro conta para outro dia, a folha informa. Alterar “Novo dia começa às” também reorganiza os registros anteriores. Ao editar um registro, agora também dá para trocar a bebida.
+Correções: o idioma escolhido no app vale para todos os textos e seletores de data.
 
-A exportação CSV começa com a data do calendário e termina com o dia para o qual o registro conta.
+“Bloquear aplicativo” vale até o app ser desbloqueado, mesmo que ele seja fechado nesse meio-tempo. Com o bloqueio biométrico ligado, os registros não aparecem mais por um instante antes do bloqueio. A tela de bloqueio também cobre folhas e diálogos abertos.
 
-Se não for possível salvar um registro ou uma bebida, aparece uma mensagem. Verde e âmbar estão mais legíveis no modo claro.
+A importação “Substituir” restaura o idioma “(Sistema)” e as estatísticas de todo o histórico, e mantém separadas as bebidas de mesmo nome.
 
-Correções: a importação “Mesclar” mantém duas bebidas iguais do mesmo minuto. Ao editar um registro, só muda o que você altera. Restaurar um backup mantém o idioma, o peso corporal e o início das estatísticas se o backup não os contiver.
+As telas e os diálogos se adaptam ao texto grande. Números grandes têm separador de milhar, também no relatório PDF. O período de sete dias nas estatísticas agora se chama “7 dias”.

@@ -1,0 +1,5 @@
+Correções: “Bloquear aplicativo” vale até o app ser desbloqueado, mesmo que ele seja fechado nesse meio-tempo. Com o bloqueio biométrico ligado, os registros não aparecem mais por um instante antes do bloqueio.
+
+A importação “Substituir” restaura o idioma “(Sistema)” e mantém separadas as bebidas de mesmo nome. O idioma escolhido nas configurações do Android é mantido.
+
+As telas e os diálogos se adaptam ao texto grande. Números grandes têm separador de milhar, também no relatório PDF.

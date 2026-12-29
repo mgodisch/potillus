@@ -1,0 +1,5 @@
+Rettet: «Lås appen» gjelder til appen låses opp, også om den lukkes i mellomtiden. Når den biometriske låsen er på, vises ikke registreringene lenger et øyeblikk før låsen kommer.
+
+Importen «Erstatt» gjenoppretter språket «(System)» og holder drikker med samme navn atskilt. Et språk som er valgt i Android-innstillingene, beholdes.
+
+Skjermer og dialoger tilpasser seg stor tekst. Store tall har tusenskilletegn, også i PDF-rapporten.

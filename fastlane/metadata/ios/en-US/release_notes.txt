@@ -1,7 +1,7 @@
-New: you can now set the date of an entry, not just the time. If an entry counts toward another day, the entry sheet says so. Changing “New Day Starts At” re-sorts past entries too. Editing an entry now lets you switch its drink.
+Fixed: the language chosen in the app applies to all texts and date pickers.
 
-The CSV export starts with the calendar date and ends with the day the entry counts toward.
+“Lock app” holds until the app is unlocked, even if it is closed in between. With the biometric lock on, your entries no longer show for a moment before the lock appears. The lock screen also covers open sheets and dialogs.
 
-If an entry or a drink cannot be saved, a message appears. Green and amber are easier to read in light mode.
+The “Replace” import restores the language “(System)” and statistics over the full history, and keeps drinks with the same name apart.
 
-Fixed: the “Merge” import keeps two servings of the same drink from the same minute. Editing an entry changes only what you change. Restoring a backup leaves language, body weight and statistics start as they are if the backup does not contain them.
+Screens and dialogs adapt to large text sizes. Large numbers carry thousands separators, in the PDF report too. The seven-day period in the statistics is now called “7 Days”.

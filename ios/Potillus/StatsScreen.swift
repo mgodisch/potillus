@@ -54,6 +54,9 @@ struct StatsScreen: View {
     /// Observed so a return from the background reloads at once (below).
     @Environment(\.scenePhase) private var scenePhase
 
+    /// Decides between one and two columns in the legend of the category ring.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State var model: StatsModel
 
     let environment: AppEnvironment
@@ -350,12 +353,15 @@ struct StatsScreen: View {
 
                 // Two columns, as on Android. The legend is not decoration: it
                 // carries the grams and the percentage the plain list used to show,
-                // which is why the list could go.
+                // which is why the list could go. One column at the accessibility
+                // text sizes, where a name no longer fits into half the width. No
+                // line limit: a cut-off name leaves only the colour to tell the
+                // slices apart.
                 LazyVGrid(
-                    columns: [
-                        GridItem(.flexible(), alignment: .leading),
-                        GridItem(.flexible(), alignment: .leading),
-                    ],
+                    columns: Array(
+                        repeating: GridItem(.flexible(), alignment: .leading),
+                        count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+                    ),
                     alignment: .leading,
                     spacing: 6
                 ) {
@@ -367,7 +373,6 @@ struct StatsScreen: View {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(name(slice.category))
                                     .font(.caption)
-                                    .lineLimit(1)
                                 Text(legendValue(slice.grams, of: total))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

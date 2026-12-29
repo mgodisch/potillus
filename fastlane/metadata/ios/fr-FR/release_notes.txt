@@ -1,7 +1,7 @@
-Nouveautés : on peut régler la date d’une entrée, pas seulement l’heure. Si une entrée compte pour un autre jour, la fiche l’indique. Modifier « Nouveau jour à partir de » reclasse aussi les entrées passées. La boisson d’une entrée peut désormais être changée.
+Corrections : la langue choisie dans l’app s’applique à tous les textes et sélecteurs de date.
 
-L’export CSV commence par la date du calendrier et se termine par le jour pour lequel l’entrée compte.
+« Verrouiller l’appli » reste actif jusqu’au déverrouillage, même si l’appli est fermée entre-temps. Avec le verrouillage biométrique, les entrées ne s’affichent plus un instant avant l’écran de verrouillage. L’écran de verrouillage couvre aussi les feuilles et les dialogues ouverts.
 
-Si une entrée ou une boisson ne peut pas être enregistrée, un message s’affiche. Le vert et l’orange sont plus lisibles en mode clair.
+L’import « Remplacer » rétablit la langue « (Système) » et les statistiques sur tout l’historique, et ne fusionne pas les boissons de même nom.
 
-Corrections : l’import « Fusionner » conserve deux boissons identiques de la même minute. Modifier une entrée ne change que ce que vous modifiez. La restauration d’une sauvegarde laisse la langue, le poids corporel et le début des statistiques inchangés si la sauvegarde ne les contient pas.
+L’affichage s’adapte aux grands caractères. Les grands nombres ont un séparateur de milliers, aussi dans le PDF. La période de sept jours des statistiques s’appelle désormais « 7 jours ».

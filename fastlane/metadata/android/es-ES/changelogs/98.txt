@@ -1,0 +1,5 @@
+Correcciones: «Bloquear la aplicación» se mantiene hasta desbloquearla, aunque se cierre entretanto. Con el bloqueo biométrico activado, las entradas ya no se ven un instante antes de que aparezca el bloqueo.
+
+La importación «Reemplazar» restaura el idioma «(Sistema)» y no junta bebidas con el mismo nombre. Se mantiene el idioma elegido en los ajustes de Android.
+
+Las pantallas y los diálogos se adaptan a la letra grande. Los números grandes llevan separador de miles, también en el informe PDF.

@@ -461,14 +461,14 @@ fun SettingsScreen(
                         )
                     }
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { vm.exportBackup(includeSettingsInExport) },
-                            modifier = Modifier.weight(1f),
-                        ) {
+                    // Side by side while both words fit, else one below the other:
+                    // the Russian words need more than half the width of a 360 dp
+                    // display at the default text size already.
+                    AdaptiveGrid(columns = 2) {
+                        OutlinedButton(onClick = { vm.exportBackup(includeSettingsInExport) }) {
                             Text(stringResource(R.string.backup_export))
                         }
-                        OutlinedButton(onClick = { importLauncher.launch("application/json") }, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = { importLauncher.launch("application/json") }) {
                             Text(stringResource(R.string.backup_import))
                         }
                     }
@@ -707,20 +707,24 @@ fun SettingsScreen(
                 }) { Text(stringResource(R.string.import_merge)) }
             },
             dismissButton = {
-                Row {
-                    TextButton(onClick = {
-                        showImportMode = false
-                        pendingImportUri = null
-                    }) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                    // Destructive action: highlighted in red
-                    TextButton(onClick = {
-                        // Same `?.let` guard as the merge button above.
-                        pendingImportUri?.let { vm.importBackup(it, ImportMode.REPLACE) }
-                        showImportMode = false
-                        pendingImportUri = null
-                    }) { Text(stringResource(R.string.import_replace), color = errorColor()) }
+                // Two buttons without a Row around them: the dialog lays its buttons
+                // out in a FlowRow and moves the ones that do not fit to the next
+                // line, but it can do so only with buttons it receives one by one.
+                // It fills the line from the end, so the one named first here,
+                // Replace, stands next to Merge and Cancel comes before it.
+                //
+                // Destructive action: highlighted in red
+                TextButton(onClick = {
+                    // Same `?.let` guard as the merge button above.
+                    pendingImportUri?.let { vm.importBackup(it, ImportMode.REPLACE) }
+                    showImportMode = false
+                    pendingImportUri = null
+                }) { Text(stringResource(R.string.import_replace), color = errorColor()) }
+                TextButton(onClick = {
+                    showImportMode = false
+                    pendingImportUri = null
+                }) {
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )

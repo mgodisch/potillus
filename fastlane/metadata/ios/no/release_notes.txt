@@ -1,7 +1,7 @@
-Nytt: du kan nå velge datoen for en registrering, ikke bare klokkeslettet. Teller en registrering med på en annen dag, står det på arket. Endres «Ny dag starter klokken», flyttes også tidligere registreringer til riktig dag. Når en registrering redigeres, kan også drikken byttes.
+Rettet: språket som er valgt i appen, gjelder for alle tekster og datovelgere.
 
-CSV-eksporten begynner med kalenderdatoen og slutter med dagen registreringen teller med på.
+«Lås appen» gjelder til appen låses opp, også om den lukkes i mellomtiden. Når den biometriske låsen er på, vises ikke registreringene lenger et øyeblikk før låsen kommer. Låseskjermen dekker også åpne ark og dialoger.
 
-Hvis en registrering eller en drikk ikke kan lagres, vises en melding. Grønt og gult er lettere å lese i lyst tema.
+Importen «Erstatt» gjenoppretter språket «(System)» og statistikk over hele historikken, og holder drikker med samme navn atskilt.
 
-Rettet: importen «Slå sammen» beholder to like drikker fra samme minutt. Når en registrering redigeres, endres bare det du endrer. Gjenoppretting av en sikkerhetskopi lar språk, kroppsvekt og statistikkstart stå uendret hvis kopien ikke inneholder dem.
+Skjermer og dialoger tilpasser seg stor tekst. Store tall har tusenskilletegn, også i PDF-rapporten. Perioden på sju dager i statistikken heter nå «7 dager».

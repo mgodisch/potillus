@@ -1,7 +1,7 @@
-Nou: se poate seta și data unei înregistrări, nu doar ora. Dacă o înregistrare se socotește la altă zi, fișa arată acest lucru. Modificarea opțiunii „Ziua nouă începe la” reașază și înregistrările anterioare. La editarea unei înregistrări se poate schimba acum și băutura.
+Corecții: limba aleasă în aplicație se aplică tuturor textelor și selectoarelor de dată.
 
-Exportul CSV începe cu data calendaristică și se termină cu ziua la care se socotește înregistrarea.
+„Blochează aplicația” rămâne activ până la deblocare, chiar dacă aplicația este închisă între timp. Cu blocarea biometrică pornită, înregistrările nu se mai văd o clipă înainte de blocare. Ecranul de blocare acoperă și foile și dialogurile deschise.
 
-Dacă o înregistrare sau o băutură nu poate fi salvată, apare un mesaj. Verdele și galbenul se citesc mai ușor în tema deschisă.
+Importul „Înlocuiește” restabilește limba „(Sistem)” și statisticile pe tot istoricul și păstrează separat băuturile cu același nume.
 
-Corecții: importul „Combină” păstrează două băuturi identice din același minut. La editarea unei înregistrări se schimbă doar ce modifici. Restaurarea unei copii de rezervă păstrează limba, greutatea corporală și începutul statisticilor dacă acestea lipsesc din copie.
+Ecranele și dialogurile se adaptează la textul mare. Numerele mari au separator de mii, și în raportul PDF. Perioada de șapte zile din statistici se numește acum „7 zile”.

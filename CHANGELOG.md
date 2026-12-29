@@ -73,6 +73,11 @@ Fix language, app lock and restore
 - The app stays closed and offers a retry while its settings cannot be read.
 - The import question and the security notes on iOS follow the app language.
 - The consumption chart on iOS labels selected days legibly over a month.
+- Today, the calendar, the statistics and the dialogs rearrange themselves for large text.
+- The yearly chart shows as many month names as fit side by side.
+- The tabs on Android keep their names on one line.
+- The Tab key leads out of every text field in the dialogs on Android.
+- Chart labels on Android stand below their bars on a phone set to Arabic or Hebrew.
 - The trend shows an arrow without a percentage after a period without alcohol.
 - The trend row on Android is hidden without a period to compare with.
 - The export dialog on iOS shows the right days east of UTC+12.

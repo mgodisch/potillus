@@ -130,10 +130,11 @@ Forward-looking directions, roughly in priority order:
   stay in step with it.
 - **Hebrew, and with it the first right-to-left language.** Both stores carry it
   (`iw-IL` on Play, `he` on the App Store) and `android:supportsRtl="true"` has
-  been set all along, but three places do not mirror by themselves: the `Canvas`
-  charts in `ChartComponents.kt`, the missing `dir` attribute in
-  `report/report_template.html`, and six Compose call sites that pin an explicit
-  alignment. Hebrew also brings the plural category `two`, which
+  been set all along, but two places do not mirror by themselves. The bar charts
+  in `ChartComponents.kt` run from left to right in every layout direction, their
+  axis labels included; whether that stays is to be decided together with what
+  Swift Charts does on iOS. And `report/report_template.html` has no `dir`
+  attribute. Hebrew also brings the plural category `two`, which
   `plural-days.json` and both vector suites would have to learn. Which resource
   qualifier actually resolves — `values-he`, `values-iw` or `values-b+he` — has
   to be tried on a device, because the wrong one falls back to English silently.

@@ -1,7 +1,7 @@
-Nytt: du kan nu ange datum för en post, inte bara klockslag. Räknas en post till en annan dag står det på bladet. Ändras ”Ny dag börjar kl.” sorteras även tidigare poster om. När en post redigeras går det nu även att byta dryck.
+Rättat: språket som väljs i appen gäller för alla texter och datumväljare.
 
-CSV-exporten börjar med kalenderdatumet och slutar med den dag posten räknas till.
+”Lås appen” gäller tills appen låses upp, även om den stängs under tiden. Med biometriskt lås påslaget syns posterna inte längre ett ögonblick innan låset visas. Låsskärmen täcker även öppna blad och dialogrutor.
 
-Om en post eller en dryck inte kan sparas visas ett meddelande. Grönt och gult är lättare att läsa i ljust läge.
+Importen ”Ersätt” återställer språket ”(System)” och statistik över hela historiken och håller isär drycker med samma namn.
 
-Rättat: importen ”Sammanfoga” behåller två likadana drycker från samma minut. När en post redigeras ändras bara det du ändrar. Återställning av en säkerhetskopia lämnar språk, kroppsvikt och statistikstart oförändrade om kopian saknar dem.
+Skärmar och dialogrutor anpassar sig till stor text. Stora tal har tusentalsavgränsare, även i PDF-rapporten. Perioden på sju dagar i statistiken heter nu ”7 dagar”.
