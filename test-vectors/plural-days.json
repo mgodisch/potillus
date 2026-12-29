@@ -2,7 +2,7 @@
   "_comment": [
     "plural-days.json - the report's day counts, in every shipping language.",
     "",
-    "The strings are Android's <plurals name=\"days\"> verbatim, with %1$d filled in.",
+    "The strings are Android's <plurals name=\"days\"> verbatim, with %1$s filled in.",
     "few for 0 and 2..19, cs few for 2..4, and pl, ru and uk pick one, few or many",
     "The category each count selects follows CLDR: fr, pt and pt-BR count 0 as",
     "singular, ro adds few for 0 and 2..19, cs few for 2..4, and pl, ru and uk pick",

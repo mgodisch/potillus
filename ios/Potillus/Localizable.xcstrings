@@ -2705,18 +2705,6 @@
         }
       }
     },
-    "%lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "%lld days" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4255,18 +4243,6 @@
           }
         }
       }
-    },
-    "%lld ml" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ml"
-          }
-        }
-      },
-      "shouldTranslate" : false
     },
     "7 Days" : {
       "extractionState" : "manual",
@@ -27729,133 +27705,133 @@
         }
       }
     },
-    "The amount must be between 1 ml and 5,000 ml." : {
+    "The amount must be between 1 ml and %@ ml." : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objem musí být mezi 1 ml a 5 000 ml."
+            "value" : "Objem musí být mezi 1 ml a %@ ml."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volumen skal være mellem 1 ml og 5 000 ml."
+            "value" : "Volumen skal være mellem 1 ml og %@ ml."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Menge muss zwischen 1 ml und 5.000 ml liegen."
+            "value" : "Die Menge muss zwischen 1 ml und %@ ml liegen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η ποσότητα πρέπει να είναι μεταξύ 1 ml και 5 000 ml."
+            "value" : "Η ποσότητα πρέπει να είναι μεταξύ 1 ml και %@ ml."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The amount must be between 1 ml and 5,000 ml."
+            "value" : "The amount must be between 1 ml and %@ ml."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El volumen debe estar entre 1 ml y 5 000 ml."
+            "value" : "El volumen debe estar entre 1 ml y %@ ml."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le volume doit être compris entre 1 ml et 5 000 ml."
+            "value" : "Le volume doit être compris entre 1 ml et %@ ml."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il volume deve essere compreso tra 1 ml e 5 000 ml."
+            "value" : "Il volume deve essere compreso tra 1 ml e %@ ml."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "量は 1 ml から 5,000 ml の間で入力してください。"
+            "value" : "量は 1 ml から %@ ml の間で入力してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "양은 1 ml에서 5,000 ml 사이여야 합니다."
+            "value" : "양은 1 ml에서 %@ ml 사이여야 합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengden må være mellom 1 ml og 5 000 ml."
+            "value" : "Mengden må være mellom 1 ml og %@ ml."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het volume moet tussen 1 ml en 5 000 ml liggen."
+            "value" : "Het volume moet tussen 1 ml en %@ ml liggen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objętość musi wynosić od 1 ml do 5 000 ml."
+            "value" : "Objętość musi wynosić od 1 ml do %@ ml."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O volume deve estar entre 1 ml e 5 000 ml."
+            "value" : "O volume deve estar entre 1 ml e %@ ml."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A quantidade deve estar entre 1 ml e 5.000 ml."
+            "value" : "A quantidade deve estar entre 1 ml e %@ ml."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volumul trebuie să fie între 1 ml și 5 000 ml."
+            "value" : "Volumul trebuie să fie între 1 ml și %@ ml."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Объём должен быть от 1 мл до 5 000 мл."
+            "value" : "Объём должен быть от 1 мл до %@ мл."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volymen måste vara mellan 1 ml och 5 000 ml."
+            "value" : "Volymen måste vara mellan 1 ml och %@ ml."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кількість повинна бути від 1 мл до 5 000 мл."
+            "value" : "Кількість повинна бути від 1 мл до %@ мл."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量必须在 1 毫升到 5,000 毫升之间。"
+            "value" : "数量必须在 1 毫升到 %@ 毫升之间。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "份量必須在 1 毫升至 5,000 毫升之間。"
+            "value" : "份量必須在 1 毫升至 %@ 毫升之間。"
           }
         }
       }
@@ -31262,137 +31238,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "容量 (ml)"
-          }
-        }
-      }
-    },
-    "Week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Týden"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uge"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Woche"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Εβδομάδα"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Week"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semaine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settimana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "주"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uke"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Week"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tydzień"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semana"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semana"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Săptămână"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Неделя"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vecka"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тиждень"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "周"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "週"
           }
         }
       }

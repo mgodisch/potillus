@@ -104,7 +104,7 @@ final class ReportLabelsCatalogTests: XCTestCase {
             }
             for count in [0, 1, 2, 5, 21] {
                 XCTAssertFalse(
-                    labels.days(count).isEmpty,
+                    labels.days(count, Locale(identifier: language)).isEmpty,
                     "empty days(\(count)) for language '\(language)'"
                 )
             }

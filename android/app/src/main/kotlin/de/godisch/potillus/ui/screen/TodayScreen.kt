@@ -55,6 +55,7 @@ import de.godisch.potillus.domain.Trend
 import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtCount
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.component.*
 import de.godisch.potillus.ui.theme.dangerTextColor
@@ -204,7 +205,7 @@ fun TodayScreen(
                             stringResource(
                                 R.string.a11y_caption_value,
                                 stringResource(R.string.current_streak),
-                                pluralStringResource(R.plurals.days, state.currentAbstinence, state.currentAbstinence),
+                                pluralStringResource(R.plurals.days, state.currentAbstinence, state.currentAbstinence.fmtCount(locale)),
                             )
                         } else {
                             stringResource(
@@ -280,7 +281,7 @@ fun TodayScreen(
                                         pluralStringResource(
                                             R.plurals.days,
                                             state.currentAbstinence,
-                                            state.currentAbstinence,
+                                            state.currentAbstinence.fmtCount(locale),
                                         ),
                                         style = MaterialTheme.typography.headlineLarge,
                                         color = successColor(),

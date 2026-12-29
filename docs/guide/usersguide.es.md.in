@@ -189,7 +189,7 @@ Arriba del todo está la fila _{{drink}}_ con la elección del catálogo; si
 solo hay una bebida definida, ahí figura su nombre sin nada que elegir.
 Debajo hay tres campos:
 
-- la cantidad bebida, en mililitros. De 1 a 5 000 ml; el campo parte de la
+- la cantidad bebida, en mililitros. De 1 a 5000 ml; el campo parte de la
   ración habitual de la bebida elegida.
 - la _{{date}}_ y la _{{time}}_, ambas ajustables y ambas puestas en ahora
   cuando registras desde la pantalla _{{today}}_. Si cambias solo la hora, la
@@ -377,7 +377,7 @@ _{{edit_drink}}_. Ambas ventanas preguntan lo mismo:
 
 - _{{drink_name}}_: a tu gusto, hasta 100 caracteres.
 - _{{volume_ml}}_: la ración habitual, de la que parte la ventana de
-  registro. De 1 a 5 000 mililitros.
+  registro. De 1 a 5000 mililitros.
 - _{{alcohol_percent}}_: el contenido de alcohol habitual, de 0 a 100 por
   ciento.
 - _{{category}}_: una de seis categorías: {{category_beer}},

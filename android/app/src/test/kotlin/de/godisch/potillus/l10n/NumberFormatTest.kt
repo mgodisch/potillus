@@ -74,4 +74,35 @@ class NumberFormatTest {
         assertEquals("9.2", 9.2.fmtPercent(Locale.US))
         assertEquals("12.5", 12.5.fmtPercent(Locale.US))
     }
+
+    @Test
+    fun thousandsCarryTheGroupingMarkOfTheLocale() {
+        assertEquals("3,650.3", 3650.3.fmt1(Locale.US))
+        assertEquals("3.650,3", 3650.3.fmt1(Locale.GERMANY))
+        assertEquals("3.500", 3500.0.fmt0(Locale.GERMANY))
+        assertEquals("-3.650,3", (-3650.3).fmt1(Locale.GERMANY))
+        assertEquals("999,9", 999.9.fmt1(Locale.GERMANY))
+    }
+
+    /** Spanish, Italian, Polish and European Portuguese group from five digits on. */
+    @Test
+    fun fourDigitsStayTogetherWhereTheLocaleWantsIt() {
+        for (tag in listOf("es", "es-ES", "it", "pl", "pt-PT")) {
+            assertEquals(tag, "3650,3", 3650.3.fmt1(Locale.forLanguageTag(tag)))
+        }
+        assertEquals("13.650,3", 13650.3.fmt1(Locale.forLanguageTag("es")))
+        // Four digits before rounding, five after it.
+        assertEquals("10.000,0", 9999.96.fmt1(Locale.forLanguageTag("it")))
+        assertEquals("3,650.3", 3650.3.fmt1(Locale.forLanguageTag("es-MX")))
+        assertEquals("3.650,3", 3650.3.fmt1(Locale.forLanguageTag("pt-BR")))
+    }
+
+    /** Whole numbers follow the same rule: volumes, days, entries. */
+    @Test
+    fun countsAreGroupedLikeGrams() {
+        assertEquals("500", 500.fmtCount(Locale.GERMANY))
+        assertEquals("1.500", 1500.fmtCount(Locale.GERMANY))
+        assertEquals("1,500", 1500.fmtCount(Locale.US))
+        assertEquals("1500", 1500.fmtCount(Locale.forLanguageTag("es")))
+    }
 }

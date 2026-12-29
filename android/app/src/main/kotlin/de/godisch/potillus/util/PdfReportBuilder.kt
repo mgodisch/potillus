@@ -41,6 +41,7 @@ import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.l10n.abbreviateWeekday
 import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtCount
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.l10n.monthYearFormatter
 import de.godisch.potillus.l10n.shortDayMonthPattern
@@ -165,16 +166,20 @@ object PdfReportBuilder {
         // otherwise the decimal separator would silently follow the *system*
         // locale (see l10n/NumberFormat.kt for the pitfall). These zero-argument
         // local shims capture `locale` and delegate to the shared l10n helpers
-        // (`Double.fmt1(Locale)` / `Double.fmt0(Locale)`), so the many call sites
-        // below stay terse — `x.fmt1()` — while remaining locale-correct. The
-        // arity differs from the shared helpers, so `this.fmt1(locale)` resolves
-        // unambiguously to the imported one (no recursion).
+        // (`Double.fmt1(Locale)`, `Double.fmt0(Locale)`, `Int.fmtCount(Locale)`), so
+        // the many call sites below stay terse — `x.fmt1()` — while remaining
+        // locale-correct. The arity differs from the shared helpers, so
+        // `this.fmt1(locale)` resolves unambiguously to the imported one (no
+        // recursion).
 
         /** One-decimal display formatting in this report's per-app [locale]. */
         fun Double.fmt1(): String = this.fmt1(locale)
 
         /** Zero-decimal display formatting in this report's per-app [locale]. */
         fun Double.fmt0(): String = this.fmt0(locale)
+
+        /** A whole number in this report's per-app [locale]. */
+        fun Int.fmtCount(): String = this.fmtCount(locale)
 
         val scalars = HashMap<String, String>()
         val repeats = HashMap<String, List<Map<String, String>>>()
@@ -248,29 +253,29 @@ object PdfReportBuilder {
         // ── KPI tiles ────────────────────────────────────────────────────────────
         // Order and warn flags reproduce the original report exactly.
         repeats["KPIS"] = listOf(
-            kpi(context.getString(R.string.pdf_kpi_abstinent_days), "${d.abstinentDays}"),
-            kpi(context.getString(R.string.pdf_meta_longest_abstinence), "${d.longestAbstinence}"),
-            kpi(context.getString(R.string.pdf_kpi_drink_days), "${d.drinkDays}"),
+            kpi(context.getString(R.string.pdf_kpi_abstinent_days), d.abstinentDays.fmtCount()),
+            kpi(context.getString(R.string.pdf_meta_longest_abstinence), d.longestAbstinence.fmtCount()),
+            kpi(context.getString(R.string.pdf_kpi_drink_days), d.drinkDays.fmtCount()),
             kpi(context.getString(R.string.pdf_kpi_total), "${d.totalGrams.fmt1()} g"),
 
             kpi(
                 context.getString(R.string.pdf_kpi_over_daily, d.limitInfo.limitGrams.fmt0()),
-                "${d.violations.daysOverDailyLimit}",
+                d.violations.daysOverDailyLimit.fmtCount(),
                 d.violations.daysOverDailyLimit > 0,
             ),
             kpi(
                 context.getString(R.string.pdf_kpi_over_weekly, d.limitInfo.weeklyLimitGrams.fmt0()),
-                "${d.violations.daysOverWeeklyLimit}",
+                d.violations.daysOverWeeklyLimit.fmtCount(),
                 d.violations.daysOverWeeklyLimit > 0,
             ),
             kpi(
                 context.getString(R.string.pdf_kpi_over_drink_days, d.limitInfo.maxDrinkDaysPerWeek),
-                "${d.violations.daysOverDrinkDayLimit}",
+                d.violations.daysOverDrinkDayLimit.fmtCount(),
                 d.violations.daysOverDrinkDayLimit > 0,
             ),
             kpi(
                 context.getString(R.string.pdf_kpi_binge, PdfReportData.bingeThreshold.fmt0()),
-                "${d.bingeDays}",
+                d.bingeDays.fmtCount(),
                 d.bingeDays > 0,
             ),
 
@@ -303,10 +308,10 @@ object PdfReportBuilder {
                 ?: monthLabel
             mapOf(
                 "M_MONTH" to label,
-                "M_DRINK_DAYS" to "${m.drinkDays}",
+                "M_DRINK_DAYS" to m.drinkDays.fmtCount(),
                 "M_TOTAL" to m.totalGrams.fmt1(),
                 "M_AVG" to m.avgPerCalendarDay.fmt1(),
-                "M_OVER" to if (m.daysOverDailyLimit > 0) "${m.daysOverDailyLimit}" else "–",
+                "M_OVER" to if (m.daysOverDailyLimit > 0) m.daysOverDailyLimit.fmtCount() else "–",
                 "M_ROW_CLASS" to if (m.daysOverDailyLimit > 0) "warn" else "",
             )
         }
@@ -425,7 +430,7 @@ object PdfReportBuilder {
 
         // ── Binge & abstinence streaks ───────────────────────────────────────────
         scalars["RISK_BINGE_LABEL"] = context.getString(R.string.pdf_meta_binge_days, PdfReportData.bingeThreshold.fmt0())
-        scalars["RISK_BINGE_VALUE"] = "${d.bingeDays}"
+        scalars["RISK_BINGE_VALUE"] = d.bingeDays.fmtCount()
         scalars["RISK_LONGEST_LABEL"] = context.getString(R.string.pdf_meta_longest_abstinence)
         // Properly pluralized "N day(s)" via the shared `days` plural resource, so
         // the English report no longer prints "1 Days" (and every locale uses its
@@ -433,13 +438,13 @@ object PdfReportBuilder {
         scalars["RISK_LONGEST_VALUE"] = context.resources.getQuantityString(
             R.plurals.days,
             d.longestAbstinence,
-            d.longestAbstinence,
+            d.longestAbstinence.fmtCount(),
         )
         scalars["RISK_CURRENT_LABEL"] = context.getString(R.string.pdf_meta_current_abstinence)
         scalars["RISK_CURRENT_VALUE"] = context.resources.getQuantityString(
             R.plurals.days,
             d.currentAbstinence,
-            d.currentAbstinence,
+            d.currentAbstinence.fmtCount(),
         )
 
         val template = context.assets.open(TEMPLATE_ASSET).bufferedReader().use { it.readText() }

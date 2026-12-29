@@ -165,16 +165,16 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Błąd eksportu: %1$s</string>
     <string name="backup_failed">Kopia zapasowa nie powiodła się.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">Zaimportowano %1$d wpis.</item>
-        <item quantity="few">Zaimportowano %1$d wpisy.</item>
-        <item quantity="many">Zaimportowano %1$d wpisów.</item>
-        <item quantity="other">Zaimportowano %1$d wpisu.</item>
+        <item quantity="one">Zaimportowano %1$s wpis.</item>
+        <item quantity="few">Zaimportowano %1$s wpisy.</item>
+        <item quantity="many">Zaimportowano %1$s wpisów.</item>
+        <item quantity="other">Zaimportowano %1$s wpisu.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d zaimportowano, %2$d pominięto.</item>
-        <item quantity="few">%1$d zaimportowano, %2$d pominięto.</item>
-        <item quantity="many">%1$d zaimportowano, %2$d pominięto.</item>
-        <item quantity="other">%1$d zaimportowano, %2$d pominięto.</item>
+        <item quantity="one">%1$s zaimportowano, %2$s pominięto.</item>
+        <item quantity="few">%1$s zaimportowano, %2$s pominięto.</item>
+        <item quantity="many">%1$s zaimportowano, %2$s pominięto.</item>
+        <item quantity="other">%1$s zaimportowano, %2$s pominięto.</item>
     </plurals>
     <string name="import_error_could_not_read">Nie można odczytać pliku.</string>
     <string name="import_error_empty">Plik kopii zapasowej jest pusty.</string>
@@ -188,7 +188,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Nazwa napoju nie może być pusta.</string>
     <string name="drink_validation_name_too_long">Nazwa napoju jest zbyt długa (maks. 100 znaków).</string>
-    <string name="drink_validation_volume_range">Objętość musi wynosić od 1 ml do 5 000 ml.</string>
+    <string name="drink_validation_volume_range">Objętość musi wynosić od 1 ml do %1$s ml.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Zawartość alkoholu musi wynosić od 0 % do 100 %.</string>
     <string name="drink_validation_alcohol_invalid">Zawartość alkoholu nie jest prawidłową liczbą.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -209,7 +209,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s z maksymalnie %3$s gramów alkoholu</string>
     <string name="a11y_limit_plain">%1$s: %2$s z maksymalnie %3$s</string>
     <string name="a11y_drink_days_caption">Dni picia, ostatnie 7 dni</string>
-    <string name="a11y_entry_detail">%1$d mililitrów, %2$s procent, %3$s gramów alkoholu</string>
+    <string name="a11y_entry_detail">%1$s mililitrów, %2$s procent, %3$s gramów alkoholu</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s promila</string>
     <string name="a11y_period_range">%1$s do %2$s</string>
@@ -223,7 +223,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, nic nie zapisano</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s gramów</string>
     <string name="delete_entry">Usuń wpis</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d mililitrów, %4$s procent, %5$s gramów alkoholu, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s mililitrów, %4$s procent, %5$s gramów alkoholu, %6$s</string>
     <string name="day_change_desc">Napój zarejestrowany przed tą godziną liczy się do poprzedniego dnia.</string>
     <string name="weight_desc">Używane wyłącznie do szacowania alkoholu we krwi.</string>
     <string name="weight_desc_unset">Bez masy ciała szacunek alkoholu we krwi nie jest wyświetlany.</string>
@@ -259,10 +259,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">W tej chwili nie można odczytać ustawień. Aplikacja pozostaje zamknięta, ponieważ może być ustawiona blokada. Nic nie zostało usunięte.</string>
     <string name="try_again">Spróbuj ponownie</string>
     <plurals name="days">
-        <item quantity="one">%1$d dzień</item>
-        <item quantity="few">%1$d dni</item>
-        <item quantity="many">%1$d dni</item>
-        <item quantity="other">%1$d dnia</item>
+        <item quantity="one">%1$s dzień</item>
+        <item quantity="few">%1$s dni</item>
+        <item quantity="many">%1$s dni</item>
+        <item quantity="other">%1$s dnia</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

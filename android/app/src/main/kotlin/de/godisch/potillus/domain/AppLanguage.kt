@@ -63,6 +63,9 @@ import java.util.Locale
 /** Pure decisions about the app language; see the file header for the model. */
 object AppLanguage {
 
+    /** What the picker's bare `pt` stands for; see [formattingLocale]. */
+    private val EUROPEAN_PORTUGUESE: Locale = Locale.forLanguageTag("pt-PT")
+
     /**
      * What has to change so that the preference and the per-app locale agree.
      *
@@ -140,11 +143,21 @@ object AppLanguage {
      * the locale is used as it is, region included, where a translation exists,
      * and English takes its place where none does.
      *
+     * PORTUGUESE WITHOUT A COUNTRY MEANS PORTUGAL. The picker offers "Português"
+     * (`pt`) beside "Português (Brasil)" (`pt-BR`), and the texts of the first are
+     * European. For the platform's locale data a bare `pt` is Brazil, so it would
+     * put "29 de dez. de 2026" and "1.500" between them. `Loc.locale(for:)` does
+     * the same on iOS.
+     *
      * @param configured    The first locale of the configuration in force.
      * @param supportedTags The tags the app ships translations for.
      */
     fun formattingLocale(configured: Locale, supportedTags: Set<String>): Locale {
         val fallsBackToEnglish = LocaleDetector.detect(configured, supportedTags) == "en"
-        return if (fallsBackToEnglish && configured.language != "en") Locale.ENGLISH else configured
+        return when {
+            fallsBackToEnglish && configured.language != "en" -> Locale.ENGLISH
+            configured.language == "pt" && configured.country.isEmpty() -> EUROPEAN_PORTUGUESE
+            else -> configured
+        }
     }
 }

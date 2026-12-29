@@ -128,9 +128,10 @@ public struct ReportLabels: Sendable {
     /// English has two plural forms and this closure knows both. Other languages
     /// have up to six, which is why the localised initialiser will replace the
     /// whole closure rather than pass a flag: `Days.formatted` and Android's
-    /// `R.plurals.days` both take the count and decide for themselves.
-    public var days: @Sendable (Int) -> String = {
-        DayPlural.format($0, language: "en", forms: DayForms(one: "%1$d day", other: "%1$d days"))
+    /// `R.plurals.days` both take the count and decide for themselves. The locale
+    /// is the report's, for the thousands mark in the count.
+    public var days: @Sendable (Int, Locale) -> String = {
+        DayPlural.format($0, $1, language: "en", forms: DayForms(one: "%1$s day", other: "%1$s days"))
     }
 
     /// The reader-facing name of a stored category key.

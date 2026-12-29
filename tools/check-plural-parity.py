@@ -44,7 +44,7 @@ WHY THIS EXISTS
 WHAT IS COMPARED
     For every language and count in the vector file, the vector's `expected`
     string against the Android `<plurals name="days">` item for the vector's
-    `category`, with `%1$d` substituted by the count. Android falls back to the
+    `category`, with `%1$s` substituted by the count. Android falls back to the
     `other` item when a category is absent, and so does this tool, because that
     is what a device does.
 
@@ -136,7 +136,7 @@ def main():
                     f"{tag}: no item for quantity '{category}' and no 'other' fallback"
                 )
                 continue
-            android = template.replace("%1$d", str(count))
+            android = template.replace("%1$s", str(count))
             compared += 1
             if android != expected:
                 problems.append(

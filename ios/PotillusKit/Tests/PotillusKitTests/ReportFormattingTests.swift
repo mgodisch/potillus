@@ -86,10 +86,11 @@ final class ReportFormattingTests: XCTestCase {
         XCTAssertEqual(ReportFormatting.oneDecimal(0.15, locale: Locale(identifier: "en")), "0.2")
     }
 
-    /// `%.1f` never groups. A four-figure gram total is not "1,234.5".
-    func testThousandsAreNotGrouped() {
-        XCTAssertEqual(ReportFormatting.oneDecimal(1234.5, locale: Locale(identifier: "en")), "1234.5")
-        XCTAssertEqual(ReportFormatting.noDecimals(1234.5, locale: Locale(identifier: "de")), "1235")
+    /// Thousands carry the mark of the locale, in grams and in counts alike.
+    func testThousandsAreGrouped() {
+        XCTAssertEqual(ReportFormatting.oneDecimal(1234.5, locale: Locale(identifier: "en")), "1,234.5")
+        XCTAssertEqual(ReportFormatting.noDecimals(1234.5, locale: Locale(identifier: "de")), "1.235")
+        XCTAssertEqual(ReportFormatting.count(1500, locale: Locale(identifier: "de")), "1.500")
     }
 
     /// The decimal mark follows the report's locale, not the device's.
@@ -104,6 +105,15 @@ final class ReportFormattingTests: XCTestCase {
     func testSvgNumbersRemainPosixWhateverTheLocale() {
         XCTAssertEqual(ReportChart.svgNumber(0.5), "0.50")
         XCTAssertFalse(ReportChart.svgNumber(0.5).contains(","))
+    }
+
+    /// The rounding alone, as the screens use it. 37.85 is the monthly average that
+    /// read 37.8 on the iPhone and 37.9 on Android.
+    func testTiesRoundAwayFromZero() {
+        XCTAssertEqual(ReportFormatting.rounded(37.85, fractionDigits: 1), NSDecimalNumber(string: "37.9"))
+        XCTAssertEqual(ReportFormatting.rounded(20.5, fractionDigits: 0), NSDecimalNumber(string: "21"))
+        XCTAssertEqual(ReportFormatting.rounded(-12.35, fractionDigits: 1), NSDecimalNumber(string: "-12.4"))
+        XCTAssertEqual(ReportFormatting.rounded(37.84, fractionDigits: 1), NSDecimalNumber(string: "37.8"))
     }
 
     /// Zero prints its decimal place, so a table column stays aligned.

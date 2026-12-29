@@ -181,14 +181,14 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Erreur d’exportation : %1$s</string>
     <string name="backup_failed">Échec de la sauvegarde.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">%1$d entrée importée.</item>
-        <item quantity="many">%1$d entrées importées.</item>
-        <item quantity="other">%1$d entrées importées.</item>
+        <item quantity="one">%1$s entrée importée.</item>
+        <item quantity="many">%1$s entrées importées.</item>
+        <item quantity="other">%1$s entrées importées.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d importée, %2$d ignorées.</item>
-        <item quantity="many">%1$d importées, %2$d ignorées.</item>
-        <item quantity="other">%1$d importées, %2$d ignorées.</item>
+        <item quantity="one">%1$s importée, %2$s ignorées.</item>
+        <item quantity="many">%1$s importées, %2$s ignorées.</item>
+        <item quantity="other">%1$s importées, %2$s ignorées.</item>
     </plurals>
     <string name="import_error_could_not_read">Impossible de lire le fichier.</string>
     <string name="import_error_empty">Le fichier de sauvegarde est vide.</string>
@@ -202,7 +202,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Le nom de la boisson ne doit pas être vide.</string>
     <string name="drink_validation_name_too_long">Le nom de la boisson est trop long (max. 100 caractères).</string>
-    <string name="drink_validation_volume_range">Le volume doit être compris entre 1 ml et 5 000 ml.</string>
+    <string name="drink_validation_volume_range">Le volume doit être compris entre 1 ml et %1$s ml.</string>
     <string name="drink_validation_alcohol_range" formatted="false">La teneur en alcool doit être comprise entre 0 % et 100 %.</string>
     <string name="drink_validation_alcohol_invalid">La teneur en alcool n’est pas un nombre valide.</string>
     <string name="day_change_time_value">%1$02dh%2$02d</string>
@@ -223,7 +223,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s : %2$s sur un maximum de %3$s grammes d’alcool</string>
     <string name="a11y_limit_plain">%1$s : %2$s sur un maximum de %3$s</string>
     <string name="a11y_drink_days_caption">Jours de conso., 7 derniers jours</string>
-    <string name="a11y_entry_detail">%1$d millilitres, %2$s pour cent, %3$s grammes d’alcool</string>
+    <string name="a11y_entry_detail">%1$s millilitres, %2$s pour cent, %3$s grammes d’alcool</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s : %2$s pour mille</string>
     <string name="a11y_period_range">%1$s au %2$s</string>
@@ -237,7 +237,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, rien enregistré</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s grammes</string>
     <string name="delete_entry">Supprimer l’entrée</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d millilitres, %4$s pour cent, %5$s grammes d’alcool, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s millilitres, %4$s pour cent, %5$s grammes d’alcool, %6$s</string>
     <string name="day_change_desc">Une boisson enregistrée avant cette heure compte pour la veille.</string>
     <string name="weight_desc">Utilisé uniquement pour estimer l’alcoolémie.</string>
     <string name="weight_desc_unset">Sans poids corporel, aucune estimation de l’alcoolémie n’est affichée.</string>
@@ -273,9 +273,9 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Les paramètres sont illisibles pour le moment. L’application reste fermée, car un verrouillage est peut-être configuré. Rien n’a été supprimé.</string>
     <string name="try_again">Réessayer</string>
     <plurals name="days">
-        <item quantity="one">%1$d jour</item>
-        <item quantity="many">%1$d jours</item>
-        <item quantity="other">%1$d jours</item>
+        <item quantity="one">%1$s jour</item>
+        <item quantity="many">%1$s jours</item>
+        <item quantity="other">%1$s jours</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

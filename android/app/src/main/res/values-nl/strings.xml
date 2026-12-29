@@ -165,12 +165,12 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Exportfout: %1$s</string>
     <string name="backup_failed">Back-up mislukt.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">%1$d invoer geïmporteerd.</item>
-        <item quantity="other">%1$d invoer geïmporteerd.</item>
+        <item quantity="one">%1$s invoer geïmporteerd.</item>
+        <item quantity="other">%1$s invoer geïmporteerd.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d geïmporteerd, %2$d overgeslagen.</item>
-        <item quantity="other">%1$d geïmporteerd, %2$d overgeslagen.</item>
+        <item quantity="one">%1$s geïmporteerd, %2$s overgeslagen.</item>
+        <item quantity="other">%1$s geïmporteerd, %2$s overgeslagen.</item>
     </plurals>
     <string name="import_error_could_not_read">Bestand kon niet worden gelezen.</string>
     <string name="import_error_empty">Het back-upbestand is leeg.</string>
@@ -184,7 +184,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">De naam van het drankje mag niet leeg zijn.</string>
     <string name="drink_validation_name_too_long">De naam van het drankje is te lang (max. 100 tekens).</string>
-    <string name="drink_validation_volume_range">Het volume moet tussen 1 ml en 5 000 ml liggen.</string>
+    <string name="drink_validation_volume_range">Het volume moet tussen 1 ml en %1$s ml liggen.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Het alcoholgehalte moet tussen 0 % en 100 % liggen.</string>
     <string name="drink_validation_alcohol_invalid">Het alcoholgehalte is geen geldig getal.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -205,7 +205,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s van maximaal %3$s gram alcohol</string>
     <string name="a11y_limit_plain">%1$s: %2$s van maximaal %3$s</string>
     <string name="a11y_drink_days_caption">Drinkdagen, laatste 7 dagen</string>
-    <string name="a11y_entry_detail">%1$d milliliter, %2$s procent, %3$s gram alcohol</string>
+    <string name="a11y_entry_detail">%1$s milliliter, %2$s procent, %3$s gram alcohol</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s promille</string>
     <string name="a11y_period_range">%1$s tot %2$s</string>
@@ -219,7 +219,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, niets vastgelegd</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s gram</string>
     <string name="delete_entry">Registratie verwijderen</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d milliliter, %4$s procent, %5$s gram alcohol, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s milliliter, %4$s procent, %5$s gram alcohol, %6$s</string>
     <string name="day_change_desc">Een drankje dat vóór dit tijdstip wordt geregistreerd, telt voor de vorige dag.</string>
     <string name="weight_desc">Wordt alleen gebruikt om het bloedalcoholgehalte te schatten.</string>
     <string name="weight_desc_unset">Zonder lichaamsgewicht wordt er geen schatting van het bloedalcoholgehalte getoond.</string>
@@ -255,8 +255,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">De instellingen kunnen nu niet worden gelezen. De app blijft gesloten, omdat er mogelijk een vergrendeling is ingesteld. Er is niets verwijderd.</string>
     <string name="try_again">Opnieuw proberen</string>
     <plurals name="days">
-        <item quantity="one">%1$d dag</item>
-        <item quantity="other">%1$d dagen</item>
+        <item quantity="one">%1$s dag</item>
+        <item quantity="other">%1$s dagen</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

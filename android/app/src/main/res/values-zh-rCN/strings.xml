@@ -196,10 +196,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">导出错误：%1$s</string>
     <string name="backup_failed">备份失败。</string>
     <plurals name="import_success_replace">
-        <item quantity="other">已导入 %1$d 条记录。</item>
+        <item quantity="other">已导入 %1$s 条记录。</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="other">已导入 %1$d 条，跳过 %2$d 条。</item>
+        <item quantity="other">已导入 %1$s 条，跳过 %2$s 条。</item>
     </plurals>
     <string name="import_error_could_not_read">无法读取文件。</string>
     <string name="import_error_empty">备份文件为空。</string>
@@ -212,7 +212,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">饮品名称不能为空。</string>
     <string name="drink_validation_name_too_long">饮品名称过长（最多 100 个字符）。</string>
-    <string name="drink_validation_volume_range">数量必须在 1 毫升到 5,000 毫升之间。</string>
+    <string name="drink_validation_volume_range">数量必须在 1 毫升到 %1$s 毫升之间。</string>
     <string name="drink_validation_alcohol_range" formatted="false">酒精含量必须在 0% 到 100% 之间。</string>
     <string name="drink_validation_alcohol_invalid">酒精含量不是有效数字。</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -233,7 +233,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s：%2$s 克，上限 %3$s 克酒精</string>
     <string name="a11y_limit_plain">%1$s：%2$s，上限 %3$s</string>
     <string name="a11y_drink_days_caption">饮酒天数，最近7天</string>
-    <string name="a11y_entry_detail">%1$d 毫升，%2$s 百分比，%3$s 克酒精</string>
+    <string name="a11y_entry_detail">%1$s 毫升，%2$s 百分比，%3$s 克酒精</string>
     <string name="a11y_append">，%1$s</string>
     <string name="a11y_caption_permille">%1$s：%2$s 千分之一</string>
     <string name="a11y_period_range">%1$s 至 %2$s</string>
@@ -247,7 +247,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s，无记录</string>
     <string name="a11y_calendar_day_grams">%1$s，%2$s 克</string>
     <string name="delete_entry">删除记录</string>
-    <string name="a11y_drink_row">%1$s，%2$s，%3$d 毫升，%4$s 百分比，%5$s 克酒精，%6$s</string>
+    <string name="a11y_drink_row">%1$s，%2$s，%3$s 毫升，%4$s 百分比，%5$s 克酒精，%6$s</string>
     <string name="day_change_desc">在此时间之前记录的饮品计入前一天。</string>
     <string name="weight_desc">仅用于估算血液酒精浓度。</string>
     <string name="weight_desc_unset">未设置体重时，不会显示血液酒精浓度估算。</string>
@@ -283,7 +283,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">目前无法读取设置。由于可能已设置锁定，应用保持关闭。未删除任何内容。</string>
     <string name="try_again">重试</string>
     <plurals name="days">
-        <item quantity="other">%1$d天</item>
+        <item quantity="other">%1$s天</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

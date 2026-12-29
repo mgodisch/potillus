@@ -298,7 +298,8 @@ class TodayViewModel(
         //   language is chosen — "(System)", the normal state — the process default
         //   IS the phone's locale, region included. AppLanguage.formattingLocale
         //   replaces it by English where the app ships no translation for it,
-        //   because the labels are English then too.
+        //   because the labels are English then too, and reads a chosen "pt" as
+        //   Portugal.
         //
         // RELATION TO Context.formattingLocale():
         //   Elsewhere the per-app formatting locale is read from a Context's
@@ -311,11 +312,12 @@ class TodayViewModel(
         //   elsewhere resolve to the same locale. They are two views of one value,
         //   not two independent sources — do not "reconcile" them by injecting a
         //   Context. (For the empty choice see the fallback note above.)
-        val formattingLocale = if (settings.language.isNotEmpty()) {
+        val configured = if (settings.language.isNotEmpty()) {
             Locale.forLanguageTag(settings.language)
         } else {
-            AppLanguage.formattingLocale(Locale.getDefault(), SupportedLocales.TAGS)
+            Locale.getDefault()
         }
+        val formattingLocale = AppLanguage.formattingLocale(configured, SupportedLocales.TAGS)
         val monthLabel = monthStart.month.getDisplayName(TextStyle.FULL_STANDALONE, formattingLocale)
         // Weekly range label ("28.6–4.7" / "6/28–7/4"): the day/month ORDER and
         // SEPARATOR follow the same per-app locale as the month name above.

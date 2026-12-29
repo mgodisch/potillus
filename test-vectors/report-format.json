@@ -4,7 +4,7 @@
     "Read by BOTH suites: ReportFormattingTests (Swift) and NumberFormatVectorTest (Kotlin).",
     "",
     "EVERY EXPECTED STRING WAS PRODUCED BY THE JVM, not written by hand: the values",
-    "below are the output of `String.format(locale, \"%.1f\", v)` and `\"%.0f\"` on",
+    "below are the output of `String.format(locale, \"%,.1f\", v)` and `\"%,.0f\"` on",
     "OpenJDK 21, which is what Android's unit tests run against.",
     "",
     "WHY THIS FILE EXISTS. Kotlin rounds HALF UP, applied to the SHORTEST decimal",
@@ -18,7 +18,9 @@
     "representation with NSDecimalRound(.plain), which is half away from zero, and",
     "only then hands the settled number to a locale-aware formatter.",
     "",
-    "Grouping is off: `%.1f` never groups, so 1234.5 stays 1234.5 and not 1,234.5."
+    "Thousands carry the grouping mark of the locale (`%,.1f`): 1,234.5 in English.",
+    "Spanish leaves four digits together and groups from five on, a CLDR rule that",
+    "Java's formatter does not know; `NumberFormat.kt` adds it."
   ],
   "cases": [
     {
@@ -96,8 +98,8 @@
     {
       "locale": "en",
       "value": 1234.5,
-      "fmt1": "1234.5",
-      "fmt0": "1235"
+      "fmt1": "1,234.5",
+      "fmt0": "1,235"
     },
     {
       "locale": "en",
@@ -180,8 +182,8 @@
     {
       "locale": "de",
       "value": 1234.5,
-      "fmt1": "1234,5",
-      "fmt0": "1235"
+      "fmt1": "1.234,5",
+      "fmt0": "1.235"
     },
     {
       "locale": "de",
@@ -264,14 +266,26 @@
     {
       "locale": "fr",
       "value": 1234.5,
-      "fmt1": "1234,5",
-      "fmt0": "1235"
+      "fmt1": "1 234,5",
+      "fmt0": "1 235"
     },
     {
       "locale": "fr",
       "value": 99.95,
       "fmt1": "100,0",
       "fmt0": "100"
+    },
+    {
+      "locale": "es",
+      "value": 3650.3,
+      "fmt1": "3650,3",
+      "fmt0": "3650"
+    },
+    {
+      "locale": "es",
+      "value": 13650.3,
+      "fmt1": "13.650,3",
+      "fmt0": "13.650"
     }
   ]
 }

@@ -59,6 +59,7 @@ import de.godisch.potillus.R
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.SupportedLocales
+import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.l10n.localizedContextFor
 import de.godisch.potillus.ui.component.*
@@ -102,6 +103,8 @@ fun SettingsScreen(
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // Per-app locale for the two gram limits (see l10n/NumberFormat.kt).
+    val locale = context.formattingLocale()
     val settings = state.settings
 
     // rememberSaveable so open dialogs and — most importantly — the
@@ -257,7 +260,7 @@ fun SettingsScreen(
                     // Daily gram limit
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            stringResource(R.string.daily_limit_grams) + ": ${settings.dailyLimitGrams.toInt()} g",
+                            stringResource(R.string.daily_limit_grams) + ": ${settings.dailyLimitGrams.fmt0(locale)} g",
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
                         )
@@ -267,7 +270,7 @@ fun SettingsScreen(
                     // Weekly gram limit
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            stringResource(R.string.weekly_limit_grams) + ": ${settings.weeklyLimitGrams.toInt()} g",
+                            stringResource(R.string.weekly_limit_grams) + ": ${settings.weeklyLimitGrams.fmt0(locale)} g",
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
                         )

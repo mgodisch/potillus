@@ -188,7 +188,7 @@ In cima sta la riga _{{drink}}_ con la scelta dal catalogo; se è definita una
 sola bevanda, lì compare il suo nome senza niente da scegliere. Seguono tre
 campi:
 
-- la quantità bevuta, in millilitri. Da 1 a 5 000 ml; il campo parte dalla
+- la quantità bevuta, in millilitri. Da 1 a 5000 ml; il campo parte dalla
   porzione abituale della bevanda scelta.
 - la _{{date}}_ e l’_{{time}}_, entrambe modificabili ed entrambe impostate su
   adesso quando registri dalla schermata _{{today}}_. Se cambi solo l’ora, la
@@ -374,7 +374,7 @@ _{{edit_drink}}_. Entrambe le finestre chiedono le stesse cose:
 
 - _{{drink_name}}_: a tuo piacere, fino a 100 caratteri.
 - _{{volume_ml}}_: la porzione abituale, da cui parte la finestra di
-  registrazione. Da 1 a 5 000 millilitri.
+  registrazione. Da 1 a 5000 millilitri.
 - _{{alcohol_percent}}_: il contenuto alcolico abituale, da 0 a 100 per
   cento.
 - _{{category}}_: una di sei categorie: {{category_beer}}, {{category_wine}},

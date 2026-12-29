@@ -56,6 +56,13 @@ import java.util.Locale
 //   They are pure, Android-free functions and therefore unit-testable on the JVM
 //   without a device or a Context (see NumberFormatTest).
 //
+// THOUSANDS
+//   Every figure of four digits or more carries the locale's grouping mark:
+//   "3.650,3" for de, "3,650.3" for en. That holds for grams, volumes and counts,
+//   on the screens and in the PDF report, and iOS does the same
+//   (`ReportFormatting`, pinned by test-vectors/report-format.json). Whole numbers
+//   go through [fmtCount]; a bare `toString()` or a `%d` would leave the mark out.
+//
 // WHAT DELIBERATELY DOES NOT USE THESE
 //   - CSV export keeps Locale.ROOT (a '.' separator) because CSV is a
 //     machine-readable interchange format (see CsvExporter).
@@ -66,14 +73,43 @@ import java.util.Locale
 // =============================================================================
 
 /**
+ * Whether [locale] writes a number of exactly four digits without the grouping
+ * mark: Spanish has "3650" but "13.650".
+ *
+ * CLDR calls this `minimumGroupingDigits` and iOS applies it. `java.util.Formatter`
+ * does not know it and groups from four digits on in every locale, so the locales
+ * concerned are listed here (CLDR 48, among the languages the app ships). Latin
+ * America and Brazil do group four digits, hence the look at the country.
+ */
+private fun keepsFourDigitsTogether(locale: Locale): Boolean = when (locale.language) {
+    "it", "pl" -> true
+    "es" -> locale.country.isEmpty() || locale.country == "ES"
+    "pt" -> locale.country == "PT"
+    else -> false
+}
+
+/**
+ * Formats [this] with [decimals] decimal places and the grouping mark of [locale].
+ *
+ * The digits are counted in the finished text rather than in the value, because
+ * rounding can add one: 9999.96 is a four-digit number that prints as 10000.0.
+ */
+private fun Double.grouped(decimals: Int, locale: Locale): String {
+    val plain = String.format(locale, "%.${decimals}f", this)
+    val wholeDigits = plain.dropWhile { !it.isDigit() }.takeWhile { it.isDigit() }.length
+    if (wholeDigits == 4 && keepsFourDigitsTogether(locale)) return plain
+    return String.format(locale, "%,.${decimals}f", this)
+}
+
+/**
  * Formats [this] with exactly one decimal place using [locale]'s decimal
- * separator (e.g. `"19.6"` for en, `"19,6"` for de). Used for gram values shown
- * to the user.
+ * separator and grouping mark (e.g. `"19.6"` for en, `"3.650,3"` for de). Used for
+ * gram values shown to the user.
  *
  * @param locale The locale whose decimal separator to use — normally the per-app
  *               locale from [Context.formattingLocale], never [Locale.getDefault].
  */
-fun Double.fmt1(locale: Locale): String = String.format(locale, "%.1f", this)
+fun Double.fmt1(locale: Locale): String = grouped(1, locale)
 
 /**
  * Formats [this] with no decimal places using [locale] (e.g. a whole-gram limit
@@ -81,7 +117,16 @@ fun Double.fmt1(locale: Locale): String = String.format(locale, "%.1f", this)
  *
  * @param locale The per-app locale (see [fmt1]).
  */
-fun Double.fmt0(locale: Locale): String = String.format(locale, "%.0f", this)
+fun Double.fmt0(locale: Locale): String = grouped(0, locale)
+
+/**
+ * A whole number for display — millilitres, days, entries: `"1.500"` for de.
+ *
+ * NOT for a year, and not for the text of an input field, which is parsed back.
+ *
+ * @param locale The per-app locale (see [fmt1]).
+ */
+fun Int.fmtCount(locale: Locale): String = toDouble().fmt0(locale)
 
 /**
  * Formats [this] with two decimal places using [locale] — `"1.25"` for en,
@@ -94,7 +139,7 @@ fun Double.fmt0(locale: Locale): String = String.format(locale, "%.0f", this)
  *
  * @param locale The per-app locale (see [fmt1]).
  */
-fun Double.fmt2(locale: Locale): String = String.format(locale, "%.2f", this)
+fun Double.fmt2(locale: Locale): String = grouped(2, locale)
 
 /**
  * Formats [this] with ONE decimal place, or two when the second is not a zero —

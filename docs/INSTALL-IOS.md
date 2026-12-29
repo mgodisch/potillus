@@ -194,14 +194,16 @@ for macOS, so its tests run natively with no simulator:
 
     cd ios/PotillusKit && swift test
 
-### (Optional) The app's smoke-test bundle
+### (Optional) Run the app's own tests
 
-The app target additionally has a small smoke-test bundle, run from the app
-scheme with ⌘U in Xcode, or on the command line:
+The app target has tests of its own, among them those for the language picked in
+the settings. They need a simulator, so `gmake ios` leaves them out. Run them from
+the app scheme with ⌘U in Xcode, or from the repository root:
 
-    cd ios
-    xcodebuild test -project Potillus.xcodeproj -scheme Potillus \
-      -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+    gmake device-tests-ios
+
+This boots an iPhone 18 Pro; name another simulator with
+`IOS_SIM_DEVICE="iPhone 18"`. The output also goes to `device-tests-ios.log`.
 
 ### (Optional) The full verification gate
 

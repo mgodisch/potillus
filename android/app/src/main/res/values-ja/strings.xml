@@ -213,10 +213,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">エクスポートエラー：%1$s</string>
     <string name="backup_failed">バックアップに失敗しました。</string>
     <plurals name="import_success_replace">
-        <item quantity="other">%1$d 件の記録をインポートしました。</item>
+        <item quantity="other">%1$s 件の記録をインポートしました。</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="other">%1$d 件インポート、%2$d 件スキップ。</item>
+        <item quantity="other">%1$s 件インポート、%2$s 件スキップ。</item>
     </plurals>
     <string name="import_error_could_not_read">ファイルを読み込めませんでした。</string>
     <string name="import_error_empty">バックアップファイルが空です。</string>
@@ -229,7 +229,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">飲み物の名前を入力してください。</string>
     <string name="drink_validation_name_too_long">飲み物の名前が長すぎます（最大 100 文字）。</string>
-    <string name="drink_validation_volume_range">量は 1 ml から 5,000 ml の間で入力してください。</string>
+    <string name="drink_validation_volume_range">量は 1 ml から %1$s ml の間で入力してください。</string>
     <string name="drink_validation_alcohol_range" formatted="false">アルコール度数は 0% から 100% の間で入力してください。</string>
     <string name="drink_validation_alcohol_invalid">アルコール度数が有効な数値ではありません。</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -250,7 +250,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s：最大 %3$s グラムのアルコール中 %2$s グラム</string>
     <string name="a11y_limit_plain">%1$s：最大 %3$s 中 %2$s</string>
     <string name="a11y_drink_days_caption">飲酒日数、直近7日間</string>
-    <string name="a11y_entry_detail">%1$d ミリリットル、%2$s パーセント、%3$s グラムのアルコール</string>
+    <string name="a11y_entry_detail">%1$s ミリリットル、%2$s パーセント、%3$s グラムのアルコール</string>
     <string name="a11y_append">、%1$s</string>
     <string name="a11y_caption_permille">%1$s：%2$s パーミル</string>
     <string name="a11y_period_range">%1$s から %2$s まで</string>
@@ -264,7 +264,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s、記録なし</string>
     <string name="a11y_calendar_day_grams">%1$s、%2$s グラム</string>
     <string name="delete_entry">記録を削除</string>
-    <string name="a11y_drink_row">%1$s、%2$s、%3$d ミリリットル、%4$s パーセント、%5$s グラムのアルコール、%6$s</string>
+    <string name="a11y_drink_row">%1$s、%2$s、%3$s ミリリットル、%4$s パーセント、%5$s グラムのアルコール、%6$s</string>
     <string name="day_change_desc">この時刻より前に記録された飲み物は前日に数えられます。</string>
     <string name="weight_desc">血中アルコール濃度の推定にのみ使用されます。</string>
     <string name="weight_desc_unset">体重が未設定の場合、血中アルコール濃度の推定は表示されません。</string>
@@ -300,7 +300,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">現在、設定を読み込めません。ロックが設定されている可能性があるため、アプリは開きません。削除されたデータはありません。</string>
     <string name="try_again">再試行</string>
     <plurals name="days">
-        <item quantity="other">%1$d日</item>
+        <item quantity="other">%1$s日</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

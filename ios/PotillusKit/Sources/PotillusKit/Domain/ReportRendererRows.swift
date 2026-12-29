@@ -65,29 +65,29 @@ extension ReportRenderer {
         let violations = data.violations
 
         return [
-            kpi(labels.kpiAbstinentDays, "\(data.abstinentDays)"),
-            kpi(labels.metaLongestAbstinence, "\(data.longestAbstinence)"),
-            kpi(labels.kpiDrinkDays, "\(data.drinkDays)"),
+            kpi(labels.kpiAbstinentDays, count(data.abstinentDays, locale)),
+            kpi(labels.metaLongestAbstinence, count(data.longestAbstinence, locale)),
+            kpi(labels.kpiDrinkDays, count(data.drinkDays, locale)),
             kpi(labels.kpiTotal, "\(one(data.totalGrams, locale)) g"),
 
             kpi(
                 labels.kpiOverDaily(zero(limits.limitGrams, locale)),
-                "\(violations.daysOverDailyLimit)",
+                count(violations.daysOverDailyLimit, locale),
                 warn: violations.daysOverDailyLimit > 0
             ),
             kpi(
                 labels.kpiOverWeekly(zero(limits.weeklyLimitGrams, locale)),
-                "\(violations.daysOverWeeklyLimit)",
+                count(violations.daysOverWeeklyLimit, locale),
                 warn: violations.daysOverWeeklyLimit > 0
             ),
             kpi(
                 labels.kpiOverDrinkDays(limits.maxDrinkDaysPerWeek),
-                "\(violations.daysOverDrinkDayLimit)",
+                count(violations.daysOverDrinkDayLimit, locale),
                 warn: violations.daysOverDrinkDayLimit > 0
             ),
             kpi(
                 labels.kpiBinge(zero(AlcoholCalculator.bingeThreshold, locale)),
-                "\(data.bingeDays)",
+                count(data.bingeDays, locale),
                 warn: data.bingeDays > 0
             ),
 
@@ -124,11 +124,11 @@ extension ReportRenderer {
                     "\(monthAndYear(from, locale: context.locale)) – "
                         + monthAndYear(month.monthKey, locale: context.locale)
                 } ?? monthAndYear(month.monthKey, locale: context.locale),
-                "M_DRINK_DAYS": "\(month.drinkDays)",
+                "M_DRINK_DAYS": count(month.drinkDays, context.locale),
                 "M_TOTAL": one(month.totalGrams, context.locale),
                 "M_AVG": one(month.avgPerCalendarDay, context.locale),
                 // An en dash for "none", so a column of numbers stays a column.
-                "M_OVER": over > 0 ? "\(over)" : "–",
+                "M_OVER": over > 0 ? count(over, context.locale) : "–",
                 "M_ROW_CLASS": over > 0 ? "warn" : "",
             ]
         }

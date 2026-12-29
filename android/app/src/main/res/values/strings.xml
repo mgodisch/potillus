@@ -342,15 +342,15 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Export error: %1$s</string>
     <!-- Backup status: backup failed. -->
     <string name="backup_failed">Backup failed.</string>
-    <!-- Import success (replace mode). %1$d = number of imported entries. -->
+    <!-- Import success (replace mode). %1$s = number of imported entries. -->
     <plurals name="import_success_replace">
-        <item quantity="one">%1$d entry imported.</item>
-        <item quantity="other">%1$d entries imported.</item>
+        <item quantity="one">%1$s entry imported.</item>
+        <item quantity="other">%1$s entries imported.</item>
     </plurals>
-    <!-- Import success (merge mode). %1$d = imported, %2$d = skipped (duplicates). -->
+    <!-- Import success (merge mode). %1$s = imported, %2$s = skipped (duplicates). -->
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d entry imported, %2$d skipped.</item>
-        <item quantity="other">%1$d entries imported, %2$d skipped.</item>
+        <item quantity="one">%1$s entry imported, %2$s skipped.</item>
+        <item quantity="other">%1$s entries imported, %2$s skipped.</item>
     </plurals>
     <!-- Import error: file could not be read. -->
     <string name="import_error_could_not_read">File could not be read.</string>
@@ -374,7 +374,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Add/Edit Drink form validation message. -->
     <string name="drink_validation_name_blank">The name of the drink must not be empty.</string>
     <string name="drink_validation_name_too_long">The drink name is too long (max. 100 characters).</string>
-    <string name="drink_validation_volume_range">The amount must be between 1 ml and 5,000 ml.</string>
+    <!-- Add/Edit Drink form validation message. %1$s = the largest volume, "5,000". -->
+    <string name="drink_validation_volume_range">The amount must be between 1 ml and %1$s ml.</string>
     <!-- Add/Edit Drink validation. formatted="false" because it contains literal % signs. -->
     <string name="drink_validation_alcohol_range" formatted="false">The alcohol content must be between 0 % and 100 %.</string>
     <string name="drink_validation_alcohol_invalid">The alcohol content is not a valid number.</string>
@@ -406,13 +407,11 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_plain">%1$s: %2$s of at most %3$s</string>
     <!-- TalkBack: the drink-days caption without its brackets. -->
     <string name="a11y_drink_days_caption">Drinking days, last 7 days</string>
-    <!-- TalkBack: an entry's figures. %1$d = millilitres, %2$s = percent, %3$s = grams.
-         PluralsCandidate is suppressed rather than answered: the volume is a
-         drink's serving size, so the one-millilitre case the plural exists for
-         does not arise, and the visible row states the same figure as an
-         unpluralized "500 ml". Answering it would mean a six-form plural in each
-         of the 21 shipped languages for a quantity that never takes the singular. -->
-    <string name="a11y_entry_detail" tools:ignore="PluralsCandidate">%1$d millilitres, %2$s percent, %3$s grams of alcohol</string>
+    <!-- TalkBack: an entry's figures. %1$s = millilitres, %2$s = percent, %3$s = grams.
+         No plural for the volume: it is a drink's serving size, so the
+         one-millilitre case the plural exists for does not arise, and the visible
+         row states the same figure as an unpluralized "500 ml". -->
+    <string name="a11y_entry_detail">%1$s millilitres, %2$s percent, %3$s grams of alcohol</string>
     <!-- TalkBack: appends a further part to a spoken label. %1$s = the part. -->
     <string name="a11y_append">, %1$s</string>
     <!-- TalkBack: the blood-alcohol estimate. %1$s = caption, %2$s = figure. -->
@@ -456,8 +455,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_grams">%1$s, %2$s grams</string>
     <!-- Content description of an entry row's delete button. -->
     <string name="delete_entry">Delete entry</string>
-    <!-- TalkBack: one drink row. %1$s = name, %2$s = category, %3$d = millilitres, %4$s = percent, %5$s = grams, %6$s = capacity status. -->
-    <string name="a11y_drink_row" tools:ignore="PluralsCandidate">%1$s, %2$s, %3$d millilitres, %4$s percent, %5$s grams of alcohol, %6$s</string>
+    <!-- TalkBack: one drink row. %1$s = name, %2$s = category, %3$s = millilitres, %4$s = percent, %5$s = grams, %6$s = capacity status. -->
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s millilitres, %4$s percent, %5$s grams of alcohol, %6$s</string>
     <!-- Note under the day-change time, stating the rule it implies. -->
     <string name="day_change_desc">A drink logged before this time counts towards the previous day.</string>
     <!-- Note under the body weight, once one is set. -->
@@ -528,10 +527,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">The settings cannot be read right now. The app stays closed because a lock may be set up. Nothing has been deleted.</string>
     <!-- Button under the message above: read the settings again. -->
     <string name="try_again">Try again</string>
-    <!-- Reusable 'N day(s)' phrase for abstinence streaks. %1$d = number of days. -->
+    <!-- Reusable 'N day(s)' phrase for abstinence streaks. %1$s = number of days. -->
     <plurals name="days">
-        <item quantity="one">%1$d day</item>
-        <item quantity="other">%1$d days</item>
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

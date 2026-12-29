@@ -214,14 +214,14 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Eroare de export: %1$s</string>
     <string name="backup_failed">Copia de rezervă a eșuat.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">%1$d înregistrare importată.</item>
-        <item quantity="few">%1$d înregistrări importate.</item>
-        <item quantity="other">%1$d de înregistrări importate.</item>
+        <item quantity="one">%1$s înregistrare importată.</item>
+        <item quantity="few">%1$s înregistrări importate.</item>
+        <item quantity="other">%1$s de înregistrări importate.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d importată, %2$d omise.</item>
-        <item quantity="few">%1$d importate, %2$d omise.</item>
-        <item quantity="other">%1$d importate, %2$d omise.</item>
+        <item quantity="one">%1$s importată, %2$s omise.</item>
+        <item quantity="few">%1$s importate, %2$s omise.</item>
+        <item quantity="other">%1$s importate, %2$s omise.</item>
     </plurals>
     <string name="import_error_could_not_read">Fișierul nu poate fi citit.</string>
     <string name="import_error_empty">Fișierul de copie de rezervă este gol.</string>
@@ -234,7 +234,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Numele băuturii nu poate fi gol.</string>
     <string name="drink_validation_name_too_long">Numele băuturii este prea lung (max. 100 de caractere).</string>
-    <string name="drink_validation_volume_range">Volumul trebuie să fie între 1 ml și 5 000 ml.</string>
+    <string name="drink_validation_volume_range">Volumul trebuie să fie între 1 ml și %1$s ml.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Conținutul de alcool trebuie să fie între 0 % și 100 %.</string>
     <string name="drink_validation_alcohol_invalid">Conținutul de alcool nu este un număr valid.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -258,7 +258,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s dintr-un maximum de %3$s grame de alcool</string>
     <string name="a11y_limit_plain">%1$s: %2$s dintr-un maximum de %3$s</string>
     <string name="a11y_drink_days_caption">Zile de consum, ultimele 7 zile</string>
-    <string name="a11y_entry_detail">%1$d mililitri, %2$s la sută, %3$s grame de alcool</string>
+    <string name="a11y_entry_detail">%1$s mililitri, %2$s la sută, %3$s grame de alcool</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s la mie</string>
     <string name="a11y_period_range">%1$s până la %2$s</string>
@@ -272,7 +272,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, nimic înregistrat</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s grame</string>
     <string name="delete_entry">Șterge înregistrarea</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d mililitri, %4$s la sută, %5$s grame de alcool, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s mililitri, %4$s la sută, %5$s grame de alcool, %6$s</string>
     <string name="day_change_desc">O băutură înregistrată înainte de această oră se contorizează pentru ziua precedentă.</string>
     <string name="weight_desc">Folosit doar pentru estimarea alcoolemiei.</string>
     <string name="weight_desc_unset">Fără o greutate corporală nu se afișează nicio estimare a alcoolemiei.</string>
@@ -308,9 +308,9 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Setările nu pot fi citite momentan. Aplicația rămâne închisă, deoarece este posibil să fie configurată o blocare. Nimic nu a fost șters.</string>
     <string name="try_again">Încercați din nou</string>
     <plurals name="days">
-        <item quantity="one">%1$d zi</item>
-        <item quantity="few">%1$d zile</item>
-        <item quantity="other">%1$d de zile</item>
+        <item quantity="one">%1$s zi</item>
+        <item quantity="few">%1$s zile</item>
+        <item quantity="other">%1$s de zile</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

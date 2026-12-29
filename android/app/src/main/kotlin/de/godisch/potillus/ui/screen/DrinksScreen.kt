@@ -49,9 +49,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.godisch.potillus.R
 import de.godisch.potillus.domain.AlcoholCalculator
 import de.godisch.potillus.domain.DayResolver
+import de.godisch.potillus.domain.DrinkValidator
 import de.godisch.potillus.domain.EntryDayOrigin
 import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtCount
 import de.godisch.potillus.l10n.fmtPercent
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.component.*
@@ -130,7 +132,10 @@ fun DrinksScreen(
     val deleteBlockedMsg = stringResource(R.string.drink_delete_blocked)
     val validationNameBlank = stringResource(R.string.drink_validation_name_blank)
     val validationNameTooLong = stringResource(R.string.drink_validation_name_too_long)
-    val validationVolumeRange = stringResource(R.string.drink_validation_volume_range)
+    val validationVolumeRange = stringResource(
+        R.string.drink_validation_volume_range,
+        DrinkValidator.VOLUME_ML_RANGE.last.fmtCount(locale),
+    )
     val validationAlcoholRange = stringResource(R.string.drink_validation_alcohol_range)
     val validationAlcoholBad = stringResource(R.string.drink_validation_alcohol_invalid)
     LaunchedEffect(vm) {
@@ -141,7 +146,7 @@ fun DrinksScreen(
                         // String is pre-formatted with drink name and entry count
                         message = deleteBlockedMsg
                             .replace("{name}", event.drinkName)
-                            .replace("{count}", event.entryCount.toString()),
+                            .replace("{count}", event.entryCount.fmtCount(locale)),
                         duration = SnackbarDuration.Long,
                     )
                 }
@@ -307,7 +312,7 @@ fun DrinksScreen(
                                 R.string.a11y_drink_row,
                                 drink.name,
                                 drink.category.displayLabel(),
-                                drink.volumeMl,
+                                drink.volumeMl.fmtCount(locale),
                                 drink.alcoholPercent.fmtPercent(locale),
                                 AlcoholCalculator.calculateGrams(drink.volumeMl, drink.alcoholPercent).fmt1(locale),
                                 light.displayLabel(),
@@ -334,7 +339,7 @@ fun DrinksScreen(
                                     DrinkCategoryIcon(drink.category)
                                 }
                                 Text(
-                                    "${drink.volumeMl} ml · ${drink.alcoholPercent.fmtPercent(locale)} % · ≈ ${AlcoholCalculator.calculateGrams(drink.volumeMl, drink.alcoholPercent).fmt1(locale)} g",
+                                    "${drink.volumeMl.fmtCount(locale)} ml · ${drink.alcoholPercent.fmtPercent(locale)} % · ≈ ${AlcoholCalculator.calculateGrams(drink.volumeMl, drink.alcoholPercent).fmt1(locale)} g",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.semantics { hideFromAccessibility() },

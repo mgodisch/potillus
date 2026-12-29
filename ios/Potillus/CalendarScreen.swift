@@ -613,7 +613,8 @@ extension CalendarScreen {
         )
         let percent = Loc.percent(entry.alcoholPercent, locale: locale)
         let grams = Loc.number(entry.gramsAlcohol, fractionDigits: 1, locale: locale)
-        return "\(time) · \(entry.volumeMl) ml · \(percent) % · \(grams) g"
+        let volume = Loc.count(entry.volumeMl, locale: locale)
+        return "\(time) · \(volume) ml · \(percent) % · \(grams) g"
     }
 
     /// The entry's own drink, rebuilt from what the entry itself records. Used

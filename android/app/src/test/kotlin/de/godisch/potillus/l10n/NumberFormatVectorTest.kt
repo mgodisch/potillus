@@ -56,7 +56,7 @@ class NumberFormatVectorTest {
     }
 
     @Test
-    fun `fmt1 and fmt0 match the shared vectors`() {
+    fun `the report formatters match the shared vectors`() {
         VECTORS.getJSONArray("cases").objects().forEach { case ->
             val locale = Locale.forLanguageTag(case.getString("locale"))
             val value = case.getDouble("value")

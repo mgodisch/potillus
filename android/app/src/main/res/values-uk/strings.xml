@@ -206,16 +206,16 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Помилка експорту: %1$s</string>
     <string name="backup_failed">Помилка резервного копіювання.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">%1$d запис імпортовано.</item>
-        <item quantity="few">%1$d записи імпортовано.</item>
-        <item quantity="many">%1$d записів імпортовано.</item>
-        <item quantity="other">%1$d запису імпортовано.</item>
+        <item quantity="one">%1$s запис імпортовано.</item>
+        <item quantity="few">%1$s записи імпортовано.</item>
+        <item quantity="many">%1$s записів імпортовано.</item>
+        <item quantity="other">%1$s запису імпортовано.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d імпортовано, %2$d пропущено.</item>
-        <item quantity="few">%1$d імпортовано, %2$d пропущено.</item>
-        <item quantity="many">%1$d імпортовано, %2$d пропущено.</item>
-        <item quantity="other">%1$d імпортовано, %2$d пропущено.</item>
+        <item quantity="one">%1$s імпортовано, %2$s пропущено.</item>
+        <item quantity="few">%1$s імпортовано, %2$s пропущено.</item>
+        <item quantity="many">%1$s імпортовано, %2$s пропущено.</item>
+        <item quantity="other">%1$s імпортовано, %2$s пропущено.</item>
     </plurals>
     <string name="import_error_could_not_read">Не вдалося прочитати файл.</string>
     <string name="import_error_empty">Файл резервної копії порожній.</string>
@@ -228,7 +228,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Назва напою не може бути порожньою.</string>
     <string name="drink_validation_name_too_long">Назва напою занадто довга (макс. 100 символів).</string>
-    <string name="drink_validation_volume_range">Кількість повинна бути від 1 мл до 5 000 мл.</string>
+    <string name="drink_validation_volume_range">Кількість повинна бути від 1 мл до %1$s мл.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Вміст алкоголю повинен бути від 0% до 100%.</string>
     <string name="drink_validation_alcohol_invalid">Вміст алкоголю не є допустимим числом.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -249,7 +249,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s з максимум %3$s грамів алкоголю</string>
     <string name="a11y_limit_plain">%1$s: %2$s з максимум %3$s</string>
     <string name="a11y_drink_days_caption">Дні вживання, останні 7 днів</string>
-    <string name="a11y_entry_detail">%1$d мілілітрів, %2$s відсотка, %3$s грамів алкоголю</string>
+    <string name="a11y_entry_detail">%1$s мілілітрів, %2$s відсотка, %3$s грамів алкоголю</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s проміле</string>
     <string name="a11y_period_range">%1$s до %2$s</string>
@@ -263,7 +263,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, нічого не записано</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s грамів</string>
     <string name="delete_entry">Видалити запис</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d мілілітрів, %4$s відсотка, %5$s грамів алкоголю, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s мілілітрів, %4$s відсотка, %5$s грамів алкоголю, %6$s</string>
     <string name="day_change_desc">Напій, записаний до цього часу, зараховується до попереднього дня.</string>
     <string name="weight_desc">Використовується лише для оцінки вмісту алкоголю в крові.</string>
     <string name="weight_desc_unset">Без маси тіла оцінка вмісту алкоголю в крові не відображається.</string>
@@ -299,10 +299,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Зараз не вдається прочитати налаштування. Застосунок залишається закритим, оскільки може бути встановлено блокування. Нічого не видалено.</string>
     <string name="try_again">Повторити спробу</string>
     <plurals name="days">
-        <item quantity="one">%1$d день</item>
-        <item quantity="few">%1$d дні</item>
-        <item quantity="many">%1$d днів</item>
-        <item quantity="other">%1$d дня</item>
+        <item quantity="one">%1$s день</item>
+        <item quantity="few">%1$s дні</item>
+        <item quantity="many">%1$s днів</item>
+        <item quantity="other">%1$s дня</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

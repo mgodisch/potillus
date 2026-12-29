@@ -122,7 +122,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md pro Trinktag"
         self.kpiDrinkDays = "Trinktage"
         self.kpiAbstinentDays = "Abstinenztage"
-        self.days = { DayPlural.format($0, language: "de", forms: DayForms(one: "%1$d Tag", other: "%1$d Tage")) }
+        self.days = { DayPlural.format($0, $1, language: "de", forms: DayForms(one: "%1$s Tag", other: "%1$s Tage")) }
         self.kpiMaxPerDay = "Max. pro Tag"
         self.kpiMaxPer7Days = "Max. pro 7 Tage"
         self.kpiAvgDrinkDaysPerMonth = "Ø Trinktage/Monat"
@@ -178,7 +178,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md pr. drikkedag"
         self.kpiDrinkDays = "Drikkedage"
         self.kpiAbstinentDays = "Afholdsdage"
-        self.days = { DayPlural.format($0, language: "da", forms: DayForms(one: "%1$d dag", other: "%1$d dage")) }
+        self.days = { DayPlural.format($0, $1, language: "da", forms: DayForms(one: "%1$s dag", other: "%1$s dage")) }
         self.kpiMaxPerDay = "Maks. pr. dag"
         self.kpiMaxPer7Days = "Maks. pr. 7 dage"
         self.kpiAvgDrinkDaysPerMonth = "Ø drikkedage/måned"
@@ -234,7 +234,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md per drinkdag"
         self.kpiDrinkDays = "Drinkdagen"
         self.kpiAbstinentDays = "Onthoudingsdagen"
-        self.days = { DayPlural.format($0, language: "nl", forms: DayForms(one: "%1$d dag", other: "%1$d dagen")) }
+        self.days = { DayPlural.format($0, $1, language: "nl", forms: DayForms(one: "%1$s dag", other: "%1$s dagen")) }
         self.kpiMaxPerDay = "Max. per dag"
         self.kpiMaxPer7Days = "Max. per 7 dagen"
         self.kpiAvgDrinkDaysPerMonth = "Ø drinkdagen/maand"
@@ -290,7 +290,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md per drikkedag"
         self.kpiDrinkDays = "Drikkedager"
         self.kpiAbstinentDays = "Avholdsdager"
-        self.days = { DayPlural.format($0, language: "nb", forms: DayForms(one: "%1$d dag", other: "%1$d dager")) }
+        self.days = { DayPlural.format($0, $1, language: "nb", forms: DayForms(one: "%1$s dag", other: "%1$s dager")) }
         self.kpiMaxPerDay = "Maks. per dag"
         self.kpiMaxPer7Days = "Maks. per 7 dager"
         self.kpiAvgDrinkDaysPerMonth = "Ø drikkedager/måned"
@@ -346,7 +346,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md per dryckesdag"
         self.kpiDrinkDays = "Dryckesdagar"
         self.kpiAbstinentDays = "Nyktra dagar"
-        self.days = { DayPlural.format($0, language: "sv", forms: DayForms(one: "%1$d dag", other: "%1$d dagar")) }
+        self.days = { DayPlural.format($0, $1, language: "sv", forms: DayForms(one: "%1$s dag", other: "%1$s dagar")) }
         self.kpiMaxPerDay = "Max per dag"
         self.kpiMaxPer7Days = "Max per 7 dagar"
         self.kpiAvgDrinkDaysPerMonth = "Ø dryckesdagar/månad"
@@ -402,7 +402,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md por día de consumo"
         self.kpiDrinkDays = "Días de consumo"
         self.kpiAbstinentDays = "Días de abstinencia"
-        self.days = { DayPlural.format($0, language: "es", forms: DayForms(one: "%1$d día", other: "%1$d días")) }
+        self.days = { DayPlural.format($0, $1, language: "es", forms: DayForms(one: "%1$s día", other: "%1$s días")) }
         self.kpiMaxPerDay = "Máx. por día"
         self.kpiMaxPer7Days = "Máx. en 7 días"
         self.kpiAvgDrinkDaysPerMonth = "Ø días de consumo/mes"
@@ -458,7 +458,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md par jour de conso."
         self.kpiDrinkDays = "Jours de conso."
         self.kpiAbstinentDays = "Jours d’abstinence"
-        self.days = { DayPlural.format($0, language: "fr", forms: DayForms(one: "%1$d jour", other: "%1$d jours")) }
+        self.days = { DayPlural.format($0, $1, language: "fr", forms: DayForms(one: "%1$s jour", other: "%1$s jours")) }
         self.kpiMaxPerDay = "Max. par jour"
         self.kpiMaxPer7Days = "Max. sur 7 jours"
         self.kpiAvgDrinkDaysPerMonth = "Ø jours de conso./mois"
@@ -514,7 +514,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md per giorno di consumo"
         self.kpiDrinkDays = "Giorni di consumo"
         self.kpiAbstinentDays = "Giorni di astinenza"
-        self.days = { DayPlural.format($0, language: "it", forms: DayForms(one: "%1$d giorno", other: "%1$d giorni")) }
+        self.days = { DayPlural.format($0, $1, language: "it", forms: DayForms(one: "%1$s giorno", other: "%1$s giorni")) }
         self.kpiMaxPerDay = "Max al giorno"
         self.kpiMaxPer7Days = "Max su 7 giorni"
         self.kpiAvgDrinkDaysPerMonth = "Ø giorni di consumo/mese"
@@ -570,7 +570,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md por dia de consumo"
         self.kpiDrinkDays = "Dias de consumo"
         self.kpiAbstinentDays = "Dias de abstinência"
-        self.days = { DayPlural.format($0, language: "pt", forms: DayForms(one: "%1$d dia", other: "%1$d dias")) }
+        self.days = { DayPlural.format($0, $1, language: "pt", forms: DayForms(one: "%1$s dia", other: "%1$s dias")) }
         self.kpiMaxPerDay = "Máx. por dia"
         self.kpiMaxPer7Days = "Máx. em 7 dias"
         self.kpiAvgDrinkDaysPerMonth = "Ø dias de consumo/mês"
@@ -626,7 +626,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md por dia de consumo"
         self.kpiDrinkDays = "Dias de consumo"
         self.kpiAbstinentDays = "Dias de abstinência"
-        self.days = { DayPlural.format($0, language: "pt-BR", forms: DayForms(one: "%1$d dia", other: "%1$d dias")) }
+        self.days = { DayPlural.format($0, $1, language: "pt-BR", forms: DayForms(one: "%1$s dia", other: "%1$s dias")) }
         self.kpiMaxPerDay = "Máx. por dia"
         self.kpiMaxPer7Days = "Máx. em 7 dias"
         self.kpiAvgDrinkDaysPerMonth = "Ø dias de consumo/mês"
@@ -682,7 +682,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md pe zi de consum"
         self.kpiDrinkDays = "Zile de consum"
         self.kpiAbstinentDays = "Zile de abstinență"
-        self.days = { DayPlural.format($0, language: "ro", forms: DayForms(one: "%1$d zi", few: "%1$d zile", other: "%1$d de zile")) }
+        self.days = { DayPlural.format($0, $1, language: "ro", forms: DayForms(one: "%1$s zi", few: "%1$s zile", other: "%1$s de zile")) }
         self.kpiMaxPerDay = "Max. pe zi"
         self.kpiMaxPer7Days = "Max. în 7 zile"
         self.kpiAvgDrinkDaysPerMonth = "Ø zile de consum/lună"
@@ -738,7 +738,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md za den pití"
         self.kpiDrinkDays = "Dny pití"
         self.kpiAbstinentDays = "Dny abstinence"
-        self.days = { DayPlural.format($0, language: "cs", forms: DayForms(one: "%1$d den", few: "%1$d dny", many: "%1$d dne", other: "%1$d dní")) }
+        self.days = { DayPlural.format($0, $1, language: "cs", forms: DayForms(one: "%1$s den", few: "%1$s dny", many: "%1$s dne", other: "%1$s dní")) }
         self.kpiMaxPerDay = "Max. za den"
         self.kpiMaxPer7Days = "Max. za 7 dní"
         self.kpiAvgDrinkDaysPerMonth = "Ø dny pití/měs."
@@ -794,7 +794,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md w dzień picia"
         self.kpiDrinkDays = "Dni picia"
         self.kpiAbstinentDays = "Dni abstynencji"
-        self.days = { DayPlural.format($0, language: "pl", forms: DayForms(one: "%1$d dzień", few: "%1$d dni", many: "%1$d dni", other: "%1$d dnia")) }
+        self.days = { DayPlural.format($0, $1, language: "pl", forms: DayForms(one: "%1$s dzień", few: "%1$s dni", many: "%1$s dni", other: "%1$s dnia")) }
         self.kpiMaxPerDay = "Maks. dziennie"
         self.kpiMaxPer7Days = "Maks. w 7 dni"
         self.kpiAvgDrinkDaysPerMonth = "Ø dni picia/mies."
@@ -850,7 +850,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md в день с алкоголем"
         self.kpiDrinkDays = "Дней с алкоголем"
         self.kpiAbstinentDays = "Дней без алкоголя"
-        self.days = { DayPlural.format($0, language: "ru", forms: DayForms(one: "%1$d день", many: "%1$d дней", other: "%1$d дня")) }
+        self.days = { DayPlural.format($0, $1, language: "ru", forms: DayForms(one: "%1$s день", many: "%1$s дней", other: "%1$s дня")) }
         self.kpiMaxPerDay = "Макс. в день"
         self.kpiMaxPer7Days = "Макс. за 7 дней"
         self.kpiAvgDrinkDaysPerMonth = "Ø дней с алкоголем/мес."
@@ -906,7 +906,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md за день вживання"
         self.kpiDrinkDays = "Дні вживання"
         self.kpiAbstinentDays = "Дні утримання"
-        self.days = { DayPlural.format($0, language: "uk", forms: DayForms(one: "%1$d день", few: "%1$d дні", many: "%1$d днів", other: "%1$d дня")) }
+        self.days = { DayPlural.format($0, $1, language: "uk", forms: DayForms(one: "%1$s день", few: "%1$s дні", many: "%1$s днів", other: "%1$s дня")) }
         self.kpiMaxPerDay = "Макс. за день"
         self.kpiMaxPer7Days = "Макс. за 7 днів"
         self.kpiAvgDrinkDaysPerMonth = "Ø дні вживання/міс."
@@ -962,7 +962,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "Md ανά ημέρα κατανάλωσης"
         self.kpiDrinkDays = "Ημέρες κατανάλωσης"
         self.kpiAbstinentDays = "Ημέρες αποχής"
-        self.days = { DayPlural.format($0, language: "el", forms: DayForms(one: "%1$d ημέρα", other: "%1$d ημέρες")) }
+        self.days = { DayPlural.format($0, $1, language: "el", forms: DayForms(one: "%1$s ημέρα", other: "%1$s ημέρες")) }
         self.kpiMaxPerDay = "Μέγ. ανά ημέρα"
         self.kpiMaxPer7Days = "Μέγ. σε 7 ημέρες"
         self.kpiAvgDrinkDaysPerMonth = "Ø ημέρες κατανάλωσης/μήνα"
@@ -1016,7 +1016,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "飲酒日中央値"
         self.kpiDrinkDays = "飲酒日数"
         self.kpiAbstinentDays = "断酒日数"
-        self.days = { DayPlural.format($0, language: "ja", forms: DayForms(other: "%1$d日")) }
+        self.days = { DayPlural.format($0, $1, language: "ja", forms: DayForms(other: "%1$s日")) }
         self.kpiMaxPerDay = "1日最大"
         self.kpiMaxPer7Days = "7日間最大"
         self.kpiAvgDrinkDaysPerMonth = "平均 飲酒日数／月"
@@ -1070,7 +1070,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "음주일 중앙값"
         self.kpiDrinkDays = "음주일 수"
         self.kpiAbstinentDays = "금주일 수"
-        self.days = { DayPlural.format($0, language: "ko", forms: DayForms(other: "%1$d일")) }
+        self.days = { DayPlural.format($0, $1, language: "ko", forms: DayForms(other: "%1$s일")) }
         self.kpiMaxPerDay = "일 최대"
         self.kpiMaxPer7Days = "7일 최대"
         self.kpiAvgDrinkDaysPerMonth = "평균 음주일 수/월"
@@ -1124,7 +1124,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "每饮酒日中位数"
         self.kpiDrinkDays = "饮酒天数"
         self.kpiAbstinentDays = "戒酒天数"
-        self.days = { DayPlural.format($0, language: "zh-Hans", forms: DayForms(other: "%1$d天")) }
+        self.days = { DayPlural.format($0, $1, language: "zh-Hans", forms: DayForms(other: "%1$s天")) }
         self.kpiMaxPerDay = "每日最大"
         self.kpiMaxPer7Days = "7天最大"
         self.kpiAvgDrinkDaysPerMonth = "平均饮酒天数/月"
@@ -1178,7 +1178,7 @@ extension ReportLabels {
         self.kpiMedianPerDrinkDay = "飲酒日中位數"
         self.kpiDrinkDays = "飲酒日數"
         self.kpiAbstinentDays = "戒酒日數"
-        self.days = { DayPlural.format($0, language: "zh-Hant", forms: DayForms(other: "%1$d天")) }
+        self.days = { DayPlural.format($0, $1, language: "zh-Hant", forms: DayForms(other: "%1$s天")) }
         self.kpiMaxPerDay = "每日最大"
         self.kpiMaxPer7Days = "7天最大"
         self.kpiAvgDrinkDaysPerMonth = "平均飲酒日數/月"

@@ -41,12 +41,18 @@ import SwiftUI
 // documentation and wide report, not reliably all of them. A privacy app that
 // promises a language must not show half its labels in another.
 //
-// THE FIX Every user-facing string goes through `Loc.string(_:locale:)`, which calls
-// `String(localized:locale:)` with the CHOSEN locale explicitly. That initialiser
-// takes a locale parameter (since iOS 16) and resolves against the String Catalog
-// regardless of the system language. The result is a plain `String`, so it is a
-// runtime value — which is exactly why the views must call this rather than pass a
-// literal to `Text`, since `Text(runtimeString)` does NOT re-localise.
+// THE FIX Every user-facing string goes through `Loc.string(_:locale:)`, which looks
+// it up in the CHOSEN language's own bundle (`de.lproj` and so on; the build turns
+// the String Catalog into one per language). The result is a plain `String`, so it
+// is a runtime value — which is exactly why the views must call this rather than
+// pass a literal to `Text`, since `Text(runtimeString)` does NOT re-localise.
+//
+// WHY THE BUNDLE, WHEN `String(localized:locale:)` TAKES A LOCALE That parameter
+// formats the interpolated values, numbers above all. It does not choose the
+// language, which stays the system's; Apple's documentation says so. Up to v0.86.0
+// this file relied on it, and picking another language changed the dates and the
+// numbers while every text stayed as it was. "(System)" always looked right, and so
+// did the store screenshots, which set the language from outside the app.
 //
 // THE KEY is the English source text, as Apple's String Catalog uses it.
 // `Loc.string("Today")` looks up "Today" in Localizable.xcstrings — the committed,
@@ -64,13 +70,52 @@ enum Loc {
     /// (`no`) system reads the Bokmål catalogue, as Android's
     /// `LocaleDetector.normalizeLanguage` decides since the v0.86.0 review, because
     /// Bokmål is the closest shipped language and the English fallback is not.
+    ///
+    /// Someone whose first language the app does not ship gets the next one of
+    /// their list from iOS. Dates and numbers then follow that language as well,
+    /// not the first one, or the screen would mix the two.
+    ///
+    /// A bare "pt" becomes Portugal. The picker offers it beside "pt-BR" and its
+    /// texts are European, but for Foundation Portuguese without a country is
+    /// Brazilian: "29 de dez. de 2026" and "1.500". Android's
+    /// `AppLanguage.formattingLocale` does the same.
     static func locale(for language: String) -> Locale {
-        guard language.isEmpty else { return Locale(identifier: language) }
+        guard language.isEmpty else { return Locale(identifier: language == "pt" ? "pt-PT" : language) }
         let system = Locale.current
         switch system.language.languageCode?.identifier {
         case "nn", "no": return Locale(identifier: "nb")
-        default: return system
+        default: break
         }
+        guard let shown = Bundle.main.preferredLocalizations.first else { return system }
+        let sameLanguage = Locale(identifier: shown).language.languageCode == system.language.languageCode
+        return sameLanguage ? system : locale(for: shown)
+    }
+
+    /// The translation to read for `locale`: the name of its `.lproj` directory.
+    ///
+    /// A locale often names more than the translation does ("de_DE", "pt-PT",
+    /// "zh_Hant_TW", at times with "@" and a preference behind it). Parts are taken
+    /// off its end until a translation fits, so "pt-PT" finds "pt" and never the
+    /// Brazilian one. Foundation matches what is left over, such as "zh_TW".
+    static func localization(for locale: Locale) -> String {
+        let tag = locale.identifier.prefix { $0 != "@" }.replacingOccurrences(of: "_", with: "-")
+        let shipped = Bundle.main.localizations.filter { $0 != "Base" }
+        var parts = tag.split(separator: "-")
+        while !parts.isEmpty {
+            let candidate = parts.joined(separator: "-")
+            if shipped.contains(candidate) { return candidate }
+            parts.removeLast()
+        }
+        return Bundle.preferredLocalizations(from: shipped, forPreferences: [tag]).first ?? "en"
+    }
+
+    /// The bundle that holds the texts in the language of `locale`. Foundation
+    /// hands out the same instance for the same path, so asking per string is cheap.
+    private static func bundle(for locale: Locale) -> Bundle {
+        guard let path = Bundle.main.path(forResource: localization(for: locale), ofType: "lproj"),
+              let bundle = Bundle(path: path)
+        else { return .main }
+        return bundle
     }
 
     /// Looks up `key` in the chosen language.
@@ -79,7 +124,7 @@ enum Loc {
     ///   - key: the English source string, which is the catalogue key.
     ///   - locale: the resolved locale (see `locale(for:)`).
     static func string(_ key: String, locale: Locale) -> String {
-        String(localized: String.LocalizationValue(key), locale: locale)
+        String(localized: String.LocalizationValue(key), bundle: bundle(for: locale), locale: locale)
     }
 
     /// A string whose catalogue key differs from its English text. This is needed
@@ -92,7 +137,7 @@ enum Loc {
     static func string(
         key: StaticString, english: String.LocalizationValue, locale: Locale
     ) -> String {
-        String(localized: key, defaultValue: english, locale: locale)
+        String(localized: key, defaultValue: english, bundle: bundle(for: locale), locale: locale)
     }
 
     /// One interpolated argument. The catalogue key carries a single `%@`/`%lld`.
@@ -153,6 +198,10 @@ enum Loc {
     /// follows the in-app language just like the surrounding text. Exports keep
     /// their own fixed POSIX format and must NOT use this. `signed` forces a
     /// leading plus on non-negative values, as the statistics trend readout wants.
+    ///
+    /// `ReportFormatting.rounded` settles the digits before the formatter sees the
+    /// number. A `NumberFormatter` left to itself rounds a tie to the even digit and
+    /// shows 37.85 g as 37.8 g, where Android and the PDF report say 37.9 g.
     static func number(
         _ value: Double, fractionDigits: Int, locale: Locale, signed: Bool = false
     ) -> String {
@@ -161,9 +210,21 @@ enum Loc {
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = fractionDigits
         formatter.maximumFractionDigits = fractionDigits
-        if signed { formatter.positivePrefix = formatter.plusSign }
-        return formatter.string(from: value as NSNumber)
-            ?? String(format: "%.\(fractionDigits)f", value)
+        // Asked of `value`, not of the rounded number: a fall too small to show
+        // rounds to zero, and a plus sign beside its falling arrow would be false.
+        if signed, value >= 0 { formatter.positivePrefix = formatter.plusSign }
+        let settled = ReportFormatting.rounded(value, fractionDigits: fractionDigits)
+        return formatter.string(from: settled)
+            ?? String(format: "%.\(fractionDigits)f", settled.doubleValue)
+    }
+
+    /// A whole number in the CHOSEN locale — millilitres, days, entries: "1.500" in
+    /// German. Not for a year, and not for the text of an input field.
+    ///
+    /// A `%lld` in a catalogue string needs no such call: filled in with a locale,
+    /// it carries the same mark (`LocalizationTests` holds both to that).
+    static func count(_ value: Int, locale: Locale) -> String {
+        number(Double(value), fractionDigits: 0, locale: locale)
     }
 
     /// A pluralised string with one count. The catalogue key carries plural
@@ -177,12 +238,12 @@ enum Loc {
     /// here. Only two shapes exist in this app, so they are written out rather than
     /// built from a format string.
     static func daysPlural(count: Int, locale: Locale) -> String {
-        String(localized: "\(count) days", locale: locale)
+        String(localized: "\(count) days", bundle: bundle(for: locale), locale: locale)
     }
 
     /// "%lld entries imported." — the replace-import summary.
     static func importedPlural(count: Int, locale: Locale) -> String {
-        String(localized: "\(count) entries imported.", locale: locale)
+        String(localized: "\(count) entries imported.", bundle: bundle(for: locale), locale: locale)
     }
 
     /// "%lld entries imported, %lld skipped." — the merge-import summary. The FIRST
@@ -190,17 +251,17 @@ enum Loc {
     static func importedMergedPlural(
         imported: Int, skipped: Int, locale: Locale
     ) -> String {
-        String(localized: "\(imported) entries imported, \(skipped) skipped.", locale: locale)
+        String(
+            localized: "\(imported) entries imported, \(skipped) skipped.",
+            bundle: bundle(for: locale), locale: locale
+        )
     }
 
     /// Appended to the import summary when a REPLACE backup asked for the
     /// biometric lock and the device has no credential to satisfy it
     /// (`ImportStats.lockNotRestored`; Android's `import_lock_not_restored`).
     static func lockNotRestored(locale: Locale) -> String {
-        String(
-            localized: "The biometric lock was not restored: this device has no screen lock.",
-            locale: locale
-        )
+        string("The biometric lock was not restored: this device has no screen lock.", locale: locale)
     }
 }
 

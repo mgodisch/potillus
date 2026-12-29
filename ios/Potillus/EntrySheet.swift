@@ -296,12 +296,12 @@ struct EntrySheet: View {
                         // The earlier form appended the numbers to a translated
                         // fragment — "Das Volumen muss liegen zwischen 1 and
                         // 5000 ml." — leaving the glue words English in every
-                        // language (0.84.0 QA round). The price of the verbatim
-                        // key is a literal bound in prose: when
-                        // `DrinkValidator.volumeMlRange` moves, this string must
-                        // move with it, on both platforms.
+                        // language (0.84.0 QA round). The upper bound is an argument,
+                        // so it follows `DrinkValidator.volumeMlRange` and the
+                        // number format of the app language.
                         Text(Loc.string(
-                            "The amount must be between 1 ml and 5,000 ml.",
+                            "The amount must be between 1 ml and %@ ml.",
+                            Loc.count(DrinkValidator.volumeMlRange.upperBound, locale: locale),
                             locale: locale
                         ))
                             .foregroundStyle(Color.statusError)

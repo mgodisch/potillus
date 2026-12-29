@@ -87,8 +87,8 @@ import java.util.Locale
 //     stored; a change made in the system settings is copied into the tag by
 //     PotillusApp.reconcileLanguage), so this yields the same locale as
 //     [formattingLocale] without needing a Context. An empty tag means that the
-//     app follows the system; Locale.getDefault() then takes its place, passed
-//     through AppLanguage.formattingLocale like the locale below.
+//     app follows the system; Locale.getDefault() then takes its place. Either
+//     one is passed through AppLanguage.formattingLocale like the locale below.
 //
 //   Use the returned Locale for EVERY java.time formatter and every
 //   getDisplayName(...) call that produces user-visible text. Never pass

@@ -186,7 +186,7 @@ Chiar sus stă rândul _{{drink}}_ cu alegerea din catalog; dacă este definită
 o singură băutură, acolo stă numele ei fără nimic de ales. Dedesubt stau trei
 câmpuri:
 
-- cantitatea băută, în mililitri. De la 1 la 5 000 ml; câmpul pornește de la
+- cantitatea băută, în mililitri. De la 1 la 5.000 ml; câmpul pornește de la
   porția obișnuită a băuturii alese.
 - _{{date}}_ și _{{time}}_, amândouă se pot schimba și amândouă sunt puse pe
   acum când înregistrezi din ecranul _{{today}}_. Dacă schimbi doar ora, data
@@ -367,7 +367,7 @@ _{{edit_drink}}_. Ambele ferestre întreabă același lucru:
 
 - _{{drink_name}}_: după cum vrei, până la 100 de caractere.
 - _{{volume_ml}}_: porția obișnuită, de la care pornește fereastra de
-  înregistrare. De la 1 la 5 000 de mililitri.
+  înregistrare. De la 1 la 5.000 de mililitri.
 - _{{alcohol_percent}}_: conținutul de alcool obișnuit, de la 0 la 100 la
   sută.
 - _{{category}}_: una dintre șase categorii: {{category_beer}},

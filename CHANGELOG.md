@@ -44,6 +44,11 @@ apply to it are stated in the accompanying COPYING.md file.
 
 Update toolchain, fix restore, lock and dialogs
 
+### Added
+
+- `make device-tests-ios` runs the tests of the iOS app on a simulator.
+- The device tests write `device-tests-android.log` and `device-tests-ios.log`.
+
 ### Changed
 
 - Gradle 9.9.4 and Android Gradle Plugin 9.5.3.
@@ -51,6 +56,8 @@ Update toolchain, fix restore, lock and dialogs
 - Building requires the SDK platform `android-37.1`.
 - The Android build guide installs the SDK with `android sdk`.
 - ktlint 1.8.0 checks the Kotlin sources.
+- The seven-day statistics period on iOS is called “7 Days”.
+- Grams, volumes and counts carry thousands separators, also in the PDF report.
 
 ### Fixed
 
@@ -68,6 +75,9 @@ Update toolchain, fix restore, lock and dialogs
 - The trend row on Android is hidden without a period to compare with.
 - The export dialog on iOS shows the right days east of UTC+12.
 - The statistics start on iOS cannot lie in the future.
+- The language picked in the settings applies to all texts and date pickers on iOS.
+- Figures on iOS round half up, as on Android.
+- “Português” formats dates and numbers as in Portugal.
 
 ---
 

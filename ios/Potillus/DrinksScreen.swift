@@ -549,8 +549,8 @@ private struct DrinkEditor: View {
     /// (`drink_validation_*`), so the parity gate holds the two platforms to the
     /// same words in every language. These used to be raw English literals,
     /// which put English into the footer of all twenty non-English languages
-    /// (0.84.0 QA round). The volume sentence carries its bound in prose — the
-    /// price of the verbatim key; see the same note in EntrySheet.
+    /// (0.84.0 QA round). The volume sentence takes its upper bound as an
+    /// argument; see the note in EntrySheet.
     private func message(for violation: DrinkValidator.Violation) -> String {
         switch (violation.field, violation.reason) {
         case (.name, .blank):
@@ -558,7 +558,11 @@ private struct DrinkEditor: View {
         case (.name, .tooLong):
             return Loc.string("The drink name is too long (max. 100 characters).", locale: locale)
         case (.volumeMl, _):
-            return Loc.string("The amount must be between 1 ml and 5,000 ml.", locale: locale)
+            return Loc.string(
+                "The amount must be between 1 ml and %@ ml.",
+                Loc.count(DrinkValidator.volumeMlRange.upperBound, locale: locale),
+                locale: locale
+            )
         case (.alcoholPercent, .notFinite):
             return Loc.string("The alcohol content is not a valid number.", locale: locale)
         case (.alcoholPercent, _):

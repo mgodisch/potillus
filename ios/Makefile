@@ -66,6 +66,7 @@ help:
 	@echo "Build / test / lint (need macOS):"
 	@echo "  make build         compile the app (xcodebuild, Debug)"
 	@echo "  make swift-tests   run the PotillusKit unit tests (swift test)"
+	@echo "  make device-tests  run the app's own tests on the simulator [needs a simulator]"
 	@echo "  make cover-check   enforce the PotillusKit line-coverage floor ($(IOS_COVERAGE_MIN_LINE)%)"
 	@echo "  make lint          run SwiftLint (--strict, pinned $(SWIFTLINT_VERSION))"
 	@echo "  make format        auto-format the Swift sources (swiftlint --fix)"
@@ -92,6 +93,11 @@ SWIFTLINT_VERSION := 0.65.1
 # not measurable from this swift-test path -- see docs/ROADMAP.md. `?=` so a
 # spot-check can probe another value without editing.
 IOS_COVERAGE_MIN_LINE ?= 90
+
+# The simulator `device-tests` boots. The root Makefile hands down its own value
+# (make/store.mk, shared with the screenshot capture); this default serves a direct
+# `make -C ios device-tests`. Another one: `make device-tests IOS_SIM_DEVICE="..."`.
+IOS_SIM_DEVICE ?= iPhone 18 Pro
 
 # =============================================================================
 # PROJECT GENERATION (the iOS counterpart of Android's build prerequisites)
@@ -257,13 +263,29 @@ build: require-macos project
 	    build
 
 # swift-tests: the PotillusKit unit tests -- the device-free counterpart of
-# Android's unit-tests. (The app-target XCTests that need a simulator are the
-# counterpart of Android's device tests, in a later revision.) A SUBSHELL keeps the
-# `cd` from leaking under .ONESHELL; PotillusKit is a SwiftPM package resolved from
-# its own directory.
+# Android's unit-tests. (The app-target XCTests that need a simulator run in
+# `device-tests` below.) A SUBSHELL keeps the `cd` from leaking under .ONESHELL;
+# PotillusKit is a SwiftPM package resolved from its own directory.
 swift-tests: require-macos
 	@command -v swift >/dev/null 2>&1 || { echo "swift-tests: 'swift' not found -- install the Swift/Xcode toolchain." >&2; exit 1; }
 	( cd PotillusKit && swift test )
+
+# device-tests: the app target's own XCTests (PotillusTests) on a simulator -- the
+# iOS counterpart of Android's device-tests. They cover what PotillusKit cannot
+# reach, above all the translations, which are resources of the app: whether the
+# language picked in the settings decides the texts is tested here and nowhere else.
+#
+# Unlike `build`, this names a CONCRETE simulator: tests have to run somewhere, and
+# the generic destination only compiles. xcodebuild boots it, and lists the
+# available ones if there is none of that name. The scheme holds PotillusTests
+# alone; the UI tests belong to the screenshot capture and its own scheme.
+device-tests: require-macos project
+	@command -v xcodebuild >/dev/null 2>&1 || { echo "device-tests: 'xcodebuild' not found -- install Xcode and its command-line tools." >&2; exit 1; }
+	xcodebuild \
+	    -project Potillus.xcodeproj \
+	    -scheme Potillus \
+	    -destination 'platform=iOS Simulator,name=$(IOS_SIM_DEVICE)' \
+	    test
 
 # cover-check: the iOS coverage gate -- the counterpart of Android's :app:koverVerify.
 # It runs the PotillusKit suite with coverage (command-line, NO simulator) and
@@ -327,4 +349,4 @@ distclean: clean
 	rm -f PotillusUITests/SnapshotHelper.swift
 
 .PHONY: help require-macos swiftlint-check version version-check project guides cover-check \
-        check-guides build swift-tests lint format clean distclean
+        check-guides build swift-tests device-tests lint format clean distclean

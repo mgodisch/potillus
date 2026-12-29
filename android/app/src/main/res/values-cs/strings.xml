@@ -165,16 +165,16 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Chyba exportu: %1$s</string>
     <string name="backup_failed">Záloha se nezdařila.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">Importováno %1$d záznam.</item>
-        <item quantity="few">Importováno %1$d záznamy.</item>
-        <item quantity="many">Importováno %1$d záznamu.</item>
-        <item quantity="other">Importováno %1$d záznamů.</item>
+        <item quantity="one">Importováno %1$s záznam.</item>
+        <item quantity="few">Importováno %1$s záznamy.</item>
+        <item quantity="many">Importováno %1$s záznamu.</item>
+        <item quantity="other">Importováno %1$s záznamů.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d importováno, %2$d přeskočeno.</item>
-        <item quantity="few">%1$d importováno, %2$d přeskočeno.</item>
-        <item quantity="many">%1$d importováno, %2$d přeskočeno.</item>
-        <item quantity="other">%1$d importováno, %2$d přeskočeno.</item>
+        <item quantity="one">%1$s importováno, %2$s přeskočeno.</item>
+        <item quantity="few">%1$s importováno, %2$s přeskočeno.</item>
+        <item quantity="many">%1$s importováno, %2$s přeskočeno.</item>
+        <item quantity="other">%1$s importováno, %2$s přeskočeno.</item>
     </plurals>
     <string name="import_error_could_not_read">Soubor nelze přečíst.</string>
     <string name="import_error_empty">Záložní soubor je prázdný.</string>
@@ -188,7 +188,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Název nápoje nesmí být prázdný.</string>
     <string name="drink_validation_name_too_long">Název nápoje je příliš dlouhý (max. 100 znaků).</string>
-    <string name="drink_validation_volume_range">Objem musí být mezi 1 ml a 5 000 ml.</string>
+    <string name="drink_validation_volume_range">Objem musí být mezi 1 ml a %1$s ml.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Obsah alkoholu musí být mezi 0 % a 100 %.</string>
     <string name="drink_validation_alcohol_invalid">Obsah alkoholu není platné číslo.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -209,7 +209,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s z maximálně %3$s gramů alkoholu</string>
     <string name="a11y_limit_plain">%1$s: %2$s z maximálně %3$s</string>
     <string name="a11y_drink_days_caption">Dny pití, posledních 7 dní</string>
-    <string name="a11y_entry_detail">%1$d mililitrů, %2$s procenta, %3$s gramů alkoholu</string>
+    <string name="a11y_entry_detail">%1$s mililitrů, %2$s procenta, %3$s gramů alkoholu</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s promile</string>
     <string name="a11y_period_range">%1$s až %2$s</string>
@@ -223,7 +223,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, nic nezaznamenáno</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s gramů</string>
     <string name="delete_entry">Smazat záznam</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d mililitrů, %4$s procenta, %5$s gramů alkoholu, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s mililitrů, %4$s procenta, %5$s gramů alkoholu, %6$s</string>
     <string name="day_change_desc">Nápoj zaznamenaný před tímto časem se počítá do předchozího dne.</string>
     <string name="weight_desc">Používá se pouze k odhadu alkoholu v krvi.</string>
     <string name="weight_desc_unset">Bez tělesné hmotnosti se odhad alkoholu v krvi nezobrazuje.</string>
@@ -259,10 +259,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Nastavení teď nelze přečíst. Aplikace zůstává zavřená, protože může být nastaven zámek. Nic nebylo smazáno.</string>
     <string name="try_again">Zkusit znovu</string>
     <plurals name="days">
-        <item quantity="one">%1$d den</item>
-        <item quantity="few">%1$d dny</item>
-        <item quantity="many">%1$d dne</item>
-        <item quantity="other">%1$d dní</item>
+        <item quantity="one">%1$s den</item>
+        <item quantity="few">%1$s dny</item>
+        <item quantity="many">%1$s dne</item>
+        <item quantity="other">%1$s dní</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

@@ -196,7 +196,7 @@ struct TodayScreen: View {
                     Task { await model.addEntry(drink: drink, volumeMl: drink.volumeMl) }
                 } label: {
                     LabeledContent(drink.name) {
-                        Text("\(drink.volumeMl) ml")
+                        Text("\(Loc.count(drink.volumeMl, locale: locale)) ml")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -536,7 +536,8 @@ extension TodayScreen {
         )
         let percent = Loc.percent(entry.alcoholPercent, locale: locale)
         let grams = Loc.number(entry.gramsAlcohol, fractionDigits: 1, locale: locale)
-        return "\(time) · \(entry.volumeMl) ml · \(percent) % · \(grams) g"
+        let volume = Loc.count(entry.volumeMl, locale: locale)
+        return "\(time) · \(volume) ml · \(percent) % · \(grams) g"
     }
 
     /// The entry's own drink, rebuilt as a single-item catalogue for the edit

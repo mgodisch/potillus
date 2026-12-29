@@ -116,7 +116,7 @@ class PluralDaysInstrumentedTest {
                 val case = list.getJSONObject(i)
                 val count = case.getInt("count")
                 val expected = case.getString("expected")
-                val actual = resources.getQuantityString(R.plurals.days, count, count)
+                val actual = resources.getQuantityString(R.plurals.days, count, count.toString())
                 if (actual != expected) {
                     mismatches += "$tag at $count: expected \"$expected\", Android says \"$actual\""
                 }
@@ -128,7 +128,7 @@ class PluralDaysInstrumentedTest {
         assertEquals("every language in the vectors must have been exercised", 21, cases.length())
         assertEquals("21 languages times 17 counts", 21 * 17, checked)
         assertTrue(
-            "${'$'}{mismatches.size} of $checked day counts disagree with Android's own " +
+            "${mismatches.size} of $checked day counts disagree with Android's own " +
                 "resolution:\n" + mismatches.joinToString("\n"),
             mismatches.isEmpty(),
         )

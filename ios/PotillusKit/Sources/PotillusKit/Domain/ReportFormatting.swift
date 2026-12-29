@@ -71,30 +71,42 @@ public enum ReportFormatting {
         format(value, fractionDigits: 0, locale: locale)
     }
 
-    /// Rounds first, formats second. The order is the whole point.
+    /// A whole number, days above all: `1500` → `"1.500"` in German.
+    public static func count(_ value: Int, locale: Locale) -> String {
+        format(Double(value), fractionDigits: 0, locale: locale)
+    }
+
+    /// `value` with its digits settled: rounded to `fractionDigits`, ties away from
+    /// zero. The screens round with this too (`Loc.number` in the app target), so
+    /// that a figure reads the same on the screen, in the report and on Android.
     ///
     /// `Decimal(string: String(value))` goes through the SHORTEST round-trip
     /// representation — `String(12.35)` is `"12.35"`, not
     /// `"12.3499999999999996447"` — which is the same decimal Java rounds. Handing
     /// the raw `Double` to `Decimal(_:)` instead would carry the binary error into
     /// the rounding and land on `12.3`.
-    private static func format(_ value: Double, fractionDigits: Int, locale: Locale) -> String {
+    public static func rounded(_ value: Double, fractionDigits: Int) -> NSDecimalNumber {
         var exact = Decimal(string: String(value)) ?? Decimal(value)
         var rounded = Decimal()
         // `.plain` is half away from zero. Java's HALF_UP is the same for the
         // non-negative grams, limits and averages this report deals in.
         NSDecimalRound(&rounded, &exact, fractionDigits, .plain)
+        return NSDecimalNumber(decimal: rounded)
+    }
 
+    /// Rounds first, formats second. The order is the whole point.
+    private static func format(_ value: Double, fractionDigits: Int, locale: Locale) -> String {
         let formatter = NumberFormatter()
         formatter.locale = locale
         formatter.numberStyle = .decimal
-        // `%.1f` never groups: 1234.5 must not become "1,234.5".
-        formatter.usesGroupingSeparator = false
+        // Thousands carry the locale's mark, "1,234.5", as on Android and on the
+        // screens. The formatter knows which languages leave four digits together.
+        formatter.usesGroupingSeparator = true
         formatter.minimumFractionDigits = fractionDigits
         formatter.maximumFractionDigits = fractionDigits
 
         // The number is already settled; this only chooses the decimal mark.
-        let number = NSDecimalNumber(decimal: rounded)
+        let number = rounded(value, fractionDigits: fractionDigits)
         // The fallback formats the SETTLED number, never the raw `value`. Handing
         // `value` to `String(format:)` would reintroduce exactly the ties-to-even
         // rounding this function exists to avoid (12.35 -> "12.3", 20.5 -> "20"),

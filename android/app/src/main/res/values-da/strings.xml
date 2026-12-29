@@ -165,12 +165,12 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Eksportfejl: %1$s</string>
     <string name="backup_failed">Sikkerhedskopien mislykkedes.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">%1$d post importeret.</item>
-        <item quantity="other">%1$d poster importeret.</item>
+        <item quantity="one">%1$s post importeret.</item>
+        <item quantity="other">%1$s poster importeret.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d importeret, %2$d sprunget over.</item>
-        <item quantity="other">%1$d importeret, %2$d sprunget over.</item>
+        <item quantity="one">%1$s importeret, %2$s sprunget over.</item>
+        <item quantity="other">%1$s importeret, %2$s sprunget over.</item>
     </plurals>
     <string name="import_error_could_not_read">Filen kunne ikke læses.</string>
     <string name="import_error_empty">Sikkerhedskopifilen er tom.</string>
@@ -184,7 +184,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Drikkens navn må ikke være tomt.</string>
     <string name="drink_validation_name_too_long">Drikkens navn er for langt (maks. 100 tegn).</string>
-    <string name="drink_validation_volume_range">Volumen skal være mellem 1 ml og 5 000 ml.</string>
+    <string name="drink_validation_volume_range">Volumen skal være mellem 1 ml og %1$s ml.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Alkoholindholdet skal være mellem 0 % og 100 %.</string>
     <string name="drink_validation_alcohol_invalid">Alkoholindholdet er ikke et gyldigt tal.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -205,7 +205,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s af højst %3$s gram alkohol</string>
     <string name="a11y_limit_plain">%1$s: %2$s af højst %3$s</string>
     <string name="a11y_drink_days_caption">Drikkedage, sidste 7 dage</string>
-    <string name="a11y_entry_detail">%1$d milliliter, %2$s procent, %3$s gram alkohol</string>
+    <string name="a11y_entry_detail">%1$s milliliter, %2$s procent, %3$s gram alkohol</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s promille</string>
     <string name="a11y_period_range">%1$s til %2$s</string>
@@ -219,7 +219,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, intet registreret</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s gram</string>
     <string name="delete_entry">Slet registrering</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d milliliter, %4$s procent, %5$s gram alkohol, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s milliliter, %4$s procent, %5$s gram alkohol, %6$s</string>
     <string name="day_change_desc">En drik registreret før dette tidspunkt tæller til den foregående dag.</string>
     <string name="weight_desc">Bruges kun til at estimere promillen.</string>
     <string name="weight_desc_unset">Uden en kropsvægt vises der intet promilleestimat.</string>
@@ -255,8 +255,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Indstillingerne kan ikke læses lige nu. Appen forbliver lukket, fordi der kan være konfigureret en lås. Intet er blevet slettet.</string>
     <string name="try_again">Prøv igen</string>
     <plurals name="days">
-        <item quantity="one">%1$d dag</item>
-        <item quantity="other">%1$d dage</item>
+        <item quantity="one">%1$s dag</item>
+        <item quantity="other">%1$s dage</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

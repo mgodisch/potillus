@@ -152,11 +152,11 @@ public enum ReportRenderer {
         values["RISK_BINGE_LABEL"] = labels.riskBingeDays(
             zero(AlcoholCalculator.bingeThreshold, locale)
         )
-        values["RISK_BINGE_VALUE"] = "\(data.bingeDays)"
+        values["RISK_BINGE_VALUE"] = count(data.bingeDays, locale)
         values["RISK_LONGEST_LABEL"] = labels.metaLongestAbstinence
-        values["RISK_LONGEST_VALUE"] = labels.days(data.longestAbstinence)
+        values["RISK_LONGEST_VALUE"] = labels.days(data.longestAbstinence, locale)
         values["RISK_CURRENT_LABEL"] = labels.metaCurrentAbstinence
-        values["RISK_CURRENT_VALUE"] = labels.days(data.currentAbstinence)
+        values["RISK_CURRENT_VALUE"] = labels.days(data.currentAbstinence, locale)
 
         return values
     }
@@ -172,6 +172,10 @@ public enum ReportRenderer {
 
     static func zero(_ value: Double, _ locale: Locale) -> String {
         ReportFormatting.noDecimals(value, locale: locale)
+    }
+
+    static func count(_ value: Int, _ locale: Locale) -> String {
+        ReportFormatting.count(value, locale: locale)
     }
 
     /// Dates are noon-anchored in UTC, so every formatter here reads them in UTC.

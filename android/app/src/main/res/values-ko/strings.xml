@@ -213,10 +213,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">내보내기 오류: %1$s</string>
     <string name="backup_failed">백업에 실패했습니다.</string>
     <plurals name="import_success_replace">
-        <item quantity="other">%1$d 개의 기록을 가져왔습니다.</item>
+        <item quantity="other">%1$s 개의 기록을 가져왔습니다.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="other">%1$d 개 가져오기, %2$d 개 건너뜀.</item>
+        <item quantity="other">%1$s 개 가져오기, %2$s 개 건너뜀.</item>
     </plurals>
     <string name="import_error_could_not_read">파일을 읽을 수 없습니다.</string>
     <string name="import_error_empty">백업 파일이 비어 있습니다.</string>
@@ -229,7 +229,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">음료 이름을 입력해 주세요.</string>
     <string name="drink_validation_name_too_long">음료 이름이 너무 깁니다 (최대 100자).</string>
-    <string name="drink_validation_volume_range">양은 1 ml에서 5,000 ml 사이여야 합니다.</string>
+    <string name="drink_validation_volume_range">양은 1 ml에서 %1$s ml 사이여야 합니다.</string>
     <string name="drink_validation_alcohol_range" formatted="false">알코올 함량은 0%에서 100% 사이여야 합니다.</string>
     <string name="drink_validation_alcohol_invalid">알코올 함량이 유효한 숫자가 아닙니다.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -250,7 +250,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: 최대 %3$s 그램의 알코올 중 %2$s 그램</string>
     <string name="a11y_limit_plain">%1$s: 최대 %3$s 중 %2$s</string>
     <string name="a11y_drink_days_caption">음주일 수, 최근 7일</string>
-    <string name="a11y_entry_detail">%1$d 밀리리터, %2$s 퍼센트, %3$s 그램의 알코올</string>
+    <string name="a11y_entry_detail">%1$s 밀리리터, %2$s 퍼센트, %3$s 그램의 알코올</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s 퍼밀</string>
     <string name="a11y_period_range">%1$s부터 %2$s까지</string>
@@ -264,7 +264,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, 기록 없음</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s 그램</string>
     <string name="delete_entry">기록 삭제</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d 밀리리터, %4$s 퍼센트, %5$s 그램의 알코올, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s 밀리리터, %4$s 퍼센트, %5$s 그램의 알코올, %6$s</string>
     <string name="day_change_desc">이 시간 이전에 기록된 음료는 전날로 계산됩니다.</string>
     <string name="weight_desc">혈중 알코올 농도 추정에만 사용됩니다.</string>
     <string name="weight_desc_unset">체중이 없으면 혈중 알코올 추정치가 표시되지 않습니다.</string>
@@ -300,7 +300,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">지금은 설정을 읽을 수 없습니다. 잠금이 설정되어 있을 수 있으므로 앱을 열지 않습니다. 삭제된 데이터는 없습니다.</string>
     <string name="try_again">다시 시도</string>
     <plurals name="days">
-        <item quantity="other">%1$d일</item>
+        <item quantity="other">%1$s일</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

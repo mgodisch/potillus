@@ -74,7 +74,8 @@ help:
 	@echo "Daily (per platform, device-free):"
 	@echo "  make android          build + JVM tests + lint + guides + l10n parity"
 	@echo "  make ios              Mac-free checks + SwiftLint + Swift tests + build  [Mac]"
-	@echo "  make device-tests-android  on-device instrumentation tests  [device]"
+	@echo "  make device-tests-android  on-device instrumentation tests -> device-tests-android.log  [device]"
+	@echo "  make device-tests-ios      the app's own tests -> device-tests-ios.log  [Mac + Simulator]"
 	@echo "  make install-debug    copy the debug APK to ../downloads/ (sideload; not adb)"
 	@echo
 	@echo "Checks (read-only, device-free, any host):"
@@ -235,13 +236,6 @@ ios:
 	$(MAKE) check-ios-static
 	$(MAKE) -C ios lint swift-tests build
 
-# device-tests-android: the on-device instrumentation tests (Compose UI / Espresso).
-# Kept out of the umbrella because they need a connected device; delegates to the
-# android `device-tests` target (connectedDebugAndroidTest). The iOS counterpart,
-# device-tests-ios (xcodebuild test on the simulator), is on the roadmap.
-device-tests-android:
-	$(MAKE) -C android device-tests
-
 # install-debug: copy the built debug APK to ../downloads/ under a versioned name,
 # for sideloading. It does NOT install to a device -- it just stages the file
 # OUTSIDE the repo (build the APK first with `make -C android debug-apk`).
@@ -250,10 +244,10 @@ install-debug: ../downloads/potillus-$(VERSION)-debug.apk
 ../downloads/potillus-$(VERSION)-debug.apk: android/app/build/outputs/apk/debug/app-debug.apk
 	cp $< $@
 
-.PHONY: android ios device-tests-android install-debug
+.PHONY: android ios install-debug
 
 # =============================================================================
-# QA LOG CAPTURE  (qa-android / qa-ios)
+# QA LOG CAPTURE  (qa-android / qa-ios / device-tests-android / device-tests-ios)
 # =============================================================================
 #
 # The two qa-* targets run one platform's complete device-free QA battery --
@@ -272,8 +266,12 @@ install-debug: ../downloads/potillus-$(VERSION)-debug.apk
 # failed. The `===== name: ... =====` markers keep the log navigable with a
 # plain text search.
 #
+# The two device-tests-* targets write their logs the same way, to
+# device-tests-android.log and device-tests-ios.log. They stay out of the qa-*
+# batteries because they need a device or a booted simulator.
+#
 # QA_PROLOGUE / QA_EPILOGUE hold the shared shell scaffolding ONCE, expanded
-# into both recipes (make splices a multi-line variable into a recipe line by
+# into all four recipes (make splices a multi-line variable into a recipe line by
 # line, and .ONESHELL then feeds all of them to a single bash). `$$` throughout:
 # these are SHELL variables, resolved when the recipe runs, not make variables.
 # The prologue expects `log` to be set by the recipe's first line; it truncates
@@ -379,8 +377,35 @@ qa-ios:
 	qa_step build $(MAKE) -C ios build
 	$(QA_EPILOGUE)
 
+# device-tests-android: the on-device instrumentation tests (Compose UI /
+# Espresso). Delegates to the android `device-tests` target
+# (connectedDebugAndroidTest), which needs a connected device or emulator.
+#
+# `device-test-summary` is a REPORTING step like those of qa-android: Gradle prints
+# no number of tests. The results of an earlier run are deleted first. Without that,
+# a run that fails before its first test, for want of a device say, would be
+# followed by the numbers of the run before it.
+device-tests-android:
+	@log="device-tests-android.log"
+	$(QA_PROLOGUE)
+	rm -rf android/app/build/outputs/androidTest-results
+	qa_step environment bash -c 'uname -a; $(MAKE) --version | sed -n 1p; java -version 2>&1; python3 --version'
+	qa_step device-tests $(MAKE) -C android device-tests
+	qa_step device-test-summary python3 tools/device-test-summary.py
+	$(QA_EPILOGUE)
+
+# device-tests-ios: the iOS counterpart, the app target's XCTests on a simulator.
+# The simulator is the one the screenshot capture uses (IOS_SIM_DEVICE in
+# make/store.mk). No summary step: xcodebuild prints the numbers itself.
+device-tests-ios:
+	@log="device-tests-ios.log"
+	$(QA_PROLOGUE)
+	qa_step environment bash -c 'uname -a; sw_vers 2>/dev/null || true; xcodebuild -version 2>/dev/null || echo "xcodebuild: not found"; swift --version 2>/dev/null || echo "swift: not found"; command -v xcodegen || echo "xcodegen: not found"; python3 --version'
+	qa_step device-tests $(MAKE) -C ios device-tests IOS_SIM_DEVICE="$(IOS_SIM_DEVICE)"
+	$(QA_EPILOGUE)
+
 # undocumented, for internal use only
 install:
 	$(MAKE) -C .. $@
 
-.PHONY: qa-android qa-ios install
+.PHONY: qa-android qa-ios device-tests-android device-tests-ios install

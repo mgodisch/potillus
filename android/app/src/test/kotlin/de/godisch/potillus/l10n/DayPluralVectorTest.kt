@@ -95,8 +95,7 @@ class DayPluralVectorTest {
                 val category = case.getString("category")
                 val template = items[category]
                     ?: error("$tag: strings.xml has no <item quantity=\"$category\"> but the vector expects one")
-                val rendered = template.replace("%1\$d", case.getInt("count").toString())
-                    .replace("%d", case.getInt("count").toString())
+                val rendered = template.replace("%1\$s", case.getInt("count").toString())
                 assertEquals("$tag, count ${case.getInt("count")} ($category)", case.getString("expected"), rendered)
             }
         }

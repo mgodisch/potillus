@@ -75,6 +75,8 @@ import de.godisch.potillus.data.repository.IDrinkRepository
 import de.godisch.potillus.data.repository.IEntryRepository
 import de.godisch.potillus.data.repository.ImportStats
 import de.godisch.potillus.domain.model.*
+import de.godisch.potillus.l10n.fmtCount
+import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.l10n.perAppLocalizedContext
 import de.godisch.potillus.util.AndroidIoBound
 import de.godisch.potillus.util.BackupManager
@@ -337,9 +339,9 @@ class SettingsViewModel(
                 val (stats, lockDropped) = applyImport(result, mode)
 
                 val summary = if (mode == ImportMode.REPLACE) {
-                    quantityStr(R.plurals.import_success_replace, stats.imported, stats.imported)
+                    quantityStr(R.plurals.import_success_replace, stats.imported)
                 } else {
-                    quantityStr(R.plurals.import_success_merge, stats.imported, stats.imported, stats.skipped)
+                    quantityStr(R.plurals.import_success_merge, stats.imported, stats.skipped)
                 }
                 // The one restored setting that was NOT applied gets a sentence of
                 // its own: silently dropping it would leave the user believing the
@@ -520,7 +522,8 @@ class SettingsViewModel(
     private fun str(@StringRes id: Int, vararg args: Any): String = getString(id, *args)
 
     /**
-     * Resolves plural resource [id] for [quantity], formatted with [args].
+     * Resolves plural resource [id] for [quantity], filled with [quantity] itself
+     * and then [more], each as a figure of the app language ("1.500").
      *
      * Resolves through [perAppLocalizedContext] rather than the raw
      * [appContext]: on API 30–32 the Application context keeps the SYSTEM
@@ -529,12 +532,16 @@ class SettingsViewModel(
      * language — and, for languages with richer plural rules than the system
      * one, potentially the wrong CLDR plural form. The wrapper is applied per
      * call so a runtime language switch is always reflected. [quantity] selects
-     * the CLDR plural form; pass the count(s) again in [args] to fill the `%d`
-     * placeholders. For messages with two numbers (e.g. import_success_merge)
-     * the plural form is chosen by the FIRST count, which is the only one that
-     * governs an inflected word in the en/de sources.
+     * the CLDR plural form. For messages with two numbers (e.g.
+     * import_success_merge) that is the FIRST count, the only one that governs an
+     * inflected word in the en/de sources.
      */
-    private fun quantityStr(@PluralsRes id: Int, quantity: Int, vararg args: Any): String = appContext.perAppLocalizedContext().resources.getQuantityString(id, quantity, *args)
+    private fun quantityStr(@PluralsRes id: Int, quantity: Int, vararg more: Int): String {
+        val context = appContext.perAppLocalizedContext()
+        val locale = context.formattingLocale()
+        val figures = listOf(quantity, *more.toTypedArray()).map { it.fmtCount(locale) }
+        return context.resources.getQuantityString(id, quantity, *figures.toTypedArray())
+    }
 
     /** Maps a [BackupManager.ImportError] to a localised, user-facing message. */
     private fun localiseImportError(error: BackupManager.ImportError): String = when (error) {

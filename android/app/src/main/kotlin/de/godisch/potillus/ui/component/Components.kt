@@ -79,6 +79,7 @@ import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.domain.model.TrafficLight
 import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtCount
 import de.godisch.potillus.l10n.fmtPercent
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.theme.dangerRedColor
@@ -357,7 +358,7 @@ fun FavoriteQuickBar(
                             Column {
                                 Text(drink.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
                                 Text(
-                                    "${drink.volumeMl} ml · ${drink.alcoholPercent.fmtPercent(locale)} %",
+                                    "${drink.volumeMl.fmtCount(locale)} ml · ${drink.alcoholPercent.fmtPercent(locale)} %",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -404,7 +405,7 @@ fun EntryListItem(entry: ConsumptionEntry, onEdit: () -> Unit, onDelete: () -> U
     }
     val spokenDetail = stringResource(
         R.string.a11y_entry_detail,
-        entry.volumeMl,
+        entry.volumeMl.fmtCount(locale),
         entry.alcoholPercent.fmtPercent(locale),
         entry.gramsAlcohol.fmt1(locale),
     )
@@ -444,7 +445,7 @@ fun EntryListItem(entry: ConsumptionEntry, onEdit: () -> Unit, onDelete: () -> U
                     modifier = Modifier.semantics { hideFromAccessibility() },
                 )
                 Text(
-                    "$time · ${entry.volumeMl} ml · ${entry.alcoholPercent.fmtPercent(locale)} % · ${entry.gramsAlcohol.fmt1(locale)} g",
+                    "$time · ${entry.volumeMl.fmtCount(locale)} ml · ${entry.alcoholPercent.fmtPercent(locale)} % · ${entry.gramsAlcohol.fmt1(locale)} g",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { hideFromAccessibility() },

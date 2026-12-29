@@ -188,7 +188,7 @@ Bem no topo está a linha _{{drink}}_ com a escolha do catálogo; se houver só
 uma bebida definida, está ali o nome dela sem nada a escolher. Por baixo
 estão três campos:
 
-- a quantidade bebida, em mililitros. De 1 a 5 000 ml; o campo parte da dose
+- a quantidade bebida, em mililitros. De 1 a 5000 ml; o campo parte da dose
   habitual da bebida escolhida.
 - a _{{date}}_ e a _{{time}}_, ambas ajustáveis e ambas definidas para agora
   quando regista a partir do ecrã _{{today}}_. Se mudar apenas a hora, a data
@@ -369,7 +369,7 @@ _{{edit_drink}}_. As duas janelas perguntam o mesmo:
 
 - _{{drink_name}}_: ao seu gosto, até 100 caracteres.
 - _{{volume_ml}}_: a dose habitual, de que parte a janela de registo. De 1 a
-  5 000 mililitros.
+  5000 mililitros.
 - _{{alcohol_percent}}_: o teor alcoólico habitual, de 0 a 100 por cento.
 - _{{category}}_: uma de seis categorias: {{category_beer}},
   {{category_wine}}, {{category_spirits}}, {{category_longdrink}},

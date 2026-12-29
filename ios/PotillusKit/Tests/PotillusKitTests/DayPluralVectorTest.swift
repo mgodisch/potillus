@@ -48,11 +48,17 @@ final class DayPluralVectorTest: XCTestCase {
             let labels = ReportLabels(language: language)
             for testCase in cases {
                 XCTAssertEqual(
-                    labels.days(testCase.count), testCase.expected,
+                    labels.days(testCase.count, Locale(identifier: language)), testCase.expected,
                     "\(language) at \(testCase.count)"
                 )
             }
         }
+    }
+
+    /// A count of four digits carries the thousands mark of the report's locale.
+    func testLongCountsAreGrouped() {
+        let labels = ReportLabels(language: "de")
+        XCTAssertEqual(labels.days(1500, Locale(identifier: "de")), "1.500 Tage")
     }
 
     /// The category itself, so a failure says which rule went wrong rather than

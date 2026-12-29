@@ -165,16 +165,16 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Ошибка экспорта: %1$s</string>
     <string name="backup_failed">Резервное копирование не удалось.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">Импортировано %1$d запись.</item>
-        <item quantity="few">Импортировано %1$d записи.</item>
-        <item quantity="many">Импортировано %1$d записей.</item>
-        <item quantity="other">Импортировано %1$d записи.</item>
+        <item quantity="one">Импортировано %1$s запись.</item>
+        <item quantity="few">Импортировано %1$s записи.</item>
+        <item quantity="many">Импортировано %1$s записей.</item>
+        <item quantity="other">Импортировано %1$s записи.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d импортировано, %2$d пропущено.</item>
-        <item quantity="few">%1$d импортировано, %2$d пропущено.</item>
-        <item quantity="many">%1$d импортировано, %2$d пропущено.</item>
-        <item quantity="other">%1$d импортировано, %2$d пропущено.</item>
+        <item quantity="one">%1$s импортировано, %2$s пропущено.</item>
+        <item quantity="few">%1$s импортировано, %2$s пропущено.</item>
+        <item quantity="many">%1$s импортировано, %2$s пропущено.</item>
+        <item quantity="other">%1$s импортировано, %2$s пропущено.</item>
     </plurals>
     <string name="import_error_could_not_read">Не удалось прочитать файл.</string>
     <string name="import_error_empty">Файл резервной копии пуст.</string>
@@ -188,7 +188,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Название напитка не может быть пустым.</string>
     <string name="drink_validation_name_too_long">Название напитка слишком длинное (макс. 100 символов).</string>
-    <string name="drink_validation_volume_range">Объём должен быть от 1 мл до 5 000 мл.</string>
+    <string name="drink_validation_volume_range">Объём должен быть от 1 мл до %1$s мл.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Содержание алкоголя должно быть от 0 % до 100 %.</string>
     <string name="drink_validation_alcohol_invalid">Содержание алкоголя не является допустимым числом.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -209,7 +209,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s из максимум %3$s граммов алкоголя</string>
     <string name="a11y_limit_plain">%1$s: %2$s из максимум %3$s</string>
     <string name="a11y_drink_days_caption">Дни с алкоголем, последние 7 дней</string>
-    <string name="a11y_entry_detail">%1$d миллилитров, %2$s процента, %3$s граммов алкоголя</string>
+    <string name="a11y_entry_detail">%1$s миллилитров, %2$s процента, %3$s граммов алкоголя</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s промилле</string>
     <string name="a11y_period_range">%1$s по %2$s</string>
@@ -223,7 +223,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, ничего не записано</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s граммов</string>
     <string name="delete_entry">Удалить запись</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d миллилитров, %4$s процента, %5$s граммов алкоголя, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s миллилитров, %4$s процента, %5$s граммов алкоголя, %6$s</string>
     <string name="day_change_desc">Напиток, записанный до этого времени, засчитывается за предыдущий день.</string>
     <string name="weight_desc">Используется только для оценки содержания алкоголя в крови.</string>
     <string name="weight_desc_unset">Без массы тела оценка содержания алкоголя в крови не отображается.</string>
@@ -259,10 +259,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Сейчас не удаётся прочитать настройки. Приложение остаётся закрытым, так как может быть установлена блокировка. Ничего не удалено.</string>
     <string name="try_again">Повторить</string>
     <plurals name="days">
-        <item quantity="one">%1$d день</item>
-        <item quantity="few">%1$d дня</item>
-        <item quantity="many">%1$d дней</item>
-        <item quantity="other">%1$d дня</item>
+        <item quantity="one">%1$s день</item>
+        <item quantity="few">%1$s дня</item>
+        <item quantity="many">%1$s дней</item>
+        <item quantity="other">%1$s дня</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

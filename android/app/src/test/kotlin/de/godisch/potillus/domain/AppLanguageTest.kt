@@ -33,7 +33,8 @@ package de.godisch.potillus.domain
 //   • reconcile(): every way in which the stored preference and the platform's
 //     per-app locale can agree or disagree, and that one correction settles it.
 //   • appLocaleForSystem(): only Norwegian needs a per-app locale for "(System)".
-//   • formattingLocale(): the region survives, an untranslated language does not.
+//   • formattingLocale(): the region survives, an untranslated language does not,
+//     and Portuguese without a country is that of Portugal.
 //
 // WHAT IS NOT: the calls to AppCompatDelegate, which need a live Activity. They
 // live in PotillusApp.reconcileLanguage and only carry out what is decided here.
@@ -139,5 +140,13 @@ class AppLanguageTest {
 
     @Test fun `an untranslated language formats like the English texts`() {
         assertEquals(Locale.ENGLISH, AppLanguage.formattingLocale(Locale.forLanguageTag("hu-HU"), supported))
+    }
+
+    @Test fun `Portuguese without a country formats as in Portugal`() {
+        val tags = supported + setOf("pt", "pt-BR")
+        fun formatted(tag: String): String = AppLanguage.formattingLocale(Locale.forLanguageTag(tag), tags).toLanguageTag()
+        assertEquals("pt-PT", formatted("pt"))
+        assertEquals("pt-BR", formatted("pt-BR"))
+        assertEquals("pt-AO", formatted("pt-AO"))
     }
 }

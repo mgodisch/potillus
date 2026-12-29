@@ -184,7 +184,7 @@ Na samej górze stoi wiersz _{{drink}}_ z wyborem z katalogu; jeśli
 zdefiniowany jest tylko jeden napój, stoi tam jego nazwa bez niczego do
 wyboru. Poniżej stoją trzy pola:
 
-- wypita ilość, w mililitrach. Od 1 do 5 000 ml; pole wychodzi od zwykłej
+- wypita ilość, w mililitrach. Od 1 do 5000 ml; pole wychodzi od zwykłej
   porcji wybranego napoju.
 - _{{date}}_ i _{{time}}_, obie do zmiany i obie ustawione na teraz, gdy
   zapisujesz z ekranu _{{today}}_. Jeśli zmienisz samą godzinę, data pójdzie

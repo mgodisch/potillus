@@ -151,13 +151,13 @@ public enum DayPlural {
 
     /// `count` spelled out in `language`, using that language's own forms.
     ///
-    /// The forms carry Android's `%1$d`, which is substituted here rather than by
-    /// a formatter: the number's own digits are Western in every language this app
-    /// ships, and a locale-aware formatter would print Eastern Arabic numerals on
-    /// a device configured for them, disagreeing with every other figure in the
-    /// report.
-    public static func format(_ count: Int, language: String, forms: DayForms) -> String {
+    /// The forms carry Android's `%1$s`, which is substituted here. The count is
+    /// spelled like every other figure in the report, in the report's `locale`, so
+    /// that a long abstinence reads "1.500 Tage" beside "3.650,3 g".
+    public static func format(
+        _ count: Int, _ locale: Locale, language: String, forms: DayForms
+    ) -> String {
         forms.form(category(count, language: language))
-            .replacingOccurrences(of: "%1$d", with: "\(count)")
+            .replacingOccurrences(of: "%1$s", with: ReportFormatting.count(count, locale: locale))
     }
 }

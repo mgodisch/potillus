@@ -197,12 +197,12 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Exportfehler: %1$s</string>
     <string name="backup_failed">Backup fehlgeschlagen.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">%1$d Eintrag importiert.</item>
-        <item quantity="other">%1$d Einträge importiert.</item>
+        <item quantity="one">%1$s Eintrag importiert.</item>
+        <item quantity="other">%1$s Einträge importiert.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d Eintrag importiert, %2$d übersprungen.</item>
-        <item quantity="other">%1$d Einträge importiert, %2$d übersprungen.</item>
+        <item quantity="one">%1$s Eintrag importiert, %2$s übersprungen.</item>
+        <item quantity="other">%1$s Einträge importiert, %2$s übersprungen.</item>
     </plurals>
     <string name="import_error_could_not_read">Datei konnte nicht gelesen werden.</string>
     <string name="import_error_empty">Backup-Datei ist leer.</string>
@@ -215,7 +215,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Der Name des Getränks darf nicht leer sein.</string>
     <string name="drink_validation_name_too_long">Der Getränkename ist zu lang (max. 100 Zeichen).</string>
-    <string name="drink_validation_volume_range">Die Menge muss zwischen 1 ml und 5.000 ml liegen.</string>
+    <string name="drink_validation_volume_range">Die Menge muss zwischen 1 ml und %1$s ml liegen.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Der Alkoholgehalt muss zwischen 0 % und 100 % liegen.</string>
     <string name="drink_validation_alcohol_invalid">Der Alkoholgehalt ist keine gültige Zahl.</string>
     <string name="day_change_time_value">%1$02d:%2$02d Uhr</string>
@@ -236,7 +236,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s von maximal %3$s Gramm Alkohol</string>
     <string name="a11y_limit_plain">%1$s: %2$s von maximal %3$s</string>
     <string name="a11y_drink_days_caption">Trinktage, letzte 7 Tage</string>
-    <string name="a11y_entry_detail">%1$d Milliliter, %2$s Prozent, %3$s Gramm Alkohol</string>
+    <string name="a11y_entry_detail">%1$s Milliliter, %2$s Prozent, %3$s Gramm Alkohol</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s Promille</string>
     <string name="a11y_period_range">%1$s bis %2$s</string>
@@ -250,7 +250,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, nichts erfasst</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s Gramm</string>
     <string name="delete_entry">Eintrag löschen</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d Milliliter, %4$s Prozent, %5$s Gramm Alkohol, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s Milliliter, %4$s Prozent, %5$s Gramm Alkohol, %6$s</string>
     <string name="day_change_desc">Ein Getränk vor dieser Uhrzeit zählt zum Vortag.</string>
     <string name="weight_desc">Wird nur zur Schätzung des Blutalkohols verwendet.</string>
     <string name="weight_desc_unset">Ohne Körpergewicht wird keine Blutalkohol-Schätzung angezeigt.</string>
@@ -286,8 +286,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Die Einstellungen lassen sich gerade nicht lesen. Die App bleibt geschlossen, weil eine Sperre eingerichtet sein könnte. Es wurde nichts gelöscht.</string>
     <string name="try_again">Erneut versuchen</string>
     <plurals name="days">
-        <item quantity="one">%1$d Tag</item>
-        <item quantity="other">%1$d Tage</item>
+        <item quantity="one">%1$s Tag</item>
+        <item quantity="other">%1$s Tage</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

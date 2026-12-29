@@ -89,6 +89,7 @@ import de.godisch.potillus.domain.model.DrinkCapacity
 import de.godisch.potillus.domain.model.DrinkCategory
 import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtCount
 import de.godisch.potillus.l10n.fmtPercent
 import de.godisch.potillus.l10n.formattingLocale
 import java.time.Instant
@@ -269,7 +270,7 @@ fun AddEditEntryDialog(
                                     Column {
                                         Text(drink.name, style = MaterialTheme.typography.bodyMedium)
                                         Text(
-                                            "${drink.volumeMl} ml · ${drink.alcoholPercent.fmtPercent(locale)} %",
+                                            "${drink.volumeMl.fmtCount(locale)} ml · ${drink.alcoholPercent.fmtPercent(locale)} %",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

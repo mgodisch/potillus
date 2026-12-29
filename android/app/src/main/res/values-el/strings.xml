@@ -165,12 +165,12 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="export_error">Σφάλμα εξαγωγής: %1$s</string>
     <string name="backup_failed">Το αντίγραφο ασφαλείας απέτυχε.</string>
     <plurals name="import_success_replace">
-        <item quantity="one">Εισήχθη %1$d εγγραφή.</item>
-        <item quantity="other">Εισήχθησαν %1$d εγγραφές.</item>
+        <item quantity="one">Εισήχθη %1$s εγγραφή.</item>
+        <item quantity="other">Εισήχθησαν %1$s εγγραφές.</item>
     </plurals>
     <plurals name="import_success_merge">
-        <item quantity="one">%1$d εισήχθη, %2$d παραλείφθηκαν.</item>
-        <item quantity="other">%1$d εισήχθησαν, %2$d παραλείφθηκαν.</item>
+        <item quantity="one">%1$s εισήχθη, %2$s παραλείφθηκαν.</item>
+        <item quantity="other">%1$s εισήχθησαν, %2$s παραλείφθηκαν.</item>
     </plurals>
     <string name="import_error_could_not_read">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
     <string name="import_error_empty">Το αρχείο αντιγράφου ασφαλείας είναι κενό.</string>
@@ -184,7 +184,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Το όνομα του ποτού δεν μπορεί να είναι κενό.</string>
     <string name="drink_validation_name_too_long">Το όνομα του ποτού είναι πολύ μακρύ (μέγ. 100 χαρακτήρες).</string>
-    <string name="drink_validation_volume_range">Η ποσότητα πρέπει να είναι μεταξύ 1 ml και 5 000 ml.</string>
+    <string name="drink_validation_volume_range">Η ποσότητα πρέπει να είναι μεταξύ 1 ml και %1$s ml.</string>
     <string name="drink_validation_alcohol_range" formatted="false">Η περιεκτικότητα αλκοόλ πρέπει να είναι μεταξύ 0 % και 100 %.</string>
     <string name="drink_validation_alcohol_invalid">Η περιεκτικότητα αλκοόλ δεν είναι έγκυρος αριθμός.</string>
     <string name="day_change_time_value">%1$02d:%2$02d</string>
@@ -205,7 +205,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_limit_grams">%1$s: %2$s από το πολύ %3$s γραμμάρια αλκοόλ</string>
     <string name="a11y_limit_plain">%1$s: %2$s από το πολύ %3$s</string>
     <string name="a11y_drink_days_caption">Μέρες κατανάλωσης, τελευταίες 7 ημέρες</string>
-    <string name="a11y_entry_detail">%1$d χιλιοστόλιτρα, %2$s τοις εκατό, %3$s γραμμάρια αλκοόλ</string>
+    <string name="a11y_entry_detail">%1$s χιλιοστόλιτρα, %2$s τοις εκατό, %3$s γραμμάρια αλκοόλ</string>
     <string name="a11y_append">, %1$s</string>
     <string name="a11y_caption_permille">%1$s: %2$s τοις χιλίοις</string>
     <string name="a11y_period_range">%1$s έως %2$s</string>
@@ -219,7 +219,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_calendar_day_empty">%1$s, καμία καταγραφή</string>
     <string name="a11y_calendar_day_grams">%1$s, %2$s γραμμάρια</string>
     <string name="delete_entry">Διαγραφή καταχώρισης</string>
-    <string name="a11y_drink_row">%1$s, %2$s, %3$d χιλιοστόλιτρα, %4$s τοις εκατό, %5$s γραμμάρια αλκοόλ, %6$s</string>
+    <string name="a11y_drink_row">%1$s, %2$s, %3$s χιλιοστόλιτρα, %4$s τοις εκατό, %5$s γραμμάρια αλκοόλ, %6$s</string>
     <string name="day_change_desc">Ένα ποτό που καταγράφεται πριν από αυτήν την ώρα προσμετράται στην προηγούμενη ημέρα.</string>
     <string name="weight_desc">Χρησιμοποιείται μόνο για την εκτίμηση του αλκοόλ στο αίμα.</string>
     <string name="weight_desc_unset">Χωρίς σωματικό βάρος δεν εμφανίζεται εκτίμηση του αλκοόλ στο αίμα.</string>
@@ -255,8 +255,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="settings_unreadable">Οι ρυθμίσεις δεν μπορούν να διαβαστούν αυτή τη στιγμή. Η εφαρμογή παραμένει κλειστή, επειδή μπορεί να έχει οριστεί κλείδωμα. Δεν έχει διαγραφεί τίποτα.</string>
     <string name="try_again">Δοκιμή ξανά</string>
     <plurals name="days">
-        <item quantity="one">%1$d ημέρα</item>
-        <item quantity="other">%1$d ημέρες</item>
+        <item quantity="one">%1$s ημέρα</item>
+        <item quantity="other">%1$s ημέρες</item>
     </plurals>
 
     <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->

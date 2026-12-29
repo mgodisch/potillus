@@ -239,8 +239,8 @@ ring. A tap on a month opens the month view for it.
 ## Taking stock: the statistics
 
 The _Statistics_ screen analyzes. The length of the period is chosen at
-the top: _Week_, _Month_ or _Year_. Everything below refers to
-that choice. _Week_ always means a rolling seven-day window made up of
+the top: _7 Days_, _Month_ or _Year_. Everything below refers to
+that choice. _7 Days_ always means a rolling seven-day window made up of
 today and the six days before it. Every calculation ignores entries from
 before the _Statistics From_ date in _Settings_. If there are no
 entries in the chosen period, the sections stay where they are and show

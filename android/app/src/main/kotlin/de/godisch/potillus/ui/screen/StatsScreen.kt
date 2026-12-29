@@ -58,6 +58,7 @@ import de.godisch.potillus.domain.Trend
 import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtCount
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.component.*
 import de.godisch.potillus.ui.theme.dangerTextColor
@@ -383,11 +384,11 @@ fun StatsScreen(
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.days_over_daily_limit),
-                        state.daysOverDailyLimit.toString(),
+                        state.daysOverDailyLimit.fmtCount(locale),
                         spoken = stringResource(
                             R.string.a11y_caption_value,
                             stringResource(R.string.days_over_daily_limit),
-                            state.daysOverDailyLimit.toString(),
+                            state.daysOverDailyLimit.fmtCount(locale),
                         ),
                         // Over-limit statistics share the saturated danger red
                         // used by delete icons and traffic-light bullets, instead
@@ -398,33 +399,33 @@ fun StatsScreen(
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.days_over_weekly_limit),
-                        state.daysOverWeeklyLimit.toString(),
+                        state.daysOverWeeklyLimit.fmtCount(locale),
                         spoken = stringResource(
                             R.string.a11y_caption_value,
                             stringResource(R.string.days_over_weekly_limit),
-                            state.daysOverWeeklyLimit.toString(),
+                            state.daysOverWeeklyLimit.fmtCount(locale),
                         ),
                         valueColor = if (state.daysOverWeeklyLimit > 0) dangerTextColor() else successColor(),
                     )
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.days_over_drink_day_limit),
-                        state.daysOverDrinkDayLimit.toString(),
+                        state.daysOverDrinkDayLimit.fmtCount(locale),
                         spoken = stringResource(
                             R.string.a11y_caption_value,
                             stringResource(R.string.days_over_drink_day_limit),
-                            state.daysOverDrinkDayLimit.toString(),
+                            state.daysOverDrinkDayLimit.fmtCount(locale),
                         ),
                         valueColor = if (state.daysOverDrinkDayLimit > 0) dangerTextColor() else successColor(),
                     )
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.abstinent_days),
-                        state.abstinentDays.toString(),
+                        state.abstinentDays.fmtCount(locale),
                         spoken = stringResource(
                             R.string.a11y_caption_value,
                             stringResource(R.string.abstinent_days),
-                            state.abstinentDays.toString(),
+                            state.abstinentDays.fmtCount(locale),
                         ),
                         valueColor = if (state.abstinentDays > 0) successColor() else MaterialTheme.colorScheme.onSurface,
                     )
@@ -438,22 +439,22 @@ fun StatsScreen(
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.current_streak),
-                        pluralStringResource(R.plurals.days, state.currentStreak, state.currentStreak),
+                        pluralStringResource(R.plurals.days, state.currentStreak, state.currentStreak.fmtCount(locale)),
                         spoken = stringResource(
                             R.string.a11y_caption_value,
                             stringResource(R.string.current_streak),
-                            pluralStringResource(R.plurals.days, state.currentStreak, state.currentStreak),
+                            pluralStringResource(R.plurals.days, state.currentStreak, state.currentStreak.fmtCount(locale)),
                         ),
                         valueColor = if (state.currentStreak > 0) successColor() else MaterialTheme.colorScheme.onSurface,
                     )
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.longest_streak),
-                        pluralStringResource(R.plurals.days, state.longestStreak, state.longestStreak),
+                        pluralStringResource(R.plurals.days, state.longestStreak, state.longestStreak.fmtCount(locale)),
                         spoken = stringResource(
                             R.string.a11y_caption_value,
                             stringResource(R.string.longest_streak),
-                            pluralStringResource(R.plurals.days, state.longestStreak, state.longestStreak),
+                            pluralStringResource(R.plurals.days, state.longestStreak, state.longestStreak.fmtCount(locale)),
                         ),
                         // Coloured like the current streak above: green for an
                         // achievement, plain at nought, never red. It carried the

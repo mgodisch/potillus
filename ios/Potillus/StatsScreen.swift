@@ -190,7 +190,7 @@ struct StatsScreen: View {
             get: { model.state.period },
             set: { period in Task { await model.setPeriod(period) } }
         )) {
-            Text(Loc.string("Week", locale: locale)).tag(StatsPeriod.week)
+            Text(Loc.string("7 Days", locale: locale)).tag(StatsPeriod.week)
             Text(Loc.string("Month", locale: locale)).tag(StatsPeriod.month)
             Text(Loc.string("Year", locale: locale)).tag(StatsPeriod.year)
         }
@@ -242,7 +242,7 @@ struct StatsScreen: View {
                 // Green when positive, plain at zero — never red: a dry-day count
                 // is an achievement, not a limit breach. `count` is for the
                 // days-over rows (red/green); this needs green/plain.
-                Text("\(model.state.abstinentDays)")
+                Text(Loc.count(model.state.abstinentDays, locale: locale))
                     .monospacedDigit()
                     .foregroundStyle(model.state.abstinentDays > 0 ? Color.statusSuccess : Color.secondary)
             }
@@ -474,7 +474,7 @@ extension StatsScreen {
     fileprivate func count(_ value: Int) -> some View {
         // Red when the limit was breached on any day, green when it held — the
         // same two-colour cue Android's StatRow uses for the days-over rows.
-        Text("\(value)")
+        Text(Loc.count(value, locale: locale))
             .monospacedDigit()
             .foregroundStyle(value > 0 ? Color.statusDangerText : Color.statusSuccess)
     }

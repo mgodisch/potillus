@@ -164,9 +164,9 @@ MARKER_RE = re.compile(r"\{\{(#|/)([a-z]+)\}\}")
 # the words a legend spells out; this maps it to the English catalogue key that
 # holds that label on iOS. The map is explicit rather than derived from Android's
 # resource names, because the two platforms do not always say the same thing in
-# the same place: Android's `week` reads "7 Days" where iOS says "Week", and iOS
-# has a row Android has none of (`device_backup`) while Android has labels iOS
-# never shows (`pure_alcohol`, `no_data`, `select_drink`), which is why those
+# the same place: Android's `export` reads "Data Export" where iOS says "Export",
+# and iOS has a row Android has none of (`device_backup`) while Android has labels
+# iOS never shows (`pure_alcohol`, `no_data`, `select_drink`), which is why those
 # tokens are absent here and must appear only inside an {{#android}} block.
 #
 # EVERY VALUE IS A LABEL THE APP ACTUALLY SHOWS. Five of them were not: the map
@@ -229,7 +229,7 @@ TOKEN_TO_KEY = {
     "year_calendar_under_limit": "under limit",
     "year_calendar_over_limit": "over limit",
     # Statistics: the period, the figures, the charts.
-    "week": "Week",
+    "week": "7 Days",
     "month": "Month",
     "year": "Year",
     "total_period": "Total in Period",
