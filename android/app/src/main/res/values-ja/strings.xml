@@ -256,6 +256,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_period_range">%1$s から %2$s まで</string>
     <string name="a11y_trend_vs_prev">前期間との比較の傾向</string>
     <string name="a11y_percent">%1$s パーセント</string>
+    <string name="a11y_trend_from_zero">ゼロからの増加</string>
     <string name="a11y_category_slice">%1$s：%2$s パーセント、アルコール %3$s グラム</string>
     <string name="a11y_hour_bucket">%1$s 時から %2$s 時まで：%3$s グラムのアルコール</string>
     <string name="a11y_bucket_average">%1$s：1 日あたり平均 %2$s グラムのアルコール</string>
@@ -296,6 +297,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_day">1日最大</string>
     <string name="pdf_kpi_max_7days">7日間最大</string>
     <string name="lock_app">アプリをロック</string>
+    <string name="settings_unreadable">現在、設定を読み込めません。ロックが設定されている可能性があるため、アプリは開きません。削除されたデータはありません。</string>
+    <string name="try_again">再試行</string>
     <plurals name="days">
         <item quantity="other">%1$d日</item>
     </plurals>

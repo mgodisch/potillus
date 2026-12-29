@@ -61,8 +61,7 @@ import de.godisch.potillus.data.repository.IBackupRepository
 import de.godisch.potillus.data.repository.IDrinkRepository
 import de.godisch.potillus.data.repository.IEntryRepository
 import de.godisch.potillus.data.repository.RoomTransactor
-import de.godisch.potillus.domain.LocaleDetector
-import de.godisch.potillus.domain.model.AppSettings
+import de.godisch.potillus.domain.AppLanguage
 import de.godisch.potillus.l10n.SupportedLocales
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -70,7 +69,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
@@ -97,9 +95,9 @@ class PotillusApp : Application() {
      *
      *   Previously this scope defaulted to `Dispatchers.IO`, which worked but was
      *   misleading: callers that needed `Dispatchers.Main` had to switch manually
-     *   (as `applyLanguageOnFirstLaunch` does), and a reader unfamiliar with that
-     *   call would assume it runs on IO. Omitting the default makes the dispatcher
-     *   choice explicit at every launch site and avoids surprises.
+     *   (as the language detection of that time did), and a reader unfamiliar
+     *   with that call would assume it runs on IO. Omitting the default makes the
+     *   dispatcher choice explicit at every launch site and avoids surprises.
      */
     val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob())
 
@@ -149,22 +147,15 @@ class PotillusApp : Application() {
     }
 
     /**
-     * Process entry point. Runs the one-shot startup task that must happen
-     * before the first Activity reads settings: the system-language detection.
-     *
-     * It runs on [Dispatchers.IO] because it reads DataStore; the few
-     * UI-thread calls inside switch dispatcher explicitly via [withContext].
+     * Process entry point. Starts the one task that lives as long as the
+     * process; see [keepLogicalDaysAligned] for what it does and why it runs on
+     * [Dispatchers.IO]. The language is not handled here but in
+     * [reconcileLanguage], which needs an Activity.
      */
     override fun onCreate() {
         super.onCreate()
-        // Explicitly choose Dispatchers.IO for the DataStore read inside
-        // applySystemLanguage(). Without a default dispatcher on applicationScope,
-        // every consumer must specify the dispatcher at the launch site.
-        applicationScope.launch(Dispatchers.IO) {
-            // applySystemLanguage() needs the startup settings snapshot.
-            val startupSettings = appPreferences.settingsFlow.first()
-            applySystemLanguage(startupSettings)
-        }
+        // Without a default dispatcher on applicationScope, every consumer must
+        // specify the dispatcher at the launch site.
         applicationScope.launch(Dispatchers.IO) {
             keepLogicalDaysAligned()
         }
@@ -189,10 +180,10 @@ class PotillusApp : Application() {
      * WHY IT IS SAFE TO START BEFORE ANYTHING ELSE. The first emission usually
      * finds the key unset — a fresh `MIGRATION_3_4` leaves it that way — and does
      * the initial derivation, including the repair of pre-0.85.0 calendar
-     * entries. If the preference store cannot be read at all, the flow does not
-     * emit, nothing runs, and the app shows the days as stored: what the previous
-     * release showed permanently. Nothing is guessed and nothing is lost, because
-     * the old `logicalDate` stays until a run completes.
+     * entries. While the preference store cannot be read, the flow does not emit
+     * and nothing runs; MainActivity keeps the app closed in the meantime. Nothing
+     * is guessed and nothing is lost, because the old `logicalDate` stays until a
+     * run completes.
      *
      * THREAD: Dispatchers.IO. The collection reads DataStore and the realignment
      * writes the database; neither belongs on the main thread, and the settings
@@ -223,60 +214,45 @@ class PotillusApp : Application() {
     }
 
     /**
-     * While no language is chosen (`language == ""`, the "(System)" state),
-     * derive the UI language from the SYSTEM locale on every launch and apply it
-     * as the per-app locale — without persisting it. Falls back to "en" if the
-     * system language is not among the supported ones.
+     * Brings the stored language and the platform's per-app locale into
+     * agreement. What to correct, and why the platform has the last word, is
+     * decided in [AppLanguage]; this function reads the two sides and carries
+     * the result out.
      *
-     * NOT PERSISTED, SINCE THE v0.86.0 REVIEW. Until then this ran once and wrote
-     * the detected tag into the preferences, so "(System)" was never the state
-     * after the first start: a phone switched from German to French kept a
-     * German app, while iOS — which leaves the choice empty and resolves at
-     * runtime — followed. Both now do the same: an empty choice follows the
-     * system, on every launch, and a backup written here carries "" like an iOS
-     * one. The detection still runs through [LocaleDetector], because the
-     * platform's own resource matching would not fold `nn` onto `nb` or pick
-     * `zh-TW` for `zh-Hant-HK`.
+     * CALLED FROM [MainActivity.onCreate], NOT FROM [onCreate]. On API 33+
+     * AppCompatDelegate reaches the platform's `LocaleManager` through a live
+     * Activity. Without one, the getter reports "no per-app locale" whatever is
+     * set, and the setter does nothing. Every Activity creation is also the right
+     * moment: a language changed in the system settings recreates the Activity.
      *
-     * THE SYSTEM LOCALE, NOT `Locale.getDefault()`. AppCompat sets the process
-     * default to the per-app locale it applied last time, so reading it back
-     * would detect last launch's answer instead of the phone's language. The same
-     * holds for `Resources.getSystem()`; see [detectSystemLanguage].
+     * THE PREFERENCE IS WRITTEN FIRST. Applying a locale recreates the Activity
+     * and cancels the calling coroutine with it. If that cuts the work short,
+     * the new Activity calls again and finishes it.
      *
-     * CANDIDATE SET – derived from [SupportedLocales.ALL], never hard-coded:
-     *   The candidate set is taken directly from [SupportedLocales.TAGS] rather
-     *   than a hand-maintained `setOf(…)`. A hard-coded list inevitably drifts out
-     *   of sync with the translations: a user whose system language has a complete
-     *   translation would still receive English on first launch merely because the
-     *   list was never updated for that locale. Deriving from the single source of
-     *   truth covers every locale automatically, including future additions, with
-     *   no further change to this function.
+     * A failed write is logged in a debug build and otherwise ignored: the
+     * interface already runs in the right language, only the Settings picker
+     * names another one, and the next start tries again. `CancellationException`
+     * is not a failure and is rethrown.
      *
-     * MATCHING STRATEGY:
-     *   Delegated to [de.godisch.potillus.domain.LocaleDetector.detect], which is a
-     *   pure, Android-free function and therefore unit-testable on the JVM without a
-     *   device (see [de.godisch.potillus.domain.LocaleDetectorTest]). The strategy
-     *   (full-tag → base-language → "en") is documented in LocaleDetector.kt.
-     *
-     * THREAD: called on Dispatchers.IO; [AppCompatDelegate.setApplicationLocales]
-     * switches to Dispatchers.Main via [withContext] for the one UI call that
-     * requires the main thread.
-     *
-     * @param startupSettings Settings snapshot captured in [onCreate] before any
-     *                        startup write; its [AppSettings.language] is the
-     *                        "already chosen?" signal.
+     * THREAD: the main thread. The preference calls suspend and do their own
+     * dispatching; `setApplicationLocales` requires the main thread.
      */
-    private suspend fun applySystemLanguage(startupSettings: AppSettings) {
-        val stored = startupSettings.language
-        if (stored.isNotEmpty()) return // chosen explicitly; AppCompat restores it itself
-
-        val chosen = detectSystemLanguage(this)
-        // AppCompatDelegate.setApplicationLocales() internally calls
-        // Activity.recreate() and must run on the Main thread. The surrounding
-        // coroutine runs on Dispatchers.IO (applicationScope), so we switch
-        // dispatcher for just this call and return to IO afterwards.
-        withContext(Dispatchers.Main) {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(chosen))
+    suspend fun reconcileLanguage() {
+        try {
+            val correction = AppLanguage.reconcile(
+                preference = appPreferences.settingsFlow.first().language,
+                appLocale = AppCompatDelegate.getApplicationLocales().get(0),
+                system = systemLocale(this),
+                supportedTags = SupportedLocales.TAGS,
+            )
+            correction.preference?.let { appPreferences.setLanguage(it) }
+            correction.appLocale?.let {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(it))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (BuildConfig.DEBUG) Log.w(TAG, "reconcileLanguage failed; the next start tries again", e)
         }
     }
 
@@ -284,25 +260,30 @@ class PotillusApp : Application() {
         private const val TAG = "PotillusApp"
 
         /**
-         * The supported language the phone's SYSTEM locale maps to, via
-         * [LocaleDetector]. Used at launch while no language is chosen, and by
-         * the Settings picker when the user returns to "(System)", so both
-         * paths apply the same tag.
+         * The per-app locales that "(System)" stands for on this phone: the empty
+         * list, or Bokmål for a phone set to Nynorsk (see
+         * [AppLanguage.appLocaleForSystem]). Used where the user returns to
+         * "(System)", in the Settings picker or with a restored backup, so that
+         * both apply what [reconcileLanguage] would.
+         */
+        fun systemAppLocales(context: Context): LocaleListCompat =
+            LocaleListCompat.forLanguageTags(AppLanguage.appLocaleForSystem(systemLocale(context)))
+
+        /**
+         * The phone's first preferred language, whatever the app itself is set to.
          *
          * WHY [LocaleManagerCompat]: since API 33 the platform applies the per-app
          * locale to the whole process, and `Resources.getSystem()` reports it like
          * every other configuration does. With the app set to English on a German
-         * phone it answers English, and "(System)" would select the language the
-         * user is leaving. `getSystemLocales` asks the platform's `LocaleManager`,
-         * which keeps the phone's list apart from the app's; below API 33 it reads
-         * `Resources.getSystem()`, which no per-app locale reaches there.
+         * phone it answers English. `getSystemLocales` asks the platform's
+         * `LocaleManager`, which keeps the phone's list apart from the app's; below
+         * API 33 it reads `Resources.getSystem()`, which no per-app locale reaches
+         * there.
          *
          * The list is empty only if the platform has no `LocaleManager` to ask. The
          * process default is then the best answer left.
          */
-        fun detectSystemLanguage(context: Context): String {
-            val system = LocaleManagerCompat.getSystemLocales(context).get(0) ?: Locale.getDefault()
-            return LocaleDetector.detect(system, SupportedLocales.TAGS)
-        }
+        private fun systemLocale(context: Context): Locale =
+            LocaleManagerCompat.getSystemLocales(context).get(0) ?: Locale.getDefault()
     }
 }

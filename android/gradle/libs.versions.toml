@@ -69,18 +69,28 @@
 
 [versions]
 # Android Gradle Plugin – compiles Kotlin/Java → APK.
-# 9.3.x requires Gradle 9.5.0 or later (see
-# gradle/wrapper/gradle-wrapper.properties, now 9.6.1) and JDK 17+ (we use 21),
-# and supports compileSdk up to API 37 (we use 36).
-# WHY NOT A NEWER LINE: AGP, Gradle and Kotlin are raised together, within the
-# ranges JetBrains tests a Kotlin release against
-# (https://kotlinlang.org/docs/gradle-configure-project.html). For Kotlin
-# 2.4.20-2.4.21 these end at AGP 9.3.1 and Gradle 9.7.0; 9.3.3 adds only patch
-# releases to that line.
+# 9.5.x requires Gradle 9.6.0 or later (see
+# gradle/wrapper/gradle-wrapper.properties, now 9.9.4) and JDK 17+ (we use 21).
+# Compiling against API 37.1 needs 9.3.1 or later (see compileSdk in
+# app/build.gradle.kts).
+# AGP AND GRADLE ARE PAST THE RANGE JETBRAINS TESTS, on purpose. For Kotlin
+# 2.4.20-2.4.21 that range ends at AGP 9.3.1 and Gradle 9.7.0
+# (https://kotlinlang.org/docs/gradle-configure-project.html). One reason leads
+# to the other:
+#   • Gradle has to be 9.9.4. Two critical vulnerabilities are settled in 9.9.1
+#     and 9.9.4 (https://github.com/gradle/gradle/security/advisories), and
+#     neither the 9.6 nor the 9.7 line has a release carrying the fixes, so
+#     staying inside the range would mean building with known holes.
+#   • AGP has to be 9.5 to match. Up to 9.4 it calls
+#     `Configuration.setVisible(boolean)`, which Gradle 9.9 reports as deprecated
+#     on every build; 9.5.0 is the first release without that call.
+# The combination is covered from the other side: Gradle tests 9.9.4 against
+# AGP 9.0 to 9.5.0-alpha10 and Kotlin 2.0.0 to 2.5.0-Beta1
+# (https://docs.gradle.org/9.9.4/userguide/compatibility.html).
 # AGP 9 also ships "built-in Kotlin" (it compiles Kotlin itself), which is why the
 # org.jetbrains.kotlin.android plugin is removed in this version — see the
 # kotlin block below and the buildscript override in the root build.gradle.kts.
-agp                 = "9.3.3"
+agp                 = "9.5.3"
 
 # Kotlin compiler and standard library.
 # 2.4.21 is the latest release of the 2.4 line. 2.4.20 closed CVE-2026-53914, code
@@ -93,7 +103,7 @@ agp                 = "9.3.3"
 # kotlin-test below. The Kotlin Compose compiler plugin (kotlin-compose) and the
 # serialization plugin (kotlin-serialization) are versioned via this same key,
 # so bumping Kotlin automatically bumps the Compose compiler to 2.4.21, which is
-# the compiler that pairs with the Compose 1.11 runtime pulled in by the BOM.
+# the compiler that pairs with the Compose 1.13 runtime pulled in by the BOM.
 #
 # AGP 9 INTERACTION (built-in Kotlin): AGP 9 compiles Kotlin itself and bundles
 # KGP 2.2.10 as a floor. To make the built-in compiler use OUR version (2.4.21)
@@ -123,44 +133,47 @@ ksp                 = "2.3.16"
 # A BOM pins compatible versions for all Compose modules.
 # Individual Compose dependencies don't need their own version numbers –
 # the BOM determines them automatically.
-# 2026.06.00 maps the core Compose modules (ui, foundation, material3, runtime,
-# animation) to 1.11.3. Two consequences matter for this project:
-#   1. The Compose compiler that processes @Composable must be 1.11-compatible;
+# 2026.12.00 maps the core Compose modules (ui, foundation, runtime, animation)
+# to 1.13.1 and material3 to 1.5.0. Three consequences matter for this project:
+#   1. The Compose compiler that processes @Composable must be 1.13-compatible;
 #      it is, because it ships with the Kotlin 2.4.21 plugin selected above.
 #   2. The Compose UI-test framework switches its v2 test APIs ON BY DEFAULT.
 #      The default test dispatcher inside the Compose test rule changes from
 #      UnconfinedTestDispatcher (eager) to StandardTestDispatcher (queued), so
 #      instrumented UI tests must explicitly drain the queue before asserting on
 #      state mutated by an interaction. See EntryListItemUiTest for the pattern.
-compose-bom         = "2026.06.00"
+#   3. Compose 1.13 refuses to build below compileSdk 37.1, minor level included:
+#      its AARs state that floor in their metadata and AGP enforces it. Lowering
+#      compileSdk therefore means lowering this line too.
+compose-bom         = "2026.12.00"
 
 # AndroidX core libraries
-core-ktx            = "1.18.0"   # Kotlin extensions for Android APIs (was 1.13.1)
-appcompat           = "1.7.0"    # Back-compat + BiometricPrompt (current stable)
-activity-compose    = "1.12.3"   # Bridge between Activity and Compose (was 1.9.0;
-                                 # 1.12.2 fixes an OnBackPressedCallback crash)
+core-ktx            = "1.20.0"   # Since 1.19 an empty shell that brings in androidx.core
+appcompat           = "1.8.0"    # Back-compat + BiometricPrompt (current stable)
+activity-compose    = "1.13.1"   # Bridge between Activity and Compose
 
 # Lifecycle: ViewModel + LiveData + state observation.
-# 2.10.0 is the current stable (was 2.8.2). Single key drives lifecycle-runtime-ktx,
+# 2.11.1 is the current stable. Single key drives lifecycle-runtime-ktx,
 # lifecycle-runtime-compose and lifecycle-viewmodel-compose. Note: 2.9 moved the
 # core Lifecycle APIs to a Kotlin-Multiplatform layout; the Android artifacts and
 # the APIs this app uses (collectAsStateWithLifecycle, viewModel()) are unchanged.
-lifecycle           = "2.10.0"
+lifecycle           = "2.11.1"
 
 # Navigation: Compose-based screen navigation.
-# 2.8.0+ required for type-safe routes (@Serializable data objects). 2.9.7 is the
-# current stable. It is required here because navigation 2.8.9 bundled lint
-# detectors compiled against older Compose lint utilities; under AGP 9.2 /
-# compose-bom 2026.06.00 those detectors crash the lint task with a
+# 2.8.0+ required for type-safe routes (@Serializable data objects). 2.10.2 is the
+# current stable; the library is in maintenance mode and receives critical fixes
+# only. Do not go below 2.9: navigation 2.8.9 bundled lint detectors compiled
+# against older Compose lint utilities; under AGP 9.2 / compose-bom 2026.06.00
+# those detectors crash the lint task with a
 # NoClassDefFoundError (androidx/navigation/lint/UtilKt and
-# androidx/compose/lint/PsiUtilsKt). 2.9.x ships detectors built against the
+# androidx/compose/lint/PsiUtilsKt). 2.9 and later ship detectors built against the
 # current Compose lint API, so the navigation lint checks run instead of crashing
 # (they are re-enabled in app/build.gradle.kts). The type-safe-route API the app
 # uses is unchanged from 2.8, so no source edits are needed.
-navigation-compose  = "2.9.7"
+navigation-compose  = "2.10.2"
 
 # Room: SQLite abstraction layer (ORM-like).
-# 2.8.4 is the latest Room 2.x (was 2.7.1). Room 2.x is in maintenance mode;
+# 2.8.5 is the latest Room 2.x. Room 2.x is in maintenance mode;
 # Room 3.0 is a separate package (androidx.room3) and is not adopted here. 2.8.x
 # keeps the SupportSQLite APIs the migration and pre-population callback use.
 # NOTE: room-ktx was merged into room-runtime as of 2.x's later releases (the
@@ -168,13 +181,13 @@ navigation-compose  = "2.9.7"
 # removed — its coroutine/Flow APIs now ship inside room-runtime. room-runtime
 # also brings in the small androidx.sqlite surface transitively, so it is no
 # longer pinned explicitly (the SQLCipher-era pin was dropped in v0.73.0).
-room                = "2.8.4"
+room                = "2.8.5"
 
 # DataStore: asynchronous key-value store (successor to SharedPreferences)
-datastore           = "1.1.1"
+datastore           = "1.3.0"
 
 # Biometric: fingerprint and face recognition
-biometric           = "1.1.0"
+biometric           = "1.4.0"
 
 # NOTE (SEC-04): androidx.security:security-crypto was removed in v0.37 (Google
 # deprecated it in April 2025 in favour of using the Android Keystore directly).
@@ -236,7 +249,7 @@ screengrab              = "2.1.1"     # fastlane screengrab AAR (Screengrab + Lo
 # NoSuchMethodError. Desugaring removes this dependency on the device's module
 # version by shipping the implementation inside the APK.
 #
-# Version policy: the 2.x line requires AGP 7.4.0+ (we are on AGP 9.3.3, so this
+# Version policy: the 2.x line requires AGP 7.4.0+ (we are on AGP 9.5.3, so this
 # is satisfied with a wide margin). Keep this on the latest 2.x patch.
 desugar-jdk-libs        = "2.1.5"     # core library desugaring (java.time backport)
 
@@ -250,12 +263,14 @@ desugar-jdk-libs        = "2.1.5"     # core library desugaring (java.time backp
 cyclonedx               = "3.6.1"     # org.cyclonedx.bom (SBOM generation)
 
 # ktlint-gradle: automatic enforcement of the Kotlin coding style (silver
-# criterion coding_standards_enforced). 14.x is the line that supports AGP 9
-# projects using built-in Kotlin (the "new DSL"), which is what this project
-# uses. Build-time verification only (the ktlintCheck task runs under `check`,
+# criterion coding_standards_enforced). 14.1 and later support AGP 9 projects
+# using built-in Kotlin (the "new DSL"), which is what this project uses. The
+# plugin decides which ktlint runs: 15.0.1 brings 1.8.0, where 14.2.0 brought
+# 1.5.0. A bump here can therefore add rules the sources do not meet yet; see
+# .editorconfig for the ones this project sets by hand. Build-time verification only (the ktlintCheck task runs under `check`,
 # not in the release-assembly path), so it adds nothing to the APK and does not
 # affect reproducible builds. Applied in app/build.gradle.kts.
-ktlint                  = "14.2.0"    # org.jlleitschuh.gradle.ktlint
+ktlint                  = "15.0.1"    # org.jlleitschuh.gradle.ktlint
 
 # Kover: Kotlin code-coverage tool (JetBrains). Measures statement and branch
 # coverage from the JVM unit-test task, toward the silver 80% statement target
@@ -280,7 +295,7 @@ kover                   = "0.9.11"    # org.jetbrains.kotlinx.kover
 
 [libraries]
 # ── AndroidX base ─────────────────────────────────────────────────────────────
-# core-ktx: Kotlin extension functions for Android APIs
+# core-ktx: brings in androidx.core with its Kotlin extensions for Android APIs
 core-ktx                    = { group = "androidx.core",          name = "core-ktx",                    version.ref = "core-ktx" }
 
 # appcompat: required for AppCompatActivity (BiometricPrompt) and
@@ -335,11 +350,11 @@ navigation-compose          = { group = "androidx.navigation",    name = "naviga
 # a runtime, and the two are bound by Kotlin's forward-compatibility rule: a
 # runtime built with Kotlin 2.Y works with 2.(Y+1) but not 2.(Y+2). The old
 # 1.7.3 runtime was built against Kotlin 2.0, so it was NOT valid under newer
-# compilers. 1.11.0 is the runtime in use; under this rule it must have been
-# built against Kotlin >= 2.3.x to stay valid with the 2.4 compiler. If the
+# compilers. 1.13.0 is the runtime in use; it is built against Kotlin 2.4.10,
+# the same line as the compiler. If the
 # build reports a kotlinx.serialization runtime/plugin mismatch, bump this to
 # the current kotlinx-serialization release.
-kotlinx-serialization-core  = { group = "org.jetbrains.kotlinx",  name = "kotlinx-serialization-core", version = "1.11.0" }
+kotlinx-serialization-core  = { group = "org.jetbrains.kotlinx",  name = "kotlinx-serialization-core", version = "1.13.0" }
 
 # ── Room (SQLite database) ────────────────────────────────────────────────────
 # room-runtime: core runtime (open database, transactions). As of Room 2.8 this

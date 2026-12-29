@@ -151,9 +151,16 @@ check_toolchain_versions() {
         "$(_toolchain_value "gradle/libs.versions.toml" 's/^kotlin[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p')" \
         "gradle/libs.versions.toml (kotlin)"
 
-    # compileSdk appears in the SDK row as "platforms;android-<N>".
+    # compileSdk appears in the SDK row as "platforms;android-<major>.<minor>".
+    # The build script spreads the two halves over a block of their own
+    # (`version = release(37) { minorApiLevel = 1 }`), so they are read apart and
+    # joined here. A missing minor level means 0, which is also how the SDK
+    # manager names the platform of a major release.
+    local sdk_major sdk_minor
+    sdk_major=$(_toolchain_value "$BUILD_GRADLE" 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*release\(([0-9]+)\).*/\1/p')
+    sdk_minor=$(_toolchain_value "$BUILD_GRADLE" 's/^[[:space:]]*minorApiLevel[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p')
     _toolchain_row_states "$INSTALL_ANDROID" "Android SDK" \
-        "$(_toolchain_value "$BUILD_GRADLE" 's/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p')" \
+        "${sdk_major:+platforms;android-$sdk_major.${sdk_minor:-0}}" \
         "$BUILD_GRADLE (compileSdk)"
 
     _toolchain_row_states "$INSTALL_ANDROID" "osv-scanner" \

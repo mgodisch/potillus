@@ -215,6 +215,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_period_range">%1$s do %2$s</string>
     <string name="a11y_trend_vs_prev">Trend w porównaniu z poprzednim okresem</string>
     <string name="a11y_percent">%1$s procent</string>
+    <string name="a11y_trend_from_zero">wzrost od zera</string>
     <string name="a11y_category_slice">%1$s: %2$s procent, %3$s gramów alkoholu</string>
     <string name="a11y_hour_bucket">%1$s do %2$s: %3$s gramów alkoholu</string>
     <string name="a11y_bucket_average">%1$s: średnio %2$s gramów alkoholu dziennie</string>
@@ -255,6 +256,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_day">Maks. dziennie</string>
     <string name="pdf_kpi_max_7days">Maks. w 7 dni</string>
     <string name="lock_app">Zablokuj aplikację</string>
+    <string name="settings_unreadable">W tej chwili nie można odczytać ustawień. Aplikacja pozostaje zamknięta, ponieważ może być ustawiona blokada. Nic nie zostało usunięte.</string>
+    <string name="try_again">Spróbuj ponownie</string>
     <plurals name="days">
         <item quantity="one">%1$d dzień</item>
         <item quantity="few">%1$d dni</item>

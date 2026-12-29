@@ -63,12 +63,14 @@ import de.godisch.potillus.fake.FakeBackupRepository
 import de.godisch.potillus.fake.FakeDrinkRepository
 import de.godisch.potillus.fake.FakeEntryRepository
 import de.godisch.potillus.util.BackupManager
+import de.godisch.potillus.util.BackupManager.ExplicitlyEmpty
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -367,7 +369,7 @@ class SettingsViewModelTest {
             weightKg = 82.5,
             alternativeStatusSymbols = true,
         )
-        assertTrue(vm.applyImportedSettings(restored, canAuthenticate = true))
+        assertTrue(vm.applyImportedSettings(restored, ExplicitlyEmpty(), canAuthenticate = true))
         val now = prefs.currentSettings
         assertEquals(ThemeMode.NIGHT, now.themeMode)
         assertEquals(6, now.dayChangeHour)
@@ -388,21 +390,32 @@ class SettingsViewModelTest {
         // setWeightKg (which clamps to >= 1 kg) and fabricate a 1 kg body weight.
         prefs = FakeAppPreferences(AppSettings(weightKg = 0.0))
         val vm = buildVm()
-        vm.applyImportedSettings(AppSettings(weightKg = 0.0), canAuthenticate = true)
+        vm.applyImportedSettings(AppSettings(weightKg = 0.0), ExplicitlyEmpty(), canAuthenticate = true)
         assertEquals(0.0, prefs.currentSettings.weightKg, 0.0)
     }
 
-    @Test fun `applyImportedSettings leaves language untouched when backup language is blank`() = runTest(dispatcher) {
-        prefs = FakeAppPreferences(AppSettings(language = "en"))
+    /**
+     * "(System)" and the whole history are stored as the empty string and are
+     * choices like any other: a backup that states them replaces the local value.
+     */
+    @Test fun `applyImportedSettings restores a stated empty language and stats-from date`() = runTest(dispatcher) {
+        prefs = FakeAppPreferences(AppSettings(language = "en", statsFromDate = "2020-01-01"))
         val vm = buildVm()
-        vm.applyImportedSettings(AppSettings(language = ""), canAuthenticate = true)
-        assertEquals("en", prefs.currentSettings.language)
+        vm.applyImportedSettings(
+            AppSettings(language = "", statsFromDate = ""),
+            ExplicitlyEmpty(language = true, statsFromDate = true),
+            canAuthenticate = true,
+        )
+        assertEquals("", prefs.currentSettings.language)
+        assertEquals("", prefs.currentSettings.statsFromDate)
     }
 
-    @Test fun `applyImportedSettings leaves stats-from date untouched when backup value is blank`() = runTest(dispatcher) {
-        prefs = FakeAppPreferences(AppSettings(statsFromDate = "2020-01-01"))
+    /** A backup that says nothing usable about the two leaves the local values standing. */
+    @Test fun `applyImportedSettings keeps language and stats-from date the backup does not state`() = runTest(dispatcher) {
+        prefs = FakeAppPreferences(AppSettings(language = "en", statsFromDate = "2020-01-01"))
         val vm = buildVm()
-        vm.applyImportedSettings(AppSettings(statsFromDate = ""), canAuthenticate = true)
+        vm.applyImportedSettings(AppSettings(language = "", statsFromDate = ""), ExplicitlyEmpty(), canAuthenticate = true)
+        assertEquals("en", prefs.currentSettings.language)
         assertEquals("2020-01-01", prefs.currentSettings.statsFromDate)
     }
 
@@ -414,16 +427,18 @@ class SettingsViewModelTest {
     @Test fun `applyImportedSettings drops the lock when the device cannot authenticate`() = runTest(dispatcher) {
         prefs = FakeAppPreferences(AppSettings(biometricEnabled = false))
         val vm = buildVm()
-        assertFalse(vm.applyImportedSettings(AppSettings(biometricEnabled = true), canAuthenticate = false))
+        assertFalse(vm.applyImportedSettings(AppSettings(biometricEnabled = true), ExplicitlyEmpty(), canAuthenticate = false))
         assertFalse(prefs.currentSettings.biometricEnabled)
         // A backup without the lock has nothing to drop, whatever the device can do.
-        assertTrue(vm.applyImportedSettings(AppSettings(biometricEnabled = false), canAuthenticate = false))
+        assertTrue(vm.applyImportedSettings(AppSettings(biometricEnabled = false), ExplicitlyEmpty(), canAuthenticate = false))
     }
 
     /**
      * The shared `apply` vectors in backup-settings.json: what a REPLACE does
      * with the sanitised block against the local settings. The iOS suite drives
-     * `BackupImporter.applySettings` through the same cases.
+     * `BackupImporter.applySettings` through the same cases. The block goes
+     * through the real parser, because a key that is missing from the file is one
+     * of the cases.
      */
     @Test fun `applyImportedSettings matches the shared apply vectors`() = runTest(dispatcher) {
         val cases = SharedTestVectors.load("backup-settings").getJSONArray("apply")
@@ -431,7 +446,9 @@ class SettingsViewModelTest {
             val case = cases.getJSONObject(i)
             val description = case.getString("description")
             val local = case.getJSONObject("local")
-            val backup = case.getJSONObject("backup")
+            val parsed = BackupManager.parseBackupJson(
+                JSONObject().put("version", 3).put("settings", case.getJSONObject("backup")).toString(),
+            )
             val expected = case.getJSONObject("expected")
             prefs = FakeAppPreferences(
                 AppSettings(
@@ -443,12 +460,8 @@ class SettingsViewModelTest {
             )
             val vm = buildVm()
             val applied = vm.applyImportedSettings(
-                AppSettings(
-                    language = backup.getString("language"),
-                    weightKg = backup.getDouble("weightKg"),
-                    statsFromDate = backup.getString("statsFromDate"),
-                    biometricEnabled = backup.getBoolean("biometricEnabled"),
-                ),
+                requireNotNull(parsed.settings) { "$description: the backup carries settings" },
+                parsed.explicitlyEmpty,
                 canAuthenticate = case.getBoolean("deviceCanAuthenticate"),
             )
             val now = prefs.currentSettings

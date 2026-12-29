@@ -79,6 +79,7 @@ import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.domain.model.TrafficLight
 import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtPercent
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.theme.dangerRedColor
 import de.godisch.potillus.ui.theme.successColor
@@ -327,6 +328,8 @@ fun FavoriteQuickBar(
     modifier: Modifier = Modifier,
 ) {
     if (favorites.isEmpty()) return
+    // Per-app locale for the alcohol content (see l10n/NumberFormat.kt).
+    val locale = LocalContext.current.formattingLocale()
     Column(modifier = modifier) {
         Text(
             text = stringResource(R.string.favorites_quick),
@@ -354,7 +357,7 @@ fun FavoriteQuickBar(
                             Column {
                                 Text(drink.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
                                 Text(
-                                    "${drink.volumeMl} ml · ${drink.alcoholPercent} %",
+                                    "${drink.volumeMl} ml · ${drink.alcoholPercent.fmtPercent(locale)} %",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -389,7 +392,7 @@ fun FavoriteQuickBar(
  */
 @Composable
 fun EntryListItem(entry: ConsumptionEntry, onEdit: () -> Unit, onDelete: () -> Unit) {
-    // Per-app locale for the gram value, so its decimal separator matches the
+    // Per-app locale for the figures, so their decimal separator matches the
     // in-app language rather than the system locale (see l10n/NumberFormat.kt).
     val locale = LocalContext.current.formattingLocale()
     // Read in the frame the drink was logged in, not the one the phone is in now.
@@ -402,7 +405,7 @@ fun EntryListItem(entry: ConsumptionEntry, onEdit: () -> Unit, onDelete: () -> U
     val spokenDetail = stringResource(
         R.string.a11y_entry_detail,
         entry.volumeMl,
-        entry.alcoholPercent.fmt1(locale),
+        entry.alcoholPercent.fmtPercent(locale),
         entry.gramsAlcohol.fmt1(locale),
     )
     // Not [SectionCard]: this row wants 12dp of vertical padding, not the card's
@@ -441,7 +444,7 @@ fun EntryListItem(entry: ConsumptionEntry, onEdit: () -> Unit, onDelete: () -> U
                     modifier = Modifier.semantics { hideFromAccessibility() },
                 )
                 Text(
-                    "$time · ${entry.volumeMl} ml · ${entry.alcoholPercent} % · ${entry.gramsAlcohol.fmt1(locale)} g",
+                    "$time · ${entry.volumeMl} ml · ${entry.alcoholPercent.fmtPercent(locale)} % · ${entry.gramsAlcohol.fmt1(locale)} g",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { hideFromAccessibility() },
@@ -742,12 +745,14 @@ fun TrafficLightDot(
                     tint = glyphColor,
                     modifier = Modifier.size(10.dp),
                 )
+
                 TrafficLight.GREEN -> Icon(
                     imageVector = Icons.Filled.ArrowUpward,
                     contentDescription = null,
                     tint = androidx.compose.ui.graphics.Color.Black,
                     modifier = Modifier.size(10.dp),
                 )
+
                 TrafficLight.YELLOW -> Unit
             }
         }

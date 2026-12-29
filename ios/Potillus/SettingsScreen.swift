@@ -55,7 +55,7 @@ struct SettingsScreen: View {
     @State var model: SettingsModel
     @Environment(\.dismiss) private var dismiss
 
-    private let environment: AppEnvironment
+    let environment: AppEnvironment
 
     // ── Backup state ─────────────────────────────────────────────────────────
 
@@ -384,37 +384,6 @@ struct SettingsScreen: View {
 }
 
 // =============================================================================
-// SettingsScreen – statistics-start date conversion
-// =============================================================================
-//
-// The statistics-start floor is stored as an ISO `yyyy-MM-dd` string; these
-// convert to and from the `Date` the picker edits. In an extension so they do
-// not count against the type's length budget (SwiftLint `type_body_length`).
-// A fixed POSIX formatter, not a locale-formatted one, so the stored value
-// round-trips regardless of the display locale. Both are `nonisolated`: they
-// touch no main-actor state (only a local formatter), and `isoDay(from:)` is
-// called from the settings-mutation closure, which runs off the main actor.
-// =============================================================================
-
-extension SettingsScreen {
-    nonisolated static func isoDay(from date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: date)
-    }
-
-    /// Parses an ISO `yyyy-MM-dd` back to a `Date`, or `nil` when empty/invalid.
-    nonisolated static func day(from iso: String) -> Date? {
-        guard !iso.isEmpty else { return nil }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: iso)
-    }
-}
-
-// =============================================================================
 // Backup section
 // =============================================================================
 
@@ -430,7 +399,7 @@ extension SettingsScreen {
         Loc.string(
             """
             Replacing deletes your log and every drink, presets included; the \
-            file's contents take their place. Merging keeps what is there and adds \
+            file’s contents take their place. Merging keeps what is there and adds \
             what is missing.
             """,
             locale: locale
@@ -525,7 +494,7 @@ extension SettingsScreen {
             Text(Loc.string(
                 """
                 When the app lock is on, Libellus Potionis asks to unlock after 30 \
-                seconds in the background. When %1$@ is off, the app's preview stays \
+                seconds in the background. When %1$@ is off, the app’s preview stays \
                 hidden while the app is in the background. When %2$@ is off, your \
                 consumption log is kept out of every device backup, iCloud and \
                 computer alike; the JSON backup remains the way to move data to a \

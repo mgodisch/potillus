@@ -135,7 +135,8 @@ final class BackupImporterTests: XCTestCase {
         XCTAssertEqual(stored.drinkId, catalogue[0].id)
     }
 
-    /// A backup that lists the same name twice must not create two local rows.
+    /// A MERGE of a backup that lists the same name twice must not create two
+    /// local rows.
     func testDuplicateNamesInTheBackupMapToOneLocalDrink() async throws {
         let file = backup(
             drinks: [
@@ -204,6 +205,27 @@ final class BackupImporterTests: XCTestCase {
         )
         let lager = try XCTUnwrap(catalogue.first { $0.name == "House Lager" })
         XCTAssertTrue(lager.isPreset, "a preset in the backup keeps its isPreset flag")
+    }
+
+    /// The name is not a key: a small and a large "Pils" are two drinks, and a
+    /// REPLACE brings back both, with every entry on the one it was logged with.
+    func testReplaceKeepsDrinksThatShareAName() async throws {
+        let file = backup(
+            drinks: [
+                DrinkDefinition(id: 1, name: "Pils", volumeMl: 330, alcoholPercent: 4.9),
+                DrinkDefinition(id: 2, name: "Pils", volumeMl: 500, alcoholPercent: 4.9),
+            ],
+            entries: [entry(drinkId: 1, at: 1_000), entry(drinkId: 2, at: 2_000)]
+        )
+        try await makeImporter().restore(file, mode: .replace)
+
+        let catalogue = try await firstValue(drinks.observeDrinks())
+        XCTAssertEqual(catalogue.map(\.volumeMl).sorted(), [330, 500])
+
+        let small = try XCTUnwrap(catalogue.first { $0.volumeMl == 330 })
+        let large = try XCTUnwrap(catalogue.first { $0.volumeMl == 500 })
+        let stored = try entries.all().sorted { $0.timestampMillis < $1.timestampMillis }
+        XCTAssertEqual(stored.map(\.drinkId), [small.id, large.id])
     }
 
     // ── MERGE ────────────────────────────────────────────────────────────────
@@ -377,11 +399,10 @@ final class BackupImporterTests: XCTestCase {
 // counts only the body against `type_body_length`, and the suite had reached it.
 extension BackupImporterTests {
 
-    /// Settings replace the local ones — except the three "absent" sentinels,
-    /// which leave the local value standing, as on Android. (Until v0.86.0 this
-    /// side replaced wholesale: a backup with an empty `statsFromDate` erased
-    /// the seeded floor.)
-    func testSettingsReplaceExceptForAbsentSentinels() async throws {
+    /// Settings replace the local ones, "(System)" and the whole history
+    /// included, as on Android. Only a weight that is not set leaves the local
+    /// one standing.
+    func testSettingsReplaceExceptForAnUnsetWeight() async throws {
         try await preferences.update {
             $0.weightKg = 70.0; $0.language = "fr"; $0.statsFromDate = "2025-06-01"
             $0.biometricEnabled = true; $0.dailyLimitGrams = 20.0
@@ -401,8 +422,8 @@ extension BackupImporterTests {
         XCTAssertEqual(stored.dailyLimitGrams, 23.0, accuracy: 1e-9, "a real value replaces")
         XCTAssertFalse(stored.biometricEnabled, "false is a value, not an absence")
         XCTAssertEqual(stored.weightKg, 70.0, accuracy: 1e-9, "0 means unset: the local weight stays")
-        XCTAssertEqual(stored.language, "fr", "\"\" means follow the system: the local choice stays")
-        XCTAssertEqual(stored.statsFromDate, "2025-06-01", "\"\" means no floor: the local floor stays")
+        XCTAssertEqual(stored.language, "", "\"\" is \"(System)\", a choice like any other")
+        XCTAssertEqual(stored.statsFromDate, "", "\"\" is the whole history, a choice like any other")
         XCTAssertFalse(stats.lockNotRestored)
     }
 
@@ -434,7 +455,8 @@ extension BackupImporterTests {
 
     /// The shared `apply` vectors in backup-settings.json; Android's
     /// `SettingsViewModelTest` drives `applyImportedSettings` through the same
-    /// cases.
+    /// cases. The block goes through `BackupReader`, because a key that is missing
+    /// from the file is one of the cases.
     func testApplyMatchesTheSharedVectors() async throws {
         let vectors = try TestVectors.load("backup-settings", as: SettingsVectors.self)
         for testCase in vectors.apply {
@@ -444,18 +466,14 @@ extension BackupImporterTests {
                 language: testCase.local.language,
                 weightKg: testCase.local.weightKg
             ))
-            let raw = BackupSettings(
-                themeMode: "SYSTEM", dayChangeHour: 4, dayChangeMinute: 0,
-                dailyLimitGrams: 20.0, weeklyLimitGrams: 80.0, maxDrinkDaysPerWeek: 4,
-                statsFromDate: testCase.backup.statsFromDate,
-                biometricEnabled: testCase.backup.biometricEnabled,
-                allowScreenshots: false, alternativeStatusSymbols: false,
-                language: testCase.backup.language, weightKg: testCase.backup.weightKg
-            )
+            let root: [String: Any] = [
+                "version": 3, "exportedAt": "2026-07-09T12:00:00Z",
+                "drinks": [], "entries": [], "settings": testCase.backup.jsonObject(),
+            ]
+            let file = try BackupReader.parse(try JSONSerialization.data(withJSONObject: root))
 
             let stats = try await makeImporter().restore(
-                backup(drinks: [], entries: [], settings: raw), mode: .replace,
-                deviceCanAuthenticate: testCase.deviceCanAuthenticate
+                file, mode: .replace, deviceCanAuthenticate: testCase.deviceCanAuthenticate
             )
 
             let stored = await preferences.load()

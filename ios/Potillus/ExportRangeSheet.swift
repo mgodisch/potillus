@@ -44,12 +44,11 @@ import SwiftUI
 // the same question, which is the rule this port follows: same information
 // architecture, native controls.
 //
-// ON UTC NOON
-//   `DayResolver` anchors every logical day at 12:00 UTC, so that a day survives
-//   any time-zone shift and any daylight-saving jump. `DatePicker` shows a `Date`
-//   in the device's zone. Noon-UTC lands on the same calendar day everywhere from
-//   UTC-11 to UTC+12, which is every zone in use. The conversion back is
-//   `DayResolver.formatDate`, which reads the date in UTC. Round-trip is exact.
+// ON THE DATES IN HERE
+//   `DatePicker` shows a `Date` in the device's zone, while `DayResolver` anchors
+//   a logical day at noon UTC. East of UTC+12, in Auckland's summer for one, that
+//   instant already is the next day. The dates of this sheet are therefore noon in
+//   the DEVICE's zone; `PickerDay` converts both ways.
 // =============================================================================
 
 struct ExportRangeSheet: View {
@@ -134,7 +133,7 @@ struct ExportRangeSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(Loc.string("Export", locale: locale)) {
-                        onConfirm(DayResolver.formatDate(from), DayResolver.formatDate(to))
+                        onConfirm(PickerDay.isoDay(from: from), PickerDay.isoDay(from: to))
                     }
                 }
             }

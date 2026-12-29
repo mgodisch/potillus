@@ -405,8 +405,8 @@ Android resource qualifier (e.g. `values-fr/`, `values-pt-rBR/`,
 [`SupportedLocales`](app/src/main/kotlin/de/godisch/potillus/l10n/SupportedLocales.kt)
 (`SupportedLocales.ALL`). It is consumed by the in-app language selector
 (`LanguageDropdown` in `SettingsScreen`) and by
-`PotillusApp.applySystemLanguage()`, which derives its candidate set from
-`SupportedLocales.TAGS` (never hard-coded). `res/xml/locale_config.xml` (the
+`PotillusApp.reconcileLanguage()`, which passes `SupportedLocales.TAGS` to the
+decisions in `AppLanguage` (never a hard-coded list). `res/xml/locale_config.xml` (the
 system per-app language picker) must mirror this list exactly. `LocaleSyncTest`
 enforces that `SupportedLocales.ALL`, `locale_config.xml`, and the set of
 `values-<qualifier>/` directories all agree, and that every `strings.xml` is
@@ -605,8 +605,10 @@ Before tagging a new version:
 - [ ] Upload to Google Play with `make push-playstore-testing` or
       `make push-playstore-production`; both verify the staged AAB first and
       never build. `VALIDATE_ONLY=1` is the non-publishing dry run. Play answers
-      every upload with a warning about missing debug symbols for the transitive
-      native code, which stays unanswered — see `make/publish.mk` for why.
+      every upload with a warning about missing debug symbols for native code.
+      It stays unanswered: the only native code is two prebuilt AndroidX
+      libraries, and Google publishes them without symbols — see
+      `keepDebugSymbols` in `android/app/build.gradle.kts`.
 - [ ] Roll the draft release out in the Play Console. Both targets upload as a
       draft, and rolling out is what sends the release to Google for review.
 - [ ] On a Mac, upload to TestFlight with `make push-appstore-testing` and to the
@@ -639,6 +641,10 @@ editing the version by hand — this refreshes both the URL and the checksum:
 ./gradlew wrapper --gradle-version <X.Y.Z> \
     --gradle-distribution-sha256-sum <sha256-of-gradle-X.Y.Z-bin.zip>
 ```
+
+Run the command **twice**. The first run is executed by the old Gradle, which
+writes the new URL and checksum but its own `gradle-wrapper.jar` and start
+scripts; the second is executed by the new Gradle and replaces those as well.
 
 The official `-bin.zip` checksum is published at
 <https://gradle.org/release-checksums/>.

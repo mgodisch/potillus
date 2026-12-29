@@ -92,7 +92,7 @@ JAVA_VERSION := 21
 
 # Android SDK location. Supplied via the environment or `make ANDROID_HOME=...`;
 # otherwise defaults to ~/android-sdk (a user-owned dir, so no sudo is needed).
-# sdkmanager and adb are put on PATH for every recipe.
+# android, avdmanager and adb are put on PATH for every recipe.
 ANDROID_HOME ?= $(HOME)/android-sdk
 export ANDROID_HOME
 export ANDROID_SDK_ROOT := $(ANDROID_HOME)
@@ -135,25 +135,26 @@ java:
 	v="$$(sed -n '1s/[^0-9]*\([0-9]*\).*/\1/p' <<< "$$out")"
 	test "$$v" = "$(JAVA_VERSION)" || { echo "java: need Java $(JAVA_VERSION), found '$$v'." >&2; exit 1; }
 
-# Assert the Android SDK is installed with the components a compileSdk=36 build
+# Assert the Android SDK is installed with the components a compileSdk 37.1 build
 # needs. These are installed manually (no auto-download), so a missing one fails
 # here with an actionable message instead of the cryptic "No rule to make target"
-# the previous bare-prerequisite form produced. Only android-36 is required:
-# compileSdk and targetSdk are both 36 (app/build.gradle.kts); the SDK-35 mention
-# there is a dependency-version comment, not an installed-platform requirement.
+# the previous bare-prerequisite form produced. Only android-37.1 is
+# required, the platform compileSdk names in app/build.gradle.kts. targetSdk is a
+# lower level and needs no platform of its own: nothing is compiled against it.
+# The command-line tools are not checked: they install the SDK, but no build
+# target calls them.
 android:
 	@missing=0
 	for p in \
-	    "$(ANDROID_HOME)/cmdline-tools/latest/bin/sdkmanager" \
 	    "$(ANDROID_HOME)/platform-tools" \
 	    "$(ANDROID_HOME)/build-tools" \
-	    "$(ANDROID_HOME)/platforms/android-36"; do
+	    "$(ANDROID_HOME)/platforms/android-37.1"; do
 	    if [ ! -e "$$p" ]; then echo "android: missing SDK component: $$p" >&2; missing=1; fi
 	done
 	if [ "$$missing" -ne 0 ]; then
-	    echo "android: install the Android SDK (compileSdk=36) under '$(ANDROID_HOME)'," >&2
+	    echo "android: install the Android SDK (compileSdk 37.1) under '$(ANDROID_HOME)'," >&2
 	    echo "android:   or point make at it: make ANDROID_HOME=/path/to/android-sdk" >&2
-	    echo "android:   e.g. sdkmanager platform-tools 'platforms;android-36' 'build-tools;<version>'" >&2
+	    echo "android:   e.g. android sdk install platform-tools platforms/android-37.1 build-tools/<version>" >&2
 	    exit 1
 	fi
 

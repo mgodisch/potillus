@@ -138,7 +138,10 @@ fun StatsScreen(
                 Toast.makeText(context, status.message, Toast.LENGTH_LONG).show()
                 vm.clearExportStatus()
             }
-            is ExportStatus.Done -> vm.clearExportStatus() // success shown by share/print dialog
+
+            // Success is shown by the share/print dialog.
+            is ExportStatus.Done -> vm.clearExportStatus()
+
             null -> Unit
         }
     }
@@ -258,7 +261,9 @@ fun StatsScreen(
                     val spokenDays = periodSpokenDays(state.periodFrom, state.periodTo, locale)
                     val spokenRange = when (spokenDays.size) {
                         0 -> ""
+
                         1 -> spokenDays[0]
+
                         else -> stringResource(
                             R.string.a11y_period_range,
                             spokenDays[0],
@@ -291,7 +296,10 @@ fun StatsScreen(
                         val d = LocalDate.parse(b.labelDate, DayResolver.DATE_FORMATTER)
                         when (state.period) {
                             StatsPeriod.WEEK -> d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-                            StatsPeriod.MONTH -> b.labelDate.substring(8) // day-of-month
+
+                            // The day of the month.
+                            StatsPeriod.MONTH -> b.labelDate.substring(8)
+
                             // YEAR uses one bucket per calendar month, so the
                             // month name of the bucket's first day is the bar's
                             // natural label (one label per month).
@@ -452,43 +460,50 @@ fun StatsScreen(
                         // default colour and so never turned green at all.
                         valueColor = if (state.longestStreak > 0) successColor() else MaterialTheme.colorScheme.onSurface,
                     )
-                    HorizontalDivider()
-                    val trendText = when (state.trend) {
-                        Trend.UP -> "+${state.trendPercent.fmt0(locale)} % ↑"
-                        Trend.DOWN -> "${state.trendPercent.fmt0(locale)} % ↓"
-                        Trend.FLAT -> "–"
-                    }
-                    // Three things the visible value cannot do when read aloud:
-                    // "ggü." arrives as spelled-out letters, "%" as a sign, and the
-                    // arrow repeats what the number's sign already says. The spoken
-                    // form writes the label out, says the word for percent, and
-                    // drops the arrow — the same three decisions iOS makes here.
-                    // FLAT draws a dash and speaks its nought, because "no change"
-                    // is a figure, not an absence.
-                    val trendSpoken = stringResource(
-                        R.string.a11y_caption_value,
-                        stringResource(R.string.a11y_trend_vs_prev),
-                        stringResource(
-                            R.string.a11y_percent,
-                            if (state.trend == Trend.UP) {
-                                "+${state.trendPercent.fmt0(locale)}"
-                            } else {
-                                state.trendPercent.fmt0(locale)
+                    // Hidden, not zeroed, as on iOS: without a previous period there
+                    // is nothing to compare against.
+                    if (state.hasBaseline) {
+                        HorizontalDivider()
+                        // `null` after a dry period: the arrow then stands alone,
+                        // because a rise from zero has no percentage.
+                        val percent = state.trendPercent?.fmt0(locale)
+                        val trendText = when (state.trend) {
+                            Trend.UP -> if (percent != null) "+$percent % ↑" else "↑"
+                            Trend.DOWN -> if (percent != null) "$percent % ↓" else "↓"
+                            Trend.FLAT -> "–"
+                        }
+                        // Three things the visible value cannot do when read aloud:
+                        // "ggü." arrives as spelled-out letters, "%" as a sign, and the
+                        // arrow repeats what the number's sign already says. The spoken
+                        // form writes the label out, says the word for percent, and
+                        // drops the arrow — the same three decisions iOS makes here.
+                        // FLAT draws a dash and speaks its nought, because "no change"
+                        // is a figure, not an absence.
+                        val trendSpoken = stringResource(
+                            R.string.a11y_caption_value,
+                            stringResource(R.string.a11y_trend_vs_prev),
+                            when {
+                                state.trend == Trend.FLAT -> stringResource(R.string.a11y_percent, 0.0.fmt0(locale))
+                                percent == null -> stringResource(R.string.a11y_trend_from_zero)
+                                state.trend == Trend.UP -> stringResource(R.string.a11y_percent, "+$percent")
+                                else -> stringResource(R.string.a11y_percent, percent)
                             },
-                        ),
-                    )
-                    StatRow(
-                        stringResource(R.string.trend_vs_prev),
-                        trendText,
-                        spoken = trendSpoken,
-                        valueColor = when (state.trend) {
-                            // A rising per-day average is a "bad" signal, shown in
-                            // the same saturated danger red as the over-limit stats.
-                            Trend.UP -> dangerTextColor()
-                            Trend.DOWN -> successColor()
-                            Trend.FLAT -> MaterialTheme.colorScheme.onSurface
-                        },
-                    )
+                        )
+                        StatRow(
+                            stringResource(R.string.trend_vs_prev),
+                            trendText,
+                            spoken = trendSpoken,
+                            valueColor = when (state.trend) {
+                                // A rising per-day average is a "bad" signal, shown in
+                                // the same saturated danger red as the over-limit stats.
+                                Trend.UP -> dangerTextColor()
+
+                                Trend.DOWN -> successColor()
+
+                                Trend.FLAT -> MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
                 }
             }
 

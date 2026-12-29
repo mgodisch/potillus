@@ -36,7 +36,7 @@ package de.godisch.potillus.l10n
 //   languages to be completely invisible to users even though the strings.xml
 //   files existed.
 //
-//   These tests enforce three invariants automatically on every build:
+//   These tests enforce four invariants automatically on every build:
 //
 //     1. REGISTRY COMPLETENESS
 //        Every values-<qualifier>/ directory (excluding the base values/ and
@@ -52,7 +52,7 @@ package de.godisch.potillus.l10n
 //        Every translated strings.xml contains exactly as many <string> entries
 //        as the German base (values-de/strings.xml), which is the source of
 //        truth.  Missing keys mean untranslated UI strings that silently fall
-//        back to German.
+//        back to English, the language of the unqualified values/ directory.
 //
 //     4. GUIDE ⇄ STRINGS LANGUAGE PARITY
 //        The set of user-guide templates (docs/guide/usersguide.<tag>.md.in,
@@ -481,14 +481,7 @@ class LocaleSyncTest {
         }
     }
 
-    // ── Test 7: base strings.xml exists and is non-empty ──────────────────────
-
-    /**
-     * If the German base file is missing, Test 3 would silently pass with an
-     * expected count of 0, masking all completeness failures.  This guard
-     * makes that scenario a loud failure instead.
-     */
-    // ── Test 8: guide templates and string resources cover the same languages ─
+    // ── Test 7: guide templates and string resources cover the same languages ─
 
     /**
      * Returns the set of BCP-47 tags that have a user-guide template under

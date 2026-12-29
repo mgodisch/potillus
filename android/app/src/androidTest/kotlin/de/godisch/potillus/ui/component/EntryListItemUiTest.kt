@@ -85,6 +85,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.godisch.potillus.R
 import de.godisch.potillus.domain.model.ConsumptionEntry
+import de.godisch.potillus.l10n.fmtPercent
+import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.theme.PotillusTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -153,6 +155,20 @@ class EntryListItemUiTest {
 
         composeTestRule.onNodeWithText("Pilsner", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("after work", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    /**
+     * The alcohol content keeps the second decimal the user typed and carries the
+     * decimal separator of the app's language, as in the drinks list.
+     */
+    @Test
+    fun displaysAlcoholContentAsTyped() {
+        setThemedContent {
+            EntryListItem(entry = sampleEntry.copy(alcoholPercent = 9.25), onEdit = {}, onDelete = {})
+        }
+
+        val expected = "${9.25.fmtPercent(context.formattingLocale())} %"
+        composeTestRule.onNodeWithText(expected, substring = true, useUnmergedTree = true).assertIsDisplayed()
     }
 
     /** Tapping the edit (pencil) icon must invoke the onEdit callback exactly once. */

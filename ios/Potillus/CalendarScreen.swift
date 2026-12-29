@@ -188,13 +188,11 @@ struct CalendarScreen: View {
                     // repeated — so the sheet opens unbiased.
                     preselected: nil,
                     // The instant the sheet offers, and Android's dialog too: now.
-                    // What makes the entry land on the CHOSEN day is not this
-                    // timestamp but the logicalDate the model attaches; the two are
-                    // The instant the sheet opens on. It is only a starting point:
-                    // the sheet offers the tapped day at 20:00 and keeps the entry
-                    // there while the user turns the time wheel, and the day it
-                    // ends up on follows from the reading it composes.
-                    now: Date(),
+                    // It is only a starting point: the sheet offers the tapped day
+                    // at 20:00 and keeps the entry there while the user turns the
+                    // time wheel, and the day it ends up on follows from the
+                    // reading it composes.
+                    now: environment.clock.now(),
                     // capacity: omitted, so the sheet hides the capacity dot. Its
                     // figures — today's grams, this week's total, this week's
                     // drinking days — are all about TODAY, and this entry is not.
@@ -221,7 +219,7 @@ struct CalendarScreen: View {
                 EntrySheet(
                     drinks: model.state.drinks,
                     preselected: model.state.drinks.first { $0.id == entry.drinkId } ?? drink(from: entry),
-                    now: Date(),
+                    now: environment.clock.now(),
                     editing: entry,
                     logicalDay: entry.logicalDate,
                     origin: .edit,
@@ -587,7 +585,7 @@ extension CalendarScreen {
             "%1$@, %2$lld millilitres, %3$@ percent, %4$@ grams of alcohol",
             entry.drinkName,
             entry.volumeMl,
-            Loc.number(entry.alcoholPercent, fractionDigits: 1, locale: locale),
+            Loc.percent(entry.alcoholPercent, locale: locale),
             Loc.number(entry.gramsAlcohol, fractionDigits: 1, locale: locale),
             locale: locale
         )
@@ -613,7 +611,7 @@ extension CalendarScreen {
         let time = formatter.string(
             from: Date(timeIntervalSince1970: Double(entry.timestampMillis) / 1000.0)
         )
-        let percent = Loc.number(entry.alcoholPercent, fractionDigits: 1, locale: locale)
+        let percent = Loc.percent(entry.alcoholPercent, locale: locale)
         let grams = Loc.number(entry.gramsAlcohol, fractionDigits: 1, locale: locale)
         return "\(time) · \(entry.volumeMl) ml · \(percent) % · \(grams) g"
     }

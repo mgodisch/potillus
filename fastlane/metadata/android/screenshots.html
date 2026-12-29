@@ -62,6 +62,17 @@
       #imageInfo:hover {
         z-index: 20;
       }
+      #framedToggle {
+        float: right;
+        background-color: #f1f1f1;
+        border: 1px solid #ccc;
+        cursor: pointer;
+        padding: 14px 16px;
+        font-size: 17px;
+      }
+      #framedToggle.active {
+        background-color: #ccc;
+      }
     </style>
   </head>
   <body>
@@ -1146,6 +1157,17 @@
       var imageInfo      = document.getElementById('imageInfo');
       var screenshotLink = document.getElementsByClassName('screenshotLink');
 
+      function toggleFramed(button) {
+        var framed = button.className.indexOf("active") == -1;
+        button.className = framed ? "active" : "";
+        var images = document.querySelectorAll("img[data-framed]");
+        for (var i = 0; i < images.length; i++) {
+          var path = framed ? images[i].dataset.framed : images[i].dataset.original;
+          images[i].setAttribute("src", path);
+          images[i].parentNode.setAttribute("href", path);
+        }
+      }
+
       function doClick(el) {
         if (document.createEvent) {
           var evObj = document.createEvent('MouseEvents', true);
@@ -1183,9 +1205,14 @@
           imageDisplay.alt             = img.alt;
           imageDisplay.dataset.counter = img.dataset.counter;
 
-          imageInfo.innerHTML          = '<h3>'+img.alt+'</h3>';
-          imageInfo.innerHTML         += decodeURI(img.src.split("/").pop());
-          imageInfo.innerHTML         += '<br />'+tmpImg.height+'&times;'+tmpImg.width+'px';
+          // textContent, not innerHTML: file names must not be interpreted as HTML
+          var imageTitle               = document.createElement('h3');
+          imageTitle.textContent       = img.alt;
+          imageInfo.textContent        = '';
+          imageInfo.appendChild(imageTitle);
+          imageInfo.appendChild(document.createTextNode(decodeURI(img.src.split("/").pop())));
+          imageInfo.appendChild(document.createElement('br'));
+          imageInfo.appendChild(document.createTextNode(tmpImg.height+'\u00d7'+tmpImg.width+'px'));
 
           overlay.style.display        = "block";
         });

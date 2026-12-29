@@ -35,6 +35,12 @@
 # accessibilityLabel/Hint/Value strings a screen reader speaks, and is multiline so
 # a title on the line after `.alert(` is caught too.
 #
+# It also fails if a literal passed to `Loc.string` is no key of the String
+# Catalog. The lookup does not complain about an unknown key, it returns the key,
+# so the text appears in English in all languages. One character is enough: two
+# sentences in the settings had a straight apostrophe where their keys have a
+# typographic one.
+#
 # WHAT IS ALLOWED
 #   - `Loc.string("...")`            the routed form
 #   - the app's proper name          "Libellus Potionis"
@@ -218,6 +224,53 @@ def plural_placeholder_problems():
     return problems
 
 
+# A literal as the first argument of `Loc.string`, multi-line form first: its three
+# quotes would otherwise read as an empty string followed by a quote.
+ROUTED = re.compile(
+    r'Loc\.string\(\s*(?:"""\n(?P<block>.*?)\n\s*"""|"(?P<line>(?:[^"\\\n]|\\.)*)")',
+    re.DOTALL,
+)
+
+SWIFT_ESCAPES = {"n": "\n", "t": "\t", '"': '"', "'": "'", "\\": "\\"}
+
+
+def swift_value(match):
+    """The runtime value of the literal ROUTED found, or None if it interpolates."""
+    if match["line"] is not None:
+        text = match["line"]
+    else:
+        lines = match["block"].split("\n")
+        indent = min(len(line) - len(line.lstrip()) for line in lines if line.strip())
+        # A backslash at the end of a line joins it with the next one.
+        text = "\n".join(line[indent:] for line in lines).replace("\\\n", "")
+    if "\\(" in text:
+        return None
+    text = re.sub(r"\\u\{([0-9A-Fa-f]+)\}", lambda m: chr(int(m[1], 16)), text)
+    return re.sub(r"\\(.)", lambda m: SWIFT_ESCAPES.get(m[1], m[0]), text)
+
+
+def unknown_key_problems():
+    """Every literal passed to `Loc.string` must be a key of the UI catalogue.
+
+    A key that reaches `Loc.string` through a variable is out of reach here, as is
+    one assembled by interpolation.
+    """
+    import json
+    catalogue = ROOT / "ios" / "Potillus" / "Localizable.xcstrings"
+    if not catalogue.exists():
+        return []
+    keys = json.loads(catalogue.read_text(encoding="utf-8"))["strings"]
+    problems = []
+    for path in VIEWS:
+        source = path.read_text(encoding="utf-8")
+        for match in ROUTED.finditer(source):
+            value = swift_value(match)
+            if value is not None and value not in keys:
+                line = source.count("\n", 0, match.start()) + 1
+                problems.append(f"{path.name}:{line}: {value!r} is no key of {catalogue.name}")
+    return problems
+
+
 def catalogue_completeness_problems():
     """Every key of every String Catalog must carry every language that catalogue
     ships.
@@ -280,13 +333,18 @@ def main():
     plural_problems = plural_placeholder_problems()
     for line in plural_problems:
         print(f"check-l10n: {line}", file=sys.stderr)
+    key_problems = unknown_key_problems()
+    for line in key_problems:
+        print(f"check-l10n: {line}", file=sys.stderr)
     completeness_problems = catalogue_completeness_problems()
     for line in completeness_problems:
         print(f"check-l10n: {line}", file=sys.stderr)
-    total = len(found) + len(plural_problems) + len(completeness_problems)
+    total = (len(found) + len(plural_problems) + len(key_problems)
+             + len(completeness_problems))
     if total:
         print(f"check-l10n: {len(found)} unlocalised literal(s), "
               f"{len(plural_problems)} plural placeholder problem(s), "
+              f"{len(key_problems)} unknown key(s), "
               f"{len(completeness_problems)} incomplete key(s)", file=sys.stderr)
         return 1
     return 0

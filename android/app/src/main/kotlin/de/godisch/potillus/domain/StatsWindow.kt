@@ -153,7 +153,9 @@ object StatsWindows {
         val from = when (period) {
             // The anchor plus the six days before it.
             StatsPeriod.WEEK -> anchor.minusDays(6)
+
             StatsPeriod.MONTH -> anchor.withDayOfMonth(1)
+
             StatsPeriod.YEAR -> anchor.withDayOfYear(1)
         }
         val to = if (steps == 0L) {
@@ -163,17 +165,21 @@ object StatsWindows {
                 // A rolling seven days ends on its anchor, not on a calendar
                 // boundary: the week stays a rolling window at every offset.
                 StatsPeriod.WEEK -> anchor
+
                 StatsPeriod.MONTH -> from.plusMonths(1).minusDays(1)
+
                 StatsPeriod.YEAR -> from.plusYears(1).minusDays(1)
             }
         }
         val previousFrom = when (period) {
             // The seven days before these seven.
             StatsPeriod.WEEK -> from.minusDays(7)
+
             // Calendar arithmetic, not a fixed day count: this is what puts the
             // leap day inside the previous February and keeps a 31-day month
             // from swallowing a day of the one before it.
             StatsPeriod.MONTH -> from.minusMonths(1)
+
             StatsPeriod.YEAR -> from.minusYears(1)
         }
 
@@ -215,8 +221,10 @@ object StatsWindows {
         // out anywhere.
         val steps = when (period) {
             StatsPeriod.WEEK -> (todayDate.toEpochDay() - dayDate.toEpochDay()) / 7
+
             StatsPeriod.MONTH ->
                 (todayDate.year * 12L + todayDate.monthValue) - (dayDate.year * 12L + dayDate.monthValue)
+
             StatsPeriod.YEAR -> (todayDate.year - dayDate.year).toLong()
         }
         return steps.coerceAtLeast(0L).toInt()

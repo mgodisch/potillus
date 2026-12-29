@@ -211,6 +211,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_period_range">%1$s till %2$s</string>
     <string name="a11y_trend_vs_prev">Trend jämfört med föregående period</string>
     <string name="a11y_percent">%1$s procent</string>
+    <string name="a11y_trend_from_zero">ökning från noll</string>
     <string name="a11y_category_slice">%1$s: %2$s procent, %3$s gram alkohol</string>
     <string name="a11y_hour_bucket">%1$s till %2$s: %3$s gram alkohol</string>
     <string name="a11y_bucket_average">%1$s: i genomsnitt %2$s gram alkohol per dag</string>
@@ -251,6 +252,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_day">Max per dag</string>
     <string name="pdf_kpi_max_7days">Max per 7 dagar</string>
     <string name="lock_app">Lås appen</string>
+    <string name="settings_unreadable">Inställningarna kan inte läsas just nu. Appen förblir stängd eftersom ett lås kan vara inställt. Inget har raderats.</string>
+    <string name="try_again">Försök igen</string>
     <plurals name="days">
         <item quantity="one">%1$d dag</item>
         <item quantity="other">%1$d dagar</item>

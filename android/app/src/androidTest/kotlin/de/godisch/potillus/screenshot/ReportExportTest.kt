@@ -322,6 +322,7 @@ class ReportExportTest {
         const val RANGE_TO = "9999-12-31"
 
         // ── Timing constants ──────────────────────────────────────────────────
+
         /** Preset-prepopulation await guard (matches ScreenshotTest). */
         const val READY_TIMEOUT_MS = 15_000L
 

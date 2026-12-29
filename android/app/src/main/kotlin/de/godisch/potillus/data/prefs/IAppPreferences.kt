@@ -41,8 +41,22 @@ import kotlinx.coroutines.flow.Flow
 /** Contract for all user-settings read/write operations used by the ViewModel layer. */
 interface IAppPreferences {
 
-    /** Reactive stream emitting a fresh [AppSettings] snapshot on every change. */
+    /**
+     * Reactive stream emitting a fresh [AppSettings] snapshot on every change.
+     *
+     * While the store cannot be read it emits nothing and tries again; it never
+     * passes the defaults off as the user's settings.
+     */
     val settingsFlow: Flow<AppSettings>
+
+    /**
+     * Reads the settings once, or returns `null` if the store cannot be read now.
+     *
+     * For the one caller that must not simply wait for [settingsFlow]: at start the
+     * app has to know whether a lock is set, and has to tell the user when it
+     * cannot find out.
+     */
+    suspend fun readOrNull(): AppSettings?
 
     /** Persists the UI [mode] (light / dark / follow system). */
     suspend fun setTheme(mode: ThemeMode)

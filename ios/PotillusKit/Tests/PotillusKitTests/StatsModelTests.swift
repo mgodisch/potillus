@@ -249,12 +249,24 @@ final class StatsModelTests: XCTestCase {
 
         XCTAssertTrue(model.state.hasBaseline)
         XCTAssertEqual(model.state.averagePerDay, 2.0, accuracy: 1e-9)
-        XCTAssertEqual(model.state.trendPercent, 100.0, accuracy: 1e-9, "doubled")
+        XCTAssertEqual(try XCTUnwrap(model.state.trendPercent), 100.0, accuracy: 1e-9, "doubled")
         XCTAssertEqual(model.state.trend, .up)
     }
 
-    /// A floor inside the current period removes the baseline entirely. Zero
-    /// percent then means "no comparison", not "no change" — `hasBaseline` says so.
+    /// A dry previous period is a baseline, but a rise from zero has no percentage.
+    func testARiseFromADryPeriodHasADirectionAndNoPercentage() async throws {
+        try log("2026-01-12", grams: 10.0)
+
+        let model = makeModel()
+        await model.setPeriod(.month)
+
+        XCTAssertTrue(model.state.hasBaseline)
+        XCTAssertEqual(model.state.trend, .up)
+        XCTAssertNil(model.state.trendPercent)
+    }
+
+    /// A floor inside the current period removes the baseline entirely: there is
+    /// no comparison, which is not the same as "no change".
     func testAFloorInsideTheCurrentPeriodLeavesNoBaseline() async throws {
         try log("2025-12-10", grams: 100.0)
         try log("2026-01-12", grams: 10.0)
@@ -265,7 +277,7 @@ final class StatsModelTests: XCTestCase {
 
         XCTAssertEqual(model.state.from, "2026-01-10", "the floor raised the start")
         XCTAssertFalse(model.state.hasBaseline)
-        XCTAssertEqual(model.state.trendPercent, 0.0, accuracy: 1e-9)
+        XCTAssertNil(model.state.trendPercent)
         XCTAssertEqual(model.state.trend, .flat)
         XCTAssertEqual(model.state.totalGrams, 10.0, accuracy: 1e-9, "December is excluded")
     }

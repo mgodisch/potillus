@@ -106,7 +106,17 @@ data class StatsUiState(
     val abstinentDays: Int = 0,
     val currentStreak: Int = 0,
     val longestStreak: Int = 0,
-    val trendPercent: Double = 0.0,
+    /**
+     * Change of [avgPerDay] against the previous period in percent, or `null` when
+     * that period was dry: a rise from zero has a direction but no percentage.
+     */
+    val trendPercent: Double? = 0.0,
+    /**
+     * Whether a comparable previous period exists at all. `false` when the
+     * statistics floor cuts it off; the trend row is then left out, because "no
+     * change" would claim a comparison nobody made. iOS decides the same way.
+     */
+    val hasBaseline: Boolean = true,
     /**
      * Direction of [avgPerDay] versus the previous period's per-day average
      * (FLAT when equal at 0.1 g or there is no previous value). Drives the trend
@@ -119,7 +129,6 @@ data class StatsUiState(
     val limitInfo: LimitInfo = AlcoholCalculator.getLimitInfo(AppSettings()),
     /** Grams of alcohol consumed per category in the selected period. */
     val categoryBreakdown: Map<DrinkCategory, Double> = emptyMap(),
-    /** Pure-alcohol grams per hour-of-day bucket (index 0..23) for the time-of-day chart. */
     /** Average grams per day in each of eight 3-hour buckets (0–3, 3–6 … 21–24). */
     val hourBucketAverages: List<Double> = List(8) { 0.0 },
     /** ISO weekday numbers (1=Mon..7=Sun) in display order (locale's first weekday first). */
@@ -572,7 +581,8 @@ class StatsViewModel(
                     DayResolver.parseDate(effectivePrevFrom).toEpochDay() + 1
                 ).toInt()
             val prevAvgPerDay = if (prevDays > 0) prevSum / prevDays else 0.0
-            val trend = Trend.of(avgPerDay, prevAvgPerDay, hasBaseline = prevDays > 0)
+            val hasBaseline = prevDays > 0
+            val trend = Trend.of(avgPerDay, prevAvgPerDay, hasBaseline)
 
             StatsUiState(
                 period = period,
@@ -590,6 +600,7 @@ class StatsViewModel(
                 currentStreak = DayResolver.computeCurrentAbstinence(streakDates, today, statsFloor),
                 longestStreak = DayResolver.computeLongestAbstinence(streakDates, today, statsFloor),
                 trendPercent = computeTrend(avgPerDay, prevAvgPerDay),
+                hasBaseline = hasBaseline,
                 trend = trend,
                 limitInfo = limitInfo,
                 categoryBreakdown = categoryBreakdown,
@@ -650,15 +661,16 @@ class StatsViewModel(
     /**
      * Returns the percentage change from [previous] to [current].
      *
-     * Guards against division by zero: if [previous] is ≤ 0 the trend is
-     * reported as 0 % (there is no meaningful baseline to compare against).
+     * Guards against division by zero. From nothing to nothing is no change, 0 %;
+     * from nothing to something has no percentage, and 0 % beside an upward arrow
+     * would contradict it.
      *
      * @param current  The current period's value.
      * @param previous The preceding period's value (the baseline).
-     * @return Signed percentage change, or 0.0 when no baseline exists.
+     * @return Signed percentage change, or `null` when there is none to state.
      */
-    private fun computeTrend(current: Double, previous: Double): Double {
-        if (previous <= 0) return 0.0
+    private fun computeTrend(current: Double, previous: Double): Double? {
+        if (previous <= 0) return if (current > 0) null else 0.0
         return ((current - previous) / previous) * 100.0
     }
 }

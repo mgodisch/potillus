@@ -253,6 +253,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_period_range">%1$s til %2$s</string>
     <string name="a11y_trend_vs_prev">Trend sammenlignet med forrige periode</string>
     <string name="a11y_percent">%1$s prosent</string>
+    <string name="a11y_trend_from_zero">økning fra null</string>
     <string name="a11y_category_slice">%1$s: %2$s prosent, %3$s gram alkohol</string>
     <string name="a11y_hour_bucket">%1$s til %2$s: %3$s gram alkohol</string>
     <string name="a11y_bucket_average">%1$s: gjennomsnittlig %2$s gram alkohol per dag</string>
@@ -293,6 +294,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_day">Maks. per dag</string>
     <string name="pdf_kpi_max_7days">Maks. per 7 dager</string>
     <string name="lock_app">Lås appen</string>
+    <string name="settings_unreadable">Innstillingene kan ikke leses akkurat nå. Appen forblir lukket, fordi det kan være satt opp en lås. Ingenting er slettet.</string>
+    <string name="try_again">Prøv igjen</string>
     <plurals name="days">
         <item quantity="one">%1$d dag</item>
         <item quantity="other">%1$d dager</item>

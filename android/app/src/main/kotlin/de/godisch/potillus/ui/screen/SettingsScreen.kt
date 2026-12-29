@@ -30,7 +30,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -585,18 +587,18 @@ fun SettingsScreen(
                     LanguageDropdown(
                         selected = settings.language,
                         onSelect = { code ->
-                            // "(System)" applies the detected system language at once,
-                            // the same tag PotillusApp applies at launch; an empty
-                            // locale list would leave nn → nb and zh-Hant-HK → zh-TW
-                            // to the platform, which folds neither. Detected out here,
-                            // so that the callback holds a tag and not the Activity.
-                            val applied = code.ifEmpty { PotillusApp.detectSystemLanguage(context) }
+                            // "(System)" hands the choice back to the platform; see
+                            // AppLanguage. Resolved out here, so that the callback
+                            // holds a locale list and not the Activity.
+                            val applied = if (code.isEmpty()) {
+                                PotillusApp.systemAppLocales(context)
+                            } else {
+                                androidx.core.os.LocaleListCompat.forLanguageTags(code)
+                            }
                             // The locale follows only once the tag is stored; see
                             // SettingsViewModel.setLanguage.
                             vm.setLanguage(code) {
-                                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
-                                    androidx.core.os.LocaleListCompat.forLanguageTags(applied),
-                                )
+                                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(applied)
                             }
                         },
                     )
@@ -812,7 +814,9 @@ private fun StatsFromDatePickerDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     ) {
-        DatePicker(state = pickerState)
+        // Scrolls for the same reason as the dialogs in Dialogs.kt: the calendar is
+        // taller than a phone in landscape.
+        DatePicker(state = pickerState, modifier = Modifier.verticalScroll(rememberScrollState()))
     }
 }
 

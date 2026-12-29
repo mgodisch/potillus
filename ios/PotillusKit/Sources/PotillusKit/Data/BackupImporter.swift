@@ -40,10 +40,16 @@ import GRDB
 //   them across would silently re-attribute history: an entry logged as "Pils"
 //   would reappear as "Whisky".
 //
-//   The join is therefore made on the drink NAME, which is what the user sees and
-//   what carries meaning across devices. A backup drink whose name already exists
-//   locally maps onto the local row; one that does not is inserted, and the new id
-//   is remembered. Every entry is then rewritten to point at the local id.
+//   A REPLACE wipes the catalogue first and inserts every backup drink as a row
+//   of its own, so the join is simply "the id in the file → the id just assigned".
+//   Two drinks that share a name stay two drinks.
+//
+//   A MERGE has a catalogue to fit into, and joins on the drink NAME, which is what
+//   the user sees and what carries meaning across devices. A backup drink whose
+//   name already exists locally maps onto the local row; one that does not is
+//   inserted, and the new id is remembered.
+//
+//   Either way every entry is then rewritten to point at the local id.
 //
 // THE TWO MODES
 //   REPLACE wipes the log and EVERY drink (presets included), then imports, so
@@ -259,7 +265,7 @@ public struct BackupImporter: Sendable {
                 _ = try Drink.deleteAll(db)
             }
 
-            let idMap = try Self.buildIdMap(db, backupDrinks: backup.drinks)
+            let idMap = try Self.buildIdMap(db, backupDrinks: backup.drinks, mode: mode)
 
             var imported = 0
             var skipped = 0
@@ -305,22 +311,29 @@ public struct BackupImporter: Sendable {
 
     /// Maps each backup drink id onto a local one, inserting drinks that are new.
     ///
-    /// The map is built from the drink NAME, the only identifier that means the
-    /// same thing on both devices. Names encountered during this loop are added
+    /// REPLACE: every drink is new, because the table has just been emptied. No
+    /// lookup by name: the name is not a key, the user may keep a small and a
+    /// large "Pils", and a lookup would fold the two into one and move the
+    /// entries of the second to the first.
+    ///
+    /// MERGE: the map is built from the drink NAME, the only identifier that means
+    /// the same thing on both devices. Names encountered during this loop are added
     /// to the lookup, so a backup listing the same name twice maps both to one
     /// local row rather than inserting a duplicate.
     private static func buildIdMap(
-        _ db: Database, backupDrinks: [DrinkDefinition]
+        _ db: Database, backupDrinks: [DrinkDefinition], mode: ImportMode
     ) throws -> [Int64: Int64] {
         var nameToLocalId: [String: Int64] = [:]
-        for drink in try Drink.fetchAll(db) {
-            if let id = drink.id { nameToLocalId[drink.name] = id }
+        if mode == .merge {
+            for drink in try Drink.fetchAll(db) {
+                if let id = drink.id { nameToLocalId[drink.name] = id }
+            }
         }
 
         var idMap: [Int64: Int64] = [:]
         for backupDrink in backupDrinks {
             let localId: Int64
-            if let existing = nameToLocalId[backupDrink.name] {
+            if mode == .merge, let existing = nameToLocalId[backupDrink.name] {
                 localId = existing
             } else {
                 var record = Drink(backupDrink)
@@ -345,16 +358,16 @@ public struct BackupImporter: Sendable {
     ///
     /// A backup is user-editable JSON, so every value passes through
     /// `SettingsSanitizer` before it can influence the alcohol maths. The result
-    /// REPLACES the local settings — with three exceptions, and one refusal,
-    /// that Android's `SettingsViewModel.applyImportedSettings` makes as well
-    /// (aligned in the v0.86.0 review; until then this side replaced wholesale, on
-    /// the argument that mixing two states yields one neither device ever had):
+    /// REPLACES the local settings — with the exceptions, and the one refusal,
+    /// that Android's `SettingsViewModel.applyImportedSettings` makes as well:
     ///
-    ///   - `language == ""`, `weightKg == 0` and `statsFromDate == ""` are not
-    ///     values but the ABSENCE of one — "follow the system", "not set", "no
-    ///     floor". Writing them would discard a real local value for nothing,
-    ///     and an empty `statsFromDate` would even erase the floor this store
-    ///     seeded at first launch. They leave the local value standing.
+    ///   - `weightKg == 0` is not a value but the ABSENCE of one. Writing it
+    ///     would discard a real local weight for nothing, so that stays.
+    ///   - `language` and `statsFromDate` stay local if the file has no such key
+    ///     or an unusable value there. An empty string the file does state is a
+    ///     choice, "(System)" or the whole history, and is restored like any
+    ///     other. The sanitiser turns all of these into "", so the question goes
+    ///     to `raw`.
     ///   - `biometricEnabled == true` is applied only if the device can
     ///     authenticate: the lock fails closed, so arming it without a
     ///     credential would lock the user out at the next start.
@@ -366,9 +379,11 @@ public struct BackupImporter: Sendable {
         guard let preferences, let raw = backup.settings else { return false }
         let current = await preferences.load()
         var merged = SettingsSanitizer.sanitize(raw)
-        if merged.language.isEmpty { merged.language = current.language }
+        if merged.language.isEmpty, raw.language != "" { merged.language = current.language }
         if merged.weightKg <= 0.0 { merged.weightKg = current.weightKg }
-        if merged.statsFromDate.isEmpty { merged.statsFromDate = current.statsFromDate }
+        if merged.statsFromDate.isEmpty, raw.statsFromDate != "" {
+            merged.statsFromDate = current.statsFromDate
+        }
         let lockNotRestored = merged.biometricEnabled && !deviceCanAuthenticate
         if lockNotRestored { merged.biometricEnabled = false }
         try await preferences.replace(with: merged)

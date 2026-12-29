@@ -28,86 +28,96 @@ package de.godisch.potillus.data.prefs
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 // =============================================================================
-// AppPreferencesIoSafetyTest – unit tests for recoverIoAsEmpty(...)
+// AppPreferencesIoSafetyTest – what an unreadable settings file leads to
 // =============================================================================
 //
 // WHAT IS UNDER TEST
-//   recoverIoAsEmpty(source) is the small, Android-free guard that the encrypted
-//   DataStore settingsFlow (AppPreferences.settingsFlow) is routed through. It
-//   must turn a *transient* read IOException into a single
-//   emptyPreferences() emission (so the downstream map falls back to defaults
-//   instead of crashing every collector), while letting any non-IO exception —
-//   a genuine bug — propagate unchanged.
+//   retryWhileUnreadable(source) and firstOrNullIfUnreadable(source), the two
+//   small, Android-free guards between the encrypted DataStore and the app
+//   (AppPreferences.settingsFlow and readOrNull). Neither may answer a *transient*
+//   read IOException with the defaults: the biometric lock is off by default, so
+//   the diary of a user who set a lock would open without it. Both let any non-IO
+//   exception — a genuine bug — propagate unchanged.
 //
 // WHY THIS RUNS ON THE PLAIN JVM (no device, no Context)
-//   recoverIoAsEmpty only transforms a Flow<Preferences>; it touches neither the
-//   Android Keystore nor the filesystem. Constructing real Preferences values
-//   for the inputs is done with the public datastore-preferences builders
+//   The guards only transform a Flow<Preferences>; they touch neither the Android
+//   Keystore nor the filesystem. Constructing real Preferences values for the
+//   inputs is done with the public datastore-preferences builders
 //   (mutablePreferencesOf / intPreferencesKey), which are pure data structures.
-//   The test therefore needs none of the Robolectric / instrumentation machinery.
+//   The pause between two attempts passes in runTest's virtual time.
 // =============================================================================
 
-/** Verifies the IOException-to-defaults recovery contract of [recoverIoAsEmpty]. */
+/** Verifies that a read failure is never passed off as the default settings. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class AppPreferencesIoSafetyTest {
 
-    /** A transient [IOException] is swallowed and replaced by one empty snapshot. */
-    @Test
-    fun ioExceptionIsRecoveredToEmptyPreferences() = runTest {
-        val emissions = recoverIoAsEmpty(flow<Preferences> { throw IOException("transient read") }).toList()
+    private val key = intPreferencesKey("k")
 
-        assertEquals(1, emissions.size, "exactly one fallback value should be emitted")
-        assertTrue(emissions.single().asMap().isEmpty(), "fallback must be empty preferences")
+    /** How often the source under test has been collected. */
+    private var attempts = 0
+
+    /** Fails the first [failures] collections, then emits one snapshot holding 7. */
+    private fun unreadableAtFirst(failures: Int): Flow<Preferences> = flow {
+        attempts++
+        if (attempts <= failures) throw IOException("transient read")
+        emit(mutablePreferencesOf(key to 7))
     }
 
-    /**
-     * Values that arrive before a transient [IOException] are passed through, and
-     * the error is then recovered to an empty snapshot appended at the end.
-     */
+    /** The stream waits for the file and emits nothing before it can be read. */
     @Test
-    fun valuesBeforeAnIoExceptionArePreservedThenRecovered() = runTest {
-        val key = intPreferencesKey("k")
-        val good = mutablePreferencesOf(key to 7)
+    fun theStreamRetriesUntilTheFileCanBeRead() = runTest {
+        val emissions = retryWhileUnreadable(unreadableAtFirst(failures = 3)).toList()
 
-        val emissions = recoverIoAsEmpty(
-            flow {
-                emit(good)
-                throw IOException("read fault after first value")
-            },
-        ).toList()
-
-        assertEquals(2, emissions.size)
-        assertEquals(7, emissions[0][key], "the pre-error value must be forwarded unchanged")
-        assertTrue(emissions[1].asMap().isEmpty(), "the IOException must be recovered to empty")
+        assertEquals(listOf(7), emissions.map { it[key] }, "only the real settings, no defaults before them")
+        assertEquals(4, attempts)
+        assertEquals(3 * READ_RETRY_MS, currentTime, "one pause per failed attempt")
     }
 
-    /** A non-IO exception is a real bug and must NOT be swallowed. */
+    /** A non-IO exception is a real bug and must NOT be retried away. */
     @Test
-    fun nonIoExceptionIsRethrown() = runTest {
+    fun theStreamRethrowsANonIoException() = runTest {
         assertFailsWith<IllegalStateException> {
-            recoverIoAsEmpty(flow<Preferences> { throw IllegalStateException("boom") }).toList()
+            retryWhileUnreadable(flow<Preferences> { throw IllegalStateException("boom") }).toList()
         }
     }
 
     /** A healthy stream is forwarded verbatim, with no extra emissions. */
     @Test
-    fun healthyStreamPassesThroughUnchanged() = runTest {
-        val key = intPreferencesKey("k")
-        val prefs = mutablePreferencesOf(key to 42)
+    fun aHealthyStreamPassesThroughUnchanged() = runTest {
+        val emissions = retryWhileUnreadable(unreadableAtFirst(failures = 0)).toList()
 
-        val emissions = recoverIoAsEmpty(flowOf<Preferences>(prefs)).toList()
+        assertEquals(listOf(7), emissions.map { it[key] })
+        assertEquals(0L, currentTime)
+    }
 
-        assertEquals(1, emissions.size)
-        assertEquals(42, emissions.single()[key])
+    /** The one-shot read reports the failure at once, and the next call succeeds. */
+    @Test
+    fun theOneShotReadReturnsNullWhileUnreadable() = runTest {
+        val source = unreadableAtFirst(failures = 1)
+
+        assertNull(firstOrNullIfUnreadable(source))
+        assertEquals(7, firstOrNullIfUnreadable(source)?.get(key))
+        assertEquals(0L, currentTime, "it does not wait")
+    }
+
+    /** As for the stream: a bug stays loud. */
+    @Test
+    fun theOneShotReadRethrowsANonIoException() = runTest {
+        assertFailsWith<IllegalStateException> {
+            firstOrNullIfUnreadable(flow { throw IllegalStateException("boom") })
+        }
     }
 }

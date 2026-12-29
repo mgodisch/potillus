@@ -102,8 +102,8 @@ extension StatsScreen {
         if floor.isEmpty { floor = today }
 
         guard
-            let start = DayResolver.parseDate(floor),
-            let end = DayResolver.parseDate(today)
+            let start = PickerDay.date(for: floor),
+            let end = PickerDay.date(for: today)
         else {
             exportFailure = Loc.string("The statistics period could not be read.", locale: locale)
             return
@@ -213,7 +213,7 @@ extension StatsScreen {
                     template: try ReportTemplate.load(),
                     appVersion: Self.appVersion,
                     systemVersion: UIDevice.current.systemVersion,
-                    exportDate: Date(),
+                    exportDate: environment.clock.now(),
                     locale: reportLocale,
                     labels: ReportLabels(language: settings.language)
                 )

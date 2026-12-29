@@ -66,6 +66,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.godisch.potillus.BuildConfig
+import de.godisch.potillus.PotillusApp
 import de.godisch.potillus.R
 import de.godisch.potillus.data.prefs.IAppPreferences
 import de.godisch.potillus.data.repository.BackupDayChange
@@ -348,11 +349,12 @@ class SettingsViewModel(
                 )
 
                 // Keep the framework per-app locale in lock-step with the restored
-                // language preference, exactly as the Settings language picker and
-                // PotillusApp.applySystemLanguage do. Writing only the
-                // DataStore side (in applyImportedSettings) would desynchronise the
-                // two, because AppCompatDelegate persists its own locale
-                // independently. setApplicationLocales recreates the Activity and
+                // language preference, exactly as the Settings language picker
+                // does. Writing only the DataStore side (in applyImportedSettings)
+                // would desynchronise the two, because AppCompatDelegate persists
+                // its own locale independently — and PotillusApp.reconcileLanguage
+                // would then settle the difference in favour of the old language.
+                // setApplicationLocales recreates the Activity and
                 // must run on Main; the success state above lives in this ViewModel
                 // (which outlives the Activity), so it survives the recreation.
                 // The call sits in this framework-aware wrapper — not in the
@@ -360,12 +362,20 @@ class SettingsViewModel(
                 // question applyImport asked, asked again here rather than
                 // handed back: a third value in its result would exist for this
                 // one line only.
+                //
+                // "(System)" is a language choice as well and gets the locales the
+                // picker applies for it. A backup that says nothing about the
+                // language leaves both stores alone.
                 val restored = result.settings?.takeIf { mode == ImportMode.REPLACE }
-                if (restored != null && restored.language.isNotEmpty()) {
+                val restoredLocales = when {
+                    restored == null -> null
+                    restored.language.isNotEmpty() -> LocaleListCompat.forLanguageTags(restored.language)
+                    result.explicitlyEmpty.language -> PotillusApp.systemAppLocales(appContext)
+                    else -> null
+                }
+                if (restoredLocales != null) {
                     withContext(Dispatchers.Main) {
-                        AppCompatDelegate.setApplicationLocales(
-                            LocaleListCompat.forLanguageTags(restored.language),
-                        )
+                        AppCompatDelegate.setApplicationLocales(restoredLocales)
                     }
                 }
             } catch (e: Exception) {
@@ -441,7 +451,7 @@ class SettingsViewModel(
 
         val restored = result.settings?.takeIf { mode == ImportMode.REPLACE }
         val lockDropped = restored != null &&
-            !applyImportedSettings(restored, canAuthenticate = deviceCanAuthenticate())
+            !applyImportedSettings(restored, result.explicitlyEmpty, canAuthenticate = deviceCanAuthenticate())
 
         try {
             entryRepo.realignDays(prefs.settingsFlow.first())
@@ -461,11 +471,11 @@ class SettingsViewModel(
      * [IAppPreferences] without an Android runtime — the one framework side
      * effect a language change needs (AppCompatDelegate) stays in the caller.
      *
-     * Two sentinels are respected so a restore never fabricates data:
-     *  - `language == ""` (follow system) is NOT written back. The picker only
-     *    ever stores a concrete tag, and writing "" would be a redundant no-op
-     *    against the default; skipping it also means the [importBackup] locale
-     *    sync only fires for a real language.
+     * An empty value is written back only where it is a choice:
+     *  - `language == ""` ("(System)") and `statsFromDate == ""` (the whole
+     *    history) are settings the user can pick, so a REPLACE restores them like
+     *    any other. [explicitlyEmpty] confirms that the backup states them; when
+     *    it does not, the key was missing or unusable, and the local value stays.
      *  - `weightKg == 0.0` (not set) is NOT written back, because
      *    [IAppPreferences.setWeightKg] clamps to ≥ 1 kg and would otherwise turn
      *    "unknown weight" into a bogus 1 kg body mass that feeds the BAC maths.
@@ -478,12 +488,17 @@ class SettingsViewModel(
      * would lock the user out at the next start. iOS applies the same rule.
      *
      * @param settings        The validated preferences parsed from the backup.
+     * @param explicitlyEmpty Which empty values in [settings] the backup states.
      * @param canAuthenticate Whether the device can satisfy the lock right now.
      * @return `false` when the backup asked for the lock and it was NOT applied,
      *         so the caller can tell the user; `true` otherwise.
      */
     @VisibleForTesting
-    internal suspend fun applyImportedSettings(settings: AppSettings, canAuthenticate: Boolean): Boolean {
+    internal suspend fun applyImportedSettings(
+        settings: AppSettings,
+        explicitlyEmpty: BackupManager.ExplicitlyEmpty,
+        canAuthenticate: Boolean,
+    ): Boolean {
         prefs.setTheme(settings.themeMode)
         prefs.setDayChangeTime(settings.dayChangeHour, settings.dayChangeMinute)
         prefs.setDailyLimit(settings.dailyLimitGrams)
@@ -493,9 +508,11 @@ class SettingsViewModel(
         prefs.setBiometric(settings.biometricEnabled && canAuthenticate)
         prefs.setAllowScreenshots(settings.allowScreenshots)
         prefs.setAlternativeStatusSymbols(settings.alternativeStatusSymbols)
-        if (settings.language.isNotEmpty()) prefs.setLanguage(settings.language)
+        if (settings.language.isNotEmpty() || explicitlyEmpty.language) prefs.setLanguage(settings.language)
         if (settings.weightKg > 0.0) prefs.setWeightKg(settings.weightKg)
-        if (settings.statsFromDate.isNotBlank()) prefs.setStatsFromDate(settings.statsFromDate)
+        if (settings.statsFromDate.isNotEmpty() || explicitlyEmpty.statsFromDate) {
+            prefs.setStatsFromDate(settings.statsFromDate)
+        }
         return lockApplied
     }
 

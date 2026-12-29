@@ -133,7 +133,7 @@ jobs:
         with:
           packages: >-
             platform-tools
-            platforms;android-36
+            platforms;android-37.1
             build-tools;36.0.0
 
       # CACHING IS DISABLED HERE, DELIBERATELY, and this is the one setting in

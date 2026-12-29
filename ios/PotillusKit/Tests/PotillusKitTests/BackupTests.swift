@@ -253,6 +253,22 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(reparsed.settings, settings)
     }
 
+    /// A key the file lacks stays distinguishable from a stated empty string, and
+    /// stays absent when the block is written again. The importer relies on it.
+    func testAMissingLanguageAndFloorAreNotReadAsEmpty() throws {
+        let data = try json([
+            "version": 3, "exportedAt": "2026-07-09T12:00:00Z",
+            "drinks": [Any](), "entries": [Any](), "settings": ["weightKg": 82.5],
+        ])
+        let backup = try BackupReader.parse(data)
+        let settings = try XCTUnwrap(backup.settings)
+        XCTAssertNil(settings.language)
+        XCTAssertNil(settings.statsFromDate)
+
+        let reparsed = try BackupReader.parse(try BackupWriter.makeJSON(backup))
+        XCTAssertEqual(reparsed.settings, settings)
+    }
+
     /// An iOS export currently omits the settings key, exactly as a format 1 or 2
     /// file does, so an Android import leaves the local preferences untouched.
     func testAnExportWithoutSettingsOmitsTheKey() throws {

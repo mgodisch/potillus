@@ -373,7 +373,44 @@ class TodayViewModelTest {
         }
     }
 
-    /** Minimal [ConsumptionEntry] on a given logical [date] for the floor test. */
+    // ── Month label while following the system ───────────────────────────────
+
+    /** The month label the screen gets in January with the process default [system] and no language chosen. */
+    private suspend fun januaryLabel(system: String): String {
+        val originalLocale = java.util.Locale.getDefault()
+        DayResolver.clockOverride = java.time.Clock.fixed(
+            java.time.Instant.parse("2026-01-20T12:00:00Z"),
+            java.time.ZoneOffset.UTC,
+        )
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag(system))
+        try {
+            val vm = TodayViewModel(entryRepo, drinkRepo, prefs)
+            var label = ""
+            vm.uiState.test {
+                // The seed state carries an empty label.
+                while (label.isEmpty()) label = awaitItem().currentMonthLabel
+                cancelAndIgnoreRemainingEvents()
+            }
+            return label
+        } finally {
+            java.util.Locale.setDefault(originalLocale)
+            DayResolver.clockOverride = null // never leak the pin to other tests
+        }
+    }
+
+    /**
+     * "(System)" takes the phone's locale as it is. Austrian German shows that the
+     * region counts: January is "Jänner" there and "Januar" in plain German.
+     */
+    @Test fun `the month label follows the phone's region`() = runTest(dispatcher) {
+        assertEquals("Jänner", januaryLabel("de-AT"))
+    }
+
+    /** The app has no Hungarian translation, so its texts are English and the month has to be. */
+    @Test fun `the month label is English on a phone set to an untranslated language`() = runTest(dispatcher) {
+        assertEquals("January", januaryLabel("hu-HU"))
+    }
+
     // ── Current abstinence on the Today card ─────────────────────────────────
 
     /**

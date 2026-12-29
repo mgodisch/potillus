@@ -586,12 +586,14 @@ private fun MonthCalendar(
                         val dayDesc: String = when {
                             summary == null ->
                                 stringResource(R.string.a11y_calendar_day_empty, spokenDay)
+
                             drinkSummary == null ->
                                 stringResource(
                                     R.string.a11y_calendar_day_grams,
                                     spokenDay,
                                     summary.totalGrams.fmt1(locale),
                                 )
+
                             else -> stringResource(
                                 R.string.year_calendar_day_desc,
                                 spokenDay,

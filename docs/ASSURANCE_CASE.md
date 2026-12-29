@@ -100,7 +100,10 @@ leave the app. SECURITY.md states each of them and why it is not defended.
    device that has lost every credential stays locked rather than opening
    (SECURITY.md, "Optional biometric lock"); the rule is pinned by
    `AppLockModelTests` on iOS and enforced by the prompt's own error path on
-   Android.
+   Android. Settings that cannot be read at start keep the app closed too, pinned
+   by `PreferencesStoreTests` and `AppPreferencesIoSafetyTest`. The residual risk
+   is a sealing key lost for good: the lock setting is lost with it, and the app
+   opens without a lock.
 5. **Export boundary** — data crossing to user-chosen file locations, explicitly
    **outside** the app's trust boundary.
 6. **No network boundary** — nothing crosses one, because neither app has

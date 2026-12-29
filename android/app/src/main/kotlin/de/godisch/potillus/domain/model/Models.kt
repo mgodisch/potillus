@@ -316,10 +316,9 @@ data class AppSettings(
      * The empty string is the deliberate "follow the system" state, and since
      * v0.86.0 the normal one on both platforms: it matches the `?:` fallback in
      * [de.godisch.potillus.data.prefs.AppPreferences.settingsFlow] and is what
-     * [de.godisch.potillus.PotillusApp.applySystemLanguage] tests for before it
-     * applies the detected system language WITHOUT persisting it. A non-empty
-     * default such as `"en"` would contradict the flow fallback and that check,
-     * so it stays empty.
+     * [de.godisch.potillus.domain.AppLanguage] reads as "the platform decides".
+     * A non-empty default such as `"en"` would contradict the flow fallback and
+     * that reading, so it stays empty.
      */
     val language: String = "",
     val weightKg: Double = 0.0,

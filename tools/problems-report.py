@@ -39,10 +39,13 @@ WHY
     QA log carries the attribution instead of the bare warning text.
 
 WHAT IT READS
-    The HTML page is a viewer around an embedded JSON payload, delimited by the
-    marker comments `// begin-report-data` and `// end-report-data`. The payload
-    holds one entry per OCCURRENCE (not per distinct message), and an entry
-    carries its origin in a `pluginId` field somewhere below it.
+    The HTML page is a viewer around embedded JSON. Since Gradle 9.9 that JSON
+    sits in `<script type="application/json">` elements, one per piece: the
+    reported problems under `id="diagnostics"`, and a summary this tool has no
+    use for. The diagnostics hold one entry per OCCURRENCE (not per distinct
+    message), and an entry carries its origin in a `pluginId` field somewhere
+    below it. Gradle 9.8 and older delimited one combined object with marker
+    comments; the wrapper is past those, so that form is not read.
 
     That "somewhere" is deliberate: this tool does NOT walk a fixed key path
     into the payload. Gradle's problems report is an incubating feature and its
@@ -70,11 +73,18 @@ EXIT STATUS
     deprecation into a build failure is a decision for the ROADMAP, not a side
     effect of looking at it. A missing report exits 0 too (an environment
     without an Android SDK has no build output); only a report that exists and
-    cannot be parsed exits 1, because that means this tool is broken.
+    cannot be parsed exits 1, because that means this tool is broken -- or that
+    the file is a leftover. Gradle writes the page only when a build has a
+    problem to report, so one from before a Gradle upgrade can outlive it until
+    `make clean-android` removes it.
 
 VERIFICATION NOTE
-    The marker names and the `pluginId` field are Gradle's, not this project's,
-    and no Gradle build runs in the review sandbox. The recursive search keeps a
+    The element id and the `pluginId` field are Gradle's, not this project's,
+    and no Gradle build runs in the review sandbox. Both were read off the
+    writer Gradle 9.9.4 ships, `HtmlReportWriter` in
+    https://github.com/gradle/configuration-cache-report (version 1.36). Gradle
+    calls the format an internal detail that any release may change, so check it
+    again whenever the wrapper is raised. The recursive search keeps a smaller
     format change from turning into a false "no problems"; the first real proof
     is a `make qa-android` run on a machine with the SDK.
 """
@@ -95,9 +105,11 @@ DEFAULT_PATHS = (
                  "problems-report.html"),
 )
 
-# The payload sits between these two marker comments in the generated page.
+# The payload is the text of this one element in the generated page. The first
+# closing tag ends it: Gradle writes every `<` inside the JSON as `\u003c`, so a
+# problem message that quotes markup cannot end the element early.
 PAYLOAD = re.compile(
-    r"//\s*begin-report-data\s*(?P<json>.*?)//\s*end-report-data",
+    r'<script type="application/json" id="diagnostics">(?P<json>.*?)</script>',
     re.DOTALL,
 )
 
@@ -125,8 +137,8 @@ def report_path(argv):
 
 def embedded_payload(text):
     """
-    The JSON payload embedded in the report page, or None when the markers are
-    absent.
+    The JSON payload embedded in the report page, or None when the element that
+    carries it is absent.
 
     Returning None keeps "this is not the page I expected" separate from "this
     page has no problems in it": only the latter is a clean result.
@@ -134,7 +146,7 @@ def embedded_payload(text):
     match = PAYLOAD.search(text)
     if match is None:
         return None
-    return json.loads(match.group("json").strip().rstrip(";"))
+    return json.loads(match.group("json"))
 
 
 def find_strings(node, key):
@@ -243,9 +255,10 @@ def main(argv=None):
 
     if payload is None:
         print(
-            f"problems-report: {path} carries no "
-            "'// begin-report-data' payload -- the report format has changed "
-            "and this tool needs updating.",
+            f"problems-report: {path} carries no 'diagnostics' element. Either "
+            "the file predates Gradle 9.9 (run `make clean-android` and build "
+            "again), or the report format has changed and this tool needs "
+            "updating.",
             file=sys.stderr,
         )
         return 1

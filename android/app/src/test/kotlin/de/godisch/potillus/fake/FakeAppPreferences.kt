@@ -40,6 +40,7 @@ class FakeAppPreferences(
 
     private val _settings = MutableStateFlow(initial)
     override val settingsFlow: Flow<AppSettings> = _settings
+    override suspend fun readOrNull(): AppSettings? = _settings.value
 
     // Expose current value for synchronous assertions in tests.
     val currentSettings: AppSettings get() = _settings.value

@@ -97,11 +97,13 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                 )
+
                 firstLine.startsWith("## ") -> Text(
                     text = firstLine.removePrefix("## ").trim(),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
                 )
+
                 firstLine.startsWith("# ") -> Text(
                     text = firstLine.removePrefix("# ").trim(),
                     style = MaterialTheme.typography.headlineSmall,
@@ -116,6 +118,7 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                     // which reads fine inside the scrolling, padded viewer.
                     modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
                 )
+
                 ORDERED_ITEM_RE.matches(firstLine.substringBefore('\n')) -> {
                     // An ordered list: render one row per item — the item number
                     // and its body, where the body still gets inline bold/link
@@ -139,6 +142,7 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                         }
                     }
                 }
+
                 THEMATIC_BREAK_RE.matches(block.trim()) -> HorizontalDivider(
                     // A Markdown thematic break (`---`, `***`, `___`): a standalone
                     // block whose whole content is the break marker becomes a
@@ -160,6 +164,7 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(vertical = 12.dp),
                     color = MaterialTheme.colorScheme.outlineVariant,
                 )
+
                 else -> Text(
                     // Reflow: collapse the hard-wrapped source lines of this
                     // paragraph into a single, screen-wrapped string.

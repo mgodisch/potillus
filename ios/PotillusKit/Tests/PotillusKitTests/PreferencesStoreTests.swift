@@ -414,3 +414,45 @@ final class PreferencesStoreTests: XCTestCase {
         XCTAssertEqual(contents, ["prefs.bin"])
     }
 }
+
+// =============================================================================
+// What the launch learns about settings it cannot read
+// =============================================================================
+//
+// An extension, not more members: `type_body_length` counts the class body and
+// this suite was already at the limit.
+
+extension PreferencesStoreTests {
+
+    /// The launch asks this way, because the defaults would tell it that no lock
+    /// is set.
+    func testALockedKeychainIsReportedToTheLaunch() async throws {
+        try await makeStore().update { $0.biometricEnabled = true }
+        let provider = LockableKeyProvider(key: key)
+        let store = PreferencesStore(fileURL: fileURL, keyProvider: provider)
+
+        do {
+            _ = try await store.loadIfReadable()
+            XCTFail("settings that cannot be read must not come back as defaults")
+        } catch let error as PreferencesError {
+            XCTAssertEqual(error, .unavailable)
+        }
+
+        provider.locked = false
+        let settings = try await store.loadIfReadable()
+        XCTAssertTrue(settings.biometricEnabled)
+    }
+
+    /// A lost key is final, not a matter of trying again: the launch gets the
+    /// defaults, or the owner would never see their diary again.
+    func testALostKeyStillYieldsTheDefaultsAtLaunch() async throws {
+        try await makeStore().update { $0.biometricEnabled = true }
+        let store = PreferencesStore(
+            fileURL: fileURL,
+            keyProvider: InMemoryKeyProvider(key: SymmetricKey(size: .bits256))
+        )
+
+        let settings = try await store.loadIfReadable()
+        XCTAssertEqual(settings, AppSettings())
+    }
+}

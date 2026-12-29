@@ -40,6 +40,37 @@ apply to it are stated in the accompanying COPYING.md file.
 
 ---
 
+## v0.87.0
+
+Update toolchain, fix restore, lock and dialogs
+
+### Changed
+
+- Gradle 9.9.4 and Android Gradle Plugin 9.5.3.
+- Compose 1.13.1, with the matching AndroidX libraries.
+- Building requires the SDK platform `android-37.1`.
+- The Android build guide installs the SDK with `android sdk`.
+- ktlint 1.8.0 checks the Kotlin sources.
+
+### Fixed
+
+- A language picked in the Android system settings stays in force.
+- “(System)” on Android formats dates and numbers by the region of the phone.
+- “Replace” restores “(System)” and the full statistics history from a backup.
+- “Replace” restores drinks that share a name as separate drinks.
+- Picking an unreadable backup file on Android shows an error message.
+- Dialogs on Android scroll when their content outgrows the screen.
+- The alcohol content of drinks and entries follows the number format of the app language.
+- The app stays closed and offers a retry while its settings cannot be read.
+- The import question and the security notes on iOS follow the app language.
+- The consumption chart on iOS labels selected days legibly over a month.
+- The trend shows an arrow without a percentage after a period without alcohol.
+- The trend row on Android is hidden without a period to compare with.
+- The export dialog on iOS shows the right days east of UTC+12.
+- The statistics start on iOS cannot lie in the future.
+
+---
+
 ## v0.86.0
 
 Derive the logical day from the reading

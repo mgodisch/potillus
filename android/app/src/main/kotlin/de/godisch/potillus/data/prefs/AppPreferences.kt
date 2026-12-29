@@ -46,9 +46,11 @@ import de.godisch.potillus.data.security.KeystoreSecretStore
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.model.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withContext
 import okio.Buffer
 import java.io.IOException
@@ -197,14 +199,21 @@ private class EncryptedPreferencesSerializer(
     }
 }
 
-/** Extension property that creates/returns the singleton DataStore for this Context. */
-// NOTE: this is now a private AppPreferences-internal DataStore, not a
-// Context extension delegate. The encrypted DataStore is created inside
-// AppPreferences using DataStoreFactory.create() + EncryptedPreferencesSerializer.
+// NOTE: there is no Context extension delegate for the DataStore. The encrypted
+// DataStore is private to AppPreferences and created there, using
+// DataStoreFactory.create() + EncryptedPreferencesSerializer.
+
+/**
+ * Pause between two attempts to read an unreadable settings file, see
+ * [retryWhileUnreadable]. Long enough not to keep the storage busy, short enough
+ * that the screens follow soon after the file is readable.
+ */
+@VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+internal const val READ_RETRY_MS = 2_000L
 
 /**
  * Wraps a raw DataStore [Preferences] stream so a transient read [IOException]
- * degrades to [emptyPreferences] instead of propagating to every collector.
+ * leads to another attempt instead of propagating to every collector.
  *
  * WHY THIS IS NEEDED (and why the corruption handler is not enough):
  *   Two distinct failure modes can occur while reading the encrypted DataStore,
@@ -216,15 +225,19 @@ private class EncryptedPreferencesSerializer(
  *     - A *transient* read failure — a plain [IOException] surfaced on the
  *       `dataStore.data` flow (e.g. a momentarily unreadable file) — is NOT a
  *       corruption, so the corruption handler never sees it. Left unhandled it
- *       would propagate to every collector, including the start-up reads in
- *       `MainActivity.onCreate` and `PotillusApp.onCreate`, and crash the app.
+ *       would propagate to every collector, including the ones that
+ *       `MainActivity.onCreate` and `PotillusApp.onCreate` start, and crash the
+ *       app. Everything but an [IOException] is rethrown: it is a genuine bug and
+ *       must stay loud.
  *
- *   The Jetpack DataStore guidance is to recover exactly this case with a
- *   [kotlinx.coroutines.flow.catch] that emits [emptyPreferences] for an
- *   [IOException] and rethrows everything else (a non-IO error is a genuine bug
- *   and must stay loud). Emitting empty preferences lets the downstream [map]
- *   fall back to the documented defaults — matching the app's "degrade, never
- *   crash" policy already embodied by the corruption handler.
+ * WHY NOT EMIT THE DEFAULTS, as the Jetpack DataStore guidance suggests? Because
+ *   nobody could tell them from settings the user chose. The biometric lock is off
+ *   by default, so an unreadable file opened the diary of a user who had set a
+ *   lock, and the logical days were derived anew under a day-change time that is
+ *   not theirs. Emitting nothing is the honest answer. DataStore reads the file
+ *   afresh for every new collection as long as no read has succeeded, so
+ *   collecting again is all a retry takes; after the first success it serves the
+ *   settings from memory, and this function has nothing left to do.
  *
  * Pure and Android-free: it only transforms a [Flow], so it is unit-testable on
  * the JVM without a device or a [Context] (see `AppPreferencesIoSafetyTest`).
@@ -233,11 +246,27 @@ private class EncryptedPreferencesSerializer(
  * within this file it is used by `settingsFlow`.
  *
  * @param source The raw `dataStore.data` stream (or any [Preferences] flow).
- * @return The same stream, but emitting [emptyPreferences] once in place
- *               of a transient [IOException]; non-IO exceptions are rethrown.
+ * @return The same stream, collected again after [READ_RETRY_MS] whenever it
+ *               fails with an [IOException]; other exceptions are rethrown.
  */
 @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
-internal fun recoverIoAsEmpty(source: Flow<Preferences>): Flow<Preferences> = source.catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+internal fun retryWhileUnreadable(source: Flow<Preferences>): Flow<Preferences> = source.retryWhen { cause, _ ->
+    val unreadable = cause is IOException
+    if (unreadable) delay(READ_RETRY_MS)
+    unreadable
+}
+
+/**
+ * The first snapshot of [source], or `null` if reading it fails with an
+ * [IOException]. The one-shot counterpart of [retryWhileUnreadable], for
+ * [IAppPreferences.readOrNull]; Android-free for the same reason.
+ */
+@VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+internal suspend fun firstOrNullIfUnreadable(source: Flow<Preferences>): Preferences? = try {
+    source.first()
+} catch (e: IOException) {
+    null
+}
 
 /**
  * Reads a raw DataStore snapshot as [AppSettings], filling absent keys with the
@@ -353,15 +382,14 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      *   (e.g. after a factory reset that deleted the Keystore key), the file is
      *   replaced with empty preferences rather than crashing the app.
      *
-     * KNOWN RESIDUAL — THE LOCK FAILS OPEN HERE. Both fallbacks, this handler and
-     *   [recoverIoAsEmpty], read as the defaults, and the default of
-     *   `biometricEnabled` is `false`: a lost Keystore key or an unreadable file
-     *   starts the app unlocked, and the handler also discards the stored
-     *   choice for good. Arming the lock in that case was weighed in the v0.86.0
-     *   review and not adopted, because it would greet a user who never chose a
-     *   lock with an unexpected prompt. iOS behaves alike: its
-     *   `PreferencesStore.load` returns the defaults while the store cannot be
-     *   read.
+     * KNOWN RESIDUAL — THE LOCK FAILS OPEN HERE. This handler answers with the
+     *   defaults, and the default of `biometricEnabled` is `false`: after the loss
+     *   of the Keystore key the app starts unlocked. The stored choice is gone for
+     *   good at that point, so keeping the diary closed would lock its owner out
+     *   with no way back, and a prompt would surprise a user who never chose a
+     *   lock. iOS behaves alike (`PreferencesStore`, "unusable"); SECURITY.md
+     *   states the limit. A file that merely cannot be read NOW is a different
+     *   case and keeps the app closed, see [retryWhileUnreadable] and [readOrNull].
      *
      * [preferencesDataStoreFile] produces the same path as the old delegate:
      *   `files/datastore/potillus_settings.preferences_pb` – so a future migration
@@ -413,12 +441,15 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      * computed [installDate] so statistics start at the install date until the user
      * picks another.
      *
-     * A transient read [IOException] is recovered to [emptyPreferences] by
-     * [recoverIoAsEmpty] (see its KDoc), so a momentary read fault degrades to
-     * the documented defaults instead of crashing every collector.
+     * While the file cannot be read, the stream emits nothing and tries again
+     * ([retryWhileUnreadable]), so a momentary read fault neither crashes a
+     * collector nor hands it settings the user did not choose.
      */
     override val settingsFlow: Flow<AppSettings> =
-        recoverIoAsEmpty(dataStore.data).map { it.toAppSettings(installDate) }
+        retryWhileUnreadable(dataStore.data).map { it.toAppSettings(installDate) }
+
+    override suspend fun readOrNull(): AppSettings? =
+        firstOrNullIfUnreadable(dataStore.data)?.toAppSettings(installDate)
 
     // ── Write functions ───────────────────────────────────────────────────────
     // Each function calls save{} which wraps DataStore's edit{} for a single key.

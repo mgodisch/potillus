@@ -130,8 +130,17 @@ android {
     // compileSdk: the Android API level to *compile* against.
     // This is the SDK version installed on the developer machine.
     // May be higher than targetSdk and minSdk.
-    // 36 = Android 16 (latest API at development time)
-    compileSdk = 36
+    // 37.1 = Android 17 with its first quarterly release. The minor level is part
+    // of the number because the libraries ask for it: Compose 1.13 refuses to
+    // build against 37.0 (see compose-bom in libs.versions.toml). The plain
+    // `compileSdk = 37` form leaves it out, hence the block.
+    // Compiling against a newer platform does not change how the app BEHAVES on
+    // a device; that is targetSdk below, which moves separately.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // applicationId: normally matches namespace but can differ.
@@ -183,10 +192,10 @@ android {
         // versionName: human-readable MAJOR.MINOR.PATCH string.
         // Keep both in lock-step with the CHANGELOG and the README title —
         // release-check.sh §1 enforces this.
-        versionCode = 97
+        versionCode = 98
 
         // User-visible version number (String). Keep in sync with CHANGELOG.md.
-        versionName = "0.86.0"
+        versionName = "0.87.0"
 
         // ─────────────────────────────────────────────────────────────────────
         // LOCALISATION — how to add a new language (all steps are required)
@@ -473,20 +482,27 @@ android {
         //   library:
         //       Unable to strip the following libraries, packaging them as they
         //       are: libandroidx.graphics.path.so, libdatastore_shared_counter.so
-        //   The libraries are then packaged unstripped anyway, so the message is
-        //   purely cosmetic — but with `org.gradle.warning.mode=all` (set in
-        //   gradle.properties) it surfaces on every build.
+        //   Nothing is lost by that: Google publishes both libraries already
+        //   stripped. They carry no symbol table and no debug sections, only the
+        //   dynamic symbols the loader needs. So the message is purely cosmetic —
+        //   but with `org.gradle.warning.mode=all` (set in gradle.properties) it
+        //   surfaces on every build.
         //
-        //   Listing those libraries here marks them as "intentionally kept
-        //   unstripped", so AGP excludes them from the strip set and no longer
-        //   attempts (and fails) to strip them — the warning disappears. The
-        //   PACKAGED OUTPUT IS UNCHANGED: they were already shipped unstripped via
-        //   the "packaging them as they are" fallback, so there is no size or
-        //   behaviour difference, only a quieter, deterministic build. The two
+        //   Listing those libraries here marks them as "leave as they are", so AGP
+        //   excludes them from the strip set and no longer attempts (and fails) to
+        //   strip them — the warning disappears. The PACKAGED OUTPUT IS UNCHANGED:
+        //   the "packaging them as they are" fallback shipped the same bytes, so
+        //   there is no size or behaviour difference, only a quieter,
+        //   deterministic build. The two
         //   names are listed explicitly (rather than a blanket `**/*.so`) so that
         //   any NEW unstrippable library introduced by a future dependency update
         //   re-surfaces the warning and prompts a conscious decision — matching the
         //   project's "explicit policy, not blanket suppression" lint stance above.
+        //
+        //   GOOGLE PLAY'S REQUEST FOR DEBUG SYMBOLS has the same answer. The console
+        //   asks for a native symbol file on every upload. AGP could build one
+        //   (`ndk { debugSymbolLevel }`), but it extracts the symbols from the
+        //   libraries in the bundle, and these have none to extract.
         jniLibs {
             keepDebugSymbols += setOf(
                 "**/libandroidx.graphics.path.so",
@@ -574,15 +590,14 @@ android {
         //   advisory, added to `disable` with a documented rationale.
         abortOnError = true
         warningsAsErrors = true
-        // Additionally write the report in SARIF (the OASIS interchange format
-        // static-analysis tools agree on). This costs nothing locally -- one
-        // extra file next to the HTML and XML reports lint already writes -- and
-        // is what lets the GitHub mirror's `android` workflow hand the findings
-        // to code scanning instead of leaving them in a job log. Without a
-        // `sarifOutput` path lint uses its default,
-        // build/reports/lint-results-<variant>.sarif, which is the path
+        // NO REPORT SWITCH IS SET. Lint writes its text, HTML, XML and SARIF
+        // reports in any case, and AGP has deprecated the properties that used to
+        // turn them on. The SARIF file (the OASIS interchange format
+        // static-analysis tools agree on) is the one the project depends on: it
+        // lets the GitHub mirror's `android` workflow hand the findings to code
+        // scanning instead of leaving them in a job log. It lands at lint's default
+        // path, build/reports/lint-results-<variant>.sarif, which is the path
         // .github/workflows/android.yml reads.
-        sarifReport = true
         // Each id below is opted out for the stated reason; re-enable any of them
         // if the project's policy changes.
         disable += setOf(
@@ -637,9 +652,11 @@ kotlin {
         // Treat every Kotlin compiler warning as a build-breaking error. The
         // project keeps its sources warning-free (the QA passes documented in
         // CHANGELOG.md and the checks in tools/release-check.sh assume this), so
-        // promoting warnings to errors makes any regression — an unused import or
-        // symbol, a deprecated API call, an always-true `is` check — fail the
-        // build immediately instead of silently accumulating.
+        // promoting warnings to errors makes any regression — an unused variable,
+        // a deprecated API call, an always-true `is` check — fail the build
+        // immediately instead of silently accumulating. Unused imports are not
+        // among them: the compiler does not report those, ktlint does (see
+        // .editorconfig).
         //
         // Scope: this affects the KOTLIN compiler only, across every Kotlin
         // compilation (main, unit-test and androidTest source sets, all build
@@ -778,18 +795,21 @@ dependencies {
     // in release builds, only the actually-used classes are kept.
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
-    // androidx.tracing: pinned explicitly to 1.1.0. The app would otherwise
-    // resolve it transitively (via androidx.activity / androidx.startup) to 1.0.0
-    // on debugRuntimeClasspath. AGP's "consistent resolution" then mirrors that as
-    // a STRICT 1.0.0 constraint onto the androidTest classpaths — but androidx.test
-    // (test:core / test:monitor) requires 1.1.0, which made instrumented-test
-    // dependency resolution fail. Raising the app's own runtime to 1.1.0 makes the
-    // mirrored constraint 1.1.0 too, satisfying androidx.test. (tracing is a tiny
-    // diagnostic library; 1.1.0 is backward-compatible with 1.0.0.)
+    // androidx.tracing: 1.1.0 is declared as a FLOOR. Without it, a dependency set
+    // that asks for nothing newer (androidx.activity and androidx.startup want
+    // 1.0.0) resolves to 1.0.0 on debugRuntimeClasspath. AGP's "consistent
+    // resolution" then mirrors that as a STRICT 1.0.0 constraint onto the
+    // androidTest classpaths — but androidx.test (test:core / test:monitor)
+    // requires 1.1.0, which made instrumented-test dependency resolution fail.
+    // Raising the app's own runtime to 1.1.0 makes the mirrored constraint 1.1.0
+    // too, satisfying androidx.test. (tracing is a tiny diagnostic library; 1.1.0
+    // is backward-compatible with 1.0.0.) androidx.datastore 1.3.0 asks for 2.0.1
+    // on the runtime classpath, which satisfies the same requirement.
     implementation(libs.tracing)
 
     // ── Kotlin & AndroidX Base ────────────────────────────────────────────────
-    // core-ktx: Kotlin extension functions for Android APIs
+    // core-ktx: brings in androidx.core, which holds the Kotlin extensions itself
+    // since 1.19
     implementation(libs.core.ktx)
 
     // appcompat: base for AppCompatActivity (biometrics, language switching)
@@ -1085,7 +1105,7 @@ kover {
                 // data.prefs is excluded as a PACKAGE, and two Android-free pieces
                 // inside it are covered by JVM tests all the same: the
                 // Preferences → AppSettings mapping (AppPreferencesDefaultsTest)
-                // and the recoverIoAsEmpty flow guard (AppPreferencesIoSafetyTest).
+                // and the read-failure guards (AppPreferencesIoSafetyTest).
                 // They are tested but not counted. Narrowing the exclusion to the
                 // DataStore-bound declarations would count them; that is a
                 // deliberate open question, not an oversight.

@@ -92,6 +92,10 @@ public enum SettingsSanitizer {
     ///
     /// Anything unusable falls back to the canonical default rather than raising:
     /// a single bad field must not cost the user the whole restore.
+    ///
+    /// For `statsFromDate` and `language` that default is "", which is also a value
+    /// the user can choose. Whether the file states it or this function fell back
+    /// to it is for the caller to ask of `raw`; see `BackupImporter.applySettings`.
     public static func sanitize(_ raw: BackupSettings) -> AppSettings {
         let defaults = AppSettings()
 
@@ -103,11 +107,11 @@ public enum SettingsSanitizer {
             dailyLimitGrams: clamp(raw.dailyLimitGrams, to: dailyLimitRange, default: defaults.dailyLimitGrams),
             weeklyLimitGrams: clamp(raw.weeklyLimitGrams, to: weeklyLimitRange, default: defaults.weeklyLimitGrams),
             maxDrinkDaysPerWeek: clamp(raw.maxDrinkDaysPerWeek, to: drinkDaysRange),
-            statsFromDate: canonicalDate(raw.statsFromDate),
+            statsFromDate: canonicalDate(raw.statsFromDate ?? defaults.statsFromDate),
             biometricEnabled: raw.biometricEnabled,
             allowScreenshots: raw.allowScreenshots,
             alternativeStatusSymbols: raw.alternativeStatusSymbols,
-            language: SupportedLocales.canonicalTag(raw.language),
+            language: SupportedLocales.canonicalTag(raw.language ?? defaults.language),
             weightKg: sanitizedWeight(raw.weightKg, default: defaults.weightKg)
         )
     }

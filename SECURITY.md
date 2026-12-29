@@ -70,12 +70,17 @@ requirements are met — including the threat model and trust boundaries — is 
   locked until a device credential is set again — on iOS the lock cover stays
   up, on Android the app closes when the prompt cannot be satisfied. For the
   same reason a restored backup arms the lock only on a device that can
-  authenticate, and tells you when it did not.
+  authenticate, and tells you when it did not. While the settings cannot be read
+  at start, the app stays closed as well, because it does not know whether a lock
+  is set. There is one limit: if the key that seals the settings is lost for good,
+  the settings are lost with it, and the app opens without a lock.
 - **App-switcher privacy.** On both platforms the app hides its own contents in
   the app switcher / recents preview by default, so a glance at the running-apps
   list does not reveal the diary; a setting lets you turn this off.
 - **Backup control.** On **Android**, `android:allowBackup="false"` removes the
-  app from Google's automatic cloud and device-transfer backup entirely. On
+  app from Google's automatic cloud backup. A device-to-device transfer ignores
+  that attribute from Android 12 on; there the app's data extraction rules leave
+  out the consumption log and the settings. On
   **iOS**, the consumption log is excluded from every device backup (both iCloud
   and a local computer backup) by default, with an opt-in for users who want the
   log restored onto a new phone. Either way, personal data does not leave the

@@ -258,6 +258,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_period_range">%1$s 至 %2$s</string>
     <string name="a11y_trend_vs_prev">與上一時段相比的趨勢</string>
     <string name="a11y_percent">%1$s 百分比</string>
+    <string name="a11y_trend_from_zero">從零上升</string>
     <string name="a11y_category_slice">%1$s：%2$s 百分比，酒精 %3$s 克</string>
     <string name="a11y_hour_bucket">%1$s 至 %2$s 時：%3$s 克酒精</string>
     <string name="a11y_bucket_average">%1$s：平均每天 %2$s 克酒精</string>
@@ -298,6 +299,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_day">每日最大</string>
     <string name="pdf_kpi_max_7days">7天最大</string>
     <string name="lock_app">鎖定應用程式</string>
+    <string name="settings_unreadable">目前無法讀取設定。由於可能已設定鎖定，應用程式保持關閉。未刪除任何內容。</string>
+    <string name="try_again">重試</string>
     <plurals name="days">
         <item quantity="other">%1$d天</item>
     </plurals>

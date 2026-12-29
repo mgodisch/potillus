@@ -49,7 +49,7 @@ extension TodayScreen {
             drinks: model.state.drinks,
             // People tend to repeat what they just had.
             preselected: model.state.preselectionForLogging,
-            now: Date(),
+            now: environment.clock.now(),
             // The Today model already holds the day's totals and limits,
             // so the log sheet gets the capacity dot too, as on Android.
             capacity: DrinkCapacity(
@@ -87,7 +87,7 @@ extension TodayScreen {
         EntrySheet(
             drinks: model.state.drinks,
             preselected: model.state.drinks.first { $0.id == entry.drinkId } ?? drink(from: entry),
-            now: Date(),
+            now: environment.clock.now(),
             editing: entry,
             logicalDay: entry.logicalDate,
             origin: .edit,

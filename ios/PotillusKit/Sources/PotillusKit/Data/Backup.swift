@@ -116,6 +116,11 @@ public struct BackupFile: Sendable, Equatable {
 /// Deliberately a separate type from the domain's `AppSettings`: that one is the
 /// slice the calculator needs, this one is the wire format. Conflating them
 /// would let a wire-format change ripple into the maths.
+///
+/// `statsFromDate` and `language` are optional because their empty string is a
+/// choice the user can make: the whole history, and "(System)". `nil` means that
+/// the file has no such key, or a value that is not a string, and says nothing
+/// about what the user wanted. `BackupImporter` keeps the two apart.
 public struct BackupSettings: Sendable, Equatable, Codable {
     public var themeMode: String
     public var dayChangeHour: Int
@@ -123,11 +128,11 @@ public struct BackupSettings: Sendable, Equatable, Codable {
     public var dailyLimitGrams: Double
     public var weeklyLimitGrams: Double
     public var maxDrinkDaysPerWeek: Int
-    public var statsFromDate: String
+    public var statsFromDate: String?
     public var biometricEnabled: Bool
     public var allowScreenshots: Bool
     public var alternativeStatusSymbols: Bool
-    public var language: String
+    public var language: String?
     public var weightKg: Double
 }
 
@@ -478,10 +483,10 @@ public enum BackupReader {
     }
 
     /// Settings are read verbatim; every field falls back to the Kotlin parser's
-    /// default when absent. Range clamping of settings is deliberately NOT done
-    /// here — it happens at import time in `SettingsSanitizer`, so the raw block
-    /// round-trips unchanged through an export/re-import. See the scope note at
-    /// the top of this file.
+    /// default when absent, save the two that may be `nil` (see `BackupSettings`).
+    /// Range clamping of settings is deliberately NOT done here — it happens at
+    /// import time in `SettingsSanitizer`, so the raw block round-trips unchanged
+    /// through an export/re-import. See the scope note at the top of this file.
     private static func parseSettings(_ object: [String: Any]) -> BackupSettings {
         // The limit defaults mirror AppSettings() -- the single source Android's
         // parser and SettingsSanitizer also use -- so lowering a default in one place
@@ -496,11 +501,11 @@ public enum BackupReader {
             dailyLimitGrams: doubleValue(object["dailyLimitGrams"]) ?? defaults.dailyLimitGrams,
             weeklyLimitGrams: doubleValue(object["weeklyLimitGrams"]) ?? defaults.weeklyLimitGrams,
             maxDrinkDaysPerWeek: intValue(object["maxDrinkDaysPerWeek"]) ?? defaults.maxDrinkDaysPerWeek,
-            statsFromDate: object["statsFromDate"] as? String ?? "",
+            statsFromDate: object["statsFromDate"] as? String,
             biometricEnabled: object["biometricEnabled"] as? Bool ?? false,
             allowScreenshots: object["allowScreenshots"] as? Bool ?? false,
             alternativeStatusSymbols: object["alternativeStatusSymbols"] as? Bool ?? false,
-            language: object["language"] as? String ?? "",
+            language: object["language"] as? String,
             weightKg: doubleValue(object["weightKg"]) ?? 0.0
         )
     }
@@ -598,19 +603,22 @@ public enum BackupWriter {
     }
 
     private static func encode(_ settings: BackupSettings) -> [String: Any] {
-        [
+        var object: [String: Any] = [
             "themeMode": settings.themeMode,
             "dayChangeHour": settings.dayChangeHour,
             "dayChangeMinute": settings.dayChangeMinute,
             "dailyLimitGrams": settings.dailyLimitGrams,
             "weeklyLimitGrams": settings.weeklyLimitGrams,
             "maxDrinkDaysPerWeek": settings.maxDrinkDaysPerWeek,
-            "statsFromDate": settings.statsFromDate,
             "biometricEnabled": settings.biometricEnabled,
             "allowScreenshots": settings.allowScreenshots,
             "alternativeStatusSymbols": settings.alternativeStatusSymbols,
-            "language": settings.language,
             "weightKg": settings.weightKg,
         ]
+        // Left out when `nil`, so that a file without the key stays without it.
+        // The app's own export always sets both.
+        if let statsFromDate = settings.statsFromDate { object["statsFromDate"] = statsFromDate }
+        if let language = settings.language { object["language"] = language }
+        return object
     }
 }

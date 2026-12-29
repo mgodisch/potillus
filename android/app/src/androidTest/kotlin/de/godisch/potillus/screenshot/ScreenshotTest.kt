@@ -354,9 +354,7 @@ class ScreenshotTest {
             //    produced the lone last-day bar on 03_statistics.
 
             // 4) PIN THE STORED LANGUAGE PREFERENCE to the language screengrab asked
-            //    for. This also makes PotillusApp.applyLanguageOnFirstLaunch a no-op
-            //    (it only acts while the preference is empty), so the app's own
-            //    first-launch detection cannot race us and pick the device language.
+            //    for, so that the first frame already formats its values in it.
             //
             //    NOTE: the LIVE per-app locale is intentionally NOT applied here.
             //    screengrab's LocaleTestRule only flips the SYSTEM locale (which did not
@@ -593,7 +591,7 @@ class ScreenshotTest {
      * gate resolves to READY without a prompt.
      */
     private fun waitUntilReady() {
-        applyCaptureLanguage()
+        composeRule.waitUntil(readyTimeoutMs) { captureLanguageSettled() }
         val todayLabel = label(R.string.today)
         composeRule.waitUntil(readyTimeoutMs) { hasNodes(hasText(todayLabel)) }
         composeRule.waitForIdle()
@@ -609,11 +607,11 @@ class ScreenshotTest {
      * propagates out of it. So a wait that exists precisely to bridge the gap
      * until a hierarchy appears would abort the moment it looked too early.
      *
-     * AND IT LOOKS TOO EARLY BY CONSTRUCTION. [waitUntilReady] calls
-     * [applyCaptureLanguage] one line before waiting, which sets the per-app
-     * locale; the framework applies that ASYNCHRONOUSLY and recreates the visible
-     * Activity. Between the old hierarchy going away and the new one registering
-     * there is a window with none, and the first evaluation lands in it often
+     * AND IT LOOKS TOO EARLY BY CONSTRUCTION. [waitUntilReady] settles the
+     * capture language right before waiting, which sets the per-app locale; the
+     * framework applies that ASYNCHRONOUSLY and recreates the visible Activity.
+     * Between the old hierarchy going away and the new one registering there is a
+     * window with none, and the first evaluation lands in it often
      * enough to matter — the same run failed here on one attempt and several
      * screens later on the next.
      *
@@ -637,14 +635,39 @@ class ScreenshotTest {
      * AppCompatDelegate.setApplicationLocales() recreates it into the new language.
      * It is called from waitUntilReady() right after each launch; the subsequent
      * waitUntil() then absorbs the asynchronous recreate (API 33+ applies the locale
-     * off the calling thread). When the language already matches — the device locale,
-     * or a second launch in the same run — this is a harmless no-op.
+     * off the calling thread). When the language already matches — a second launch in
+     * the same run — this is a harmless no-op.
+     *
+     * BOTH PLACES ARE WRITTEN, the preference first, as the picker does. Setting the
+     * locale alone would look like a change made in the system settings, and
+     * PotillusApp.reconcileLanguage would respond to it with a correction of its own.
      */
     private fun applyCaptureLanguage() {
+        runBlocking { app.appPreferences.setLanguage(targetLanguageTag()) }
         val locales = LocaleListCompat.forLanguageTags(targetLanguageTag())
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             AppCompatDelegate.setApplicationLocales(locales)
         }
+    }
+
+    /**
+     * Whether the preference and the live per-app locale both name the capture
+     * language; applies it if not.
+     *
+     * WHY THIS IS POLLED RATHER THAN DONE ONCE. A freshly launched Activity runs
+     * PotillusApp.reconcileLanguage at the same time as this test acts on it. On
+     * the first launch no per-app locale exists yet, and the app is right to read
+     * the pinned preference as outdated and to clear it. Which of the two writes
+     * comes last is open. Agreement on the capture language is the one state the
+     * app leaves alone, so applying it until it holds always ends, and nothing
+     * recreates the Activity afterwards.
+     */
+    private fun captureLanguageSettled(): Boolean {
+        val tag = targetLanguageTag()
+        val stored = runBlocking { app.appPreferences.settingsFlow.first().language }
+        if (stored == tag && AppCompatDelegate.getApplicationLocales().toLanguageTags() == tag) return true
+        applyCaptureLanguage()
+        return false
     }
 
     /**

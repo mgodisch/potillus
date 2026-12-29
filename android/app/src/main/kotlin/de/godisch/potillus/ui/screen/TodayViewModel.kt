@@ -49,9 +49,11 @@ import de.godisch.potillus.data.prefs.IAppPreferences
 import de.godisch.potillus.data.repository.IDrinkRepository
 import de.godisch.potillus.data.repository.IEntryRepository
 import de.godisch.potillus.domain.AlcoholCalculator
+import de.godisch.potillus.domain.AppLanguage
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.Trend
 import de.godisch.potillus.domain.model.*
+import de.godisch.potillus.l10n.SupportedLocales
 import de.godisch.potillus.l10n.shortDayMonthPattern
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -292,13 +294,11 @@ class TodayViewModel(
         //   who picks "Français" in Settings but has a German system locale would
         //   see a German month name next to the French UI labels. Using the BCP-47
         //   tag stored in [AppSettings.language] matches the same locale that the
-        //   string resources are resolved in, so labels and values agree. Falls
-        //   back to Locale.getDefault() while no language is chosen — the "(System)"
-        //   state, which since v0.86.0 is the normal one (PotillusApp.applySystemLanguage
-        //   no longer writes the detected tag into the preferences). The UI then
-        //   runs in LocaleDetector's fold of the system language and the numbers in
-        //   the system locale itself; the two differ only where the fold does (nn →
-        //   nb, zh-Hant-HK → zh-TW), and those pairs format alike.
+        //   string resources are resolved in, so labels and values agree. While no
+        //   language is chosen — "(System)", the normal state — the process default
+        //   IS the phone's locale, region included. AppLanguage.formattingLocale
+        //   replaces it by English where the app ships no translation for it,
+        //   because the labels are English then too.
         //
         // RELATION TO Context.formattingLocale():
         //   Elsewhere the per-app formatting locale is read from a Context's
@@ -314,7 +314,7 @@ class TodayViewModel(
         val formattingLocale = if (settings.language.isNotEmpty()) {
             Locale.forLanguageTag(settings.language)
         } else {
-            Locale.getDefault()
+            AppLanguage.formattingLocale(Locale.getDefault(), SupportedLocales.TAGS)
         }
         val monthLabel = monthStart.month.getDisplayName(TextStyle.FULL_STANDALONE, formattingLocale)
         // Weekly range label ("28.6–4.7" / "6/28–7/4"): the day/month ORDER and

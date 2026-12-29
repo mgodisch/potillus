@@ -40,6 +40,11 @@ import SwiftUI
 //   closes"), so the failure is caught and shown, with the error the user can
 //   quote. The app deliberately does not delete and recreate the database: that
 //   would trade a visible failure for silent data loss.
+//
+//   The settings can be unreadable for a while: their key and their file are out of
+//   reach while the device is locked, and iOS may start the app then. Whether a
+//   lock protects the diary is one of these settings, so the app stays closed,
+//   says so, and reads them again when it comes to the front or on a tap.
 // =============================================================================
 
 @main
@@ -48,6 +53,10 @@ struct PotillusApp: App {
     /// Built once, at launch. `@State` because the environment is a value that
     /// the view tree observes, and SwiftUI must own its lifetime.
     @State private var startup: StartupState = .loading
+
+    /// Whether `retryUnreadableSettings` is running. The unlock prompt takes the
+    /// scene to `.inactive` and back to `.active`, which calls it again.
+    @State private var isRetrying = false
 
     /// The biometric gate. Built here, at the scene, because only the scene sees
     /// the phase transitions that arm and disarm it. The real LAContext sensor is
@@ -105,6 +114,9 @@ struct PotillusApp: App {
 
                 case .ready(let environment):
                     RootView(environment: environment, lock: lock)
+
+                case .settingsUnreadable:
+                    SettingsUnreadableView { await retryUnreadableSettings() }
 
                 case .failed(let message):
                     StartupFailureView(message: message)
@@ -175,7 +187,11 @@ struct PotillusApp: App {
                 // briefly lost focus.
                 switch phase {
                 case .background: lock.onBackground()
-                case .active: Task { await lock.onForeground() }
+                case .active:
+                    Task {
+                        await lock.onForeground()
+                        await retryUnreadableSettings()
+                    }
                 default: break
                 }
             }
@@ -183,10 +199,25 @@ struct PotillusApp: App {
     }
 }
 
-/// The three states a launch can be in.
+extension PotillusApp {
+
+    /// Reads the settings again if the launch could not, and goes on from there.
+    /// Does nothing in any other state.
+    private func retryUnreadableSettings() async {
+        guard !isRetrying, case .settingsUnreadable(let environment) = startup else { return }
+        isRetrying = true
+        defer { isRetrying = false }
+        startup = await StartupState.arm(lock, in: environment)
+    }
+}
+
+/// The four states a launch can be in.
 enum StartupState {
     case loading
     case ready(AppEnvironment)
+    /// The environment stands, but its settings cannot be read yet, so whether a
+    /// lock is set is unknown. The environment is kept for the next attempt.
+    case settingsUnreadable(AppEnvironment)
     case failed(String)
 
     /// Whether the environment is ready. Drives `.task(id:)` so the scene's
@@ -218,15 +249,26 @@ enum StartupState {
     static func make(arming lock: AppLockModel) async -> StartupState {
         let state = makeEnvironment()
         guard case .ready(let environment) = state else { return state }
+        return await arm(lock, in: environment)
+    }
 
-        let settings = await environment.preferences.load()
+    /// The second half of `make(arming:)`: reads the settings, arms the lock and
+    /// runs its prompt. Repeated alone when the settings could not be read.
+    ///
+    /// `loadIfReadable`, not `load`: the latter answers with the defaults while the
+    /// settings are out of reach, and by default there is no lock.
+    @MainActor
+    static func arm(_ lock: AppLockModel, in environment: AppEnvironment) async -> StartupState {
+        guard let settings = try? await environment.preferences.loadIfReadable() else {
+            return .settingsUnreadable(environment)
+        }
         await lock.armAndLaunch(
             enabled: settings.biometricEnabled,
             reason: Loc.string(
                 "Please authenticate", locale: Loc.locale(for: settings.language)
             )
         )
-        return state
+        return .ready(environment)
     }
 
     /// Builds the environment alone. Split from [make] so the throwing/branching
@@ -242,6 +284,42 @@ enum StartupState {
             return .ready(try AppEnvironment.makeLive())
         } catch {
             return .failed(String(describing: error))
+        }
+    }
+}
+
+/// Shown instead of the app while the settings cannot be read. Carries no data
+/// from the diary: whether a lock protects it is not known at this point.
+///
+/// Localised, unlike `StartupFailureView`: this is not a defect to quote but a
+/// passing state, and it says what to do. The chosen language is among the
+/// settings that cannot be read, so the text follows the system.
+/// The Android counterpart is `SettingsUnreadableNotice`.
+struct SettingsUnreadableView: View {
+    let onRetry: () async -> Void
+
+    private var locale: Locale { Loc.locale(for: "") }
+
+    var body: some View {
+        // Centred while it fits, scrolling when large text outgrows the screen: the
+        // button must stay within reach.
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 24) {
+                    Text(Loc.string(
+                        """
+                        The settings cannot be read right now. The app stays closed \
+                        because a lock may be set up. Nothing has been deleted.
+                        """,
+                        locale: locale
+                    ))
+                    .multilineTextAlignment(.center)
+                    Button(Loc.string("Try again", locale: locale)) { Task { await onRetry() } }
+                        .buttonStyle(.borderedProminent)
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
         }
     }
 }

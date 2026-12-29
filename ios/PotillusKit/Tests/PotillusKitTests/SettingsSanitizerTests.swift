@@ -51,7 +51,7 @@ struct SettingsVectors: Decodable {
     struct ApplyCase: Decodable {
         let description: String
         let local: ApplyFields
-        let backup: ApplyFields
+        let backup: RawSettings
         let deviceCanAuthenticate: Bool
         let expected: ApplyExpected
     }

@@ -45,10 +45,18 @@ package de.godisch.potillus.ui.component
 //   reflects how many more servings fit within the active limits for the
 //   currently selected drink and volume. It recalculates automatically on
 //   every recomposition triggered by a drink or volume change.
+//
+// SCROLLING: the content of every AlertDialog here that is taller than one field
+//   carries `verticalScroll`. AlertDialog does not scroll by itself: it gives its
+//   `text` slot the height that title and buttons leave over and cuts off the
+//   rest. With large text, on a small display or in landscape that hid the note
+//   field and the grams preview, with no way to reach them.
 // =============================================================================
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -81,6 +89,7 @@ import de.godisch.potillus.domain.model.DrinkCapacity
 import de.godisch.potillus.domain.model.DrinkCategory
 import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtPercent
 import de.godisch.potillus.l10n.formattingLocale
 import java.time.Instant
 import java.time.LocalDate
@@ -200,7 +209,7 @@ fun AddEditEntryDialog(
     // one constant, not a fourth copy of the same number.
     val canSave = selectedDrink != null &&
         (volumeText.toIntOrNull() ?: 0) in DrinkValidator.VOLUME_ML_RANGE
-    // Per-app locale for the gram preview (see l10n/NumberFormat.kt).
+    // Per-app locale for the figures shown here (see l10n/NumberFormat.kt).
     val locale = LocalContext.current.formattingLocale()
 
     // Traffic-light: recalculated on every recomposition caused by selectedDrink
@@ -224,7 +233,10 @@ fun AddEditEntryDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (isEdit) stringResource(R.string.edit_entry) else stringResource(R.string.add_entry)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 // ── Drink picker ──────────────────────────────────────────────
                 ExposedDropdownMenuBox(
                     expanded = drinkDropdownOpen,
@@ -257,7 +269,7 @@ fun AddEditEntryDialog(
                                     Column {
                                         Text(drink.name, style = MaterialTheme.typography.bodyMedium)
                                         Text(
-                                            "${drink.volumeMl} ml · ${drink.alcoholPercent} %",
+                                            "${drink.volumeMl} ml · ${drink.alcoholPercent.fmtPercent(locale)} %",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -551,7 +563,7 @@ fun EntryDatePickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.date)) },
-        text = { DatePicker(state = state) },
+        text = { DatePicker(state = state, modifier = Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             TextButton(
                 onClick = {
@@ -604,7 +616,9 @@ fun TimePickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { TimePicker(state = state) },
+        // Dragging the clock hand does not scroll: the clock face sits deeper in
+        // the tree, sees the gesture first and consumes it.
+        text = { TimePicker(state = state, modifier = Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onClick = { onConfirm(state.hour, state.minute) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
@@ -672,7 +686,10 @@ fun AddEditDrinkDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (drink != null) stringResource(R.string.edit_drink) else stringResource(R.string.add_drink)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },

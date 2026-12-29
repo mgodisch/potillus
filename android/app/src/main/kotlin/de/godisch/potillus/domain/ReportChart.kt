@@ -197,13 +197,16 @@ object ReportPalette {
      * ReportChartVectorTest checks these colours against the shared vectors the
      * Swift renderer reads too. They must match, or the same drinking prints in
      * different colours on the two platforms.
+     *
+     * In order: amber-500, purple-600, red-500, blue-500, emerald-500, and
+     * gray-500 for OTHER.
      */
     fun color(name: String): String = when (name) {
-        "BEER" -> "#F59E0B" // amber-500
-        "WINE" -> "#9333EA" // purple-600
-        "SPIRITS" -> "#EF4444" // red-500
-        "LONGDRINK" -> "#3B82F6" // blue-500
-        "LIQUEUR" -> "#10B981" // emerald-500
-        else -> "#6B7280" // gray-500 (OTHER)
+        "BEER" -> "#F59E0B"
+        "WINE" -> "#9333EA"
+        "SPIRITS" -> "#EF4444"
+        "LONGDRINK" -> "#3B82F6"
+        "LIQUEUR" -> "#10B981"
+        else -> "#6B7280"
     }
 }

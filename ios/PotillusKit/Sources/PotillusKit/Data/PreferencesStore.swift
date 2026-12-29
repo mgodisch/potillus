@@ -62,10 +62,16 @@ import Foundation
 //   the next `update()` would seal those defaults over the user's real settings.
 //   So a read that fails for that reason is `unavailable`: `load()` answers with
 //   defaults but caches nothing, `update()` throws `PreferencesError.unavailable`
-//   instead of writing, and the next call tries the disk again. (Android has no
-//   such state: a Keystore key without `setUnlockedDeviceRequired` is readable
-//   at any time.) Found in the v0.86.0 security review; before it, `readFromDisk`
-//   folded this case into "wrong key".
+//   instead of writing, and the next call tries the disk again. (On Android only
+//   an I/O error leads there: a Keystore key without `setUnlockedDeviceRequired`
+//   is readable at any time.) Found in the v0.86.0 security review; before it,
+//   `readFromDisk` folded this case into "wrong key".
+//
+//   The defaults are no answer at START, though: the biometric lock is off by
+//   default, so they would open the diary of a user who set a lock. The launch
+//   therefore asks `loadIfReadable()`, which throws in this case, and keeps the
+//   app closed until the settings can be read (`StartupState` in the app shell).
+//   Every later `load()` finds the settings in memory.
 //
 // CONCURRENCY
 //   An `actor`, so reads and writes serialise without a lock. Observers receive
@@ -77,6 +83,11 @@ import Foundation
 public protocol PreferencesStoring: Sendable {
     /// The current settings, defaults on first launch.
     func load() async -> AppSettings
+
+    /// The current settings, or `PreferencesError.unavailable` if they cannot be
+    /// read right now. For the launch, which must not mistake the defaults for the
+    /// user's settings: whether a lock is set depends on it.
+    func loadIfReadable() async throws -> AppSettings
 
     /// Applies `transform` and persists the result.
     func update(_ transform: @Sendable (inout AppSettings) -> Void) async throws
@@ -146,6 +157,10 @@ public actor PreferencesStore: PreferencesStoring {
 
     public func load() async -> AppSettings {
         (try? loadOrThrow()) ?? AppSettings()
+    }
+
+    public func loadIfReadable() async throws -> AppSettings {
+        try loadOrThrow()
     }
 
     /// `load()` with the transient case kept apart: throws

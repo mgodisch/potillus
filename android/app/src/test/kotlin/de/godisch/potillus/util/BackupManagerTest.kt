@@ -34,6 +34,8 @@ package de.godisch.potillus.util
 //   which is not available on the JVM test runner. BackupManager.parseBackupJson
 //   is `internal` (accessible within the same Gradle module) and is a pure
 //   function: String in, ImportResult out. No Android runtime required.
+//   What importFromJson does with a file it cannot read is tested through
+//   orCouldNotRead, the function it wraps its reading in.
 //
 // JSON helpers:
 //   buildBackupJson() constructs minimal valid JSON for the current schema
@@ -43,12 +45,14 @@ package de.godisch.potillus.util
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.model.AppSettings
 import de.godisch.potillus.domain.model.ThemeMode
+import de.godisch.potillus.util.BackupManager.ExplicitlyEmpty
 import de.godisch.potillus.util.BackupManager.ImportError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.FileNotFoundException
 
 class BackupManagerTest {
 
@@ -70,6 +74,29 @@ class BackupManagerTest {
         val error = result.error
         assertTrue("Expected VersionTooHigh", error is ImportError.VersionTooHigh)
         assertEquals(999, (error as ImportError.VersionTooHigh).found)
+    }
+
+    // ── Unreadable files ──────────────────────────────────────────────────────
+
+    /**
+     * Another app's content provider decides what it throws; none of it may end
+     * the import with anything but a result the ViewModel can show.
+     */
+    @Test fun `whatever a content provider throws becomes CouldNotRead`() {
+        listOf(
+            FileNotFoundException("deleted after it was picked"),
+            SecurityException("permission revoked"),
+            IllegalArgumentException("unknown document"),
+            UnsupportedOperationException("not supported"),
+        ).forEach { thrown ->
+            val result = BackupManager.orCouldNotRead { throw thrown }
+            assertEquals(thrown.toString(), ImportError.CouldNotRead, result.error)
+        }
+    }
+
+    @Test fun `a file that can be read keeps its own result`() {
+        val result = BackupManager.orCouldNotRead { BackupManager.parseBackupJson("   ") }
+        assertEquals(ImportError.FileEmpty, result.error)
     }
 
     // ── Happy path ────────────────────────────────────────────────────────────
@@ -516,6 +543,35 @@ class BackupManagerTest {
         val json = buildBackupJson(version = 3, settings = settingsJson(statsFromDate = "2024-02-31"))
         val s = requireNotNull(BackupManager.parseBackupJson(json).settings)
         assertEquals("", s.statsFromDate)
+    }
+
+    // ── Stated versus missing empty values ────────────────────────────────────
+
+    @Test fun `empty language and stats-from date in the file are reported as stated`() {
+        val json = buildBackupJson(version = 3, settings = """{"language":"","statsFromDate":""}""")
+        val result = BackupManager.parseBackupJson(json)
+        assertEquals(ExplicitlyEmpty(language = true, statsFromDate = true), result.explicitlyEmpty)
+    }
+
+    /**
+     * Missing, unknown, impossible and null: all four end as "" in the parsed
+     * settings, and none of them is a choice the user made.
+     */
+    @Test fun `missing or unusable language and stats-from date are not reported as stated`() {
+        listOf(
+            """{"weightKg":80.0}""",
+            """{"language":"xx-XX","statsFromDate":"2024-02-31"}""",
+            """{"language":null,"statsFromDate":null}""",
+        ).forEach { settings ->
+            val result = BackupManager.parseBackupJson(buildBackupJson(version = 3, settings = settings))
+            assertEquals(settings, ExplicitlyEmpty(), result.explicitlyEmpty)
+            assertEquals(settings, "", requireNotNull(result.settings).language)
+            assertEquals(settings, "", requireNotNull(result.settings).statsFromDate)
+        }
+    }
+
+    @Test fun `a backup without a settings block states no empty value`() {
+        assertEquals(ExplicitlyEmpty(), BackupManager.parseBackupJson(buildBackupJson(version = 2)).explicitlyEmpty)
     }
 
     @Test fun `malformed settings block never aborts the drink and entry import`() {

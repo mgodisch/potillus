@@ -104,7 +104,7 @@ jobs:
         with:
           packages: >-
             platform-tools
-            platforms;android-36
+            platforms;android-37.1
             build-tools;36.0.0
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -121,10 +121,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # API 36 matches compileSdk and targetSdk in app/build.gradle.kts, so the
-      # tests run against the platform behaviour the app is built and optimised
-      # for (minSdk is 30, so anything from 30 up would run -- 36 is the level
-      # that would surface a behavioural change first).
+      # API 36 matches targetSdk in app/build.gradle.kts, so the tests run against
+      # the platform behaviour the app is optimised for. compileSdk is higher and
+      # plays no part at run time (minSdk is 30, so anything from 30 up would
+      # run -- 36 is the level that would surface a behavioural change first).
       #
       # target: default, not google_apis -- the app uses no Play services, and
       # the plain AOSP image is the smaller and faster download. arch: x86_64 is

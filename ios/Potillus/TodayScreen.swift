@@ -70,8 +70,9 @@ struct TodayScreen: View {
     @State private var editMode: EditMode = .inactive
 
     /// Kept so the overflow menu's Settings sheet can be built; the screen owns
-    /// its own model.
-    private let environment: AppEnvironment
+    /// its own model. Internal, not private: the sheets live in
+    /// TodayScreenSheets.swift.
+    let environment: AppEnvironment
 
     init(environment: AppEnvironment) {
         self.environment = environment
@@ -504,7 +505,7 @@ extension TodayScreen {
         var detail = Loc.string(
             "%1$lld millilitres, %2$@ percent, %3$@ grams of alcohol",
             entry.volumeMl,
-            Loc.number(entry.alcoholPercent, fractionDigits: 1, locale: locale),
+            Loc.percent(entry.alcoholPercent, locale: locale),
             Loc.number(entry.gramsAlcohol, fractionDigits: 1, locale: locale),
             locale: locale
         )
@@ -533,7 +534,7 @@ extension TodayScreen {
         let time = formatter.string(
             from: Date(timeIntervalSince1970: Double(entry.timestampMillis) / 1000.0)
         )
-        let percent = Loc.number(entry.alcoholPercent, fractionDigits: 1, locale: locale)
+        let percent = Loc.percent(entry.alcoholPercent, locale: locale)
         let grams = Loc.number(entry.gramsAlcohol, fractionDigits: 1, locale: locale)
         return "\(time) · \(entry.volumeMl) ml · \(percent) % · \(grams) g"
     }

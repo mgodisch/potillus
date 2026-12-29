@@ -259,7 +259,7 @@ struct EntrySheet: View {
                     DatePicker(
                         Loc.string("Date", locale: locale),
                         selection: dateBinding,
-                        in: ...max(Date(), timestamp),
+                        in: ...max(now, timestamp),
                         displayedComponents: .date
                     )
                     .accessibilityElement(children: .combine)

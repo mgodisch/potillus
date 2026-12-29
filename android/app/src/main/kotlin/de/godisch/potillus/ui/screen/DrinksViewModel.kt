@@ -216,15 +216,20 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
                 DrinksEvent.ValidationError(
                     when (violation.field) {
                         DrinkValidator.Field.NAME -> DrinksEvent.ValidationError.FieldId.NAME
+
                         DrinkValidator.Field.VOLUME_ML -> DrinksEvent.ValidationError.FieldId.VOLUME_ML
+
                         DrinkValidator.Field.ALCOHOL_PERCENT ->
                             DrinksEvent.ValidationError.FieldId.ALCOHOL_PERCENT
                     },
                     when (violation.reason) {
                         DrinkValidator.Reason.BLANK -> DrinksEvent.ValidationError.Reason.BLANK
+
                         DrinkValidator.Reason.TOO_LONG -> DrinksEvent.ValidationError.Reason.TOO_LONG
+
                         DrinkValidator.Reason.OUT_OF_RANGE ->
                             DrinksEvent.ValidationError.Reason.OUT_OF_RANGE
+
                         DrinkValidator.Reason.NOT_FINITE ->
                             DrinksEvent.ValidationError.Reason.NOT_FINITE
                     },

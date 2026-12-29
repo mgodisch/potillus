@@ -264,6 +264,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_period_range">%1$s până la %2$s</string>
     <string name="a11y_trend_vs_prev">Tendința față de perioada anterioară</string>
     <string name="a11y_percent">%1$s la sută</string>
+    <string name="a11y_trend_from_zero">creștere de la zero</string>
     <string name="a11y_category_slice">%1$s: %2$s la sută, %3$s grame de alcool</string>
     <string name="a11y_hour_bucket">%1$s până la %2$s: %3$s grame de alcool</string>
     <string name="a11y_bucket_average">%1$s: în medie %2$s grame de alcool pe zi</string>
@@ -304,6 +305,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_day">Max. pe zi</string>
     <string name="pdf_kpi_max_7days">Max. în 7 zile</string>
     <string name="lock_app">Blochează aplicația</string>
+    <string name="settings_unreadable">Setările nu pot fi citite momentan. Aplicația rămâne închisă, deoarece este posibil să fie configurată o blocare. Nimic nu a fost șters.</string>
+    <string name="try_again">Încercați din nou</string>
     <plurals name="days">
         <item quantity="one">%1$d zi</item>
         <item quantity="few">%1$d zile</item>

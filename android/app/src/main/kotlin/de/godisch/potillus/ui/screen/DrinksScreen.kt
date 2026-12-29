@@ -145,6 +145,7 @@ fun DrinksScreen(
                         duration = SnackbarDuration.Long,
                     )
                 }
+
                 // Map the machine-readable FieldId + Reason pair emitted by
                 // DrinksViewModel.addDrink() to a localised error message. The ViewModel
                 // stays free of string resources; all localisation happens here.
@@ -155,7 +156,9 @@ fun DrinksScreen(
                             DrinksEvent.ValidationError.Reason.TOO_LONG -> validationNameTooLong
                             else -> validationNameBlank
                         }
+
                         DrinksEvent.ValidationError.FieldId.VOLUME_ML -> validationVolumeRange
+
                         DrinksEvent.ValidationError.FieldId.ALCOHOL_PERCENT -> when (event.reason) {
                             DrinksEvent.ValidationError.Reason.NOT_FINITE -> validationAlcoholBad
                             else -> validationAlcoholRange

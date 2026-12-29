@@ -225,8 +225,9 @@ public enum StatsAggregator {
 
     /// The change against the previous period, in percent.
     ///
-    /// Zero when the previous period had no drinking: a rise from nothing has no
-    /// meaningful percentage, and dividing by it would produce an infinity.
+    /// `nil` when only the previous period had no drinking: a rise from nothing has
+    /// a direction but no percentage, and "0 %" beside an upward arrow would
+    /// contradict it. From nothing to nothing is no change, so zero.
     ///
     /// NOTE — this uses the RAW averages, while `Trend.of` rounds both to one
     /// decimal before comparing. The two can therefore disagree at the margin: a
@@ -235,8 +236,8 @@ public enum StatsAggregator {
     /// less twitchy than the number.
     public static func trendPercent(
         currentAveragePerDay: Double, previousAveragePerDay: Double
-    ) -> Double {
-        guard previousAveragePerDay > 0 else { return 0.0 }
+    ) -> Double? {
+        guard previousAveragePerDay > 0 else { return currentAveragePerDay > 0 ? nil : 0.0 }
         return ((currentAveragePerDay - previousAveragePerDay) / previousAveragePerDay) * 100.0
     }
 }

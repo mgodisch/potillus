@@ -165,7 +165,7 @@ struct StatsScreen: View {
                 isPresented: $isExportingPdf,
                 document: exportedPdf,
                 contentType: .pdf,
-                defaultFilename: ReportJob.fileName(date: Date())
+                defaultFilename: ReportJob.fileName(date: environment.clock.now())
             ) { result in
                 if case .failure(let error) = result {
                     exportFailure = describeExportFailure(error)
@@ -278,18 +278,16 @@ struct StatsScreen: View {
                 metricRow(
                     Loc.string("Trend vs. Previous Period", locale: locale),
                     spokenLabel: Loc.string("Trend compared to previous period", locale: locale),
-                    spokenValue: Loc.string(
-                        "%1$@ percent",
-                        Loc.number(model.state.trendPercent, fractionDigits: 1, locale: locale, signed: true),
-                        locale: locale
-                    )
+                    spokenValue: trendSpoken
                 ) {
                     // Arrow and percentage are one value: they travel together
-                    // into whichever arrangement MetricRow picks.
+                    // into whichever arrangement MetricRow picks. After a dry
+                    // period the arrow stands alone; a rise from zero has no
+                    // percentage.
                     HStack(spacing: 4) {
                         Image(systemName: trendSymbol)
                             .foregroundStyle(trendColor)
-                        trend(model.state.trendPercent)
+                        if let percent = shownTrendPercent { trend(percent) }
                     }
                 }
             }
@@ -451,6 +449,22 @@ extension StatsScreen {
         )
     }
 
+    /// The percentage beside the arrow, or `nil` for none. A flat trend always
+    /// states one, if need be its nought.
+    fileprivate var shownTrendPercent: Double? {
+        model.state.trend == .flat ? model.state.trendPercent ?? 0.0 : model.state.trendPercent
+    }
+
+    /// The trend for VoiceOver: the figure, or in words that it rose from zero.
+    fileprivate var trendSpoken: String {
+        guard let percent = shownTrendPercent else { return Loc.string("up from zero", locale: locale) }
+        return Loc.string(
+            "%1$@ percent",
+            Loc.number(percent, fractionDigits: 1, locale: locale, signed: true),
+            locale: locale
+        )
+    }
+
     /// The percentage alone; the trend arrow is put beside it at the call site,
     /// and `MetricRow` arranges the pair as one value.
     fileprivate func trend(_ value: Double) -> some View {
@@ -588,15 +602,15 @@ extension StatsScreen {
     // depends on the period — seven days, twenty-eight to thirty-one days, or
     // twelve months — so the wording follows the period rather than the count.
 
-    /// The bucket dates that get a label. All of them while they fit; otherwise
+    /// The labels below the bars. All of them while they fit; otherwise
     /// six evenly spaced, first and last included. The choice is the kit's
     /// (`ReportChart.labelIndices`, pinned by the shared vectors), so the axis
     /// samples the same buckets as Android's chart and the report.
-    fileprivate var chartAxisDates: [String] {
+    fileprivate var chartAxisLabels: [SparseChartAxis.Label] {
         let dates = model.state.chartBuckets.map(\.labelDate)
         return ReportChart
             .labelIndices(count: dates.count, target: ReportChart.screenAxisLabels)
-            .map { dates[$0] }
+            .map { SparseChartAxis.Label(category: dates[$0], text: chartAxisLabel(for: dates[$0])) }
     }
 
     /// What one bar says about itself: the weekday over a week, the day of the
@@ -692,22 +706,8 @@ extension StatsScreen {
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 3]))
                 }
             }
-            .chartXAxis {
-                // The dates are STRINGS, so this is a nominal axis, and a nominal
-                // axis labels every category it is given — `desiredCount` is for
-                // a continuous scale and was quietly ignored here, which is how
-                // thirty-one dates ended up on top of one another. The values are
-                // therefore chosen explicitly.
-                AxisMarks(values: chartAxisDates) { value in
-                    AxisTick()
-                    AxisValueLabel {
-                        if let date = value.as(String.self) {
-                            Text(chartAxisLabel(for: date))
-                        }
-                    }
-                }
-            }
             .chartYAxisLabel(Loc.string("g / day", locale: locale))
+            .modifier(SparseChartAxis(labels: chartAxisLabels))
             .frame(height: 180)
         }
     }

@@ -67,6 +67,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -98,10 +100,6 @@ class StatsViewModelTest {
         getString = testStrings,
     )
 
-    /**
-     * Converts an ISO-8601 date string to a Unix timestamp at midnight local time.
-     * Used to create ConsumptionEntry values with a deterministic timestampMillis.
-     */
     /**
      * NOON on [date], not midnight.
      *
@@ -370,15 +368,13 @@ class StatsViewModelTest {
     // ── Trend calculation ─────────────────────────────────────────────────────
 
     /**
-     * trendPercent is 0.0 when there are no entries (previous period = 0 g).
-     *
-     * The ViewModel's computeTrend() returns 0.0 when previous == 0 to avoid
-     * division by zero. This test ensures that the guard is active.
+     * trendPercent is 0.0 when there are no entries at all: from nothing to
+     * nothing is no change, and the guard against dividing by zero is active.
      */
-    @Test fun `trendPercent is zero when previous period is empty`() = runTest {
+    @Test fun `trendPercent is zero when both periods are empty`() = runTest {
         val vm = makeVm()
         vm.uiState.test {
-            assertEquals(0.0, awaitItem().trendPercent, 0.001)
+            assertEquals(0.0, checkNotNull(awaitItem().trendPercent), 0.001)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -422,7 +418,26 @@ class StatsViewModelTest {
                 Trend.FLAT,
                 state.trend,
             )
-            assertEquals(0.0, state.trendPercent, 0.001)
+            assertFalse("nothing to compare with, so the row is left out", state.hasBaseline)
+            assertNull(state.trendPercent)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /**
+     * A dry previous period is a baseline, but a rise from zero has no percentage:
+     * "+0 %" beside an upward arrow would contradict it.
+     */
+    @Test fun `a rise from a dry period has a direction and no percentage`() = runTest {
+        entryRepo.add(entry(id = 1, date = DayResolver.today(4, 0), grams = 10.0), AppSettings())
+
+        val vm = makeVm()
+        vm.setPeriod(StatsPeriod.WEEK)
+        vm.uiState.test {
+            val state = awaitComputed()
+            assertTrue(state.hasBaseline)
+            assertEquals(Trend.UP, state.trend)
+            assertNull(state.trendPercent)
             cancelAndIgnoreRemainingEvents()
         }
     }

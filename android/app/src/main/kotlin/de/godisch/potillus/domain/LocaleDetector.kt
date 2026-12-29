@@ -26,7 +26,7 @@
 package de.godisch.potillus.domain
 
 // =============================================================================
-// LocaleDetector.kt – First-launch language detection (T-03 fix)
+// LocaleDetector.kt – Maps a locale to a shipped language (T-03 fix)
 // =============================================================================
 //
 // WHY EXTRACTED FROM PotillusApp?
@@ -40,8 +40,8 @@ package de.godisch.potillus.domain
 //
 //   Moving the pure matching logic here (no Android dependency, no suspend)
 //   makes it testable in LocaleDetectorTest on the JVM. PotillusApp.kt retains
-//   the side-effectful parts (DataStore write, AppCompatDelegate call) and
-//   delegates the detection step to LocaleDetector.detect().
+//   the side-effectful parts (DataStore write, AppCompatDelegate call); what
+//   follows from the detected tag is decided in AppLanguage.kt.
 //
 // MATCHING STRATEGY (script-aware since the v0.79.0 QA review):
 //   1. Exact full-tag match on the IETF language tag, e.g. "zh-CN", "pt-BR".
@@ -68,6 +68,12 @@ import java.util.Locale
  * them straightforward to unit-test without a device.
  */
 object LocaleDetector {
+
+    /**
+     * Language codes whose readers get the Bokmål translation (`nb`): the
+     * collective code `no` and Nynorsk, `nn`. See [normalizeLanguage].
+     */
+    internal val READ_AS_BOKMAL = setOf("no", "nn")
 
     /**
      * Returns the best-matching supported BCP-47 tag for [systemLocale].
@@ -146,12 +152,11 @@ object LocaleDetector {
      *
      * Currently only Norwegian: `"no"` (the ISO 639 macrolanguage) and `"nn"`
      * (Nynorsk) → `"nb"` (Bokmål, the code Android reports and `values-nb/`
-     * ships under). Android's own resource matcher treats `no` and `nb` as
-     * compatible; `nn` is this detector's own choice, because Bokmål is the
-     * closest shipped language and English is not.
+     * ships under). Folding `nn` is this detector's own choice, because Bokmål
+     * is the closest shipped language and English is not.
      */
-    private fun normalizeLanguage(language: String): String = when (language.lowercase(Locale.ROOT)) {
-        "no", "nn" -> "nb"
-        else -> language.lowercase(Locale.ROOT)
+    private fun normalizeLanguage(language: String): String {
+        val code = language.lowercase(Locale.ROOT)
+        return if (code in READ_AS_BOKMAL) "nb" else code
     }
 }

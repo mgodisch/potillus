@@ -169,6 +169,7 @@ object PdfReportBuilder {
         // below stay terse — `x.fmt1()` — while remaining locale-correct. The
         // arity differs from the shared helpers, so `this.fmt1(locale)` resolves
         // unambiguously to the imported one (no recursion).
+
         /** One-decimal display formatting in this report's per-app [locale]. */
         fun Double.fmt1(): String = this.fmt1(locale)
 

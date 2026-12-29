@@ -32,6 +32,7 @@ import android.text.format.DateFormat
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.ConfigurationCompat
 import androidx.core.os.LocaleListCompat
+import de.godisch.potillus.domain.AppLanguage
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -83,11 +84,11 @@ import java.util.Locale
 //     persisted source, `Locale.forLanguageTag(AppSettings.language)`. That tag
 //     and AppCompatDelegate's application locales are always written together
 //     (the Settings language picker sets both, the locales once the tag is
-//     stored; while the choice is empty,
-//     PotillusApp.applySystemLanguage applies the detected system language and
-//     the tag stays ""), so this yields the same locale as [formattingLocale]
-//     without needing a Context — up to LocaleDetector's folds for the empty
-//     choice, which format alike.
+//     stored; a change made in the system settings is copied into the tag by
+//     PotillusApp.reconcileLanguage), so this yields the same locale as
+//     [formattingLocale] without needing a Context. An empty tag means that the
+//     app follows the system; Locale.getDefault() then takes its place, passed
+//     through AppLanguage.formattingLocale like the locale below.
 //
 //   Use the returned Locale for EVERY java.time formatter and every
 //   getDisplayName(...) call that produces user-visible text. Never pass
@@ -109,10 +110,15 @@ import java.util.Locale
  *           of [perAppLocalizedContext]. The raw Application context is only
  *           safe on API 33+; wrap it with [perAppLocalizedContext] first (see
  *           that function for the API 30–32 caveat).
- * @return The configuration's primary locale, or [Locale.getDefault] as a
- *         last-resort fallback if the configuration somehow has no locale.
+ * @return The configuration's primary locale, or English if the app has no
+ *         translation for it and its texts are therefore English (see
+ *         [AppLanguage.formattingLocale]). [Locale.getDefault] stands in if the
+ *         configuration somehow has no locale.
  */
-fun Context.formattingLocale(): Locale = ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.getDefault()
+fun Context.formattingLocale(): Locale {
+    val configured = ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.getDefault()
+    return AppLanguage.formattingLocale(configured, SupportedLocales.TAGS)
+}
 
 /**
  * A [Context] whose resources are guaranteed to resolve in the app's per-app
@@ -156,8 +162,8 @@ fun Context.formattingLocale(): Locale = ConfigurationCompat.getLocales(resource
  * language selection (never cache the result across a language switch).
  *
  * @receiver Typically the Application context held by a ViewModel.
- * @return The receiver itself when no per-app locale is set (first launch
- *         before detection, or tests), otherwise a configuration context
+ * @return The receiver itself when no per-app locale is set (the app follows
+ *         the system, or tests), otherwise a configuration context
  *         localized to the stored per-app locale list.
  */
 fun Context.perAppLocalizedContext(): Context = localizedContextFor(AppCompatDelegate.getApplicationLocales())

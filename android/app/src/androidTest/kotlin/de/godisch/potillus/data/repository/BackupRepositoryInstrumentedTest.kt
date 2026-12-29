@@ -43,8 +43,9 @@ package de.godisch.potillus.data.repository
 //   drinks. A backup drink whose name matched a now-deleted user drink was then
 //   mapped to that drink's OLD (deleted) id instead of being re-inserted, so the
 //   backup entry referenced a missing parent row and tripped the entries→drinks
-//   FK (RESTRICT) constraint, rolling back the entire import. The fix moves the
-//   map fetch INSIDE the transaction, AFTER the deletes.
+//   FK (RESTRICT) constraint, rolling back the entire import. REPLACE now looks
+//   nothing up by name: it inserts every backup drink after the deletes and maps
+//   to the ids of those rows.
 //
 // HOW TO RUN
 //   ./gradlew connectedDebugAndroidTest   (or `make device-tests-android`)
@@ -224,6 +225,28 @@ class BackupRepositoryInstrumentedTest {
     }
 
     /**
+     * Two drinks may share a name, for instance a small and a large "Pils". A
+     * REPLACE brings back both, and each entry points at the one it was logged
+     * with. MERGE keeps matching by name; see the two tests below for that mode.
+     */
+    @Test
+    fun importReplace_keepsDrinksThatShareAName() = runBlocking {
+        val small = SHOT.copy(id = 1, name = "Pils", volumeMl = 330, alcoholPercent = 4.9, category = DrinkCategory.BEER)
+        val large = small.copy(id = 2, volumeMl = 500)
+        val backupEntries = listOf(
+            shotAt(1_000L).copy(drinkId = small.id, drinkName = small.name),
+            shotAt(2_000L).copy(drinkId = large.id, drinkName = large.name),
+        )
+
+        repo.importReplace(listOf(small, large), backupEntries, FOUR_AM)
+
+        assertEquals(listOf(330, 500), drinkDao.getAllOnce().map { it.volumeMl }.sorted())
+        val volumeOfEntry = entryDao.getAll().sortedBy { it.timestampMillis }
+            .map { checkNotNull(drinkDao.getById(it.drinkId)).volumeMl }
+        assertEquals("each entry keeps its own drink", listOf(330, 500), volumeOfEntry)
+    }
+
+    /**
      * Regression test (v0.86.0): a MERGE keeps two servings that share a
      * (timestamp, drink) pair.
      *
@@ -262,7 +285,7 @@ class BackupRepositoryInstrumentedTest {
     }
 
     private companion object {
-        /** The day-change time both merge tests import under; it plays no part in them. */
+        /** A day-change time for tests in which it plays no part. */
         val FOUR_AM = BackupDayChange(hour = 4, minute = 0)
 
         /** One backup drink; its id is the file's own and is remapped on import. */

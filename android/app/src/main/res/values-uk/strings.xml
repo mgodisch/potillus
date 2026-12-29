@@ -255,6 +255,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_period_range">%1$s до %2$s</string>
     <string name="a11y_trend_vs_prev">Тенденція порівняно з попереднім періодом</string>
     <string name="a11y_percent">%1$s відсотка</string>
+    <string name="a11y_trend_from_zero">зростання з нуля</string>
     <string name="a11y_category_slice">%1$s: %2$s відсотка, %3$s грамів алкоголю</string>
     <string name="a11y_hour_bucket">%1$s до %2$s години: %3$s грамів алкоголю</string>
     <string name="a11y_bucket_average">%1$s: у середньому %2$s грамів алкоголю на день</string>
@@ -295,6 +296,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_day">Макс. за день</string>
     <string name="pdf_kpi_max_7days">Макс. за 7 днів</string>
     <string name="lock_app">Заблокувати застосунок</string>
+    <string name="settings_unreadable">Зараз не вдається прочитати налаштування. Застосунок залишається закритим, оскільки може бути встановлено блокування. Нічого не видалено.</string>
+    <string name="try_again">Повторити спробу</string>
     <plurals name="days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дні</item>

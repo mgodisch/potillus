@@ -127,7 +127,7 @@ interface DrinkDao {
      *   primary key on `id`; see the exported schema in `app/schemas/`), so REPLACE
      *   never served a name-uniqueness purpose — the earlier "re-insert presets
      *   without failing on the unique constraint" rationale did not apply. Name-based
-     *   de-duplication for backup import is handled explicitly in
+     *   de-duplication for a MERGE import is handled explicitly in
      *   [de.godisch.potillus.data.repository.BackupRepository] (`buildIdMap`).
      *
      * @return The auto-generated row ID of the inserted drink.

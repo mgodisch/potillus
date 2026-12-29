@@ -426,6 +426,9 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="a11y_trend_vs_prev">Trend compared to previous period</string>
     <!-- TalkBack: a percentage as a word. %1$s = the signed number. -->
     <string name="a11y_percent">%1$s percent</string>
+    <!-- TalkBack: the trend row after a period without alcohol. Takes the place of
+         "+12 percent", because a rise from zero has no percentage. -->
+    <string name="a11y_trend_from_zero">up from zero</string>
     <!-- TalkBack: one slice of the category ring, as the legend states it.
          %1$s = category, %2$s = share, %3$s = grams. The share leads: it is
          what the ring draws, where the visible line leads with the grams. -->
@@ -521,6 +524,10 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_kpi_max_7days">Max per 7 days</string>
     <!-- Overflow-menu item: lock the app now (only when biometric lock is on). -->
     <string name="lock_app">Lock app</string>
+    <!-- Shown at start INSTEAD of the app while the settings file cannot be read, with the button below. "A lock" = the biometric lock. -->
+    <string name="settings_unreadable">The settings cannot be read right now. The app stays closed because a lock may be set up. Nothing has been deleted.</string>
+    <!-- Button under the message above: read the settings again. -->
+    <string name="try_again">Try again</string>
     <!-- Reusable 'N day(s)' phrase for abstinence streaks. %1$d = number of days. -->
     <plurals name="days">
         <item quantity="one">%1$d day</item>

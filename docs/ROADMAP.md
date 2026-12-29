@@ -108,10 +108,10 @@ Forward-looking directions, roughly in priority order:
   Sources: [App Store Connect](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/),
   [Android Developers](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards).
 - **`targetSdk = 37`, due August 2027.** Google Play then accepts new apps and
-  updates only if they target Android 17. `compileSdk = 37` comes first and can
-  ship on its own; current Compose, Lifecycle, Navigation and `core-ktx` releases
-  need it as well. Raising the target changes runtime behaviour, so each entry of
-  Google's [list for Android 17](https://developer.android.com/about/versions/17/behavior-changes-17)
+  updates only if they target Android 17. The app compiles against API 37.1
+  already, so the target is what remains. Raising it changes runtime behaviour,
+  so each entry of Google's
+  [list for Android 17](https://developer.android.com/about/versions/17/behavior-changes-17)
   is checked against the app before the number moves. The end of the opt-out from
   resizing on large screens costs nothing here: the manifest never used it.
 - **Improve the translations.** English and German are hand-authored; all other

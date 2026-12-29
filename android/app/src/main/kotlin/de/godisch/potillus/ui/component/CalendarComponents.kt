@@ -282,7 +282,9 @@ fun YearCalendarView(
                                             // AlcoholCalculator.isDrinkDay decides that
                                             // everywhere in the app.
                                             summary == null || !AlcoholCalculator.isDrinkDay(summary.totalGrams) -> empty
+
                                             AlcoholCalculator.isOverLimit(summary.totalGrams, limitGrams) -> red
+
                                             else -> green
                                         }
                                         val isToday = localDate == today

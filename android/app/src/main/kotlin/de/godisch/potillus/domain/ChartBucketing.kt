@@ -156,7 +156,9 @@ object ChartBucketing {
             // Natural (un-clamped) end of this bucket, exclusive.
             val naturalEndExclusive: LocalDate = when (granularity) {
                 ChartGranularity.DAILY -> bucketStart.plusDays(1)
+
                 ChartGranularity.WEEKLY -> bucketStart.plusWeeks(1)
+
                 // Month buckets snap to the 1st of the next month so successive
                 // buckets align to calendar months even if the first one starts
                 // mid-month.

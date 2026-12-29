@@ -82,9 +82,10 @@ public struct StatsState: Sendable, Equatable {
     public var currentStreak: Int = 0
     public var longestStreak: Int = 0
 
-    /// Change against the previous period, in percent. Zero when there is no
-    /// baseline — which is not the same as "no change", and the arrow says so.
-    public var trendPercent: Double = 0.0
+    /// Change against the previous period, in percent, or `nil` when that period
+    /// was dry and there is no percentage to state (`StatsAggregator.trendPercent`).
+    /// Without a baseline it means nothing at all; ask `hasBaseline` first.
+    public var trendPercent: Double? = 0.0
     public var trend: Trend = .flat
 
     /// Whether a comparable previous period exists at all. False when the user's

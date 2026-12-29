@@ -292,33 +292,27 @@ final class StatsAggregatorTests: XCTestCase {
         XCTAssertEqual(StatsAggregator.averagePerDrinkDay(totalGrams: 60, drinkDays: 0), 0.0)
     }
 
-    /// A rise from nothing has no meaningful percentage.
-    func testTheTrendIsZeroWhenThePreviousPeriodWasDry() {
-        XCTAssertEqual(
-            StatsAggregator.trendPercent(currentAveragePerDay: 10, previousAveragePerDay: 0),
-            0.0, accuracy: 1e-9
-        )
+    /// A rise from nothing has no percentage; from nothing to nothing is no change.
+    func testARiseFromADryPeriodHasNoPercentage() {
+        XCTAssertNil(StatsAggregator.trendPercent(currentAveragePerDay: 10, previousAveragePerDay: 0))
+        XCTAssertEqual(StatsAggregator.trendPercent(currentAveragePerDay: 0, previousAveragePerDay: 0), 0.0)
     }
 
-    func testTheTrendIsAPercentageOfThePreviousAverage() {
-        XCTAssertEqual(
-            StatsAggregator.trendPercent(currentAveragePerDay: 12, previousAveragePerDay: 10),
-            20.0, accuracy: 1e-9
-        )
-        XCTAssertEqual(
-            StatsAggregator.trendPercent(currentAveragePerDay: 5, previousAveragePerDay: 10),
-            -50.0, accuracy: 1e-9
-        )
+    func testTheTrendIsAPercentageOfThePreviousAverage() throws {
+        let rise = StatsAggregator.trendPercent(currentAveragePerDay: 12, previousAveragePerDay: 10)
+        XCTAssertEqual(try XCTUnwrap(rise), 20.0, accuracy: 1e-9)
+        let fall = StatsAggregator.trendPercent(currentAveragePerDay: 5, previousAveragePerDay: 10)
+        XCTAssertEqual(try XCTUnwrap(fall), -50.0, accuracy: 1e-9)
     }
 
     /// The percentage and the arrow may disagree at the margin, and that is
     /// deliberate: `Trend.of` rounds to one decimal first, so the arrow is less
     /// twitchy than the number. Pinned, because it looks like a bug.
-    func testThePercentageAndTheArrowMayDisagreeAtTheMargin() {
+    func testThePercentageAndTheArrowMayDisagreeAtTheMargin() throws {
         let percent = StatsAggregator.trendPercent(
             currentAveragePerDay: 10.04, previousAveragePerDay: 10.00
         )
-        XCTAssertEqual(percent, 0.4, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(percent), 0.4, accuracy: 1e-9)
         XCTAssertEqual(Trend.of(currentAvg: 10.04, prevAvg: 10.00, hasBaseline: true), .flat)
     }
 }

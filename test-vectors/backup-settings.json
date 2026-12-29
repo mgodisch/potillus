@@ -17,13 +17,15 @@
     "canonicalTag migration), which the zh-Hans/zh-Hant cases below pin.",
     "",
     "'apply' pins what a REPLACE import does with the sanitised block against the",
-    "settings already on the device: the three absence sentinels (language \"\",",
-    "weightKg 0, statsFromDate \"\") leave the local value standing, and",
+    "settings already on the device. A stated empty language (\"(System)\") and a",
+    "stated empty statsFromDate (the whole history) replace the local value; a",
+    "missing or unusable one leaves it standing, as does weightKg 0.",
     "biometricEnabled is armed only when the device can authenticate, because the",
     "lock fails closed. Android: SettingsViewModel.applyImportedSettings; iOS:",
     "BackupImporter.applySettings. Both suites drive their implementation through a",
     "fake or in-memory preferences store; 'local' is that store's state before the",
-    "import. Only the four fields the rule touches are listed."
+    "import. 'backup' is a raw settings block and goes through the reader, so a key",
+    "may be missing there. Only the four fields the rule touches are listed."
   ],
   "defaults": {
     "themeMode": "SYSTEM",
@@ -638,7 +640,7 @@
       }
     },
     {
-      "description": "the absence sentinels leave the local values standing",
+      "description": "a stated empty language and floor replace the local ones, an unset weight does not",
       "local": {
         "language": "fr",
         "weightKg": 70.0,
@@ -649,6 +651,49 @@
         "language": "",
         "weightKg": 0.0,
         "statsFromDate": "",
+        "biometricEnabled": false
+      },
+      "deviceCanAuthenticate": true,
+      "expected": {
+        "language": "",
+        "weightKg": 70.0,
+        "statsFromDate": "",
+        "biometricEnabled": false,
+        "lockNotRestored": false
+      }
+    },
+    {
+      "description": "keys missing from the backup leave the local values standing",
+      "local": {
+        "language": "fr",
+        "weightKg": 70.0,
+        "statsFromDate": "2025-06-01",
+        "biometricEnabled": true
+      },
+      "backup": {
+        "biometricEnabled": false
+      },
+      "deviceCanAuthenticate": true,
+      "expected": {
+        "language": "fr",
+        "weightKg": 70.0,
+        "statsFromDate": "2025-06-01",
+        "biometricEnabled": false,
+        "lockNotRestored": false
+      }
+    },
+    {
+      "description": "unusable values leave the local values standing",
+      "local": {
+        "language": "fr",
+        "weightKg": 70.0,
+        "statsFromDate": "2025-06-01",
+        "biometricEnabled": true
+      },
+      "backup": {
+        "language": "xx-XX",
+        "weightKg": -5.0,
+        "statsFromDate": "2024-02-31",
         "biometricEnabled": false
       },
       "deviceCanAuthenticate": true,

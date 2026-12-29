@@ -143,7 +143,8 @@ extension SettingsScreen {
             .accessibilityValue(statsFloorSpoken)
             .contentShape(Rectangle())
             .onTapGesture {
-                statsFloorDraft = Self.day(from: model.settings.statsFromDate) ?? Date()
+                let now = environment.clock.now()
+                statsFloorDraft = min(PickerDay.date(for: model.settings.statsFromDate) ?? now, now)
                 isPickingStatsFloor.toggle()
             }
             .accessibilityAddTraits(.isButton)
@@ -151,6 +152,9 @@ extension SettingsScreen {
                 DatePicker(
                     Loc.string("Statistics From", locale: locale),
                     selection: $statsFloorDraft,
+                    // Up to today, as on Android: a start in the future leaves
+                    // nothing to count.
+                    in: ...environment.clock.now(),
                     displayedComponents: .date
                 )
                 .datePickerStyle(.graphical)
@@ -165,7 +169,7 @@ extension SettingsScreen {
                     }
                     Spacer()
                     Button(Loc.string("Done", locale: locale)) {
-                        let picked = Self.isoDay(from: statsFloorDraft)
+                        let picked = PickerDay.isoDay(from: statsFloorDraft)
                         isPickingStatsFloor = false
                         Task { await model.update { $0.statsFromDate = picked } }
                     }
@@ -210,7 +214,7 @@ extension SettingsScreen {
 
     /// The floor for VoiceOver: the long date style, or the words for "no floor".
     private var statsFloorSpoken: String {
-        guard model.hasStatsFloor, let day = Self.day(from: model.settings.statsFromDate) else {
+        guard model.hasStatsFloor, let day = PickerDay.date(for: model.settings.statsFromDate) else {
             return Loc.string("All history", locale: locale)
         }
         let formatter = DateFormatter()
@@ -222,7 +226,7 @@ extension SettingsScreen {
     /// The floor as the in-app locale writes it, medium style — the same style the
     /// statistics screen's period label uses, so one date reads alike in both.
     private var statsFloorText: String {
-        guard let day = Self.day(from: model.settings.statsFromDate) else { return "" }
+        guard let day = PickerDay.date(for: model.settings.statsFromDate) else { return "" }
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.dateStyle = .medium

@@ -393,8 +393,8 @@ object BackupManager {
      *
      * On success: [error] is null, [drinks] and [entries] carry the parsed data.
      * The [drinks] IDs are the original backup IDs – the ViewModel remaps them
-     * to local DB IDs before inserting entries (a drink name match is used to
-     * detect whether a drink already exists locally).
+     * to local DB IDs before inserting entries (a MERGE matches drinks by name to
+     * detect whether one already exists locally).
      *
      * On failure: [error] is non-null; [drinks] and [entries] are empty.
      *
@@ -406,6 +406,8 @@ object BackupManager {
      *                       carries no "settings" object (any pre-v3 file). A
      *                       `null` here MUST be treated as "do not touch the
      *                       local settings", never as "reset to defaults".
+     * @param explicitlyEmpty Which of the two empty values in [settings] the
+     *                       backup really carries; see [ExplicitlyEmpty].
      * @param error          Non-null when parsing failed.
      */
     data class ImportResult(
@@ -413,8 +415,25 @@ object BackupManager {
         val entries: List<ConsumptionEntry> = emptyList(),
         val sourceVersion: Int = 1,
         val settings: AppSettings? = null,
+        val explicitlyEmpty: ExplicitlyEmpty = ExplicitlyEmpty(),
         val error: ImportError? = null,
     )
+
+    /**
+     * Which empty settings a backup states, as opposed to not stating them.
+     *
+     * For two settings the empty string is a choice the user can make: `language`
+     * "" is "(System)", and `statsFromDate` "" is the whole history. In
+     * [ImportResult.settings] the same empty string also stands for a key that is
+     * missing from the file or holds an unusable value, and there the file says
+     * nothing about what the user wanted. A REPLACE has to tell the two apart: a
+     * choice replaces the local setting, silence leaves it standing. `true` means
+     * that the file carries the key with exactly the empty string.
+     *
+     * `weightKg` needs no such flag. Its 0.0 means "not set" in either case, and
+     * a restore never erases a weight the user has entered on this device.
+     */
+    data class ExplicitlyEmpty(val language: Boolean = false, val statsFromDate: Boolean = false)
 
     /**
      * Parses a backup JSON file identified by [uri].
@@ -433,10 +452,21 @@ object BackupManager {
      *
      * @param context  Context for ContentResolver (to open the file URI).
      * @param uri      Content URI of the backup file (from the file picker).
-     * @return [ImportResult] – always non-null; check [ImportResult.error].
+     * @return [ImportResult] – never throws for an unreadable file; check
+     *         [ImportResult.error].
      */
     @AndroidIoBound
-    fun importFromJson(context: Context, uri: Uri): ImportResult {
+    fun importFromJson(context: Context, uri: Uri): ImportResult = orCouldNotRead { readAndParse(context, uri) }
+
+    /**
+     * The body of [importFromJson], which guards it with [orCouldNotRead].
+     *
+     * A function of its own rather than the lambda itself: [AndroidIoBound] keeps
+     * code that needs a device out of the coverage figure, and it covers the
+     * function it stands on, not a lambda inside it.
+     */
+    @AndroidIoBound
+    private fun readAndParse(context: Context, uri: Uri): ImportResult {
         // ── Guard 1: file size ────────────────────────────────────────────────
         // Query the reported file size via ContentResolver before reading.
         // A size of -1 means "unknown" (some providers do not report sizes);
@@ -460,6 +490,30 @@ object BackupManager {
             ?: return ImportResult(error = ImportError.FileTooLarge(-1L, MAX_BACKUP_BYTES))
 
         return parseBackupJson(bytes.toString(Charsets.UTF_8))
+    }
+
+    /**
+     * Runs [read] and turns anything it throws into [ImportError.CouldNotRead].
+     *
+     * WHY catch every [Exception]?
+     *   The picked document belongs to another app's content provider: a cloud
+     *   drive without a connection, a file deleted after it was picked, a USB
+     *   stick that was pulled out. The provider answers with whatever its author
+     *   chose, from [java.io.FileNotFoundException] and [SecurityException] to
+     *   [IllegalArgumentException] or [UnsupportedOperationException], and the
+     *   list is not ours to enumerate. An exception that got through would end
+     *   the ViewModel's coroutine and with it the app, over a file the user can
+     *   simply pick again.
+     *
+     * [parseBackupJson] reports its own failures and throws nothing, so this
+     * covers the reading only. A function of its own because the `Context` in
+     * [readAndParse] keeps that one out of reach of a JVM unit test.
+     */
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    internal fun orCouldNotRead(read: () -> ImportResult): ImportResult = try {
+        read()
+    } catch (e: Exception) {
+        ImportResult(error = ImportError.CouldNotRead)
     }
 
     /**
@@ -696,7 +750,13 @@ object BackupManager {
                 }
             }
 
-            ImportResult(drinks, entries, sourceVersion = version, settings = parseSettings(root))
+            ImportResult(
+                drinks,
+                entries,
+                sourceVersion = version,
+                settings = parseSettings(root),
+                explicitlyEmpty = parseExplicitlyEmpty(root),
+            )
         } catch (e: Exception) {
             ImportResult(error = ImportError.ReadError(e.message))
         }
@@ -725,6 +785,9 @@ object BackupManager {
      *  - `statsFromDate == ""` means "no explicit start date"; any non-empty value
      *    must be a canonical ISO-8601 calendar date or it degrades back to "".
      *
+     * In the last two cases "" may be the user's choice or a value this function
+     * had to drop; [parseExplicitlyEmpty] tells which.
+     *
      * @param root The parsed backup JSON root object.
      * @return A validated [AppSettings], or `null` if no `"settings"` object exists.
      */
@@ -743,8 +806,12 @@ object BackupManager {
         // weightKg: keep the 0.0 "unset" sentinel; clamp a real value to 1..500 kg.
         val rawWeight = obj.optDouble("weightKg", def.weightKg)
         val weight = when {
-            !rawWeight.isFinite() -> def.weightKg // 0.0
-            rawWeight <= 0.0 -> 0.0 // preserve the unset sentinel
+            // The default is 0.0, the unset sentinel itself.
+            !rawWeight.isFinite() -> def.weightKg
+
+            // Preserve the unset sentinel.
+            rawWeight <= 0.0 -> 0.0
+
             else -> rawWeight.coerceIn(1.0, 500.0)
         }
 
@@ -797,6 +864,21 @@ object BackupManager {
             alternativeStatusSymbols = obj.optBoolean("alternativeStatusSymbols", def.alternativeStatusSymbols),
             language = language,
             weightKg = weight,
+        )
+    }
+
+    /**
+     * Finds out which empty settings the `"settings"` object of [root] states;
+     * see [ExplicitlyEmpty] for why that matters.
+     *
+     * `opt` rather than `optString`: the latter turns a missing key into "" and
+     * would erase the very difference asked for.
+     */
+    private fun parseExplicitlyEmpty(root: JSONObject): ExplicitlyEmpty {
+        val obj = root.optJSONObject("settings") ?: return ExplicitlyEmpty()
+        return ExplicitlyEmpty(
+            language = obj.opt("language") == "",
+            statsFromDate = obj.opt("statsFromDate") == "",
         )
     }
 }
