@@ -102,6 +102,27 @@ public struct ComposedReading: Sendable, Equatable {
 /// The date and time an entry sheet opens with, and how the date follows the time.
 public enum EntrySheetDate {
 
+    /// Whether `composed` must not be saved because it lies in the future.
+    ///
+    /// A drink that has not been had yet is no record. It would count toward figures
+    /// of a day that is still to come and make the streaks run ahead of the calendar.
+    ///
+    /// ONE EXCEPTION, `untouched`: an entry that already lies ahead stays editable as
+    /// long as its date and time are left alone. Versions before 0.86.0 could write
+    /// one, a backup can bring one in, and someone who corrects its amount must not
+    /// be stopped by a time they did not choose. Moving it is held to the rule.
+    ///
+    /// The present minute is not the future: the sheet composes whole minutes, so a
+    /// reading of right now is never later than `nowMillis`.
+    ///
+    /// - Parameters:
+    ///   - composed:  The reading as it would be saved.
+    ///   - nowMillis: The present moment, Unix timestamp in milliseconds.
+    ///   - untouched: Whether this is an edit that leaves date and time as recorded.
+    public static func liesAhead(composed: ComposedReading, nowMillis: Int64, untouched: Bool) -> Bool {
+        !untouched && composed.timestampMillis > nowMillis
+    }
+
     /// The time a calendar sheet offers when the tapped day is not today.
     private static let calendarDefaultHour = 20
 
@@ -125,9 +146,8 @@ public enum EntrySheetDate {
     ///    old offset.
     ///
     /// Composing the instant in one frame while keeping the offset of another
-    /// was the defect of the 0.86.0 review: the sheet built every instant in
-    /// the device zone and then attached the recorded offset to it, so an
-    /// untouched edit could move a reading by the difference between the two.
+    /// would move an untouched reading by the difference between the two. That
+    /// is why both come out of this one call.
     ///
     /// The calendar day is read off `reading.date` in `timeZone` — the zone
     /// the sheet's `Date` is held in — whichever frame the instant is then

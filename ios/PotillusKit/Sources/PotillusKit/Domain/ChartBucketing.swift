@@ -144,7 +144,7 @@ public enum ChartBucketing {
         // O(1) lookup of a day's total; days absent here are abstinent (0 g).
         // Summed rather than overwritten, as `weekdayAverages` does: the caller's
         // list is one row per day, and a duplicate must not make two charts
-        // disagree (last-wins here, sum there was the state before v0.86.0).
+        // disagree.
         var gramsByDate: [String: Double] = [:]
         for summary in summaries { gramsByDate[summary.date, default: 0.0] += summary.totalGrams }
 

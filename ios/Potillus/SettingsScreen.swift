@@ -33,8 +33,7 @@ import UniformTypeIdentifiers
 //
 // Every control's bounds come from `SettingsSanitizer`, never from a literal.
 // A `Stepper` that offered 1…600 while the sanitiser clamps at 500 would let the
-// user set a value the app silently discards — precisely the divergence that made
-// Android's Save button lie until v0.81.0.
+// user set a value the app silently discards.
 //
 // BOTH SECURITY SWITCHES ARE NOW WIRED
 //   `biometricEnabled` gates the app behind Face ID / Touch ID / passcode; its
@@ -155,7 +154,10 @@ struct SettingsScreen: View {
                     // cannot hold.
                     .keyboardType(.numberPad)
                 Button(Loc.string("Cancel", locale: locale), role: .cancel) {}
+                // Off while the draft is no number the setting can hold, as on
+                // Android, so a value is never stored other than it was typed.
                 Button(Loc.string("Save", locale: locale)) { commitNumber(setting) }
+                    .disabled(typedNumber(for: setting) == nil)
             }
             .alert(
                 Loc.string("Could not save", locale: locale),
@@ -232,13 +234,12 @@ struct SettingsScreen: View {
                 numberRow(.dailyLimit)
             }
             // STEP OF 1, AND A TAPPABLE VALUE.
-            //   The step was 5, which put every value not congruent to the current
-            //   one mod 5 out of reach: a limit imported as 113 g could become 108
-            //   or 118 but never 110. A step of 1 makes the range whole, as the
-            //   daily limit's already is — and turns the far end of a 1…3500 range
-            //   into thousands of taps, which is why every value in this section
-            //   now opens a field as well. Android has had that field since it
-            //   shipped (`GramsInputDialog`); this is the same door on iOS.
+            //   A step of 5 would put every value not congruent to the current one
+            //   mod 5 out of reach: a limit imported as 113 g could become 108 or
+            //   118 but never 110. A step of 1 makes the range whole — and turns
+            //   the far end of a 1…3500 range into thousands of taps, which is why
+            //   every value in this section opens a field as well, as on Android
+            //   (`GramsInputDialog`).
             Stepper(
                 value: bind(\.weeklyLimitGrams, set: { $0.weeklyLimitGrams = $1 }),
                 in: SettingsSanitizer.weeklyLimitRange, step: 1
@@ -273,8 +274,7 @@ struct SettingsScreen: View {
             Picker(Loc.string("Language", locale: locale), selection: bind(\.language, set: { $0.language = $1 })) {
                 // The empty tag means "follow the system language" — the app
                 // default. Offered first as "(System)" so a user can return to it
-                // after choosing a fixed language (0.83.0: previously the picker
-                // listed only the fixed languages, with no way back to system).
+                // after choosing a fixed language.
                 //
                 // Its label is resolved against the SYSTEM locale, not the chosen
                 // one, for the reason the list below shows autonyms: whoever needs
@@ -352,11 +352,10 @@ struct SettingsScreen: View {
 extension SettingsScreen {
 
     /// What the import dialog says above its two buttons: one sentence per path,
-    /// because the reader is choosing between them. The earlier text described
-    /// replacing alone and promised that presets survive it, while
-    /// `BackupImporter` clears EVERY drink in that mode and rebuilds the catalogue
-    /// from the file (0.85.0 QA round). Lives here rather than at the call site so
-    /// the type body stays inside SwiftLint's `type_body_length`.
+    /// because the reader is choosing between them. Replacing clears EVERY drink,
+    /// presets included, and rebuilds the catalogue from the file
+    /// (`BackupImporter`), and the text has to say so. Lives here rather than at
+    /// the call site so the type body stays inside SwiftLint's `type_body_length`.
     var importModeMessage: String {
         Loc.string(
             """
@@ -422,9 +421,8 @@ extension SettingsScreen {
                     guard let path = environment.database.path else { return }
                     // `setIncludesInBackup` writes the preference first and the file
                     // attribute second, so a failure here leaves the switch and the
-                    // file disagreeing. Swallowing it (`try?`, until the 0.85.0 QA
-                    // round) meant the app went on promising an exclusion the
-                    // database did not have.
+                    // file disagreeing. Swallowing it would leave the app promising
+                    // an exclusion the database does not have.
                     do {
                         try BackupExclusion.setIncludesInBackup(include, databasePath: path)
                         backupExclusionOutOfSync = false
@@ -447,12 +445,10 @@ extension SettingsScreen {
             // explained here, in the order they appear.
             //
             // ONE catalogue key with the two switch names interpolated, not a Swift
-            // literal: a bare literal in a Text view looked the label up against the
+            // literal: a bare literal in a Text view is looked up against the
             // ENVIRONMENT locale, which tracks the system language, and no catalogue
-            // entry covered it — so this paragraph stood in English in all twenty
-            // other languages while the switches above it were translated (0.85.0 QA
-            // round). The names come from the switches' own keys, so a reworded
-            // label rewords the sentence with it.
+            // entry covers it. The names come from the switches' own keys, so a
+            // reworded label rewords the sentence with it.
             Text(Loc.string(
                 """
                 When the app lock is on, Libellus Potionis asks to unlock after 30 \
@@ -577,10 +573,10 @@ extension SettingsScreen {
     /// The user-facing text for a failed backup export or import.
     ///
     /// Android maps every import failure onto a localized resource
-    /// (`SettingsViewModel`'s `import_error_*` strings); this view used to show
-    /// `String(describing: error)` instead, which put raw English — or a raw
-    /// Swift error dump — into the alert in all twenty non-English languages
-    /// (0.83.0 QA round). The mapping mirrors Android's keys:
+    /// (`SettingsViewModel`'s `import_error_*` strings), and so does this view.
+    /// `String(describing: error)` would put raw English — or a raw Swift error
+    /// dump — into the alert in every language. The mapping mirrors Android's
+    /// keys:
     ///
     ///   - the four failures a user can act on (empty file, broken JSON, a
     ///     newer format, an oversized file) get their own sentence;

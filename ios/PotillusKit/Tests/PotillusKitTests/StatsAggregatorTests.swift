@@ -114,11 +114,9 @@ final class StatsAggregatorTests: XCTestCase {
         XCTAssertEqual(hours[19], 0.0, accuracy: 1e-9, "not the hour the reader is in")
     }
 
-    /// Every entry has a frame, so there is nothing to fall back to. This used to
-    /// pin the fallback for rows written before the column existed; schema 4 gave
-    /// them one and the second code path went away. What is left worth pinning is
-    /// that a frame of UTC is read as UTC and not as the device's zone — the
-    /// mistake the fallback made easy.
+    /// Every entry has a frame, so there is nothing to fall back to. What is
+    /// worth pinning is that a frame of UTC is read as UTC and not as the
+    /// device's zone.
     func testAUtcFrameIsReadAsUtc() {
         var atUtc = entry(grams: 10.0, at: midnight + 19 * hour)
         atUtc.utcOffsetSeconds = 0
@@ -168,8 +166,8 @@ final class StatsAggregatorTests: XCTestCase {
 
     /// The RECORDED FRAME decides the bucket, and nothing else: the same instant
     /// is 01:00 read at +00:00 and 02:00 read at +01:00. The zone the reader
-    /// happens to be in no longer enters it — there is no parameter for it, which
-    /// is what stopped a travelled history from shifting every bar by an hour.
+    /// happens to be in does not enter it — there is no parameter for it, which
+    /// keeps a travelled history from shifting every bar by an hour.
     func testTheRecordedFrameDecidesTheBucket() {
         var atUtc = entry(grams: 5.0, at: midnight + hour)
         atUtc.utcOffsetSeconds = 0

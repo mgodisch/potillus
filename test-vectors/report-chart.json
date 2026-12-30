@@ -12,20 +12,19 @@
     "Colours must match: the same drinking would otherwise print in different",
     "colours on the two platforms.",
     "",
-    "abbreviateWeekday pins the UNIT of the two-character weekday cut, added in",
-    "the 0.84.0 QA round. Kotlin's String.take(2) counts UTF-16 code units;",
-    "Swift's String.prefix(2) counts grapheme clusters. For all 21 shipped",
-    "languages the two agree, so nothing visible changed - but the combining-accent",
-    "and surrogate-pair cases below are where they part, and they are the reason",
-    "the Swift side now spells UTF-16 out instead of taking its default.",
+    "abbreviateWeekday pins the UNIT of the two-character weekday cut. Kotlin's",
+    "String.take(2) counts UTF-16 code units; Swift's String.prefix(2) counts",
+    "grapheme clusters. For all 21 shipped languages the two agree - but the",
+    "combining-accent and surrogate-pair cases below are where they part, and",
+    "they are the reason the Swift side spells UTF-16 out instead of taking its",
+    "default.",
     "",
     "'ceiling' pins the 100 % mark of each chart: trendCeiling(tallest, limit)",
     "for the trend chart (cases carrying 'limit'), barCeiling(tallest) for the hour",
-    "and weekday charts. Until v0.86.0 Android held the factors as literals in its",
-    "builder; both builders now call these.",
+    "and weekday charts.",
     "",
     "labelIndices cases may carry 'target' (default 8, the report); the Statistics",
-    "screen asks for 6 and reads the same function since v0.86.0."
+    "screen asks for 6."
   ],
   "pct": [
     {

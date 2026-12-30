@@ -29,15 +29,10 @@ import Foundation
 // ReportLabels – every word the PDF says
 // =============================================================================
 //
-// NOT YET LOCALISED, and the type is shaped so that becoming localised is a change
-// of one initialiser rather than a change of the renderer.
-//
-// The defaults below are the ENGLISH strings from Android's res/values/strings.xml,
-// copied so the two reports read alike where they can. When the String Catalogs
-// arrive, a second initialiser will fill these from the bundle and every call site
-// stays as it is. Until then the property names say `english` nowhere: they are
-// simply the labels, and the fact that they are English is a property of the
-// default values, not of the type.
+// The defaults below are the ENGLISH strings from Android's res/values/strings.xml.
+// The other languages come from `ReportLabels(language:)` in ReportLabelsCatalog.
+// The property names say `english` nowhere: that the defaults are English is a
+// property of the default values, not of the type.
 //
 // Two things here are deliberately NOT translated, on both platforms:
 //   - `footer2`, the license and warranty notice. Legal boilerplate keeps its
@@ -168,8 +163,8 @@ public struct ReportLabels: Sendable {
     ///
     /// It stops before the app's name because of the double l. The printer reads the
     /// words back from the finished PDF, and PDFKit drops the second of two equal
-    /// letters that stand very close together. In the Korean system font it returned
-    /// "Libelus", and a complete report was refused. The marker therefore has to do
-    /// without double letters.
+    /// letters that stand very close together. In the Korean system font it returns
+    /// "Libelus", and a complete report would be refused. The marker therefore has
+    /// to do without double letters.
     public static let footerMarker = "Created with"
 }

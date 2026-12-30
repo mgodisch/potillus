@@ -57,12 +57,9 @@ check_documentation() {
 
     # ── 5a: GPL file headers ──────────────────────────────────────────────────
     #
-    # All three Kotlin source sets, not two. The instrumented set was the one this
-    # check could not see: it walked main and test, so ten of the tree's Kotlin
-    # files were held to the header convention only by tools/check-headers.py,
-    # which walks everything. Nothing was ever wrong in them — the count in the
-    # PASS line simply did not mean what it said. `find` ignores a missing path
-    # under 2>/dev/null, so a partial source drop without androidTest still runs.
+    # All three Kotlin source sets, the instrumented one included. `find` ignores
+    # a missing path under 2>/dev/null, so a partial source drop without
+    # androidTest still runs.
     local missing_headers=0 total_kt=0
 
     while IFS= read -r kt_file; do

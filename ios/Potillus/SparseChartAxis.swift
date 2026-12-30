@@ -33,10 +33,10 @@ import UIKit
 //
 // WHY NOT `chartXAxis` WITH `AxisMarks`
 //   The bars of the consumption chart stand on a nominal scale: one band per
-//   bucket, named by its date. Swift Charts labelled every band of it, also when
-//   `AxisMarks(values:)` named six, and cut each label off at the width of its
-//   band. Over a month that left thirty numbers of which only the first digit
-//   could be read (App Store screenshot of v0.86.0).
+//   bucket, named by its date. Swift Charts labels every band of it, also when
+//   `AxisMarks(values:)` names six, and cuts each label off at the width of its
+//   band. Over a month that leaves thirty numbers of which only the first digit
+//   can be read.
 //
 //   So the chart's own axis is switched off and the labels are drawn here. The
 //   chart still says WHERE: `ChartProxy` gives the range a category covers, and

@@ -30,10 +30,8 @@
 #   token attached, which makes these files the most security-sensitive YAML in
 #   the repository -- more so than .gitlab-ci.yml, whose jobs hold no secrets and
 #   never write. Two OpenSSF Scorecard checks measure exactly this surface
-#   (Token-Permissions and Dangerous-Workflow), and both currently score 10
-#   because the project had no workflows at all. Introducing workflows without a
-#   guard would be the one change that could lower them, so the guard is
-#   introduced in the same step as the first workflow.
+#   (Token-Permissions and Dangerous-Workflow). This workflow is the guard for
+#   that surface.
 #
 #   Two independent tools, because they answer different questions:
 #     * actionlint -- is this valid workflow YAML? Unknown keys, bad `runs-on`

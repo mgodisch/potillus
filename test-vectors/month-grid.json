@@ -4,11 +4,9 @@
     "precede day 1 under the locale's first weekday, how many days the month has,",
     "and how many cells the grid needs (whole rows of seven). Loaded by BOTH",
     "suites: MonthGridVectorTest.swift drives PotillusKit's MonthGrid,",
-    "MonthGridVectorTest.kt drives domain/MonthGrid.kt. Until the v0.86.0 review",
-    "Android computed the alignment twice, inline in two composables, with no",
-    "test; iOS had MonthGrid in the kit. This file is what makes the two the",
-    "same grid. February 2026 starts on a Sunday, which is the case that",
-    "separates a Monday-first from a Sunday-first locale most sharply."
+    "MonthGridVectorTest.kt drives domain/MonthGrid.kt. February 2026 starts on a",
+    "Sunday, which is the case that separates a Monday-first from a Sunday-first",
+    "locale most sharply."
   ],
   "cases": [
     { "description": "February 2026, Monday first: a Sunday start costs six blanks", "year": 2026, "month": 2, "firstDayOfWeekIso": 1, "expected": { "leadingBlanks": 6, "dayCount": 28, "cellCount": 35 } },

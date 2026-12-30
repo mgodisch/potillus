@@ -27,12 +27,11 @@
 check-ios-metadata.py -- the App Store metadata twin of release-check.sh §10.
 
 WHY THIS EXISTS
-    The Android store metadata has a gate: release-check.sh section 10 enforces
-    Google Play's length limits and that every locale carries the same file
-    set, and its 0.82.0 hardening history shows why (an over-long note was
-    rejected only AFTER all 21 locales had been uploaded).  The iOS metadata
-    under fastlane/metadata/ios/ had no counterpart, so the same class of
-    late, upload-time failure was one careless edit away (0.83.0 QA round).
+    The Android store metadata has a gate: release-check.sh section 10
+    enforces Google Play's length limits and that every locale carries the
+    same file set, because an over-long note is rejected only AFTER every
+    locale has been uploaded.  This is the same gate for the iOS metadata
+    under fastlane/metadata/ios/.
 
 WHAT IT CHECKS
     1. LENGTH LIMITS, per App Store Connect's documented store-listing limits,
@@ -55,25 +54,19 @@ WHAT IT CHECKS
        any locale -- deliver would push the empty string.
     4. LOCALE NAMES: every locale directory is one App Store Connect actually
        accepts.  deliver validates this itself, but only once an upload is
-       already under way -- 0.83.1 lost two upload attempts to it, because the
-       tree had carried `es`, `fr` and `nl` (valid Xcode language tags, and the
-       names the app's own Localizable.xcstrings still uses) where the store
-       wants `es-ES`, `fr-FR` and `nl-NL`.  Nothing before the upload had an
-       opinion, so the names sat there, wrong and quiet, for as long as the app
-       had never shipped to the App Store.  The same list also governs
+       already under way.  `es`, `fr` and `nl` are valid Xcode language
+       tags, and the names the app's own Localizable.xcstrings uses, but the
+       store wants `es-ES`, `fr-FR` and `nl-NL`.  The same list also governs
        fastlane/screenshots/ios/, whose directories deliver validates in the
-       same breath; the Snapfile derives those names from the metadata ones, so
-       checking here covers both.
+       same breath; the Snapfile derives those names from the metadata ones,
+       so checking here covers both.
     5. THE REVIEWER CONTACT in review_information/: present, filled in, and in
-       the shape App Store Connect demands.  This directory was excluded from
-       the checks above as "not a locale" and so was checked by nothing at all;
-       it reached its first real upload still holding the PLACEHOLDER text it
-       shipped with.  Apple caught two of the four -- the email had no @, the
-       phone no leading + and 51 bytes where 20 are allowed -- and, having no
-       format rule for names, would have passed "PLACEHOLDER: reviewer contact
-       first name" straight to the review team.  That is the asymmetry this
-       section exists for: it checks the two fields Apple checks, and the two it
-       does not.
+       the shape App Store Connect demands.  Apple rejects an email without
+       @ and a phone number without a leading + or longer than 20 bytes;
+       having no format rule for names, it would pass "PLACEHOLDER: reviewer
+       contact first name" straight to the review team.  That is the
+       asymmetry this section exists for: it checks the two fields Apple
+       checks, and the two it does not.
        The four PII files are git-ignored (see .gitignore) and set up per
        machine from the .txt.example files beside them.  Their ABSENCE is
        therefore normal in a fresh clone and reported, not failed; what is not
@@ -83,14 +76,13 @@ WHAT IT CHECKS
     6. RELEASE-NOTES FRESHNESS, only under --release: every locale's
        release_notes.txt is translated for the version being released.
     7. NO OTHER PLATFORM: App Review Guideline 2.3.10 keeps the names of other
-       mobile platforms and app marketplaces out of the listing.  All 21
-       descriptions named Android until 0.87.0, which TestFlight never objected
-       to, because it does not read them.
+       mobile platforms and app marketplaces out of the listing.  TestFlight
+       does not object to them, because it does not read the descriptions.
     8. NO BLOOD ALCOHOL FIGURE: App Review, citing Guideline 1.4, accepts a
        blood alcohol calculation only in apps paired with measuring hardware.
-       The guideline itself does not spell that out.  The iOS app has none
-       since 0.87.0, but its texts are translated beside Android's, which
-       describe one.  The check covers the listing in every locale and
+       The guideline itself does not spell that out.  The iOS app has none,
+       but its texts are translated beside Android's, which describe one.
+       The check covers the listing in every locale and
        Localizable.xcstrings, which every text on screen passes through.
        release_notes.txt is exempt: it may say that the function is gone.
 

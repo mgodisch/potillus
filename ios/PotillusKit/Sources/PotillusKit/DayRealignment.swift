@@ -71,9 +71,8 @@ public struct DayRealignment: Sendable {
     /// WHY A FAILURE IS SWALLOWED. There is no screen for it and nothing the user
     /// could do: the transaction rolled back, the key still holds its old value,
     /// and the next emission disagrees with the setting again and retries. What
-    /// the user sees in the meantime is the days as stored, which is what the app
-    /// showed permanently before any of this existed. Surfacing a technical error
-    /// on a screen the user did not open would be noise, not information.
+    /// the user sees in the meantime is the days as stored. Surfacing a technical
+    /// error on a screen the user did not open would be noise, not information.
     ///
     /// WHY THERE IS NO GUARD AGAINST OVERLAP. `AsyncStream` delivers one value at
     /// a time to a single consumer, and this awaits each realignment before

@@ -81,10 +81,9 @@ class CsvExportVectorTest {
     @Test
     fun `buildCsv matches the shared vectors`() {
         VECTORS.getJSONArray("buildCsv").objects().forEach { case ->
-            // NO ZONE IS SET HERE ANY MORE. The cases named one while an entry
-            // could record no offset, and it stood in as the fallback; every
-            // vector entry now carries its own frame, and the export reads each
-            // row in that frame rather than in the machine's.
+            // NO ZONE IS SET HERE. Every vector entry carries its own frame,
+            // and the export reads each row in that frame rather than in the
+            // machine's.
             val actual = CsvExporter.buildCsv(
                 headerCells = case.getJSONArray("headers").strings(),
                 entries = case.entries(),

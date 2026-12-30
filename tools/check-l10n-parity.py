@@ -36,9 +36,8 @@
 # generates iOS artefacts from it.
 #
 # FIVE CHECKS
-#   1. Every UI literal in the iOS views has a key in the catalogue. Previously a
-#      generator inserted missing keys as untranslated; with the generator gone,
-#      this guards against a literal that no catalogue entry covers.
+#   1. Every UI literal in the iOS views has a key in the catalogue. This guards
+#      against a literal that no catalogue entry covers.
 #   2. Every catalogue translation whose English key equals an Android string is
 #      IDENTICAL to Android's translation for that string, in every language. This
 #      is the anti-drift guarantee: a reworded Android string must be reworded on
@@ -88,9 +87,9 @@ CSV_COLUMN_ORDER = [
 # languages and carry no Android counterpart to compare against.
 PROPER_NOUNS = {"GRDB.swift"}
 
-# ReportLabels scalar field → Android string name, for CHECK 3. Ported from the old
-# report-labels generator; the closures (one-argument labels) are not string-compared
-# here because their format arguments differ per platform.
+# ReportLabels scalar field → Android string name, for CHECK 3. The closures
+# (one-argument labels) are not string-compared here because their format arguments
+# differ per platform.
 FIELDS = {
     "title": "pdf_title", "footer1": "pdf_footer1",
     "sectionKpis": "pdf_section_kpis", "sectionMonths": "pdf_section_months",
@@ -134,11 +133,10 @@ def android_dir_suffix(tag):
 
 # Android and iOS spell the SAME placeholder differently: `%1$s` against `%1$@`,
 # `%3$d` against `%3$lld`. A byte comparison therefore never matches a string that
-# takes an argument, and CHECKS 2 and 4 silently skipped every one of them -- all
-# 23 argument-bearing Android strings, among them the eight assembled screen-reader
-# announcements (`a11y_drink_row`, `a11y_entry_detail`, ...), which are exactly the
-# sentences where wording and word ORDER decide what a user hears. That the two
-# sides agreed anyway was hand-work, not the gate.
+# takes an argument, and CHECKS 2 and 4 would silently skip every one of them --
+# among them the assembled screen-reader announcements (`a11y_drink_row`,
+# `a11y_entry_detail`, ...), which are exactly the sentences where wording and word
+# ORDER decide what a user hears.
 #
 # WHAT IS ERASED AND WHAT IS NOT
 #   The TYPE is erased, the POSITION is kept: `%1$s: %2$s` normalises to
@@ -212,10 +210,8 @@ def collect_literals():
 
     Two shapes are collected. The plain one — a (possibly concatenated) literal
     as the first argument — and the TERNARY one, `call(cond ? "A" : "B" …)`,
-    whose two branches are each a key at runtime. The ternary shape used to be
-    invisible to this scan (the regex demanded a quote right after the paren),
-    which is how the drink editor's unkeyed ternary title slipped past CHECK 1
-    (0.84.0 QA round).
+    whose two branches are each a key at runtime. A regex that demands a
+    quote right after the paren does not see the ternary shape.
     """
     call = re.compile(UI_CALLS + r'\(\s*(' + QUOTED_CONCAT + r')')
     ternary = re.compile(
@@ -252,12 +248,10 @@ def is_interpolation_only(literal):
     """A literal that is nothing but specifiers, numbers and units — no words.
 
     Strip the specifiers, then the unit tokens, then require that only digits
-    and skeleton punctuation remain. The earlier one-regex version had `a-zA-Z`
-    inside its character class — put there for the `lld` and unit letters — which
-    made EVERY pure-word literal count as "no words" and reduced this filter to
-    flagging only literals with punctuation outside the class; that is how the
-    drink editor's unkeyed English sentences passed CHECK 1 unseen (0.84.0 QA
-    round).
+    and skeleton punctuation remain. One regex with `a-zA-Z` inside its
+    character class -- for the `lld` and unit letters -- would make EVERY
+    pure-word literal count as "no words" and reduce this filter to flagging
+    only literals with punctuation outside the class.
     """
     remainder = SPECIFIER.sub('', literal)
     for unit in NEUTRAL_UNITS:
@@ -273,8 +267,7 @@ def check_missing_keys(catalog):
         # The catalogue is keyed by the RUNTIME string: `String(localized:)`
         # receives the literal with its escapes already resolved (a real
         # newline, not "\\n"), so unescape before matching or a multi-line key
-        # is never found — the miss that silently dropped the empty-state
-        # translations (0.83.0 UI-parity pass).
+        # is never found.
         resolved = swift_unescape(literal)
         if resolved in keys or literal in keys or literal in PROPER_NOUNS:
             continue

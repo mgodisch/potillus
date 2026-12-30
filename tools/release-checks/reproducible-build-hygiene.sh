@@ -35,10 +35,10 @@
 #   captures the build ENVIRONMENT (a wall-clock timestamp, the CI job URL, and
 #   the VCS remote URL as ssh:// vs https://), none of which can match between
 #   the developer's machine and F-Droid's CI. Embedding it therefore breaks the
-#   byte-for-byte reproducible-build comparison (it did, for 0.77.3). The SBOM
-#   still ships as a standalone file via `cyclonedxDirectBom` / `make sbom` and
-#   can be published alongside the APK. This check guards against a regression
-#   that re-adds the in-APK SBOM task.
+#   byte-for-byte reproducible-build comparison. The SBOM still ships as a
+#   standalone file via `cyclonedxDirectBom` / `make sbom` and can be published
+#   alongside the APK. This check guards against a regression that re-adds the
+#   in-APK SBOM task.
 # =============================================================================
 check_reproducible_build_hygiene() {
     section "11 / 16 — REPRODUCIBLE-BUILD HYGIENE"

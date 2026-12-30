@@ -46,8 +46,8 @@ struct AppLockCover: View {
     /// "faceid", "touchid" or "lock" — supplied by the caller (the
     /// LocalAuthentication probe lives in DeviceBiometricAuthenticator) so this
     /// view stays a plain wall that a preview or test can build without a
-    /// sensor. It used to be a hard-coded "faceid", which put a Face ID glyph
-    /// in front of Touch-ID and passcode-only users (0.84.0 QA round).
+    /// sensor. A hard-coded "faceid" would put a Face ID glyph in front of
+    /// Touch-ID and passcode-only users.
     let unlockSymbol: String
 
     let onUnlock: () async -> Void

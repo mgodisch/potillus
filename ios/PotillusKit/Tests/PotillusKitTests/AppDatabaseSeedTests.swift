@@ -31,25 +31,24 @@ import GRDB
 // AppDatabaseSeedTests.swift – the catalogue is not empty after a fresh install
 // =============================================================================
 //
-// WHAT WENT WRONG, AND WHY NO TEST SAW IT
-//   The Swift port carried Room's SCHEMA across but not Room's `onCreate`
-//   callback, so a fresh install came up with an empty drinks catalogue. Every
-//   existing test builds its database with `AppDatabase(inMemory:)` and then
-//   inserts the rows it needs, so an empty fresh database was exactly what they
-//   all expected — the bug was invisible to the entire suite by construction.
+// WHY A SUITE OF ITS OWN
+//   Every other test builds its database with `AppDatabase(inMemory:)` and then
+//   inserts the rows it needs, so an empty fresh database is exactly what they all
+//   expect. A missing seed — Room's `onCreate` callback has to be ported beside
+//   its SCHEMA — would be invisible to them by construction.
 //
 //   These tests therefore exercise `openOrCreate` against a REAL FILE, because
-//   the thing that was broken is the file-creation path itself, not the schema
-//   and not the insert. A test that seeded by hand and then counted rows would
-//   have passed against the broken code.
+//   the seed belongs to the file-creation path, not to the schema and not to
+//   the insert. A test that seeds by hand and then counts rows would pass
+//   without it.
 //
 // WHY NOT COMPARE AGAINST A SHARED VECTOR
 //   The preset list is a cross-platform contract, and the project pins such
 //   contracts in `test-vectors/` so neither platform can drift alone (see
-//   `test-vectors/README.md`). The preset catalogue is NOT pinned there yet —
-//   that absence is what let this port lose the seed unnoticed. Until the vector
-//   exists, these assertions are the Swift side's own guard: they pin the count,
-//   the flags and one full row, so a silent truncation of the list fails here.
+//   `test-vectors/README.md`). The preset catalogue is NOT pinned there. Until
+//   such a vector exists, these assertions are the Swift side's own guard: they
+//   pin the count, the flags and one full row, so a silent truncation of the
+//   list fails here.
 // =============================================================================
 
 final class AppDatabaseSeedTests: XCTestCase {
@@ -79,7 +78,7 @@ final class AppDatabaseSeedTests: XCTestCase {
 
     // ── The seed itself ──────────────────────────────────────────────────────
 
-    /// The regression test for the reported bug: install, open, see drinks.
+    /// Install, open, see drinks.
     func testAFreshDatabaseComesUpWithTheBuiltInPresets() throws {
         XCTAssertFalse(
             FileManager.default.fileExists(atPath: dbPath),

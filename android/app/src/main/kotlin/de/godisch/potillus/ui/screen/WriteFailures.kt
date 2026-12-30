@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 //   The user lost the app, and with it the form they had just filled in, without
 //   a word about why.
 //
-// WHAT HAPPENS NOW
+// WHAT HAPPENS
 //   The write runs inside [launch], which catches the exception and emits a
 //   one-line reason on [events]. The screen collects that stream and shows a
 //   snackbar headed "Something went wrong" (`R.string.something_went_wrong`),
@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
 //   statement or a transaction, and DataStore writes a new file before it
 //   replaces the old one, so a failed write leaves the stored state as it was. A
 //   control bound to that state (a switch, the favourite star) therefore keeps
-//   showing the old value.
+//   showing the value before the failed write.
 //
 // WHY A SHARED FLOW AND NOT A STATE
 //   A failure is an event: it should be shown once, not again after a rotation.

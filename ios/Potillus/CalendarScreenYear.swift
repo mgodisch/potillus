@@ -30,10 +30,9 @@ import SwiftUI
 // CalendarScreen – the year heat-map
 // =============================================================================
 //
-// Split from CalendarScreen.swift for the reason StatsScreenExport was: the view
-// outgrew SwiftLint's body limit, and the seam it offered was the right one. That
-// file shows one month in full; this one shows a whole year at a glance, over the
-// same summaries.
+// Split from CalendarScreen.swift for the reason StatsScreenExport was:
+// SwiftLint's body limit, and a seam that fits. That file shows one month in
+// full; this one shows a whole year at a glance, over the same summaries.
 //
 // The arithmetic is NOT here. Which days exist, where a month's first day falls,
 // and which days lie inside the drawn window are all `YearGrid`'s answers, so
@@ -171,11 +170,11 @@ extension CalendarScreen {
     /// the same three states the legend names, and the same reading the month
     /// grid's dot gives.
     ///
-    /// The empty fill is a LITERAL, not `Color.secondary` at some opacity as it
-    /// was first written. It has to separate "nothing logged" from a day outside
-    /// the window, which is not painted at all, and a translucent system colour
-    /// left the two looking alike in both themes on hardware. A literal can be
-    /// measured; the values below were.
+    /// The empty fill is a LITERAL, not `Color.secondary` at some opacity. It
+    /// has to separate "nothing logged" from a day outside the window, which is
+    /// not painted at all, and a translucent system colour leaves the two
+    /// looking alike in both themes. A literal can be measured, as the values
+    /// below were.
     ///
     /// MEASURED (CIE L*, sRGB), against the standard backgrounds
     /// (`systemBackground`: #FFFFFF light, #000000 dark):
@@ -186,10 +185,10 @@ extension CalendarScreen {
     /// The light value is Android's, matching its 9.9, and the two ports agree
     /// there. The DARK one is deliberately larger. Android's dark grid sits on
     /// #1E2538 (L* 14.9) while this one sits on #000000, and the same lightness
-    /// step read as less from that darker foot — 9.8 was judged too faint on a
-    /// device, 14.3 right. L* is near-linear in perception across the midrange,
-    /// but a near-black background is where that stops holding, so the two dark
-    /// themes carry different numbers to look alike.
+    /// step reads as less from that darker foot, hence 14.3. L* is near-linear
+    /// in perception across the midrange, but a near-black background is where
+    /// that stops holding, so the two dark themes carry different numbers to
+    /// look alike.
     ///
     /// The value keeps the faint blue cast of Apple's dark greys and lands
     /// between systemGray6 (L* 10.3) and systemGray5 (L* 18.1). A WCAG

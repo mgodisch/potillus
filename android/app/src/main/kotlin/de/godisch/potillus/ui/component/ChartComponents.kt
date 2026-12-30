@@ -204,8 +204,8 @@ fun AlcoholBarChart(
     val maxVal = (if (showLimitLine) maxOf(maxBar, limitGrams) else maxBar)
         .times(headroom).coerceAtLeast(0.001)
     val barColor = MaterialTheme.colorScheme.primary
-    // Daily-limit line in the saturated danger red (was amber) so it reads as a
-    // "do not cross" threshold and matches the over-limit bar colour.
+    // Daily-limit line in the saturated danger red so it reads as a "do not
+    // cross" threshold and matches the over-limit bar colour.
     val limitColor = dangerRedColor()
     // Over-limit bars use the saturated danger red (same hue as delete icons /
     // traffic-light bullets) rather than the softer Material `error` colour, so
@@ -435,11 +435,10 @@ fun ValueBarChart(
      * reach for a Context instead — which is what Compose's own lint forbids.
      * Resolved at the call site, they arrive here as finished text.
      *
-     * A single description was all the canvas could offer, and it named the
-     * picture rather than its content: "Time of Day", one stop, and the figures
-     * out of reach. The axis labels made it worse, arriving as their own stops —
-     * "00", "03" — because two digits are what the axis has room for, and a
-     * reader gets them as digits.
+     * A single description would name the picture rather than its content: "Time
+     * of Day", one stop, and the figures out of reach. The axis labels cannot
+     * fill in, two digits being what the axis has room for: "00", "03" reach a
+     * reader as digits.
      */
     spoken: List<String>? = null,
 ) {
@@ -566,11 +565,11 @@ fun ValueBarChart(
     //
     // Hidden on EACH Text, not on the Row around them. `hideFromAccessibility`
     // marks the node it sits on; a Text carries its own `text` semantics and
-    // stays a node of its own, so hiding only the parent left all eight labels
-    // announcing themselves after the columns had already said everything. The
-    // limit bars in Components.kt hide their children one by one for the same
-    // reason — there the parent merges, here it does not, and either way the
-    // child is what has to be hidden.
+    // stays a node of its own, so hiding only the parent would leave all eight
+    // labels announcing themselves after the columns have already said
+    // everything. The limit bars in Components.kt hide their children one by one
+    // for the same reason — there the parent merges, here it does not, and
+    // either way the child is what has to be hidden.
     BarAxisLabels(labels = values.indices.map(labelFor), silent = spoken != null)
 }
 
@@ -716,11 +715,11 @@ fun CategoryDonutChart(
     val locale = LocalContext.current.formattingLocale()
 
     // The ring itself says nothing (WCAG 1.1.1 is met by the legend below, not
-    // here). It used to announce "Donut chart of drink categories", which named
-    // the picture without stating any of it — and it arrived as the FIRST stop of
-    // the section, before a single figure. The legend that follows carries every
-    // category with its share and its grams, which is a fuller text alternative
-    // than the sentence it replaces. iOS hides its ring for the same reason.
+    // here). A sentence such as "Donut chart of drink categories" would name the
+    // picture without stating any of it, and would arrive as the FIRST stop of the
+    // section, before a single figure. The legend that follows carries every category
+    // with its share and its grams, which is the fuller text alternative. iOS hides
+    // its ring for the same reason.
     Canvas(
         modifier = modifier
             .fillMaxWidth()

@@ -64,8 +64,7 @@ import Foundation
 //   defaults but caches nothing, `update()` throws `PreferencesError.unavailable`
 //   instead of writing, and the next call tries the disk again. (On Android only
 //   an I/O error leads there: a Keystore key without `setUnlockedDeviceRequired`
-//   is readable at any time.) Found in the v0.86.0 security review; before it,
-//   `readFromDisk` folded this case into "wrong key".
+//   is readable at any time.)
 //
 //   The defaults are no answer at START, though: the biometric lock is off by
 //   default, so they would open the diary of a user who set a lock. The launch
@@ -77,8 +76,8 @@ import Foundation
 //   `JSONDecoder` skips keys that `AppSettings` does not have, so a value whose
 //   setting was removed would stay in the file until the user next changes some
 //   other setting — for good, if they never do. The first read therefore compares
-//   the keys and writes the file anew when it finds one too many. 0.87.0 removed
-//   the body weight, which is not a value to leave behind.
+//   the keys and writes the file anew when it finds one too many. The body
+//   weight, which 0.87.0 removed, is not a value to leave behind.
 //
 // CONCURRENCY
 //   An `actor`, so reads and writes serialise without a lock. Observers receive
@@ -200,18 +199,15 @@ public actor PreferencesStore: PreferencesStoring {
     }
 
     /// Builds the settings a brand-new installation starts with: the defaults,
-    /// but with the statistics floor set to today.
+    /// but with the statistics floor set to the current logical day.
     ///
     /// WHY THIS EXISTS
-    ///   Android has done this since day one: `AppPreferences` falls back to the
-    ///   package's `firstInstallTime` when no start date was ever stored, "so
-    ///   statistics start at the install date until the user picks another". The
-    ///   Swift port copied the SETTING but not that default, so `statsFromDate`
-    ///   stayed empty, no floor applied, and the Statistics screen counted every
-    ///   day of the current period from the 1st — including the days before the
-    ///   app was installed, which it then reported as abstinent days and drew as
-    ///   green ticks. Install on the 16th, and the 1st to the 15th were fifteen
-    ///   days the user was congratulated for.
+    ///   Without a floor the Statistics screen would count every day of the
+    ///   current period from the 1st — including the days before the app was
+    ///   installed, which it would report as abstinent days and draw as green
+    ///   ticks. Install on the 16th, and the user would be congratulated for the
+    ///   1st to the 15th. Android's `AppPreferences` falls back to the package's
+    ///   `firstInstallTime` for the same reason.
     ///
     /// WHY WRITE IT DOWN INSTEAD OF COMPUTING IT
     ///   The date must not move. Android can recompute its default forever
@@ -244,8 +240,6 @@ public actor PreferencesStore: PreferencesStoring {
     ///   defaults — no floor, the whole history — are the honest answer, and the
     ///   real settings come back through the JSON backup, which is the supported
     ///   path (see "KEY LOSS IS A NORMAL EVENT" in the file header).
-    ///   (0.83.0 QA round: the code seeded on the nil read while this very
-    ///   paragraph's predecessor claimed it seeded on the file's absence.)
     ///
     /// CONSEQUENCE, DELIBERATE
     ///   An installation that already has a prefs.bin is NOT seeded, exactly as
@@ -258,14 +252,15 @@ public actor PreferencesStore: PreferencesStoring {
     private func seedOnFirstLaunch() -> AppSettings {
         var settings = AppSettings()
         let nowMillis = Int64((clock.now().timeIntervalSince1970 * 1000).rounded())
-        // changeHour/changeMinute 0: the PLAIN calendar day, not the logical one.
-        // A user installing at 02:00 with a 04:00 day-change boundary installed
-        // today, whatever their drinking day says. Android reads the calendar
-        // date of firstInstallTime the same way.
+        // The LOGICAL day, not the calendar one. Someone who installs the app at one
+        // in the morning and logs the evening's drinks files them under the day
+        // before, because the day changes at 04:00; a floor on the calendar day
+        // would leave exactly those entries out. Android's `toAppSettings` derives
+        // its default the same way.
         settings.statsFromDate = DayResolver.today(
             now: nowMillis,
-            changeHour: 0,
-            changeMinute: 0
+            changeHour: settings.dayChangeHour,
+            changeMinute: settings.dayChangeMinute
         )
         try? persist(settings)
         return settings

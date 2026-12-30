@@ -33,12 +33,12 @@ import android.net.Uri
 //
 // WHY A SHARED RETURN TYPE?
 //   CsvExporter and BackupManager both write a file to the MediaStore Downloads
-//   folder and then offer it for sharing via an Intent. By returning the same
+//   folder (see DownloadsFile.kt) and then offer it for sharing via an Intent. By returning the same
 //   [ExportResult] type, their callers can handle both cases with identical code
 //   (no if/when on the type).
 //
-//   NOTE (v0.61.0): the PDF report no longer flows through [ExportResult]. It is
-//   rendered to HTML (PdfReportBuilder) and handed to the system print dialog
+//   NOTE: the PDF report does not flow through [ExportResult]. It is rendered to
+//   HTML (PdfReportBuilder) and handed to the system print dialog
 //   (WebViewPdfPrinter), which owns saving and sharing the PDF itself.
 //
 // MediaStore vs FileProvider:
@@ -52,12 +52,12 @@ import android.net.Uri
 /**
  * Returned by every export function on success.
  *
- * On failure the exporters return `null`, and the ViewModel shows an error
- * message from string resources.
+ * On failure the exporters return the cause as a failed [Result], and the
+ * ViewModel shows an error message from string resources.
  *
  * @param fileName  Human-readable name of the created file
  *                  (e.g. "libellus_potionis_export_20250526_143000.csv"). Shown in the
- *                  share-sheet title and in the success banner.
+ *                  share-sheet title.
  * @param uri       MediaStore `content://` URI of the created file.
  *                  Used to build the share [android.content.Intent] with
  *                  [android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION].

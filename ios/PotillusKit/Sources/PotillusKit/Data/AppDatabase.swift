@@ -116,9 +116,8 @@ public final class AppDatabase: Sendable {
     ///
     /// The iOS counterpart of Android's `AppDatabase.PrepopulateCallback`, which
     /// Room invokes from `onCreate` — once, when the database file is first
-    /// created. Without this the drinks catalogue was empty after a fresh
-    /// install: the port carried the schema over but not the seed (fixed in
-    /// 0.83.0).
+    /// created. Without this the drinks catalogue would be empty after a fresh
+    /// install.
     ///
     /// WHY NOT SEED FROM THE MIGRATION
     ///   A migration step would seem the natural "runs once per database" hook,
@@ -278,16 +277,15 @@ public final class AppDatabase: Sendable {
 
         // The twin of Room's MIGRATION_3_4, in three steps.
         //
-        // SUPERSEDES THE REASONING ABOVE. The step before this one left existing
-        // rows without an offset and every reader derived a replacement from the
-        // device zone, on every read. That replacement is written into the rows
-        // here, once, and the column becomes NOT NULL — which removes a second
-        // code path from four places rather than carrying it into the first
-        // production release. What is given up is the self-healing property of a
-        // per-read guess: someone who installs this update while abroad freezes
-        // their pre-0.86.0 history at the wrong offset. That needs entries from
-        // before the column AND an update taken while travelling, and it is
-        // accepted.
+        // THE REASONING ABOVE HOLDS FOR THE STEP BEFORE THIS ONE, not here. That
+        // step leaves existing rows without an offset, and every reader derives
+        // a replacement from the device zone, on every read. That replacement is
+        // written into the rows here, once, and the column becomes NOT NULL —
+        // which removes a second code path from four places. What is given up is
+        // the self-healing property of a per-read guess: someone who installs
+        // this update while abroad freezes their pre-0.86.0 history at the wrong
+        // offset. That needs entries from before the column AND an update taken
+        // while travelling, and it is accepted.
         //
         // 1. BACKFILL, in Swift and not in SQL, because SQLite carries no
         //    timezone database: its `localtime` modifier answers for the CURRENT

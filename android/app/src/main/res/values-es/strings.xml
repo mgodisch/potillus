@@ -58,6 +58,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="time">Hora</string>
     <string name="date">Fecha</string>
     <string name="entry_counts_toward">Cuenta para el %1$s</string>
+    <string name="entry_in_future">Esta hora está en el futuro.</string>
     <string name="pure_alcohol">g de alcohol puro</string>
     <string name="note">Nota (opcional)</string>
 
@@ -107,6 +108,7 @@ apply to it are stated in the accompanying COPYING.md file.
 
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
+    <string name="ok">OK</string>
     <string name="something_went_wrong">Algo salió mal</string>
     <string name="back">Atrás</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
@@ -198,6 +200,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="import_error_file_too_large">El archivo de copia de seguridad es demasiado grande (máx. %1$d MB).</string>
     <string name="import_error_read">Error de lectura: %1$s</string>
     <string name="import_lock_not_restored">El bloqueo biométrico no se restauró: este dispositivo no tiene bloqueo de pantalla.</string>
+    <string name="import_finished">Importación finalizada</string>
     <string name="drink_delete_blocked">\u00ab{name}\u00bb tiene {count} entradas y no se puede eliminar.</string>
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">El nombre de la bebida no puede estar vacío.</string>
@@ -279,7 +282,7 @@ apply to it are stated in the accompanying COPYING.md file.
         <item quantity="other">%1$s días</item>
     </plurals>
 
-    <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
+    <!-- Capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
     <string name="capacity_status_ok">Dentro de tus límites</string>
     <string name="capacity_status_low">Casi en tu límite</string>
     <string name="capacity_status_reached">Límite alcanzado</string>

@@ -31,8 +31,8 @@ import Foundation
 //
 // Android names its print job `libellus_potionis_report_20260603_143000.pdf`, and the print
 // dialog offers that name verbatim as the default file name. The suffix is spelled
-// out for the same reason there: without it the dialog showed a bare stem that
-// looked unfinished and hid the file type.
+// out for the same reason there: without it the dialog shows a bare stem that looks
+// unfinished and hides the file type.
 //
 // The whole of this file is one function, and it lives in the kit rather than
 // beside the printer because it is the only part of exporting a PDF that can be
@@ -62,8 +62,7 @@ public enum ReportJob {
     /// academic: `UIGraphicsEndPDFContext` writes the cross-reference table and the
     /// `%%EOF` marker, so a buffer read BEFORE the context was closed carries a
     /// perfectly good header, real page objects, and no ending. Every reader calls
-    /// such a file corrupt, and it is the exact shape of the bug that shipped in
-    /// patch -59.
+    /// such a file corrupt.
     ///
     /// It lives here, in the kit, because it is the last thing about exporting a PDF
     /// that can be tested without a screen.

@@ -31,7 +31,7 @@ package de.godisch.potillus.domain
 //
 // The predicate answers "would drinking now exceed the drink-day allowance?".
 // Two displays depend on it — the traffic-light dot and the drink-days bar — and
-// before v0.81.0 the bar used a simpler rule and could contradict the dot.
+// a simpler rule in the bar could contradict the dot.
 // =============================================================================
 
 import de.godisch.potillus.domain.model.TrafficLight
@@ -52,7 +52,7 @@ class DrinkDayLimitReachedTest {
 
     /**
      * The same 5 / 5 shown to the user, but today is still dry: the first drink
-     * would spend a sixth drink day. This is the case the old bar got wrong.
+     * would spend a sixth drink day. A rule that only counts gets this wrong.
      */
     @Test
     fun `at the cap with today still dry the allowance is reached`() {

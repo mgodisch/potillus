@@ -60,14 +60,13 @@ public enum SettingsSanitizer {
     // to disagree with Android.
     // PUBLIC, because the settings screen must offer exactly the values this type
     // will accept. A view that carried its own copy of "1...500" would eventually
-    // offer a value the sanitizer then silently clamps — the same divergence that
-    // let Android's drink dialog and view model disagree until v0.81.0.
-    // That reasoning covers `drinkDaysRange`, `dailyLimitRange` and
-    // `weeklyLimitRange`, which `SettingsScreen` reads. It does NOT cover
-    // `hourRange` and `minuteRange`: the day-change time comes from a
-    // `DatePicker(displayedComponents: .hourAndMinute)`, which cannot produce an
-    // hour outside 0…23 or a minute outside 0…59 in the first place. Those two are
-    // public for symmetry within this block and are used by `sanitize` alone.
+    // offer a value the sanitizer then silently clamps. That reasoning covers
+    // `drinkDaysRange`, `dailyLimitRange` and `weeklyLimitRange`, which
+    // `SettingsScreen` reads. It does NOT cover `hourRange` and `minuteRange`: the
+    // day-change time comes from a `DatePicker(displayedComponents:
+    // .hourAndMinute)`, which cannot produce an hour outside 0…23 or a minute
+    // outside 0…59 in the first place. Those two are public for symmetry within
+    // this block and are used by `sanitize` alone.
 
     /// Hour of the day the logical day rolls over.
     public static let hourRange = 0...23
@@ -165,9 +164,7 @@ public enum SettingsSanitizer {
     /// formatter would write.
     private static func canonicalDate(_ raw: String) -> String {
         // No trimming: Android (`BackupManager.parseSettings`) accepts the exact
-        // canonical string or nothing, and a padded date is not canonical. An
-        // earlier version trimmed and then checked the untrimmed value, which
-        // amounted to the same rule while reading as if it did not.
+        // canonical string or nothing, and a padded date is not canonical.
         guard let parsed = DayResolver.parseDate(raw),
               DayResolver.formatDate(parsed) == raw
         else { return "" }

@@ -30,8 +30,8 @@ import Foundation
 // =============================================================================
 //
 // "Lock app" in the menu is a promise: nobody opens the app without unlocking it.
-// Kept in memory alone, the promise ended with the process, and swiping the app
-// away in the switcher was enough to open it again.
+// Kept in memory alone, the promise would end with the process, and swiping the
+// app away in the switcher would be enough to open it again.
 //
 // WHY NOT A FIELD OF `AppSettings`
 //   It is a state, not a setting. `AppSettings` travels in the JSON backup, and a

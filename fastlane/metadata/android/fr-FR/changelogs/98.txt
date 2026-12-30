@@ -1,5 +1,5 @@
 Corrections : « Verrouiller l’appli » reste actif jusqu’au déverrouillage, même si l’appli est fermée. Avec le verrouillage biométrique, les entrées ne s’affichent plus avant l’écran de verrouillage.
 
-L’import « Remplacer » rétablit la langue « (Système) », ne fusionne pas les boissons de même nom et refuse un fichier qui n’est pas une sauvegarde.
+L’import distingue les boissons de même nom ; « Remplacer » rétablit la langue « (Système) » et exige une sauvegarde. Pas d’entrée dans le futur.
 
 L’heure peut se saisir au clavier. Le poids corporel peut être effacé. La plus longue abstinence du PDF inclut les jours avant la première boisson.

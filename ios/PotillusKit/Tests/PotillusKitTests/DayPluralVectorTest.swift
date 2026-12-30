@@ -93,9 +93,8 @@ final class DayPluralVectorTest: XCTestCase {
     ///
     /// Russian and Ukrainian give 21, 31 and 41 the singular — "21 день", one day
     /// — while Polish reserves its singular for the number one and nothing else.
-    /// An earlier version of this file asserted that 11 and 21 differ in all three,
-    /// which is true of two of them; Polish gives both the same form, and the shared
-    /// vectors said so all along.
+    /// They do not agree on 11 and 21 either: Russian and Ukrainian give the two
+    /// different forms, Polish gives both the same one.
     func testPolishReservesTheSingularForOne() {
         for language in ["ru", "uk"] {
             XCTAssertEqual(DayPlural.category(21, language: language), .one, language)
@@ -113,10 +112,8 @@ final class DayPluralVectorTest: XCTestCase {
     /// French and both Portuguese variants count zero as singular; the other
     /// eighteen do not.
     ///
-    /// Portuguese was missing from this list until Android's own resolution
-    /// contradicted the vectors — `getQuantityString` read "0 dia" out of
-    /// `values-pt` while `DayPlural` said "0 dias". A real Portuguese word in the
-    /// right place, which is why the instrumented test exists.
+    /// Portuguese belongs in this list: `getQuantityString` reads "0 dia" out of
+    /// `values-pt`, not "0 dias".
     func testZeroIsSingularInFrenchAndPortuguese() {
         for language in ["fr", "pt", "pt-BR"] {
             XCTAssertEqual(DayPlural.category(0, language: language), .one, language)

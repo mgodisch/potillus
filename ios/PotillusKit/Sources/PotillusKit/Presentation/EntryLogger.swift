@@ -72,10 +72,9 @@ public struct EntryLogger: Sendable {
     ///
     /// Pure: no I/O, so the derivation can be tested without a database.
     ///
-    /// THE DAY IS NOT A PARAMETER. It used to be, because the sheet offered hours
-    /// and minutes and someone had to say which day a bare time belonged to. The
-    /// sheet composes the whole reading now, and the repository derives the day
-    /// from it, so the only day this can produce is the one the reading falls on.
+    /// THE DAY IS NOT A PARAMETER. The sheet composes the whole reading, and the
+    /// repository derives the day from it, so the only day this can produce is
+    /// the one the reading falls on.
     ///
     /// - Parameter utcOffsetSeconds: The frame the reading was taken in, as the
     ///   sheet determined it — which is not always the device's current one: an

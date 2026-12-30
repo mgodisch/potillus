@@ -40,10 +40,9 @@ import Observation
 // The counterpart of Android's `CalendarViewModel`, month and year. The year view
 // is a second layout over the same summaries: `YearGrid` lays out twelve months,
 // the cells read from the same `summaries` dictionary, and only the query range
-// widens. It was left out until 0.85.0 on the reasoning that the Statistics
-// screen already owns per-month aggregation — but that screen aggregates, and
-// this one shows the individual days, which is a different question about the
-// same data and the reason Android has carried both layouts from the start.
+// widens. The Statistics screen aggregates per month; this one shows the
+// individual days, which is a different question about the same data. Android
+// carries both layouts as well.
 //
 // THE MONTH IS NOT AN INSTANT
 //   A cell is a logical day — the string "2026-01-02" — because that is what the
@@ -104,6 +103,16 @@ public struct CalendarState: Sendable, Equatable {
     /// typed time will be stored on when that differs from the selected day.
     public var dayChangeHour: Int = AppSettings().dayChangeHour
     public var dayChangeMinute: Int = AppSettings().dayChangeMinute
+
+    /// Whether an entry can be added to the selected day: one is selected, and it
+    /// is not still to come. A future day can be selected all the same, because an
+    /// old entry may sit there and has to be reachable.
+    ///
+    /// Both are canonical `yyyy-MM-dd` strings, which sort like the days they name.
+    public var canAddEntry: Bool {
+        guard let selectedDate else { return false }
+        return selectedDate <= today
+    }
 
     public init() {}
 }
@@ -285,8 +294,9 @@ public final class CalendarModel {
     // anyway (it does not remove duplicates unless asked). One subscription, correct
     // across paging.
     //
-    // Without this, a backup imported while the calendar sat in another tab left the
-    // month showing the dots it had before the import, with nothing to say so.
+    // Without this, a backup imported while the calendar sits in another tab would
+    // leave the month showing the dots it had before the import, with nothing to say
+    // so.
 
     /// Loads once, then subscribes. Safe to call again; the previous subscriptions
     /// are cancelled first.
@@ -453,10 +463,9 @@ public final class CalendarModel {
     /// Selects `date` (or clears the selection when passed `nil`).
     ///
     /// Non-toggling, matching Android's `selectDate`: tapping the already
-    /// selected day KEEPS it selected. iOS used to toggle here — a second tap
-    /// deselected and hid the day's entries — which a platform switcher reads
-    /// as the entries flickering away (0.83.0 UI-parity pass). To clear the
-    /// selection, pass `nil` (the month-change paths already do).
+    /// selected day KEEPS it selected. A toggle — a second tap deselects and
+    /// hides the day's entries — would read as the entries flickering away. To
+    /// clear the selection, pass `nil` (the month-change paths do).
     public func select(_ date: String?) async {
         state.selectedDate = date
         do {
@@ -467,21 +476,12 @@ public final class CalendarModel {
         }
     }
 
-    /// Logs a drink on the SELECTED day, timestamped now.
+    /// Logs a drink as the sheet composed it.
     ///
-    /// The two are deliberately different facts. The instant is when the user
-    /// typed; the logical date is the day they picked and are recording for. The
-    /// Today screen never needs the distinction — there the day follows from the
-    /// instant — but a calendar exists to book a day that is not today, so it
-    /// hands `EntryLogger` an explicit `logicalDate` rather than letting it derive
-    /// one and land the entry on the wrong day. Android has always drawn this line:
-    /// its `CalendarViewModel.addEntry` passes the selected date to
-    /// `addFromDrinkWithDate`, and its `updateEntry` documents that calendar
-    /// entries "are deliberately assigned to a specific date that may differ from
-    /// the wall-clock date of the timestamp".
-    ///
-    /// The day-change boundary is therefore NOT applied: the user chose a calendar
-    /// square, and a square is not subject to a 4 a.m. rollover.
+    /// The selected day decides nothing here. The sheet was opened on it and placed
+    /// its date field accordingly (`EntrySheetDate`), so the instant handed in
+    /// already carries the day the user tapped, and the logical day is derived from
+    /// that instant as everywhere else.
     ///
     /// Does nothing when no day is selected. The "+" only appears once one is, so
     /// this is a guard against a future caller, not a state the UI can reach.
@@ -489,9 +489,7 @@ public final class CalendarModel {
     /// - Parameters:
     ///   - drink:           The catalogue drink consumed.
     ///   - volumeMl:        Serving volume in millilitres.
-    ///   - timestampMillis: The instant, as the sheet returned it. Only its
-    ///     wall-clock TIME is used; the date part is the day the sheet was opened
-    ///     on and is replaced by the selected day, see below.
+    ///   - timestampMillis: The instant, as the sheet composed it.
     ///   - note:            Optional free text.
     public func addEntry(
         drink: DrinkDefinition,
@@ -510,9 +508,7 @@ public final class CalendarModel {
 
         // THE INSTANT IS PASSED THROUGH, NOT PLACED. The sheet composes it from
         // its own date and time fields, and its date follows the tapped day, so an
-        // entry booked onto the 12th still lands on the 12th. This method used to
-        // do that placing, because the sheet handed back TODAY at the chosen time
-        // and the two facts had to be reconciled somewhere.
+        // entry booked onto the 12th lands on the 12th.
         let entry = EntryLogger.makeEntry(
             drink: drink,
             volumeMl: volumeMl,
@@ -527,12 +523,6 @@ public final class CalendarModel {
     public func deleteEntry(_ entry: ConsumptionEntry) async {
         await perform { try entries.delete(entry) }
     }
-
-    /// Applies an edited entry, then reloads the visible period so both the grid
-    /// summary and the selected-day list reflect the change. The entry keeps its `id`
-    /// and `logicalDate`, so editing volume/percent/time/note updates the row
-    /// in place — the same contract as Android's `updateEntry`, which the
-    /// repository's `update` preserves.
 }
 
 // =============================================================================
@@ -540,10 +530,9 @@ public final class CalendarModel {
 // =============================================================================
 //
 // In an extension, not in the class body, for the reason check-swift-length gives:
-// SwiftLint's type_body_length counts the body and not its extensions, and the
-// body had reached the limit. The seam is a real one — these three are what the
-// year heat-map's own controls call — so the split follows meaning, not only the
-// line count.
+// SwiftLint's type_body_length counts the body and not its extensions. The seam is
+// a real one — these three are what the year heat-map's own controls call — so the
+// split follows meaning, not only the line count.
 //
 // No @MainActor annotation: the isolation comes from the type, which carries it,
 // and repeating it here would be redundant.
@@ -613,14 +602,14 @@ extension CalendarModel {
 }
 
 // Editing sits in an extension rather than in the class body: SwiftLint counts
-// only the body against `type_body_length`, and the model had reached it.
+// only the body against `type_body_length`.
 extension CalendarModel {
 
     /// Persists edits to `entry`, as the sheet composed them.
     ///
-    /// Nothing is placed here any more; the sheet carries a date beside its time.
-    /// An entry moved to another day leaves the cell it was opened from, which the
-    /// sheet said it would. The Today screen applies the same rule.
+    /// Nothing is placed here; the sheet carries a date beside its time. An entry
+    /// moved to another day leaves the cell it was opened from, which the sheet
+    /// said it would. The Today screen applies the same rule.
     public func updateEntry(_ entry: ConsumptionEntry) async {
         let settings = await preferences.load()
         await perform { try entries.update(entry, settings: settings) }

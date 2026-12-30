@@ -82,17 +82,14 @@ final class PreferencesStoreTests: XCTestCase {
     // ── First-launch seeding ─────────────────────────────────────────────────
     //
     // Android falls back to the package's firstInstallTime when no start date was
-    // ever stored, so statistics begin at the install date. iOS had copied the
-    // setting but not the default: the floor stayed empty, and the Statistics
-    // screen counted the days of the current period that preceded the install as
-    // abstinent. These pin the fix.
+    // ever stored, so statistics begin on the day of the installation. Without a floor of
+    // its own the iOS Statistics screen would count the days of the current
+    // period that precede the install as abstinent.
 
-    func testAFirstLaunchSeedsTheStatisticsFloorWithTheInstallDate() async {
-        let expected = DayResolver.today(
-            now: 1_766_000_000_000, changeHour: 0, changeMinute: 0
-        )
-        let settings = await makeSeedingStore(millis: 1_766_000_000_000).load()
-        XCTAssertEqual(settings.statsFromDate, expected)
+    func testAFirstLaunchSeedsTheStatisticsFloorWithTheInstallDay() async throws {
+        let noon = try localMillis(day: 24, hour: 12)
+        let settings = await makeSeedingStore(millis: noon).load()
+        XCTAssertEqual(settings.statsFromDate, "2026-03-24")
     }
 
     func testTheSeedIsEverythingElseUntouched() async {
@@ -110,7 +107,9 @@ final class PreferencesStoreTests: XCTestCase {
 
         // A later launch, a later clock, the same stored date.
         let firstDate = DayResolver.today(
-            now: 1_766_000_000_000, changeHour: 0, changeMinute: 0
+            now: 1_766_000_000_000,
+            changeHour: AppSettings().dayChangeHour,
+            changeMinute: AppSettings().dayChangeMinute
         )
         let reopened = await makeSeedingStore(millis: 1_768_000_000_000).load()
         XCTAssertEqual(reopened.statsFromDate, firstDate)
@@ -150,12 +149,12 @@ final class PreferencesStoreTests: XCTestCase {
     ///
     /// This is the device-restore case, and it is reachable: the key is
     /// `ThisDeviceOnly`, so restoring a backup onto a new phone brings prefs.bin
-    /// back without the key that opens it. Until the 0.83.0 QA round the seed
-    /// fired on "readFromDisk() returned nil", which this case satisfies — so the
-    /// floor was set to the RESTORE date, and a user who had opted their database
-    /// into the device backup got their whole restored history silently dropped
-    /// out of every statistic. The file's existence is now the signal, so the
-    /// answer here is the plain defaults: no floor, the whole history.
+    /// back without the key that opens it. Seeding on "readFromDisk() returned
+    /// nil", which this case satisfies, would set the floor to the RESTORE date,
+    /// and a user who had opted their database into the device backup would find
+    /// their whole restored history silently dropped out of every statistic. The
+    /// file's existence is the signal, so the answer here is the plain defaults:
+    /// no floor, the whole history.
     func testAnUnreadableFileIsNotAFirstLaunchAndDoesNotSeed() async throws {
         // An installation writes its settings under one key...
         let existing = makeStore()
@@ -198,9 +197,9 @@ final class PreferencesStoreTests: XCTestCase {
     // ── A key the Keychain will not hand over yet ────────────────────────────
     //
     // `WhenUnlocked` items are unreadable while the device is locked. That is a
-    // transient state, and until the v0.86.0 review the store folded it into
-    // "wrong key": `load()` cached the defaults, and the next `update()` sealed
-    // those defaults over the user's settings. These pin the separation.
+    // transient state. Folded into "wrong key", it would make `load()` cache
+    // the defaults, and the next `update()` would seal those defaults over the
+    // user's settings. These pin the separation.
 
     /// A provider whose Keychain is "locked" until the test says otherwise.
     private final class LockableKeyProvider: SecretKeyProviding, @unchecked Sendable {
@@ -514,5 +513,29 @@ extension PreferencesStoreTests {
     private func storedObject() throws -> [String: Any] {
         let box = try AES.GCM.SealedBox(combined: try Data(contentsOf: fileURL))
         return try jsonObject(try AES.GCM.open(box, using: key))
+    }
+}
+
+// The seed's day, in an extension for the same reason.
+extension PreferencesStoreTests {
+
+    /// The day of the installation is the LOGICAL one. Whoever installs the app at
+    /// 01:00 and logs the evening's drinks files them under the day before, because
+    /// the day changes at 04:00; a floor on the calendar day would drop them.
+    func testANightTimeInstallSeedsTheLogicalDay() async throws {
+        let night = try localMillis(day: 24, hour: 1)
+        let settings = await makeSeedingStore(millis: night).load()
+        XCTAssertEqual(settings.statsFromDate, "2026-03-23")
+    }
+
+    /// The instant the device's own clock reads the given hour in March 2026. The
+    /// store reads the seed in the device zone, so the test has to as well.
+    private func localMillis(day: Int, hour: Int) throws -> Int64 {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let date = try XCTUnwrap(
+            calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour))
+        )
+        return Int64(date.timeIntervalSince1970 * 1000)
     }
 }

@@ -29,11 +29,9 @@
 # WHY THIS EXISTS
 #   tools/validate-screenshots.py says so in its own first line: it is the
 #   "Google Play phone-screenshot conformance gate", and it reads only
-#   fastlane/metadata/android/.  fastlane/screenshots/ios/ had no counterpart,
-#   and in 0.83.1 that cost two upload attempts: the report pages 07..08 had
-#   been A4-shaped since the day they were first rendered, Play had always
-#   accepted them, and nothing here had an opinion until App Store Connect
-#   refused all 21 locales at once.  This is that opinion, held early.
+#   fastlane/metadata/android/.  The App Store is stricter: Play accepts the
+#   report pages 07..08 in their A4 shape, App Store Connect refuses every
+#   locale that carries them.  This says so before the upload.
 #
 # WHAT IT CHECKS
 #   1. REAL PNGs, by signature rather than by extension.
@@ -50,8 +48,7 @@
 #   and still catches the whole failure: shots 01..06 come out of the simulator
 #   at a real device's real resolution, so they are a valid size BY
 #   CONSTRUCTION, and anything that disagrees with them is the thing that is
-#   wrong.  That is precisely the shape the defect had -- six good shots and two
-#   A4 pages beside them.
+#   wrong, such as two A4 pages beside six good shots.
 #
 #   The honest limit, stated rather than hidden: if IOS_SIM_DEVICE ever named a
 #   device the App Store does not know, every shot would be uniformly wrong and

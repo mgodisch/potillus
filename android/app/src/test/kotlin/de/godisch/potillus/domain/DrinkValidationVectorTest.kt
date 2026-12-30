@@ -107,9 +107,9 @@ class DrinkValidationVectorTest {
     }
 
     /**
-     * The two string semantics the Swift port had to be corrected to match. Stated
-     * here in Kotlin's own terms, so a future change to either side is caught by
-     * whichever suite runs first.
+     * The two string semantics the Swift port has to match. Stated here in
+     * Kotlin's own terms, so a future change to either side is caught by whichever
+     * suite runs first.
      */
     @Test
     fun `the name length counts UTF-16 code units`() {

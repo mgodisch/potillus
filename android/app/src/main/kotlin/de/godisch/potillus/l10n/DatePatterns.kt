@@ -32,10 +32,9 @@ package de.godisch.potillus.l10n
 // THE PROBLEM THIS SOLVES
 //   Two places in the app show a compact "day + month" date — the weekly range
 //   label on the Today screen ("28.6.–4.7.") and the x-axis tick labels of the
-//   PDF report chart. Both used to hard-code the German/European pattern
-//   "d.M.", which renders the WRONG order for locales like en-US ("6/28"),
-//   Japanese or Chinese ("6/28"-style as well) — an odd gap in an app whose
-//   other output is carefully localized.
+//   PDF report chart. A fixed European pattern "d.M." renders the WRONG order
+//   for locales like en-US ("6/28"), Japanese or Chinese ("6/28"-style as
+//   well).
 //
 // WHY NOT android.text.format.DateFormat.getBestDateTimePattern()?
 //   That Android API would be the canonical answer (it resolves a CLDR
@@ -50,11 +49,11 @@ package de.godisch.potillus.l10n
 //   together with the separator that attaches it — leaves the locale's
 //   day/month fields and separator. Repeated pattern letters are then
 //   collapsed ("dd.MM" → "d.M") so single-digit days/months render without
-//   padding, matching the app's previous compact style. Finally the day/month
-//   ORDER is aligned with the locale's MEDIUM pattern: a year-first SHORT
-//   pattern (Swedish "y-MM-dd") says nothing about the order the locale uses
-//   WITHOUT a year, and taking it literally rendered "6-28" for Swedish where
-//   the convention is "28/6" (see alignDayMonthOrder below).
+//   padding, the app's compact style. Finally the day/month ORDER is aligned
+//   with the locale's MEDIUM pattern: a year-first SHORT pattern (Swedish
+//   "y-MM-dd") says nothing about the order the locale uses WITHOUT a year, and
+//   taking it literally would render "6-28" for Swedish where the convention is
+//   "28/6" (see alignDayMonthOrder below).
 // =============================================================================
 
 import java.time.chrono.IsoChronology
@@ -136,11 +135,9 @@ fun shortDayMonthPattern(locale: Locale): String {
  *   year is present. The MEDIUM pattern, by contrast, spells the fields out
  *   in the locale's natural reading order for every locale this app ships
  *   ("d MMM y" for sv, "MMM d, y" for en-US, "y年M月d日" for zh), so its
- *   day/month order is the authoritative one. Verified by executing both
- *   derivations against all 21 shipped locales: the MEDIUM order matches the
- *   CLDR `Md` skeleton everywhere, and Swedish is the single locale where the
- *   SHORT-derived order disagrees (found in the v0.79.0 QA review — the
- *   previous test suite even pinned the wrong Swedish expectation).
+ *   day/month order is the authoritative one. For all 21 shipped locales the
+ *   MEDIUM order matches the CLDR `Md` skeleton; Swedish is the single one
+ *   where the SHORT-derived order disagrees.
  *
  * Quoted literals (e.g. the Portuguese "d 'de' MMM 'de' y") are blanked before
  * locating the fields so literal text containing 'd'/'M' cannot skew the order
@@ -174,8 +171,6 @@ private fun alignDayMonthOrder(stripped: String, locale: Locale): String {
  * Kotlin String counts UTF-16 code units; Swift's `prefix(2)` counts grapheme
  * clusters, so `ReportRenderer.abbreviateWeekday` spells the UTF-16 rule out
  * rather than taking its own default. For every language this app ships the two
- * rules agree — checked over all 21 in the 0.84.0 QA round — so this is not a
- * live difference; it is a unit that was chosen implicitly on both sides and is
- * now chosen on purpose, and pinned by `test-vectors/report-chart.json`.
+ * rules agree; `test-vectors/report-chart.json` pins the unit all the same.
  */
 fun abbreviateWeekday(symbol: String): String = symbol.take(2)

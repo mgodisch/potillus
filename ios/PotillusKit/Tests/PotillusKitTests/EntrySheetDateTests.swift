@@ -239,3 +239,43 @@ final class EntrySheetDateTests: XCTestCase {
         XCTAssertEqual(composed.timestampMillis, 1_768_510_800_000)
     }
 }
+
+// ── The future ───────────────────────────────────────────────────────────────
+
+extension EntrySheetDateTests {
+
+    /// 2026-03-10T20:00Z, read in UTC. Composed rather than constructed: the
+    /// memberwise initialiser of `ComposedReading` is internal, and the sheet gets
+    /// its readings this way too.
+    private var eight: ComposedReading {
+        let day = Date(timeIntervalSince1970: 1_773_144_000)  // 2026-03-10T12:00Z
+        return EntrySheetDate.compose(
+            reading: EntryReading(date: day, hour: 20, minute: 0),
+            recordedOffsetSeconds: nil, timeZone: TimeZone(identifier: "UTC")!
+        )
+    }
+
+    func testAReadingLaterThanThePresentMomentLiesAhead() {
+        XCTAssertEqual(eight.timestampMillis, 1_773_172_800_000)
+        XCTAssertTrue(EntrySheetDate.liesAhead(
+            composed: eight, nowMillis: eight.timestampMillis - 1, untouched: false
+        ))
+    }
+
+    /// The sheet composes whole minutes: 20:00 chosen at 20:00:30 is now.
+    func testThePresentMinuteDoesNotLieAhead() {
+        XCTAssertFalse(EntrySheetDate.liesAhead(
+            composed: eight, nowMillis: eight.timestampMillis, untouched: false
+        ))
+        XCTAssertFalse(EntrySheetDate.liesAhead(
+            composed: eight, nowMillis: eight.timestampMillis + 30_000, untouched: false
+        ))
+    }
+
+    /// Its amount or note can be corrected without moving it first.
+    func testAnOldFutureEntryWhoseReadingIsLeftAloneMayBeSaved() {
+        XCTAssertFalse(EntrySheetDate.liesAhead(
+            composed: eight, nowMillis: eight.timestampMillis - 86_400_000, untouched: true
+        ))
+    }
+}

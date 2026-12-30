@@ -78,7 +78,7 @@ class PdfReportDataTest {
         entry("2026-02-05", 1, 10.0),
     )
     private val drinks = listOf(beer, wine)
-    private val settings = AppSettings() // dailyLimit 20 g, weight 0 (no week-start setting any more)
+    private val settings = AppSettings() // dailyLimit 20 g, weight 0
 
     private fun build() = PdfReportData.from(entries, drinks, settings)
 
@@ -200,10 +200,9 @@ class PdfReportDataTest {
     }
 
     @Test fun `partial first and last months divide grams by in-period days only`() {
-        // Regression test for the partial-month bug: the g/day of a started month
-        // must use only the days that lie inside the report period, never the full
-        // calendar-month length (which would dilute the figure with not-yet-recorded
-        // "abstinent" days).
+        // The partial month: the g/day of a started month must use only the days
+        // that lie inside the report period, never the full calendar-month length
+        // (which would dilute the figure with not-yet-recorded "abstinent" days).
         val months = build().months
         // January is entered on the 10th → 22 in-period days (10 Jan … 31 Jan):
         //   (19.3 + 25.0) / 22 ≈ 2.0136 g/day  (NOT / 31).
@@ -222,7 +221,7 @@ class PdfReportDataTest {
         assertEquals(25.0, d.maxPer7Days, 0.001)
     }
 
-    // ── Abstinence streaks (v0.79.0 QA regression tests) ──────────────────────
+    // ── Abstinence streaks ────────────────────────────────────────────────────
     //
     // PdfReportData reads "today" through DayResolver.today(), which honours the
     // test-only DayResolver.clockOverride. Pinning the clock makes the ongoing
@@ -252,9 +251,9 @@ class PdfReportDataTest {
     @Test fun `longest abstinence includes the ongoing tail streak`() {
         // Historical gaps: Jan 10 → Jan 20 (9 dry days) and Jan 20 → Feb 5 (15 dry
         // days). With today pinned to 2026-03-01 the tail run after the last drink
-        // (Feb 6 … Feb 28) holds 23 completed dry days and must win. The legacy
-        // no-`today` computation ignored the tail and reported 15 here — smaller
-        // than the current streak, which is impossible by definition.
+        // (Feb 6 … Feb 28) holds 23 completed dry days and must win. Ignoring the
+        // tail would report 15 here — smaller than the current streak, which is
+        // impossible by definition.
         withToday("2026-03-01") {
             val d = build()
             assertEquals(23, d.currentAbstinence)
@@ -276,17 +275,17 @@ class PdfReportDataTest {
         }
     }
 
-    // ── Alcohol-free days (v0.85.0) ───────────────────────────────────────────
+    // ── Alcohol-free days ─────────────────────────────────────────────────────
 
     /**
      * A day of alcohol-free entries belongs to the reporting period but is not a
      * drink day: it is abstinent, it stays out of the drink-day divisor, and it
      * leaves an abstinence run intact.
      *
-     * The day carries entries, so the summary row exists and every figure here
-     * used to read it as drinking. The extra day sits in the middle of the
-     * fixture's longest gap (Jan 20 → Feb 5, 15 dry days), which the old reading
-     * split into two runs of seven.
+     * The day carries entries, so a summary row exists although it is no drink
+     * day. The extra day sits in the middle of the fixture's longest gap (Jan 20
+     * → Feb 5, 15 dry days), which a count of rows would split into two runs of
+     * seven.
      */
     @Test fun `a day of alcohol-free entries is abstinent`() {
         val withAlcoholFreeDay = entries + entry("2026-01-28", 1, 0.0)
@@ -303,18 +302,18 @@ class PdfReportDataTest {
         }
     }
 
-    // ── Historical export ranges (v0.81.0 QA fix) ─────────────────────────────
+    // ── Historical export ranges ──────────────────────────────────────────────
 
     /**
      * A report over a HISTORICAL range anchors its streaks at the period end,
-     * not at the real today (v0.81.0 QA regression test).
+     * not at the real today.
      *
      * With today pinned four months after the data and periodEnd = 2026-02-28,
      * the streaks must read exactly as they did "on" 2026-03-01 (periodEnd + 1,
      * the anchor for a range whose last day is complete): the tail run Feb 6 …
-     * Feb 28 holds 23 completed dry days. Before the fix the anchor was the
-     * real today (2026-06-30 here), so every day from Feb 6 to Jun 29 counted
-     * as abstinent — 144 days of "current abstinence" in a report that ends in
+     * Feb 28 holds 23 completed dry days. Anchored at the real today
+     * (2026-06-30 here), every day from Feb 6 to Jun 29 would count as
+     * abstinent — 144 days of "current abstinence" in a report that ends in
      * February, regardless of any drinking after the range.
      */
     @Test fun `historical range anchors the streaks at the period end`() {
@@ -465,9 +464,8 @@ class PdfReportDataTest {
     }
 
     /**
-     * Only one bound is not a window: a caller that passes `periodEnd` alone —
-     * as the historical streak anchor did before the window existed — still gets
-     * the entry span, so no legacy call changed its figures.
+     * Only one bound is not a window: a caller that passes `periodEnd` alone, as
+     * a historical streak anchor, gets the entry span.
      */
     @Test fun `periodEnd alone leaves the entry span in place`() {
         withToday("2026-06-30") {
@@ -478,9 +476,9 @@ class PdfReportDataTest {
     }
 
     /**
-     * Every month the period covers is a row, the dry ones included. Without
-     * this the table skipped a month whose days the KPIs above it had counted,
-     * and a reader could not tell an abstinent month from a missing one.
+     * Every month the period covers is a row, the dry ones included. Otherwise
+     * the table would skip a month whose days the KPIs above it count, and a
+     * reader could not tell an abstinent month from a missing one.
      */
     @Test fun `a month without entries keeps its row`() {
         withToday("2026-06-30") {

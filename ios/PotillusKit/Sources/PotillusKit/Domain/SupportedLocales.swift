@@ -77,18 +77,12 @@ public enum SupportedLocales {
     /// Just the tags, for validation.
     public static let tags: [String] = all.map(\.tag)
 
-    /// Canonicalises `raw` against the catalogue, case-insensitively.
-    ///
-    /// Returns the catalogue's own spelling (so `"DE"` becomes `"de"` and
-    /// `"pt-br"` becomes `"pt-BR"`), or the empty string — "follow the system" —
-    /// for a tag this build does not ship. A backup written by a newer app that
-    /// added a language therefore restores gracefully.
-    /// Language tags that were stored under an older code and now live under a
+    /// Language tags that are stored under another code and live here under a
     /// different one. iOS String Catalogs key Chinese by script (`zh-Hans`,
-    /// `zh-Hant`); this app used the region codes (`zh-CN`, `zh-TW`) until the
-    /// catalogue was added. A backup or a stored setting written before that carries
-    /// the old code, and must keep working — otherwise a Simplified-Chinese user
-    /// silently drops to the system language on upgrade.
+    /// `zh-Hant`); Android's catalogue, and settings stored by early versions of
+    /// this app, use the region codes (`zh-CN`, `zh-TW`). Such a value must keep
+    /// working — otherwise a Simplified-Chinese user silently drops to the system
+    /// language.
     static let migratedTags: [String: String] = [
         "zh-CN": "zh-Hans",
         "zh-TW": "zh-Hant",

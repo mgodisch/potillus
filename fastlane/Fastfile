@@ -322,11 +322,6 @@ platform :ios do
   # Appfile, uploads the signed .ipa, and syncs the listing texts, keywords and
   # release notes from fastlane/metadata/ios/ -- the single source of truth for the
   # App Store listing.
-  #
-  # This call used to live in a private lane behind two public ones that differed
-  # in submit_for_review alone. With review submission gone (see the note on
-  # submit_for_review's absence below), there is one caller and the indirection is
-  # spent, so the action sits here directly.
   desc 'Upload the SIGNED .ipa and OVERWRITE the App Store listing + release notes'
   desc '(names, subtitles, keywords, descriptions and screenshots from'
   desc 'fastlane/metadata/ios/) WITHOUT submitting for review. The build lands in'

@@ -30,9 +30,9 @@ import SwiftUI
 // StatsScreen – choosing which period to show
 // =============================================================================
 //
-// Split from StatsScreen.swift for the reason StatsScreenExport was: the view
-// outgrew SwiftLint's body limit, and the seam it offered was the right one. That
-// file shows the figures; this one decides WHICH period they describe.
+// Split from StatsScreen.swift for the reason StatsScreenExport is: SwiftLint's
+// body limit, and a seam that fits. That file shows the figures; this one decides
+// WHICH period they describe.
 //
 // The arithmetic is NOT here. How long a period is, which one an offset names, and
 // how far back the user may go are all answered by `StatsWindows` and clamped in
@@ -51,9 +51,8 @@ extension StatsScreen {
     ///
     /// Each arrow points the way it travels: back towards the past on the left,
     /// forward towards today on the right. They are the only way to move the
-    /// period — the screen-wide swipe that used to do the same is gone, here and
-    /// on Android. Both read `canGoEarlier` / `canGoLater` from the model, so the
-    /// buttons cannot disagree with it about the edges.
+    /// period, here and on Android. Both read `canGoEarlier` / `canGoLater` from
+    /// the model, so the buttons cannot disagree with it about the edges.
     ///
     /// `PagerArrow`, not a `Button`: see that type for why two buttons in a list
     /// row cannot be tapped, and what the calendar's headers do about it. The two
@@ -62,8 +61,8 @@ extension StatsScreen {
     ///
     /// The row itself carries no background and no separator, so the label sits
     /// directly on the list's own surface as the period picker above it does. Left
-    /// alone it drew a full row background with a rule on top, which read as a card
-    /// cut in half.
+    /// alone it would draw a full row background with a rule on top, which reads as
+    /// a card cut in half.
     var periodRange: some View {
         HStack(spacing: 12) {
             PagerArrow(

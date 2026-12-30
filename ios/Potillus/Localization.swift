@@ -47,12 +47,12 @@ import SwiftUI
 // is a runtime value — which is exactly why the views must call this rather than
 // pass a literal to `Text`, since `Text(runtimeString)` does NOT re-localise.
 //
-// WHY THE BUNDLE, WHEN `String(localized:locale:)` TAKES A LOCALE That parameter
-// formats the interpolated values, numbers above all. It does not choose the
-// language, which stays the system's; Apple's documentation says so. Up to v0.86.0
-// this file relied on it, and picking another language changed the dates and the
-// numbers while every text stayed as it was. "(System)" always looked right, and so
-// did the store screenshots, which set the language from outside the app.
+// WHY THE BUNDLE, WHEN `String(localized:locale:)` TAKES A LOCALE
+//   That parameter formats the interpolated values, numbers above all. It does not
+//   choose the language, which stays the system's; Apple's documentation says so.
+//   Relying on it, picking another language would change the dates and the numbers
+//   while every text stayed as it was. "(System)" and the store screenshots, which
+//   set the language from outside the app, would look right all the same.
 //
 // NUMBERS CARRY THOUSANDS SEPARATORS, all of them: grams, volumes and counts, on
 // every screen and in the PDF report, as on Android. An amount therefore reaches a
@@ -75,8 +75,8 @@ enum Loc {
     /// the system locale, so "System" behaves like ordinary iOS localisation —
     /// with one fold Foundation does not make: a Nynorsk (`nn`) or macrolanguage
     /// (`no`) system reads the Bokmål catalogue, as Android's
-    /// `LocaleDetector.normalizeLanguage` decides since the v0.86.0 review, because
-    /// Bokmål is the closest shipped language and the English fallback is not.
+    /// `LocaleDetector.normalizeLanguage` decides, because Bokmål is the closest
+    /// shipped language and the English fallback is not.
     ///
     /// Someone whose first language the app does not ship gets the next one of
     /// their list from iOS. Dates and numbers then follow that language as well,
@@ -318,11 +318,3 @@ extension EnvironmentValues {
         set { self[AppLocaleKey.self] = newValue }
     }
 }
-
-// `View.localizedText(_:)` and its `LocalizedTextModifier` were removed in the
-// 0.84.0 QA review: nothing in the app target, in PotillusKit or in any of the
-// three test targets ever called them. Every screen reads `\.appLocale` into a
-// local and passes it to `Loc.string` directly, which is the pattern the header
-// above describes, so the modifier had no place to fit. It was also shaped
-// wrongly for a modifier — it discarded the `content` it was applied to and
-// returned a fresh `Text` — so reviving it would mean rewriting it anyway.

@@ -33,10 +33,9 @@
 #   never delays the fast feedback from lint and the unit tests.
 #
 # WHAT IT CLOSES
-#   `make -C android device-tests` was, until now, a target only the maintainer
-#   could run, on hardware only the maintainer had. That made the Compose UI
-#   suite the least-exercised part of the project's test strategy -- run before a
-#   release, not before a merge. It now runs per change, on the same command.
+#   `make -C android device-tests` needs hardware or an emulator, which only the
+#   maintainer has at hand. This runs the Compose UI suite per change, on the
+#   same command, and not only before a release.
 #
 # WHY IT SKIPS THE SCREENSHOT TESTS
 #   EXCLUDE_SCREENSHOTS=1 passes -PexcludeScreenshotTests, which drops the

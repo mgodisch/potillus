@@ -133,18 +133,17 @@ class TodayViewModelTest {
     }
 
     @Test fun `uiState BAC survives the day boundary`() = runTest(dispatcher) {
-        // The regression this pins: the estimate used to be fed from the entries
-        // of the CURRENT logical day only, so at the day-change time it vanished
-        // while the person was still very much over zero. Here today is dry and
-        // the drink sits on yesterday's logical day two hours ago; the screen's
-        // own figures must stay at zero and the estimate must not.
+        // Fed from the entries of the CURRENT logical day only, the estimate
+        // would vanish at the day-change time while the person is still very much
+        // over zero. Here today is dry and the drink sits on yesterday's logical
+        // day two hours ago; the screen's own figures must stay at zero and the
+        // estimate must not.
         prefs = FakeAppPreferences(AppSettings(weightKg = 75.0, dayChangeHour = 4))
         // THE CLOCK IS PINNED, and it has to be. "Two hours ago" and "yesterday"
-        // used to be independent facts a test could just assert side by side;
-        // since the logical day is DERIVED from the reading, the situation only
-        // arises in the small hours. So now is 05:00 local and the drink sits at
-        // 03:00 — two hours back for the estimate, and before the 04:00 boundary,
-        // so it belongs to the day before.
+        // are not independent facts: the logical day is DERIVED from the reading,
+        // so the situation only arises in the small hours. So now is 05:00 local
+        // and the drink sits at 03:00 — two hours back for the estimate, and
+        // before the 04:00 boundary, so it belongs to the day before.
         val zone = java.time.ZoneId.systemDefault()
         val justAfterTheBoundary =
             java.time.LocalDate.of(2026, 6, 10).atTime(5, 0).atZone(zone).toInstant()
@@ -200,9 +199,7 @@ class TodayViewModelTest {
     /**
      * THE READING IS PASSED THROUGH, NOT PLACED. The sheet composes an instant
      * from its own date and time fields and the view model stores it as given;
-     * the day follows from it. Until the sheet had a date, this method moved a
-     * night-hour time onto the calendar day that kept the entry on today, because
-     * a bare time had to be filed somewhere.
+     * the day follows from it.
      */
     @Test fun `addEntry stores the instant the sheet composed`() = runTest(dispatcher) {
         val beer = DrinkDefinition(id = 1, name = "Lager", volumeMl = 500, alcoholPercent = 5.0)
@@ -231,10 +228,8 @@ class TodayViewModelTest {
 
     /**
      * An edit that crosses the boundary MOVES the entry, and that is the point.
-     * 05:00 corrected to 02:00 counts toward the day before; the sheet named that
-     * day before the save. Until the sheet had a date, this method placed the new
-     * time on whatever calendar day kept the entry where it was, so correcting a
-     * time silently changed the calendar day the row sat on.
+     * 05:00 corrected to 02:00 counts toward the day before; the sheet names that
+     * day before the save.
      */
     @Test fun `updateEntry lets an edited time move the entry`() = runTest(dispatcher) {
         val beer = DrinkDefinition(id = 1, name = "Lager", volumeMl = 500, alcoholPercent = 5.0)
@@ -292,11 +287,11 @@ class TodayViewModelTest {
         assertTrue("Entry should be removed after deleteEntry", entryRepo.allEntries.isEmpty())
     }
 
-    // ── Failed writes (v0.86.0) ───────────────────────────────────────────────
+    // ── Failed writes ─────────────────────────────────────────────────────────
 
     /**
      * A write the database refuses reaches the screen as [TodayViewModel.writeFailures]
-     * instead of escaping `viewModelScope`, which used to end the process.
+     * instead of escaping `viewModelScope`, which would end the process.
      */
     @Test fun `a failed write is reported, not thrown`() = runTest(dispatcher) {
         val beer = DrinkDefinition(id = 1, name = "Lager", volumeMl = 500, alcoholPercent = 5.0)
@@ -317,11 +312,11 @@ class TodayViewModelTest {
         assertEquals("nothing was written", listOf(stored), entryRepo.allEntries)
     }
 
-    // ── Statistics start date inside the running month (v0.81.0 QA fix) ───────
+    // ── Statistics start date inside the running month ────────────────────────
 
     /**
      * The Today card's monthly average honours a statistics start date that lies
-     * INSIDE the running month (v0.81.0 QA regression test).
+     * INSIDE the running month.
      *
      * Scenario: the floor is set to two days ago; an old entry from five days ago
      * (same month, before the floor) still exists. Before the fix the card's
@@ -490,7 +485,7 @@ class TodayViewModelTest {
         utcOffsetSeconds = 0,
     )
 
-    // ── Logical-day rollover while subscribed (v0.79.0 QA regression) ─────────
+    // ── Logical-day rollover while subscribed ─────────────────────────────────
 
     /**
      * A mutable fixed clock: [DayResolver.clockOverride] accepts any
@@ -505,11 +500,11 @@ class TodayViewModelTest {
     }
 
     /**
-     * THE v0.79.0 rollover regression: with the Today screen continuously
-     * subscribed across the configured day-change time (04:00), the pipeline
-     * must re-anchor to the NEW logical day on the next ticker beat — the old
-     * pipeline computed "today" once per settings emission, so entries logged
-     * after the boundary were stored under the new date but stayed invisible.
+     * With the Today screen continuously subscribed across the configured
+     * day-change time (04:00), the pipeline must re-anchor to the NEW logical
+     * day on the next ticker beat. Computing "today" once per settings
+     * emission would store entries logged after the boundary under the new
+     * date and leave them invisible.
      *
      * Virtual time (runTest) drives the once-per-minute ticker: advancing the
      * scheduler by one minute fires the tick that re-derives the day.
@@ -542,7 +537,7 @@ class TodayViewModelTest {
                 )
 
                 // A drink logged AFTER the boundary lands on 2026-06-11 and must
-                // be visible — this is the entry the old pipeline lost.
+                // be visible.
                 vm.addEntry(beer, 500, clock.now.toEpochMilli(), "")
                 assertEquals(1, expectMostRecentItem().entries.size)
 

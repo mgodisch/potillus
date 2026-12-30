@@ -30,14 +30,12 @@ import XCTest
 // BackupValidationTests.swift – the reader is the last line of defence
 // =============================================================================
 //
-// These tests were split out of BackupTests in the v0.82.0 QA round: they cover
-// the import GUARDS — value-range rejection (Android BackupManager Guard 2/3/4
-// parity) and the byte-size cap (MAX_BACKUP_BYTES parity) — while BackupTests
-// keeps the format-compatibility and round-trip suite. The split is not cosmetic:
-// together in one class the two suites exceeded SwiftLint's `type_body_length`
-// limit, which `--strict` turns into a build error. Grouping the rejection tests
-// here keeps each class within the limit AND reads more clearly, because a reader
-// looking for "what does the importer refuse?" now finds it in one place.
+// These tests cover the import GUARDS — value-range rejection (Android
+// BackupManager Guard 2/3/4 parity) and the byte-size cap (MAX_BACKUP_BYTES
+// parity) — while BackupTests holds the format-compatibility and round-trip
+// suite. Together in one class the two suites exceed SwiftLint's
+// `type_body_length` limit, which `--strict` turns into a build error, and a
+// reader looking for "what does the importer refuse?" finds it in one place.
 //
 // The `json(_:)` helper is duplicated from BackupTests rather than shared: a
 // three-line JSONSerialization wrapper is not worth a common base class, and a
@@ -115,8 +113,8 @@ final class BackupValidationTests: XCTestCase {
     }
 
     /// Two drinks with one id would send the first one's entries to the second
-    /// (the id map is last-wins) without any check noticing; refused since the
-    /// v0.86.0 review, on both platforms.
+    /// (the id map is last-wins) without any check noticing, so both platforms
+    /// refuse the file.
     func testDuplicateDrinkIdsAreRejected() throws {
         let data = try json([
             "version": 2,
@@ -139,8 +137,8 @@ final class BackupValidationTests: XCTestCase {
         let data = try json([
             "version": 2,
             // The drink is defined here so the entry has something to point at:
-            // the reader checks that reference since the 0.85.0 QA round, and this
-            // test is about the gram tolerance, not about a dangling id.
+            // the reader checks that reference, and this test is about the gram
+            // tolerance, not about a dangling id.
             "drinks": [["id": 1, "name": "Wein", "volumeMl": 150, "alcoholPercent": 13.5]],
             "entries": [["id": 1, "drinkId": 1, "drinkName": "Wein", "volumeMl": 150,
                          "alcoholPercent": 13.5, "gramsAlcohol": 15.98,
@@ -195,8 +193,7 @@ final class BackupValidationTests: XCTestCase {
     //
     // An entry naming a drink the file does not define cannot be restored. The
     // importer refuses it too, inside the transaction, but only once the user has
-    // confirmed; Android refuses it while reading, and since the 0.85.0 QA round
-    // so does this side.
+    // confirmed; this side refuses it while reading, as Android does.
 
     func testAnEntryNamingADrinkTheFileDoesNotDefineIsRejected() throws {
         let data = try json([

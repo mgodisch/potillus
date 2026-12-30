@@ -32,11 +32,9 @@ package de.godisch.potillus.domain
 // Asserts `isDrawn` against `test-vectors/year-grid.json`, the same file
 // YearGridVectorTest.swift loads for PotillusKit's `YearGrid.isDrawn`.
 //
-// The rule lived as an expression inside YearCalendarView until the 0.85.0 QA
-// round, where no JVM test could reach it, and in ui/component until it moved
-// here: the two platforms carried the same three-line predicate and only one of
-// them was pinned. The vectors exist so that a bound moved from inclusive to
-// exclusive on either side turns the OTHER side's suite red.
+// Both platforms carry the same three-line predicate. The vectors exist so that
+// a bound moved from inclusive to exclusive on either side turns the OTHER
+// side's suite red.
 //
 // WHY THE DATES ARE PARSED HERE AND COMPARED AS STRINGS ON iOS
 //   Android holds a cell's day as a LocalDate and iOS as a `yyyy-MM-dd` string.

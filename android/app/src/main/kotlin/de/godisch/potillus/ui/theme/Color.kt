@@ -66,12 +66,9 @@ import androidx.compose.ui.graphics.luminance
 /**
  * RAL 5004 Schwarzblau, darkened – the Nacht theme's canvas.
  *
- * The one brand constant the themes below actually read. Two siblings stood
- * here until the v0.84.0 QA review: `Schwarzblau` (#1A1E2B), which only ever
- * appears as `ic_launcher_background` in res/values/colors.xml where a Kotlin
- * constant cannot reach, and `SchwarzblauHell` (#2D3448), which no theme used
- * at all. Both were removed rather than kept as documentation of a link that
- * did not exist; the launcher keeps its own hex value, as it must.
+ * The one brand constant the themes below actually read. The launcher background
+ * (#1A1E2B) keeps its own hex value as `ic_launcher_background` in
+ * res/values/colors.xml, where a Kotlin constant cannot reach.
  */
 val SchwarzblauDunkel = Color(0xFF0D1018)
 
@@ -107,10 +104,9 @@ val NachtWarning = Color(0xFFE8A020) // approaching the limit
 //
 //   #5D6C93  5.21 : 1 on SchieferSurface (#FFFFFF), 4.57 : 1 on SchieferBackground
 //
-// Both clear the 4.5 : 1 small-text requirement. The predecessor #6878A0 did
-// not: 4.39 on the cards and 3.85 on the background. The second figure is the
-// one that matters and the one an earlier review missed by measuring against the
-// cards alone -- captions appear on both surfaces.
+// Both clear the 4.5 : 1 small-text requirement on the cards AND on the
+// background, where the contrast is lower. Captions appear on both surfaces, so
+// measuring against the cards alone is not enough.
 //
 // The shade is the smallest step that clears both, deliberately: it keeps 2.83 : 1
 // against SchieferOnSurface below, so the caption still reads as subordinate to
@@ -119,9 +115,7 @@ val NachtWarning = Color(0xFFE8A020) // approaching the limit
 // caption a caption.
 //
 // SchieferSurfaceVariant is not a text background -- it is the progress-bar track
-// only -- so the 4.05 : 1 a caption would have on it does not arise. (3.41 : 1,
-// the figure an earlier version of this comment quoted, was the predecessor
-// #6878A0 on that track.)
+// only -- so the 4.05 : 1 a caption would have on it does not arise.
 
 val SchieferBackground = Color(0xFFEDF0F8) // slate-white canvas
 val SchieferSurface = Color(0xFFFFFFFF) // pure white cards
@@ -183,12 +177,12 @@ internal val ErrorColorDark = Color(0xFFCF6679)
 //    there is a separate danger colour for text.
 //
 // 2. MEASURE AGAINST EVERY BACKGROUND THE COLOUR ACTUALLY MEETS
-//    A single figure is almost always the flattering one. The caption colour was
-//    recorded at 4.39:1 for two releases — true against the white cards, while
-//    the same text on the screen background sat at 3.85:1. Before quoting a
-//    ratio, list the surfaces the colour appears on: background, surface,
-//    primary (selected cells), primaryContainer. surfaceVariant carries no text
-//    in this app; it is the progress-bar track only.
+//    A single figure is almost always the flattering one: a caption colour at
+//    4.39:1 against the white cards can sit at 3.85:1 on the screen background.
+//    Before quoting a ratio, list the surfaces the colour appears on:
+//    background, surface, primary (selected cells), primaryContainer.
+//    surfaceVariant carries no text in this app; it is the progress-bar track
+//    only.
 //
 // 3. THE TWO THEMES NEED DIFFERENT HEX VALUES
 //    A value tuned for one is wrong for the other, and unifying the literal
@@ -218,19 +212,17 @@ internal val ErrorColorDark = Color(0xFFCF6679)
 //    maintainer's own impression on a good display.
 //
 // 7. NEVER DRAW A DOT IN THE COLOUR OF ITS OWN BACKGROUND
-//    The month grid filled a selected cell with `primary` and drew the
-//    under-limit dot in `primary` as well: 1.00:1, invisible. Anything painted
-//    on a selected cell takes its colour from the container pair instead —
-//    primaryContainer for the neutral dot, [dangerOnSelectionColor] for the
-//    over-limit one.
+//    An under-limit dot in `primary` on a cell filled with `primary` has 1.00:1
+//    and is invisible. Anything painted on a selected cell takes its colour
+//    from the container pair instead — primaryContainer for the neutral dot,
+//    [dangerOnSelectionColor] for the over-limit one.
 //
 // 8. WHAT IS DELIBERATELY LEFT UNMET
 //    [dangerTextColor] reaches 3.49:1 in the dark theme, short of the 4.5:1 its
 //    text sites would need. Closing it needs a red light enough to read as pink,
-//    which was measured, compared side by side and rejected. The open question
-//    is not which red but whether those sites should carry red text at all — a
-//    dot or a bar beside them already carries the state. Do not "fix" this by
-//    lightening the red; that decision has been made and reversed once already.
+//    which loses the signal. The open question is not which red but whether
+//    those sites should carry red text at all — a dot or a bar beside them
+//    already carries the state. Do not "fix" this by lightening the red.
 //
 // 9. WHEN ADDING A STATUS COLOUR
 //    Declare it as a named constant in both theme blocks above. Work out which
@@ -277,9 +269,8 @@ private fun isDarkTheme() = MaterialTheme.colorScheme.background.luminance() < 0
  *
  * A dot, a bar and an icon are non-text, so the requirement is 3 : 1 (WCAG
  * 1.4.11) and both values clear it. This is the fully saturated shade the app is
- * designed around; lightening it to serve the text threshold as well was tried
- * and reverted, because a red light enough for 4.5 : 1 reads as pink and the
- * signal loses its character exactly where it matters most.
+ * designed around. A red light enough for the 4.5 : 1 of the text threshold reads as
+ * pink, and the signal loses its character exactly where it matters most.
  *
  * The two themes carry different hex values on purpose. A single value cannot
  * serve both: the dark theme's red on the light theme's white cards falls to
@@ -298,12 +289,11 @@ private fun isDarkTheme() = MaterialTheme.colorScheme.background.luminance() < 0
  * WHY DELTA L* AND NOT A CONTRAST RATIO
  *   This cell has to be distinguishable from the card BEHIND it, because a day
  *   with no entry and a day outside the drawn window (which is not painted at
- *   all) must not look alike. Reported as a WCAG ratio, the light theme sits at
- *   1.29 : 1 and reads well on a device, while the dark theme sat at 1.12 : 1 and
- *   read as nothing at all — the ratio barely separates the two cases, so it is
- *   the wrong instrument here. Lightness difference does separate them: 9.9
- *   against 3.9. The dark value is chosen to match the light theme's 9.9, which
- *   was judged good on hardware, keeping the same hue as the surface it sits on.
+ *   all) must not look alike. A WCAG ratio barely separates a pair that reads
+ *   well (1.29 : 1, light theme) from one that reads as nothing at all (1.12 : 1
+ *   in the dark theme), so it is the wrong instrument here. Lightness difference
+ *   does separate them: 9.9 against 3.9. The dark value is chosen to match the
+ *   light theme's 9.9, keeping the same hue as the surface it sits on.
  *
  *   The 3:1 of WCAG 1.4.11 is deliberately NOT the target. It would make an empty
  *   day compete with the days that carry data (4.54 : 1 and 3.25 : 1 in the dark
@@ -380,11 +370,11 @@ private fun isDarkTheme() = MaterialTheme.colorScheme.background.luminance() < 0
  * Returns an amber/gold that passes WCAG AA against the current theme's background.
  *
  * LIGHT value = gold #A67C00 (R166 G124 B0).
- *   The earlier amber-700 (#B45309) still read as orange-red on the small
- *   traffic-light dot: its red channel (180) dominated its green (83), so YELLOW
- *   sat too close to the danger red (#960018). #A67C00 raises the green channel
- *   relative to red and drops blue to zero, shifting the hue clearly towards
- *   gold/yellow while staying dark enough to keep contrast.
+ *   A darker amber such as #B45309 reads as orange-red on the small traffic-light
+ *   dot: its red channel (180) dominates its green (83), so YELLOW would sit too
+ *   close to the danger red (#960018). #A67C00 raises the green channel relative to
+ *   red and drops blue to zero, shifting the hue clearly towards gold/yellow while
+ *   staying dark enough to keep contrast.
  *
  *   The tension is fundamental on this bluish-white canvas: a *brighter* yellow
  *   has higher luminance and therefore LOWER contrast against the light
@@ -392,7 +382,7 @@ private fun isDarkTheme() = MaterialTheme.colorScheme.background.luminance() < 0
  *   compromise — visibly yellow yet still compliant:
  *     • vs background #EDF0F8 : 3.35:1  (≥ 3:1 required for a non-text indicator,
  *                                        WCAG 1.4.11); vs a white card it is 3.82:1.
- *     • vs danger red #960018 : 2.38:1  (well separated, so the two dots no longer
+ *     • vs danger red #960018 : 2.38:1  (well separated, so the two dots do not
  *                                        look alike).
  *
  * DARK value = #E8A020 (unchanged): on the near-black Nacht canvas a bright amber

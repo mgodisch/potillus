@@ -30,9 +30,9 @@ import SwiftUI
 // TodayScreen – the log and edit sheets
 // =============================================================================
 //
-// Split from TodayScreen.swift because that file had reached SwiftLint's length
-// limit, the same seam the statistics export took. The two belong together: one
-// sheet in two moods, as Android keeps one `AddEditEntryDialog` for both.
+// Split from TodayScreen.swift for SwiftLint's length limit, the same seam the
+// statistics export takes. The two belong together: one sheet in two moods, as
+// Android keeps one `AddEditEntryDialog` for both.
 //
 // THE DAY IS THE SCREEN'S, THE TIME IS THE USER'S. Both hand the sheet the
 // logical day they are logging for and the day-change time that defines it, so a
@@ -78,11 +78,10 @@ extension TodayScreen {
     @ViewBuilder
     func editSheet(for entry: ConsumptionEntry) -> some View {
         // Editing offers the whole catalogue with the entry's own drink
-        // preselected, as Android's dialog does (v0.86.0; until then a
-        // one-element catalogue kept the drink fixed). Choosing another
-        // drink rewrites the denormalised name and strength and the grams
-        // follow, exactly as when logging; keeping it keeps the recorded
-        // snapshot (`EntryEdit`). The same scope, and the same code, as the
+        // preselected, as Android's dialog does. Choosing another drink
+        // rewrites the denormalised name and strength and the grams follow,
+        // exactly as when logging; keeping it keeps the recorded snapshot
+        // (`EntryEdit`). The same scope, and the same code, as the
         // calendar's edit.
         EntrySheet(
             drinks: model.state.drinks,

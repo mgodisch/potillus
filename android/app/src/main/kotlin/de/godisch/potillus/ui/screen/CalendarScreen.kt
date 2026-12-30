@@ -169,7 +169,7 @@ fun CalendarScreen(
             )
         },
         floatingActionButton = {
-            if (state.selectedDate != null) {
+            if (state.canAddEntry) {
                 FloatingActionButton(
                     onClick = { showAdd = true },
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -241,10 +241,10 @@ fun CalendarScreen(
                                 Text(
                                     formatLogicalDate(date),
                                     style = MaterialTheme.typography.titleMedium,
-                                    // Silent here, spoken by the bar below: the two
-                                    // were separate stops, and the second opened with
-                                    // "Today" — a word for a day that may be months
-                                    // back. The bar now names the date it belongs to.
+                                    // Silent here, spoken by the bar below: as
+                                    // separate stops the first would say "Today" — a
+                                    // word for a day that may be months back. The bar
+                                    // names the date it belongs to.
                                     modifier = Modifier.semantics { hideFromAccessibility() },
                                 )
                                 Spacer(Modifier.height(4.dp))
@@ -312,10 +312,10 @@ fun CalendarScreen(
                                 Text(
                                     formatLogicalDate(date),
                                     style = MaterialTheme.typography.titleMedium,
-                                    // Silent here, spoken by the bar below: the two
-                                    // were separate stops, and the second opened with
-                                    // "Today" — a word for a day that may be months
-                                    // back. The bar now names the date it belongs to.
+                                    // Silent here, spoken by the bar below: as
+                                    // separate stops the first would say "Today" — a
+                                    // word for a day that may be months back. The bar
+                                    // names the date it belongs to.
                                     modifier = Modifier.semantics { hideFromAccessibility() },
                                 )
                                 Spacer(Modifier.height(4.dp))
@@ -485,15 +485,15 @@ private fun MonthCalendar(
                 // standalone month ("czerwiec 2026"), see l10n/LocaleSupport.kt.
                 currentMonth.format(monthYearFormatter(locale)),
                 style = MaterialTheme.typography.titleMedium,
-                // LAYOUT HARDENING (v0.81.0 QA, eighth round): between two
-                // fixed-size IconButtons an unweighted Text is measured at its
-                // intrinsic width and can claim everything the previous sibling
-                // left over, pushing the "next month" arrow off the row. The
-                // weight bounds it; centring is preserved explicitly because the
-                // weighted child now fills the gap that SpaceBetween used to
-                // create, and a long name (el "Σεπτέμβριος 2026") wraps instead of
-                // displacing a control. It is not cut off: the year stands last
-                // and would be the first thing to go.
+                // LAYOUT HARDENING: between two fixed-size IconButtons an
+                // unweighted Text is measured at its intrinsic width and can
+                // claim everything the previous sibling left over, pushing the
+                // "next month" arrow off the row. The weight bounds it; centring
+                // is preserved explicitly because the weighted child fills the
+                // gap that SpaceBetween would otherwise create, and a long name
+                // (el "Σεπτέμβριος 2026") wraps instead of displacing a control.
+                // It is not cut off: the year stands last and would be the first
+                // thing to go.
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
             )
@@ -540,8 +540,8 @@ private fun MonthCalendar(
         // the traffic-light dot, the year heat-map cell and the chart's bar
         // report, and it carries the same shade. errorColor() is Material's error
         // ROLE -- an invalid input, a failed export -- and this grid states no
-        // error. The two were the same colour to the eye until the dark theme's
-        // reds were measured; #CF6679 reads pink beside #DD2C2C.
+        // error. In the dark theme the two are easy to tell apart: #CF6679 reads
+        // pink beside #DD2C2C.
         val overLimitColor = dangerRedColor()
         // Long, localized date used in each day cell's accessibility label
         // (built once per grid composition rather than per cell).
@@ -563,7 +563,7 @@ private fun MonthCalendar(
                         // THREE STATES, because a cell has three and a reader can
                         // tell them apart only if the label does:
                         //   no entries        -> the day and "nothing logged". A
-                        //     silent cell gave back the bare day number, and a
+                        //     silent cell would give the bare day number, and a
                         //     reader could not tell an empty day from one whose
                         //     content had escaped them.
                         //   entries, no alcohol -> the day and its nought grams, no
@@ -638,8 +638,8 @@ private fun MonthCalendar(
                                     },
                                 )
                                 .then(
-                                    // Every cell carries a label now, including the
-                                    // empty ones — see the three states above.
+                                    // Every cell carries a label, including the empty
+                                    // ones — see the three states above.
                                     Modifier.semantics { contentDescription = dayDesc },
                                 )
                                 // role = Button so assistive tech announces the cell as

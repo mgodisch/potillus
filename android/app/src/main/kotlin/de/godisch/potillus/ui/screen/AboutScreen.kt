@@ -47,6 +47,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -58,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.godisch.potillus.BuildConfig
 import de.godisch.potillus.R
+import de.godisch.potillus.ui.component.MessageDialog
 import de.godisch.potillus.ui.component.SectionCard
 
 // =============================================================================
@@ -82,12 +87,10 @@ import de.godisch.potillus.ui.component.SectionCard
 // WHY THE LICENSE CHAPTER IS NOT THE FILE HEADER VERBATIM
 //   The first three paragraphs are exactly the GPL notice every source file
 //   carries. The fourth is not: the file headers end with a POINTER — "any such
-//   permissions ... are stated in the accompanying COPYING.md file" — which made
-//   sense while the app bundled COPYING.md inside a combined copyright document.
-//   It no longer does (0.83.0), so that sentence would send a reader to a file
-//   that is not on their phone. The actual App Store Distribution Exception text
-//   from COPYING.md stands here instead: the permission is stated where it is
-//   read, which is what GPL section 7 asks for.
+//   permissions ... are stated in the accompanying COPYING.md file" — which
+//   would send a reader to a file that is not on their phone. The actual App
+//   Store Distribution Exception text from COPYING.md stands here instead: the
+//   permission is stated where it is read, which is what GPL section 7 asks for.
 //
 // WHY THE COMPONENT LIST IS SHORTER THAN COPYING.md
 //   Only what the APK REDISTRIBUTES is listed. Build- and test-time
@@ -110,9 +113,9 @@ import de.godisch.potillus.ui.component.SectionCard
  * The path is written with `<locale>` rather than a glob on purpose. A star
  * between two slashes reads as a comment OPENER, and Kotlin block comments
  * NEST: that opener would swallow the terminator below as its own, leaving this
- * comment running to the end of the file. It did exactly that once, and the
- * compiler reported it as an unclosed comment on the file's last line — nowhere
- * near the KDoc that caused it.
+ * comment running to the end of the file. The compiler reports that as an
+ * unclosed comment on the file's last line — nowhere near the KDoc that causes
+ * it.
  */
 private const val SOURCE_REPOSITORY = "https://gitlab.com/godisch/potillus"
 
@@ -175,6 +178,29 @@ fun AboutScreen(
         // in the composable that uses it, and the links to the privacy policy and
         // the source code are the places on this screen that leave the app.
         val uriHandler = LocalUriHandler.current
+        var unopenedAddress by rememberSaveable { mutableStateOf<String?>(null) }
+
+        /**
+         * Hands [address] to the browser, or shows it if there is none.
+         *
+         * On a phone without a browser, or with a disabled one, the handler throws,
+         * which would end the app. Shown instead, the address can be copied and
+         * opened elsewhere.
+         */
+        fun openAddress(address: String) {
+            try {
+                uriHandler.openUri(address)
+            } catch (_: IllegalArgumentException) {
+                unopenedAddress = address
+            }
+        }
+        unopenedAddress?.let { address ->
+            MessageDialog(
+                title = "No app found that opens this link",
+                message = address,
+                onDismiss = { unopenedAddress = null },
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -211,7 +237,7 @@ fun AboutScreen(
                         "device unless you decide otherwise.",
                 )
                 HorizontalDivider()
-                CardLink("Privacy policy") { uriHandler.openUri(PRIVACY_POLICY) }
+                CardLink("Privacy policy") { openAddress(PRIVACY_POLICY) }
             }
 
             SectionHeading("License", Modifier.padding(top = 12.dp))
@@ -266,7 +292,7 @@ fun AboutScreen(
                 // The URI handler hands the address to the system browser. The app
                 // declares no INTERNET permission, and that stays true: opening a
                 // URL is the system's work, not this app's.
-                CardLink("Source code") { uriHandler.openUri(SOURCE_REPOSITORY) }
+                CardLink("Source code") { openAddress(SOURCE_REPOSITORY) }
                 CardLink("GNU General Public License v3", onClick = onOpenGpl3)
             }
 
@@ -377,9 +403,9 @@ private fun BodyText(text: String, spoken: String? = null) {
  * mean splitting each sentence around its link. A button on its own line names
  * the target and is a bigger touch target.
  *
- * The name is deliberately not `LicenseLink` any more: the License card now ends
- * with two of these, one pointing at the GPL text and one at the source
- * repository, and only the first of them opens a license.
+ * The name is deliberately not `LicenseLink`: the License card ends with two of
+ * these, one pointing at the GPL text and one at the source repository, and only
+ * the first of them opens a license.
  */
 @Composable
 // `spoken` before `onClick`, not after: a trailing lambda binds to the LAST

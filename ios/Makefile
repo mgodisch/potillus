@@ -144,12 +144,6 @@ Potillus/Resources/license_gpl3.md: ../LICENSE.md
 # guides are stale. guides.d is auto-regenerated whenever a template, the String
 # Catalogue or the renderer changes, and pulled in with `-include`. This mirrors
 # android/Makefile; read the longer commentary there for the same reasoning.
-#
-# Before 0.85.0 this was a phony target, which could not be a prerequisite of
-# `check-guides` without running on every build. The effect was that a template
-# change made `make ios` stop with "these guides are stale" and demand a manual
-# `make -C ios guides` -- found on device in the 0.85.0 QA round, after the
-# user's-guide templates changed in all 21 languages at once.
 -include guides.d
 
 # SELF-REPAIR of a truncated fragment. A run that dies between the shell creating
@@ -226,7 +220,7 @@ check-guides:
 # Regenerating before every build makes that impossible.
 #
 # xcodegen resolves project.yml relative to the working directory, which is ios/
-# here -- so no `cd` is needed (unlike the old root Makefile, which cd'd in).
+# here -- so no `cd` is needed.
 project: version Potillus/Resources/license_gpl3.md guides
 	@command -v xcodegen >/dev/null || { echo "project: 'xcodegen' not found -- install it (brew install xcodegen)." >&2; exit 1; }
 	xcodegen generate

@@ -48,8 +48,7 @@ package de.godisch.potillus.domain
  * from it is [UP]. What is not a baseline is the time before the statistics
  * floor — the days before installation or before the date the user chose —
  * which is why the caller must say whether one exists rather than this class
- * inferring it from a zero. (Until v0.86.0 a zero previous average always read
- * FLAT, so going from a dry month to 40 g/day showed "unchanged".)
+ * inferring it from a zero: going from a dry month to 40 g/day is a rise.
  */
 enum class Trend {
     UP,

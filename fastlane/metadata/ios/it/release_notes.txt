@@ -6,6 +6,6 @@ Correzioni: la lingua scelta nell’app vale per tutti i testi e i selettori di 
 
 Un tocco su una bevanda preferita apre la finestra di registrazione già compilata; «Salva» la registra.
 
-L’importazione «Sostituisci» ripristina la lingua «(Sistema)» e le statistiche su tutta la cronologia, tiene distinte le bevande con lo stesso nome e rifiuta i file che non sono un backup.
+L’importazione distingue le bevande omonime; «Sostituisci» ripristina la lingua «(Sistema)» e le statistiche su tutta la cronologia e rifiuta i file che non sono un backup. Niente registrazioni nel futuro.
 
 Schermate e dialoghi si adattano al testo grande. I numeri grandi hanno il separatore delle migliaia, anche nel PDF. Il periodo di sette giorni nelle statistiche ora si chiama «7 giorni». L’astinenza più lunga nel PDF comprende i giorni prima della prima bevanda.

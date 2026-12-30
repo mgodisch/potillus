@@ -34,11 +34,11 @@ WHY
     parameter on both sides, update the Kotlin call sites (where order is free),
     and every Swift call site that names the moved parameter stops compiling.
 
-    That is how `entries.utcOffsetSeconds` broke the build once already: the
-    field moved to the end of `ConsumptionEntry` and `Entry` so a freshly created
-    table and a migrated one would carry their columns in the same order, and
-    four call sites kept naming it where it used to be. The compiler catches
-    this, but only on a Mac -- and on Linux this file is the only thing that can.
+    Moving `utcOffsetSeconds` to the end of `ConsumptionEntry` and `Entry`,
+    so that a freshly created table and a migrated one carry their columns
+    in the same order, is such a change: every call site that names it at
+    the old place breaks. The compiler catches this, but only on a Mac --
+    and on Linux this file is the only thing that can.
 
 WHAT IT CHECKS
     For each type in TYPES: the labels of every call to it, in every .swift file
@@ -46,8 +46,8 @@ WHAT IT CHECKS
     initializer knows are considered, and only those at the call's top
     parenthesis level -- a nested call's own labels (`AlcoholCalculator
     .calculateGrams(volumeMl:alcoholPercent:)` inside a `ConsumptionEntry(...)`)
-    belong to that call, not this one, and counting them reported two phantom
-    violations before this was fixed.
+    belong to that call, not this one, and counting them would report
+    phantom violations.
 
 WHAT IT DOES NOT CHECK
     Every type in the package. The list is the two record types that cross the

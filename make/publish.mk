@@ -178,7 +178,7 @@ SIGNING_KEY_FINGERPRINT := $(shell grep -oiE '\b[0-9a-f]{64}\b' SECURITY.md | he
 # BEFORE any recipe runs. That matters because the preflight below hands the path
 # to a `fastlane run` one-off inside a `( cd fastlane && ... )` subshell: a lane
 # gets fastlane's chdir back to the project root, a `run` one-off does NOT, so a
-# repo-root-relative path was resolved against fastlane/ and produced
+# repo-root-relative path would be resolved against fastlane/ and produce
 # <root>/fastlane/fastlane/play-store-credentials.json. Absolute is immune to both.
 # $(abspath) leaves an already-absolute SUPPLY_JSON_KEY untouched, and it is a
 # make builtin -- no realpath, which macOS does not ship without coreutils.
@@ -599,12 +599,12 @@ push-gitlab:
 	# ── api ── every JSON call to the GitLab REST API goes through this, in place
 	# of `curl -fsS`. WHY: -f turns a 4xx into exit 22 and DISCARDS the response
 	# body -- and the body is the only place the server explains itself ("You are
-	# not allowed to create this tag as it is protected"). What reached the caller
-	# instead was "curl: (22)" plus a make error naming the recipe's first line,
-	# which under .ONESHELL is not the failing line and cannot be: the whole recipe
-	# is one shell invocation. A permission problem then looks like a network
-	# problem, and the one question worth answering -- which permission -- is the
-	# one thrown away.
+	# not allowed to create this tag as it is protected"). What would reach the
+	# caller instead is "curl: (22)" plus a make error naming the recipe's first
+	# line, which under .ONESHELL is not the failing line and cannot be: the whole
+	# recipe is one shell invocation. A permission problem then looks like a
+	# network problem, and the one question worth answering -- which permission --
+	# is the one thrown away.
 	#
 	#   api <what> <tolerated codes> <curl args...>
 	#
@@ -655,12 +655,11 @@ push-gitlab:
 	@test -f "$(STAGED_SBOM)" || { echo "push-gitlab: staged SBOM not found at '$(STAGED_SBOM)' -- run 'make release-android' first (it builds and stages the SBOM). This target does NOT build or stage it." >&2; exit 1; }
 	# 0) the release itself, BEFORE a single byte is signed or uploaded. Creating
 	# it is idempotent -- an existing one is looked up and reused -- so it doubles
-	# as the permission check this target used to lack: it is the first write, and
-	# every write here needs the same thing of the token. Creating a release also
-	# asks GitLab whether the caller may CREATE ITS TAG, even for a tag that has
-	# existed for hours, so a Protected-tags rule the token's role does not satisfy
-	# is refused HERE. Ordered after the uploads, as it was, that refusal arrived
-	# with every artifact already on the server and the passphrase already typed.
+	# as the permission check: it is the first write, and every write here needs
+	# the same thing of the token. Creating a release also asks GitLab whether the
+	# caller may CREATE ITS TAG, even for a tag that has existed for hours, so a
+	# Protected-tags rule the token's role does not satisfy is refused HERE, and
+	# not after every artifact is on the server and the passphrase typed.
 	#
 	# The cost of the order is that an interrupted run can leave a release with no
 	# assets on it. That state is visible, harmless and repaired by re-running --

@@ -31,12 +31,11 @@ import XCTest
 // DocumentViewerParseTests – the small Markdown pass behind Help and Copyright
 // =============================================================================
 //
-// The guide and the license are hard-wrapped Markdown files. The viewer's first
-// version turned every SOURCE LINE into its own paragraph block, so the screen
-// showed ragged shreds of sentences with a gap after each (0.83.0 QA round).
-// These tests pin the joining rules: consecutive non-blank lines are ONE
-// paragraph, a blank line ends it, and a list item stays whole even when its
-// text wraps onto the next source line.
+// The guide and the license are hard-wrapped Markdown files. Turning every
+// SOURCE LINE into its own paragraph block would show ragged shreds of
+// sentences with a gap after each. These tests pin the joining rules:
+// consecutive non-blank lines are ONE paragraph, a blank line ends it, and a
+// list item stays whole even when its text wraps onto the next source line.
 // =============================================================================
 
 final class DocumentViewerParseTests: XCTestCase {

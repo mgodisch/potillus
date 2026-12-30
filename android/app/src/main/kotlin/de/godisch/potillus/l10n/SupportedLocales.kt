@@ -31,12 +31,12 @@ package de.godisch.potillus.l10n
 //
 // PURPOSE
 //   This file is the authoritative list of every language Potillus supports.
-//   Previously the list was duplicated in two places:
-//     • res/xml/locale_config.xml  (system / per-app language picker)
-//     • LanguageDropdown in SettingsScreen.kt  (in-app selector)
-//   That duplication caused repeated bugs where newly added string resources
-//   were invisible to users because one or both registration points were
-//   forgotten.  Moving the data here gives us:
+//   Two other places name the languages:
+//     • res/xml/locale_config.xml  (system / per-app language picker), which
+//       must list the same ones: a language missing there is invisible to users
+//     • LanguageDropdown in SettingsScreen.kt  (in-app selector), which reads
+//       this list
+//   Keeping the data here gives us:
 //     1. A single place to edit when adding a language.
 //     2. A unit-testable object (no Android runtime required).
 //     3. A compile-time reference for LanguageDropdown.
@@ -170,11 +170,10 @@ object SupportedLocales {
      * exports into its backups — the script tags, while this catalogue uses the
      * REGION tags (`zh-CN` / `zh-TW`) that Android's `values-zh-rCN/` resource
      * qualifiers are built from. Without this map, restoring an iOS backup with
-     * `"language": "zh-Hans"` on Android silently degraded the explicit language
-     * choice to `""` (follow the system) — found in the v0.84.0 QA round. The
-     * map is the mirror image of `migratedTags` in the iOS
-     * `SupportedLocales.swift`, which rewrites `zh-CN` → `zh-Hans` for the
-     * opposite restore direction.
+     * `"language": "zh-Hans"` on Android would silently degrade the explicit
+     * language choice to `""` (follow the system). The map is the mirror image
+     * of `migratedTags` in the iOS `SupportedLocales.swift`, which rewrites
+     * `zh-CN` → `zh-Hans` for the opposite restore direction.
      *
      * Internal (not private) so [LocaleSyncTest] can assert that every key maps
      * onto a tag the catalogue actually ships.

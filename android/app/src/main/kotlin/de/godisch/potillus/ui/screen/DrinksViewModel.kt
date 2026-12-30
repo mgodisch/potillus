@@ -158,9 +158,9 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
     /**
      * Persists an edited drink.
      *
-     * Validated exactly like [addDrink]. Before v0.81.0 this trusted its caller,
-     * which happened to be a dialog that validated — any third caller would have
-     * been free to write a 0 ml drink straight into the database.
+     * Validated exactly like [addDrink] rather than trusting the caller: a
+     * caller that does not validate would otherwise write a 0 ml drink straight
+     * into the database.
      *
      * The favourite STAR does not go through here: it changes none of the
      * validated fields, and a drink imported from a backup may legitimately sit
@@ -182,17 +182,16 @@ class DrinksViewModel(private val drinkRepo: IDrinkRepository) : ViewModel() {
      *
      * WHY A SEPARATE, VALIDATION-FREE PATH?
      *   The star toggle changes exactly one field that no validation rule covers.
-     *   Routing it through [updateDrink] (as the screen did until the v0.81.0 QA
-     *   review) re-validated the UNTOUCHED name/volume/alcohol values — and those
-     *   may legitimately violate the editor's bounds: [de.godisch.potillus.util.BackupManager]
-     *   deliberately imports drinks up to 10 000 ml (wider than
-     *   [DrinkValidator.VOLUME_ML_RANGE]) so a backup from a foreign or future
-     *   version is not refused, and documents that such a drink "stays usable".
-     *   Tapping the star on such an imported drink then failed with a VOLUME
-     *   validation error for a field the user never touched, and the toggle was
-     *   impossible. Writing only the flipped flag keeps the stored (already
-     *   accepted) values byte-identical, so no invalid data can enter the
-     *   database through this path.
+     *   Routing it through [updateDrink] would re-validate the UNTOUCHED
+     *   name/volume/alcohol values — and those may legitimately violate the editor's
+     *   bounds: [de.godisch.potillus.util.BackupManager] deliberately imports drinks up
+     *   to 10 000 ml (wider than [DrinkValidator.VOLUME_ML_RANGE]) so a backup from a
+     *   foreign or future version is not refused, and documents that such a drink
+     *   "stays usable". Tapping the star on such an imported drink would then fail with
+     *   a VOLUME validation error for a field the user never touched, and the toggle
+     *   would be impossible. Writing only the flipped flag keeps the stored (already
+     *   accepted) values byte-identical, so no invalid data can enter the database
+     *   through this path.
      *
      * @param drink    The stored drink whose flag to change (all other fields are
      *                 written back unmodified).

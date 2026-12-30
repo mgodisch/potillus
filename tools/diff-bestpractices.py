@@ -35,14 +35,12 @@ WHY THIS EXISTS
     keeping the two in step is a manual transcription: the maintainer edits the
     committed file, then copies each changed answer into the web form.
 
-    The old workflow ran `make bestpractices-json`, which OVERWROTE the committed
-    file with a fresh download and left the maintainer to read `git diff` to see
-    what the site still lacked -- a pull that could clobber unpushed local edits
-    (exactly the hazard the v0.84.0 changelog warns about). This tool replaces
-    that with a READ-ONLY report: it compares the committed answers against a
-    fresh download WITHOUT touching the working tree, and prints exactly the
-    criteria whose answer the site does not yet match, so the maintainer knows
-    precisely what to enter upstream.
+    `make bestpractices-json` OVERWRITES the committed file with a fresh
+    download and can clobber unpushed local edits. This tool is a READ-ONLY
+    report: it compares the committed answers against a fresh download
+    WITHOUT touching the working tree, and prints exactly the criteria whose
+    answer the site does not yet match, so the maintainer knows precisely
+    what to enter upstream.
 
 INPUTS
     1. .bestpractices.json          -- the committed answers (the desired state).

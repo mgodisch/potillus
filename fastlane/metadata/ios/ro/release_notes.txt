@@ -6,6 +6,6 @@ Corecții: limba aleasă în aplicație se aplică tuturor textelor și selectoa
 
 O atingere pe o băutură favorită deschide fereastra de înregistrare completată; „Salvează” o înregistrează.
 
-Importul „Înlocuiește” restabilește limba „(Sistem)” și statisticile pe tot istoricul, păstrează separat băuturile cu același nume și respinge fișiere care nu sunt copii de rezervă.
+Importul păstrează separat băuturile omonime; „Înlocuiește” restabilește limba „(Sistem)” și statisticile pe tot istoricul și respinge fișiere care nu sunt copii de rezervă. Fără înregistrări cu dată viitoare.
 
 Ecranele și dialogurile se adaptează la textul mare. Numerele mari au separator de mii, și în raportul PDF. Perioada de șapte zile din statistici se numește acum „7 zile”. Cea mai lungă abstinență din raportul PDF include zilele dinaintea primei băuturi.

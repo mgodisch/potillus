@@ -101,7 +101,7 @@ import kotlinx.coroutines.flow.Flow
  * delete button sits on the right, exactly where the FAB is.
  *
  * It is not only a reach problem: TalkBack treats a node that lies wholly beneath
- * another as obscured and passes over it, so the last delete button went
+ * another as obscured and passes over it, so the last delete button would go
  * unspoken as well.
  *
  * 16dp bottom margin + 56dp button (Material's default `FloatingActionButton`;
@@ -119,13 +119,10 @@ val FabListBottomPadding = 16.dp + 56.dp + 16.dp
  * 16dp of inner padding, holding rows that belong together.
  *
  * WHY THIS EXISTS
- *   Every screen wanted this card and three of them wrote it out by hand
- *   (SettingsScreen's private `SettingsCard`, DrinksScreen, [EntryListItem]),
- *   while StatsScreen and CalendarScreen wrote a bare `Card(modifier = ...)` and
- *   silently got a DIFFERENT one: Material 3's default container colour is not
- *   `surface`, so those screens' cards did not match the rest of the app. That
- *   was a forgotten argument, not a decision — the kind of drift a shared
- *   component prevents by construction.
+ *   Every screen wants this card. A bare `Card(modifier = ...)` silently gives a
+ *   DIFFERENT one: Material 3's default container colour is not `surface`, so
+ *   that card would not match the rest of the app. A shared component rules out
+ *   the forgotten argument by construction.
  *
  * WHEN NOT TO USE IT
  *   For a card meant to STAND OUT — TodayScreen's daily summary,
@@ -174,11 +171,10 @@ fun SectionCard(
  * The heading line of a [SectionCard] — a short, primary-coloured `titleSmall`
  * that also announces itself as a HEADING to assistive technology.
  *
- * WHY THIS IS A COMPONENT AND NOT FIVE `Text` CALLS
- *   StatsScreen carries five of these, and they were five literal `Text` calls
- *   with the same style and colour. That is survivable duplication on the
+ * WHY THIS IS A COMPONENT AND NOT A `Text` CALL PER CARD
+ *   Repeating the style and colour would be survivable duplication on the
  *   screen; it is not survivable for the semantics, because the heading role is
- *   the kind of thing a sixth card would silently be added without. Bundling
+ *   the kind of thing a further card would silently be added without. Bundling
  *   the two makes the role arrive with the look.
  *
  * WHY THE HEADING ROLE MATTERS
@@ -518,20 +514,19 @@ fun LimitBar(
     // kit's, pinned by test-vectors/limit-gauge.json); this composable only
     // maps the emphasis onto colours. The rules — the ≤ 0 guard, red only when
     // the limit is EXCEEDED by AlcoholCalculator.isOverLimit's epsilon-guarded
-    // definition, amber from 75 % — used to be written out here, where Kover
-    // does not measure. See LimitGauge.kt for the reasoning behind each.
+    // definition, amber from 75 % — are explained in LimitGauge.kt.
     val fraction = LimitGauge.fillFraction(totalGrams, limitGrams)
     val barColor = when (LimitGauge.emphasis(totalGrams, limitGrams)) {
         Emphasis.DANGER -> dangerRedColor()
         Emphasis.WARNING -> warningColor()
         Emphasis.CALM -> MaterialTheme.colorScheme.primary
     }
-    // ONE SENTENCE FOR TALKBACK (v0.85.0 VoiceOver/TalkBack round).
+    // ONE SENTENCE FOR TALKBACK.
     //   Left to itself this Column is three nodes: the gram figure, the caption,
     //   and the progress indicator — which announces a bare percentage ("99
     //   percent, progress bar"), a number the screen never shows and that says
-    //   nothing about which limit it belongs to. A reader met the two figures
-    //   split apart with a stray percentage between them.
+    //   nothing about which limit it belongs to. A reader would meet the two
+    //   figures split apart with a stray percentage between them.
     //
     //   The row therefore MERGES its descendants and states one sentence of its
     //   own: [spokenCaption] and the figures, with the units spelled out ("g"
@@ -542,11 +537,11 @@ fun LimitBar(
     //   MERGE PLUS hideFromAccessibility, NOT clearAndSetSemantics. Clearing drops
     //   the child Texts from the semantics tree entirely — including the UNMERGED
     //   tree that `onNodeWithText` searches — so the UI tests asserting the visible
-    //   label could no longer see it (0.85.0: they went red exactly this way).
-    //   Merging alone is not enough either: a parent's contentDescription is read
-    //   IN ADDITION to whatever its children contribute, so the row announced its
-    //   sentence and then the same figures again. Each child therefore hides
-    //   itself, which keeps it in the tree for a test and out of the announcement.
+    //   label could not see it. Merging alone is not enough either: a parent's
+    //   contentDescription is read IN ADDITION to whatever its children contribute,
+    //   so the row would announce its sentence and then the same figures again.
+    //   Each child therefore hides itself, which keeps it in the tree for a test
+    //   and out of the announcement.
     val spoken = stringResource(
         R.string.a11y_limit_grams,
         spokenCaption,
@@ -554,20 +549,18 @@ fun LimitBar(
         limitGrams.fmt0(locale),
     )
     Column(modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken }) {
-        // LAYOUT HARDENING (v0.81.0 QA, eighth round) — same rule as StatsScreen's
-        // StatRow: the FLEXIBLE text gets the weight, the FIXED one is pinned to a
-        // single unbroken line.
+        // LAYOUT HARDENING — same rule as StatsScreen's StatRow: the FLEXIBLE text
+        // gets the weight, the FIXED one is pinned to a single unbroken line.
         //
         // Without a weight, Row measures both Texts at their intrinsic width in
         // order, so the left one may consume the whole row; the right one is then
         // squeezed into the leftover sliver and wraps mid-token into a ragged
-        // second line. That is exactly what the Russian and Greek store screenshots
-        // showed on the Today card. Weighting the left text makes Compose measure
-        // the unweighted [caption] FIRST at its natural width; the left text then
-        // wraps (never truncates — the gram figure and the week range both stay
-        // readable) into whatever space remains. `SpaceBetween` is dropped because
-        // the weighted child already fills the row, which keeps the caption flush
-        // right exactly as before.
+        // second line, most visibly in Russian and Greek on the Today card.
+        // Weighting the left text makes Compose measure the unweighted [caption]
+        // FIRST at its natural width; the left text then wraps (never truncates —
+        // the gram figure and the week range both stay readable) into whatever
+        // space remains. `SpaceBetween` is not needed: the weighted child already
+        // fills the row, which keeps the caption flush right.
         Row(Modifier.fillMaxWidth()) {
             val leftText = if (leftSuffix.isNotEmpty()) {
                 "${totalGrams.fmt1(locale)} g $leftSuffix"
@@ -625,18 +618,18 @@ fun LimitBar(
  *     simulates a point light source at 10 o'clock and gives a convex ball look
  *     without a shader or bitmap resource.
  *   - `true` — a *flat* coloured circle carrying a glyph that redundantly
- *     encodes the same state by SHAPE, so the indicator no longer relies on hue
+ *     encodes the same state by SHAPE, so the indicator does not rely on hue
  *     alone (WCAG 1.4.1 "Use of Color", an aid for red–green colour-vision
  *     deficiency): a cross for RED, a "1" for YELLOW, an up-arrow for GREEN. The
  *     glyph colour is chosen for contrast — white on the dark RED dot, black on
- *     the lighter GREEN/YELLOW dots.
- *     The specular highlight is dropped in this style so it does not compete
- *     with the glyph. RED/GREEN are drawn as vector [Icon]s overlaid on the
- *     circle; the YELLOW "1" is drawn straight onto the [Canvas] and centred via
- *     the font metrics (baseline = centre − (ascent + descent) / 2), because an
- *     overlaid [Text] sits a hair too low inside the small box. Off by default;
- *     the user opts in under Settings → Appearance, which shows the glyphs and
- *     drops the plain sphere. The flag is threaded down from
+ *     the lighter GREEN/YELLOW dots. The specular highlight is dropped in this
+ *     style so it does not compete with the glyph. RED/GREEN are drawn as vector
+ *     [Icon]s overlaid on the circle; the YELLOW "1" is drawn straight onto the
+ *     [Canvas] and centred via the font metrics (baseline = centre − (ascent +
+ *     descent) / 2), because an overlaid [Text] sits a hair too low inside the
+ *     small box. Off by default; the user opts in under Settings → Appearance,
+ *     which shows the glyphs and drops the plain sphere. The flag is threaded
+ *     down from
  *     [de.godisch.potillus.domain.model.AppSettings.alternativeStatusSymbols].
  *
  * ACCESSIBILITY (independent of [useSymbols]):
@@ -769,12 +762,9 @@ fun TrafficLightDot(
  * 7-day window (today plus the previous six calendar days) have already
  * included alcohol consumption.
  *
- * The KDoc previously described a fixed "Mon–Sun week" — stale since the
- * rolling-window refactor (v0.62.0) replaced all fixed calendar weeks with the
- * gliding 7-day window; the values wired in here (TodayScreen passes
+ * The window is the trailing seven days, not a calendar week: TodayScreen passes
  * [de.godisch.potillus.ui.screen.TodayUiState.drinkDaysThisWeek] and
- * [de.godisch.potillus.ui.screen.TodayUiState.weeklyRangeLabel]) had long been
- * the trailing-window figures (corrected in the v0.81.0 QA review).
+ * [de.godisch.potillus.ui.screen.TodayUiState.weeklyRangeLabel].
  *
  * Colour semantics mirror [LimitBar]:
  *   - < 75 % used   → primary (blue)
@@ -804,20 +794,18 @@ fun DrinkDaysBar(
     // exceed the allowance — the question [TrafficLightDot] answers with the
     // same predicate, AlcoholCalculator.drinkDayLimitReached: at 5/5 with today
     // already a drink day the bar is amber ("at cap, but today is free"), at
-    // 5/5 with today still dry it is red. Before v0.81.0 this used
-    // `drinkDays > maxDrinkDays`, which left the bar amber in the second case
-    // while the dot beside it was already red. See LimitGauge.kt.
+    // 5/5 with today still dry it is red. See LimitGauge.kt.
     val fraction = LimitGauge.drinkDaysFillFraction(drinkDays, maxDrinkDays)
     val barColor = when (LimitGauge.drinkDaysEmphasis(drinkDays, maxDrinkDays, todayIsDrinkDay)) {
         Emphasis.DANGER -> dangerRedColor()
         Emphasis.WARNING -> warningColor()
         Emphasis.CALM -> MaterialTheme.colorScheme.primary
     }
-    // ONE SENTENCE FOR TALKBACK — see LimitBar for the reasoning. This row had a
-    // fault of its own on top of it: the visible label composes "1 / 4", and a
-    // screen reader speaks that as the FRACTION "one quarter". The spoken form
-    // states the two numbers separately, and the counted noun sits in the caption
-    // so the sentence needs no plural agreement in the 21 shipped languages.
+    // ONE SENTENCE FOR TALKBACK — see LimitBar for the reasoning. This row has a
+    // further reason: the visible label composes "1 / 4", and a screen reader
+    // speaks that as the FRACTION "one quarter". The spoken form states the two
+    // numbers separately, and the counted noun sits in the caption so the
+    // sentence needs no plural agreement in the 21 shipped languages.
     val spoken = stringResource(
         R.string.a11y_limit_plain,
         stringResource(R.string.a11y_drink_days_caption),
@@ -825,11 +813,10 @@ fun DrinkDaysBar(
         maxDrinkDays.toString(),
     )
     Column(modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken }) {
-        // LAYOUT HARDENING (v0.81.0 QA, eighth round) — see LimitBar for the full
-        // rationale. This row is where the defect was first observed: the Greek and
+        // LAYOUT HARDENING — see LimitBar for the full rationale. The Greek and
         // Russian "N / M drinking days (last 7 days)" label is long enough to claim
-        // the entire row, after which the unweighted [weekLabel] wrapped into a
-        // second, right-aligned line ("24.6–30." / "6") and collided with the label.
+        // the entire row, after which an unweighted [weekLabel] would wrap into a
+        // second, right-aligned line ("24.6–30." / "6") and collide with the label.
         Row(Modifier.fillMaxWidth()) {
             Text(
                 "$drinkDays / $maxDrinkDays ${stringResource(R.string.drink_days_label)}",

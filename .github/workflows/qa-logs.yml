@@ -68,9 +68,8 @@ name: qa-logs
 run-name: "qa-logs · ${{ github.ref_name }}"
 
 # Manual only. The battery is minutes of Android build plus a macOS run, and its
-# value is in being asked for deliberately (before a release, during a QA round)
-# rather than on every push -- the per-push verdicts are android.yml's and
-# ios.yml's job.
+# value is in being asked for deliberately (before a release) rather than on
+# every push -- the per-push verdicts are android.yml's and ios.yml's job.
 #
 # A workflow_dispatch trigger is offered in the Actions tab only for the copy of
 # this file on the DEFAULT branch; use `gh workflow run qa-logs.yml --ref

@@ -58,7 +58,7 @@ import kotlin.math.roundToInt
 // PdfReportBuilder – turns report DATA into report HTML
 // =============================================================================
 //
-// This is the bridge between the three layers of the v0.61.0 PDF redesign:
+// This is the bridge between the three layers of the PDF report:
 //
 //     PdfReportData.from(...)        →  WHAT the report says (pure numbers)
 //     PdfReportBuilder.buildHtml(...) →  HOW it reads: labels + formatting + HTML
@@ -80,9 +80,9 @@ import kotlin.math.roundToInt
 object PdfReportBuilder {
 
     /** Asset path of the editable report layout (see that file's header for the contract). */
-    // Still opened by this bare name: the file now lives at report/ in the
-    // repository root, but Gradle registers that directory as a main assets
-    // source, so the merged asset root is unchanged. See app/build.gradle.kts.
+    // Opened by this bare name: the file lives at report/ in the repository root, but
+    // Gradle registers that directory as a main assets source, so the merged asset root
+    // is unchanged. See app/build.gradle.kts.
     private const val TEMPLATE_ASSET = "report_template.html"
 
     // Formatters that produce user-visible, locale-sensitive text (long dates,
@@ -104,10 +104,10 @@ object PdfReportBuilder {
      *
      * WHY THE EXPLICIT `.pdf` SUFFIX?
      *   The Android print framework offers the job name verbatim as the default
-     *   file name in the system "Save as PDF" dialog. Without an extension the
-     *   dialog showed a bare name (e.g. `libellus_potionis_report_20260603_143000`), which
-     *   looked unfinished and hid the file type from the user. Appending `.pdf`
-     *   makes the dialog pre-fill a complete, recognisable file name.
+     *   file name in the system "Save as PDF" dialog. Without an extension the dialog
+     *   would show a bare name (e.g. `libellus_potionis_report_20260603_143000`), which
+     *   looks unfinished and hides the file type from the user. Appending `.pdf` makes
+     *   the dialog pre-fill a complete, recognisable file name.
      */
     fun jobName(now: Instant = Instant.now()): String = "libellus_potionis_report_${JOBNAME_FMT.format(now)}.pdf"
 
@@ -126,8 +126,8 @@ object PdfReportBuilder {
      *                  ("YYYY-MM-DD"), or `null` when no explicit range exists.
      *                  Forwarded to [PdfReportData.from], which uses it to anchor
      *                  the abstinence streaks so a HISTORICAL report does not
-     *                  count post-period days as abstinent (v0.81.0 QA fix; see
-     *                  the streak block there), and to bound the window.
+     *                  count post-period days as abstinent (see the streak block
+     *                  there), and to bound the window.
      * @return Complete HTML ready to be loaded into a WebView for printing.
      */
     fun buildHtml(
@@ -157,8 +157,7 @@ object PdfReportBuilder {
         val monthFmt = monthYearFormatter(locale, abbreviated = true)
         // Compact day+month formatter for the chart's x-axis tick labels. The
         // pattern is DERIVED from the locale (day/month order and separator, see
-        // l10n/DatePatterns.kt) instead of the previously hard-coded European
-        // "d.M." — which showed "28.6" even in en-US/ja/zh reports.
+        // l10n/DatePatterns.kt).
         val dayMonthFmt = DateTimeFormatter.ofPattern(shortDayMonthPattern(locale), locale)
 
         // Locale-bound number formatters for this report. Every formatted number
@@ -204,11 +203,10 @@ object PdfReportBuilder {
         // ── Header & footers ──────────────────────────────────────────────────
         scalars["TITLE"] = context.getString(R.string.pdf_title)
         scalars["FOOTER1"] = context.getString(R.string.pdf_footer1)
-        // Footer 2 is intentionally English-only (never localised) and now also
-        // carries the GPL / no-warranty notice that used to be a separate running
-        // footer (GPL_FOOTER), which has been removed. The version is shortened to
-        // MAJOR.MINOR.PATCH — the debug build's "-debug" suffix is stripped — so the
-        // printed line reads cleanly regardless of build type.
+        // Footer 2 is intentionally English-only (never localised) and carries the GPL
+        // / no-warranty notice. The version is shortened to MAJOR.MINOR.PATCH — the
+        // debug build's "-debug" suffix is stripped — so the printed line reads
+        // cleanly regardless of build type.
         val appVersion = BuildConfig.VERSION_NAME.substringBefore("-")
         // Build.VERSION.RELEASE is the user-facing Android version string (e.g. "14").
         // On the rare device where it is null/blank we fall back to the numeric API
@@ -316,10 +314,9 @@ object PdfReportBuilder {
             )
         }
 
-        // ── Trend bar chart (only with ≥ 2 months) ──────────────────────────────
         // ── Consumption-over-time chart (always shown) ──────────────────────────
-        // Replaces the former monthly-average trend chart. Bars are the per-day
-        // average within each bucket (day / week / month, chosen by span length);
+        // Bars are the per-day average within each bucket (day / week / month, chosen by
+        // span length);
         // abstinent buckets carry a green tick instead of a bar. The dashed line is
         // the daily limit. Labels are thinned for dense series (see ReportChart.labelIndices).
         scalars["TREND_DISPLAY"] = "block"
@@ -388,7 +385,7 @@ object PdfReportBuilder {
         // ── Time-of-day pattern: 24-bar hour-of-day chart. Bars and axis labels are
         //    emitted as two separate repeat blocks (HBARS / HLABELS) so the labels can
         //    sit in their own row *below* the baseline instead of inside the plot area.
-        //    Every hour 0..23 is now labelled (no thinning). Section title set above.
+        //    Every hour 0..23 is labelled (no thinning). Section title set above.
         run {
             val maxHour = d.hourlyGrams.maxOrNull() ?: 0.0
             // Headroom so the value printed above the tallest bar still fits.
@@ -432,9 +429,8 @@ object PdfReportBuilder {
         scalars["RISK_BINGE_LABEL"] = context.getString(R.string.pdf_meta_binge_days, PdfReportData.bingeThreshold.fmt0())
         scalars["RISK_BINGE_VALUE"] = d.bingeDays.fmtCount()
         scalars["RISK_LONGEST_LABEL"] = context.getString(R.string.pdf_meta_longest_abstinence)
-        // Properly pluralized "N day(s)" via the shared `days` plural resource, so
-        // the English report no longer prints "1 Days" (and every locale uses its
-        // own plural rules).
+        // Properly pluralized "N day(s)" via the shared `days` plural resource:
+        // every locale uses its own plural rules.
         scalars["RISK_LONGEST_VALUE"] = context.resources.getQuantityString(
             R.plurals.days,
             d.longestAbstinence,

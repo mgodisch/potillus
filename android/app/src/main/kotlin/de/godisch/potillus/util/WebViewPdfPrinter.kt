@@ -55,9 +55,9 @@ import java.lang.ref.WeakReference
 //   LayoutResultCallback / WriteResultCallback constructors are not public. The
 //   only workarounds are a third-party dependency or declaring a helper class in
 //   the framework's own `android.print` package (a fragile hack). We deliberately
-//   chose the fully-supported system-dialog route instead. Consequence: the PDF
-//   export no longer returns an ExportResult to share — the print UI owns saving
-//   and sharing from here on.
+//   use the fully-supported system-dialog route instead. Consequence: the PDF
+//   export returns no ExportResult to share — the print UI owns saving and
+//   sharing.
 //
 // PRIVACY:
 //   loadDataWithBaseURL(null, …) renders the in-memory HTML with NO base URL and

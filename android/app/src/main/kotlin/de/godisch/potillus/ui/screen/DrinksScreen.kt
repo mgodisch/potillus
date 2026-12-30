@@ -127,8 +127,8 @@ fun DrinksScreen(
     //   inside collect{} suspends only the current collect iteration; the next
     //   event will be picked up once the snackbar is gone. This is the correct
     //   pattern for sequential one-shot events.
-    //   (The previous version wrapped it in rememberCoroutineScope().launch{},
-    //   which was redundant since LaunchedEffect is already a coroutine scope.)
+    //   (LaunchedEffect is already a coroutine scope; a
+    //   rememberCoroutineScope().launch{} around the call would be redundant.)
     val deleteBlockedMsg = stringResource(R.string.drink_delete_blocked)
     val validationNameBlank = stringResource(R.string.drink_validation_name_blank)
     val validationNameTooLong = stringResource(R.string.drink_validation_name_too_long)
@@ -334,10 +334,10 @@ fun DrinksScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.semantics { hideFromAccessibility() },
                                 ) {
-                                    // The weight makes the Row measure the icon first: a
-                                    // name that wraps took the whole width and left the
-                                    // icon none. `fill = false` keeps the icon next to a
-                                    // short name.
+                                    // The weight makes the Row measure the icon first;
+                                    // otherwise a name that wraps would take the whole
+                                    // width and leave the icon none. `fill = false`
+                                    // keeps the icon next to a short name.
                                     Text(
                                         drink.name,
                                         style = MaterialTheme.typography.bodyLarge,

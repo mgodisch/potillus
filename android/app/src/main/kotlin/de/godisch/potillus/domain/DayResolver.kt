@@ -179,11 +179,9 @@ object DayResolver {
      *
      * THE ZONE IS THE CLOCK'S, NOT THE PROCESS DEFAULT. In production the two are
      * the same object, [Clock.systemDefaultZone]. A pinned [clockOverride] carries
-     * a zone of its own, and reading the instant from it while reading the
-     * offset from `ZoneId.systemDefault()` would place "today" in two frames at
-     * once — the pinned clock's midnight, the device's boundary. The screenshot
-     * clock happens to pin the device zone, so nothing showed; the seam is
-     * closed anyway (v0.86.0 QA round).
+     * a zone of its own, and reading the instant from it while reading the offset
+     * from `ZoneId.systemDefault()` would place "today" in two frames at once —
+     * the pinned clock's midnight, the device's boundary.
      */
     fun today(changeHour: Int, changeMinute: Int): String {
         val clock = clock()
@@ -194,15 +192,15 @@ object DayResolver {
     // ── The recorded local frame ─────────────────────────────────────────────
     //
     // WHY AN ENTRY CARRIES ITS OWN UTC OFFSET
-    //   `logicalDate` is frozen at write time; the clock time was not. It used to
-    //   be recomputed from `timestampMillis` and whatever zone the device was in
-    //   at READ time, so date and time came from two different frames as soon as
-    //   the frame moved. Fly from Berlin to New York and a 23:30 drink still sat
-    //   under the 1st but read 17:30. Twice a year the same thing happened
-    //   without travelling: after a daylight-saving switch every historical time
-    //   shifted by an hour, and with a 04:00 day boundary an entry could end up
-    //   displaying a time on the far side of the boundary its own logicalDate
-    //   says it is on.
+    //   `logicalDate` says which day a reading counts toward; the clock time has
+    //   to come from the same frame. Recomputed from `timestampMillis` and
+    //   whatever zone the device is in at READ time, it would come from another
+    //   one as soon as the frame moves. Fly from Berlin to New York, and a 23:30
+    //   drink would still sit under the 1st but read 17:30. Twice a year the same
+    //   would happen without travelling: after a daylight-saving switch every
+    //   historical time would shift by an hour, and with a 04:00 day boundary an
+    //   entry could end up displaying a time on the far side of the boundary its
+    //   own logicalDate says it is on.
     //
     //   Storing the offset the drink was logged at makes the local frame part of
     //   the record, next to the date that already was. `timestampMillis` stays
@@ -240,12 +238,9 @@ object DayResolver {
     /**
      * The local wall-clock time of [timestampMillis] in the frame [utcOffsetSeconds].
      *
-     * NO FALLBACK, AND NO ZONE. Until schema 4 the offset could be `null` —
-     * "written before the column existed" — and this function derived a
-     * replacement from the device zone on every read. `MIGRATION_3_4` wrote that
-     * same replacement into the rows once and made the column `NOT NULL`, so the
-     * second code path had nothing left to answer for and is gone. What remains
-     * is the reading the entry recorded, read back as it was taken.
+     * NO FALLBACK, AND NO ZONE. Every row carries its offset (`MIGRATION_3_4` made
+     * the column `NOT NULL`), so there is nothing to derive from the device zone.
+     * This is the reading the entry recorded, read back as it was taken.
      *
      * @param timestampMillis  Unix timestamp in milliseconds (UTC).
      * @param utcOffsetSeconds The offset the reading was taken in, in seconds.
@@ -267,7 +262,7 @@ object DayResolver {
      *   Switching the formatter to STRICT is not the fix: STRICT reads `yyyy` as a
      *   year-of-era and then wants an era to go with it. Formatting the result back
      *   and demanding the original string is the fix, and it is what
-     *   [BackupManager] already did at its own gate before this was here.
+     *   [BackupManager] does at its own gate.
      *
      * @throws DateTimeParseException When [dateStr] is not a date, or not the
      *         canonical spelling of a day that exists. iOS `DayResolver.parseDate`
@@ -333,12 +328,9 @@ object DayResolver {
      *  - The window ends in the PAST (any offset > 0): every day in it is
      *    finished, including the last one, so all of them count.
      *
-     * Passing the window's end as if it were today conflated the two and cost the
-     * last day of every past period: July was 30 days long, its average divided by
-     * 30, its abstinent-day count one short, and its final bar drew no abstinence
-     * tick because the bucket believed the day might still become a drink day
-     * (0.85.0 QA round). Callers therefore hand in BOTH the window end and the
-     * real logical day and let this function decide.
+     * Callers hand in BOTH the window end and the real logical day. Passing the
+     * window's end as if it were today would drop the last day of every past
+     * period from the averages, the abstinent days and the chart.
      *
      * @param from            Inclusive window start ("yyyy-MM-dd").
      * @param to              Inclusive window end ("yyyy-MM-dd").
@@ -359,10 +351,9 @@ object DayResolver {
      * weekday number (1 = Monday … 7 = Sunday).
      *
      * WHY THIS EXISTS
-     *   As of the rolling-window refactor (v0.62.0) the app no longer has a
-     *   user-configurable "week starts on" setting, and all consumption metrics use
-     *   a gliding 7-day window instead of a fixed calendar week. Two purely *visual*
-     *   features still need a fixed first weekday, though:
+     *   All consumption metrics use a gliding 7-day window, and the app has no "week
+     *   starts on" setting. Two purely *visual* features still need a fixed first
+     *   weekday, though:
      *     - the calendar month grid (which weekday heads column 0), and
      *     - the PDF "weekday profile" histogram (the order of its seven bars).
      *   For those, the natural, locale-aware choice is the convention the user's
@@ -404,10 +395,7 @@ object DayResolver {
      * inside the function, so a caller cannot forget to; the streak then runs
      * from the floor as if the history began there. If nothing remains, the
      * streak starts at [statsFrom] (the "recording start" date) — the implicit
-     * assumption that all days from [statsFrom] to today were abstinent. (Until
-     * the v0.86.0 review the floor was applied by both callers and the vector
-     * pinned "with entries, statsFrom is ignored"; a third caller without the
-     * filter would have counted a streak across the floor.)
+     * assumption that all days from [statsFrom] to today were abstinent.
      *
      * @param sortedDates  Ascending list of distinct logical dates with ≥1 drink.
      *                     May include dates before [statsFrom]; they are ignored.

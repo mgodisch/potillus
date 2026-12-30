@@ -32,18 +32,16 @@ import SwiftUI
 // WHAT IT IS FOR
 //   Three headers page through time with an arrow on either side: the calendar's
 //   month, the calendar's year, and the statistics period. All three sit in a
-//   `List` row, and all six arrows were unusable in 0.85.0 — a tap did nothing,
-//   however precisely it landed.
+//   `List` row, where a `Button` does not answer a tap, however precisely it
+//   lands.
 //
 // WHY NOT A `Button`
 //   A `List` row hands its content the row's own button treatment, and a row
 //   holding TWO buttons has no way to say which one a tap meant. The documented
-//   escape is a button style: `.borderless` was tried first and shipped, then
-//   `.plain` with an explicit `contentShape`. Neither took on device. What DOES
-//   work in this codebase is a plain tap gesture on a shaped view — the year
-//   heat-map's month blocks have used exactly that since they were written, and
-//   they respond. So this drops the button semantics altogether rather than
-//   trying a third style.
+//   escape is a button style, but on a device neither `.borderless` nor `.plain`
+//   with an explicit `contentShape` helps here. What works is a plain tap
+//   gesture on a shaped view, as in the year heat-map's month blocks. So this
+//   drops the button semantics altogether.
 //
 //   The cost is that the accessibility side must be stated by hand, which is why
 //   the traits and the label are set explicitly below. A tap gesture carries no

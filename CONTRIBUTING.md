@@ -248,10 +248,16 @@ util/          ← Export helpers (CSV, PDF, JSON backup) and the GPL notice
   settings live in the repository-root `.editorconfig`.
 - **KDoc:** all public classes, functions, and properties must have a KDoc comment.
   Use `@param`, `@return`, and `@throws` where relevant.
+- **Comments:** a comment explains the code as it is, not how it came to be. Who
+  found a defect, in which round, and what the line looked like before belong in
+  git and `CHANGELOG.md`; the reason that keeps the next change from repeating the
+  mistake stays. A version number is fine where it says what stored data looks
+  like. [`tools/check-comment-history.py`](tools/check-comment-history.py) rejects
+  the plain cases in `make check-static`.
 - **Constants:** domain constants (limit values, Widmark coefficients) belong in
   `AlcoholCalculator` as `const val` with units in the name or KDoc (e.g. `BINGE_THRESHOLD = 60.0` g).
-- **Default values:** default values in `AppSettings` and `AppPreferences` must match.
-  When adding a new preference key, add the default in both places at the same time.
+- **Default values:** the defaults are declared in `AppSettings` alone.
+  `AppPreferences` reads its fallbacks from there and restates none.
 - **Enum persistence:** enums stored in Room or DataStore must be stored by their
   `.name` string (not ordinal). Always deserialise with
   `runCatching { Foo.valueOf(name) }.getOrDefault(Foo.DEFAULT)` for forward compatibility.
@@ -581,7 +587,7 @@ Before tagging a new version:
 - [ ] `CHANGELOG.md` entry written in English.
 - [ ] All new public functions have KDoc.
 - [ ] All new string keys present in every locale file (enforced by LocaleSyncTest).
-- [ ] `locale_config.xml` and `SettingsScreen.kt` language list in sync.
+- [ ] `locale_config.xml` and `SupportedLocales.kt` in sync (enforced by LocaleSyncTest).
 - [ ] Unit tests pass: `./gradlew test`.
 - [ ] No new German (or other non-English) comments in source files.
 - [ ] `proguard-rules.pro` reviewed if new reflection-based code was added.

@@ -118,10 +118,8 @@ class LocaleSyncTest {
          *
          * AT THE REPOSITORY ROOT, two levels above the app module: ONE set of
          * templates serves Android and iOS, each picking its own {{#android}} /
-         * {{#ios}} blocks. It used to sit at android/docs/guide, one level up,
-         * and the "../docs/guide" hop that pointed there survived the move —
-         * `listFiles` then returned null and the parity test failed on an empty
-         * template set (0.85.0 QA round).
+         * {{#ios}} blocks. A wrong hop here makes `listFiles` return null, and
+         * the parity test fails on an empty template set.
          */
         private val GUIDE_DIR: File = run {
             val override = System.getProperty("potillus.project.dir")
@@ -143,9 +141,9 @@ class LocaleSyncTest {
          * THIS SPELLING IS THE APP'S OWN, and it is what [SupportedLocales.TAGS]
          * and locale_config.xml are checked against. The guide templates spell
          * Chinese by script; converting for THAT comparison is
-         * [toGuideTag]'s job, not this one — folding it in here made the
-         * directories look like `zh-Hans` to the registry test, which knows only
-         * `zh-CN` (0.85.0 QA round).
+         * [toGuideTag]'s job, not this one — folded in here, the directories
+         * would look like `zh-Hans` to the registry test, which knows only
+         * `zh-CN`.
          */
         private fun qualifierToBcp47(qualifier: String): String = qualifier.replace(Regex("-r([A-Z])"), "-$1")
 
@@ -566,9 +564,9 @@ class LocaleSyncTest {
      * `zh-Hant`, the String-Catalog spelling it exports into the shared backup
      * format) must resolve to the region tags THIS catalogue ships, so an iOS
      * backup keeps its Chinese language choice on an Android restore instead
-     * of silently dropping to System (v0.84.0 QA fix). The mirror-image
-     * migration (`zh-CN` → `zh-Hans`) lives in the iOS `SupportedLocales` and
-     * is pinned by its own suite.
+     * of silently dropping to System. The mirror-image migration (`zh-CN` →
+     * `zh-Hans`) lives in the iOS `SupportedLocales` and is pinned by its own
+     * suite.
      */
     @Test
     fun `canonicalTag migrates the sibling platform's Chinese spellings`() {

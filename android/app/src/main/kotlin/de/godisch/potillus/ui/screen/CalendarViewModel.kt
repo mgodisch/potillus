@@ -107,14 +107,14 @@ data class CalendarUiState(
     val selectedEntries: List<ConsumptionEntry> = emptyList(),
     val totalGramsSelected: Double = 0.0,
     // Derived from AppSettings, not restated: this seed is what the screen shows
-    // for the instant before the first real emission, and a literal here drifted
-    // from the shipped defaults once already (0.84.0 QA round).
+    // for the instant before the first real emission, and a literal here would
+    // drift from the shipped defaults unnoticed.
     val limitInfo: LimitInfo = AlcoholCalculator.getLimitInfo(AppSettings()),
     /**
      * First weekday for month-grid alignment (ISO 1 = Monday … 7 = Sunday).
      * Derived from the device locale via [DayResolver.firstDayOfWeekIso] — the app
-     * no longer exposes a user setting for this. Affects only the visual column
-     * order of the calendar, not any consumption metric.
+     * has no user setting for this. Affects only the visual column order of the
+     * calendar, not any consumption metric.
      */
     val weekStartDay: Int = 1,
     /**
@@ -124,7 +124,15 @@ data class CalendarUiState(
      */
     val dayChangeHour: Int = AppSettings().dayChangeHour,
     val dayChangeMinute: Int = AppSettings().dayChangeMinute,
-)
+) {
+    /**
+     * Whether an entry can be added to the selected day: one is selected, and it is
+     * not still to come. A future day can be selected all the same, because an old
+     * entry may sit there and has to be reachable.
+     */
+    val canAddEntry: Boolean
+        get() = selectedDate != null && selectedDate <= today.format(DayResolver.DATE_FORMATTER)
+}
 
 /**
  * Intermediate value that bridges the `combine` operator and the downstream `flatMapLatest`.
@@ -214,9 +222,9 @@ class CalendarViewModel(
     /**
      * Emits [Unit] immediately, then once per minute, so the "today" highlight
      * below can roll over at the configured day-change time while the Calendar
-     * stays open (v0.79.0 QA fix). CalendarParams is a data class and the chain
-     * below is deduplicated with `distinctUntilChanged`, so ticks on which the
-     * logical day did not change never reach the database stages.
+     * stays open. CalendarParams is a data class and the chain below is
+     * deduplicated with `distinctUntilChanged`, so ticks on which the logical
+     * day did not change never reach the database stages.
      */
     private val ticker: Flow<Unit> = flow {
         while (true) {
@@ -363,17 +371,15 @@ class CalendarViewModel(
     fun prevPeriod() {
         // In YEAR mode, advance _month by 12 months so that _month.value.year
         // (which drives CalendarParams.year) updates atomically with the navigation.
-        // Previously a separate _year StateFlow was decremented here; removing it
-        // eliminates the gap where _month and _year could momentarily disagree.
+        // A separate _year StateFlow could momentarily disagree with _month.
         if (_viewMode.value == CalendarViewMode.MONTH) {
             _month.value = _month.value.minusMonths(1)
         } else {
             _month.value = _month.value.minusYears(1)
         }
-        // A day that is no longer on the grid must not stay selected, or the list
-        // below would show entries the grid cannot point at. The other navigations
-        // (toggleViewMode, showMonth, resetToCurrentMonth) always cleared; paging
-        // did not until v0.86.0. iOS clears on both.
+        // A day that is not on the grid must not stay selected, or the list below
+        // would show entries the grid cannot point at. Every navigation clears it
+        // (toggleViewMode, showMonth and resetToCurrentMonth as well), on iOS too.
         //
         // AFTER the month, not before: both are StateFlows, so either order emits
         // twice, and this one keeps the pairs a collector sees in the order the
@@ -423,9 +429,7 @@ class CalendarViewModel(
             val settings = prefs.settingsFlow.first()
             // THE INSTANT IS PASSED THROUGH, NOT PLACED. The sheet composes it
             // from its own date and time fields — and its date follows the tapped
-            // day, so an entry booked onto the 12th still lands on the 12th. This
-            // method used to do that placing, because the sheet offered hours and
-            // minutes alone and handed back TODAY at the chosen time.
+            // day, so an entry booked onto the 12th lands on the 12th.
             entryRepo.addFromDrink(drink, volumeMl, timestampMillis, note, settings)
         }
     }
@@ -433,9 +437,9 @@ class CalendarViewModel(
     /**
      * Updates a calendar entry, as the sheet composed it.
      *
-     * Nothing is placed here any more; the sheet carries a date beside its time.
-     * An entry moved to another day leaves the cell it was opened from, which the
-     * sheet said it would. The Today screen applies the same rule
+     * Nothing is placed here; the sheet carries a date beside its time. An entry
+     * moved to another day leaves the cell it was opened from, which the sheet
+     * said it would. The Today screen applies the same rule
      * (`TodayViewModel.updateEntry`).
      */
     fun updateEntry(entry: ConsumptionEntry) {

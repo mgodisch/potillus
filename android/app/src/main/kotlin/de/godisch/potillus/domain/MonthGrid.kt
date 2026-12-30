@@ -32,9 +32,8 @@ import java.time.YearMonth
 // =============================================================================
 //
 // The Kotlin twin of PotillusKit's `MonthGrid`. The calendar screen and the
-// year heat-map both lay a month out as rows of seven cells, and each used to
-// compute the alignment inline — the same expression, written twice, tested
-// nowhere. Here it is written once, and pinned to the iOS grid by
+// year heat-map both lay a month out as rows of seven cells. The alignment is
+// computed here for both, and pinned to the iOS grid by
 // `test-vectors/month-grid.json` (`MonthGridVectorTest` on each side).
 //
 // The rotation is the one `WeekdayProfile.order` performs for its columns; the

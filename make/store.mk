@@ -304,7 +304,7 @@ screenshots-android:
 	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-android: fastlane gems are not installed in fastlane -- run '$(FASTLANE_SETUP)' (gems vendor into fastlane/.vendor; Bundler 4.0.15 is pinned in fastlane/Gemfile.lock)."; exit 1; }
 	# 0b) Perspective-pin consistency guard (cheap; runs before the expensive build).
 	#     The captured perspective is pinned IN-APP (ScreenshotClock.pin() sets
-	#     DayResolver.clockOverride), so it no longer depends on the device date.
+	#     DayResolver.clockOverride), so it does not depend on the device date.
 	#     Two invariants must hold or the capture is subtly wrong:
 	#       (1) the two pins agree: Makefile SCREENSHOT_DATE == ScreenshotClock's;
 	#       (2) the pinned day is NOT BEFORE the demo fixture's last logged day,
@@ -350,7 +350,7 @@ screenshots-android:
 	adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1 || true
 	# Report whether the (best-effort) device-date pin took. `date` is rejected on
 	# non-rooted physical devices (the `adb root` above then also fails), so the pin
-	# silently no-ops there. This NO LONGER affects the screenshots: the capture
+	# silently no-ops there. This does not affect the screenshots: the capture
 	# perspective is pinned in-app (see ScreenshotClock / DayResolver.clockOverride),
 	# so the date-relative screens still render from $(SCREENSHOT_DATE) regardless.
 	# The line below is therefore informational only — it never fails the build.

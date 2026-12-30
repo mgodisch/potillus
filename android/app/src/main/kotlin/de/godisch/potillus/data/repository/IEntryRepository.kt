@@ -30,15 +30,10 @@ package de.godisch.potillus.data.repository
 // =============================================================================
 //
 // WHY AN INTERFACE?
-//   ViewModels previously depended on the concrete EntryRepository class,
-//   which in turn required a Room DAO and therefore an Android runtime to
-//   instantiate. Introducing this interface lets tests pass a lightweight
+//   The concrete EntryRepository requires a Room DAO and therefore an Android
+//   runtime to instantiate. With this interface, tests pass a lightweight
 //   in-memory Fake implementation without spinning up a real database, and
 //   without Robolectric.
-//
-// WELLE 5 NOTE:
-//   Once SettingsViewModel no longer holds a direct AppDatabase reference,
-//   every ViewModel in the codebase will depend solely on this interface.
 // =============================================================================
 
 import de.godisch.potillus.domain.model.AppSettings

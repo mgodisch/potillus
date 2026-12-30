@@ -52,13 +52,11 @@ import Observation
 //   Every figure in the snapshot is scoped to the LOGICAL DAY: today's grams,
 //   and the seven-day window ending today. Nothing fires on the passage of time,
 //   so without the ticker a Drinks tab left open across the day-change boundary
-//   kept colouring its dots against YESTERDAY's consumption — and the dot exists
-//   precisely to inform the tap that has not happened yet, so it corrected itself
-//   only after the decision it was meant to inform. Android has no such gap: its
-//   DrinksScreen builds `DrinkCapacity` from `TodayViewModel`'s state, which has
-//   run a 60-second ticker since its own review rounds, so the dots there roll
-//   over on their own (0.83.0 QA round; the round that added tickers to Today,
-//   Statistics and Calendar missed this fourth clock-derived model).
+//   would keep colouring its dots against YESTERDAY's consumption — and the dot
+//   exists precisely to inform the tap that has not happened yet, so it would
+//   correct itself only after the decision it was meant to inform. On Android,
+//   DrinksScreen builds `DrinkCapacity` from `TodayViewModel`'s state, which runs
+//   a 60-second ticker.
 // =============================================================================
 
 @MainActor

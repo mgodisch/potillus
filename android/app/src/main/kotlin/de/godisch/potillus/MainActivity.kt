@@ -46,8 +46,7 @@ package de.godisch.potillus
 //         biometric and the screen lock after arming the lock), the prompt
 //         reports an error and step d applies: the app does not open. That is
 //         the FAIL-CLOSED rule SECURITY.md states for both platforms; the iOS
-//         port leaves its cover up in the same case. Until the v0.86.0 review
-//         this path checked isBiometricAvailable() and silently opened.
+//         port leaves its cover up in the same case.
 //      c. On success: set UiGate to READY.
 //      d. On error/cancel: finish() the Activity.
 //   3. If biometric is disabled: set UiGate to READY immediately — unless the app
@@ -77,7 +76,7 @@ package de.godisch.potillus
 //      the flag is cleared and the prompt is shown again.
 //
 //   Two pictures of the old content can reach the screen on such a return, before
-//   the blank surface of the gate does. Both showed the diary up to v0.86.0:
+//   the blank surface of the gate does:
 //
 //   c) The system's picture. Android photographs the app when it goes to the
 //      background and shows that picture until the app has drawn its first frame.
@@ -200,18 +199,17 @@ class MainActivity : AppCompatActivity() {
          * Activity instance field. Android frequently destroys the Activity while
          * keeping the process cached for hours. With a per-instance timestamp, a
          * recreated Activity would start with `backgroundedAt == 0` while the static
-         * [isAuthenticatedThisSession] was still `true`, so [onCreate] re-revealed
-         * the app WITHOUT a prompt no matter how long it had been backgrounded.
-         * Keeping the timestamp process-global lets the staleness check in
-         * [onCreate] and [onStart] work even across Activity recreation.
+         * [isAuthenticatedThisSession] is still `true`, so [onCreate] would
+         * re-reveal the app WITHOUT a prompt no matter how long it had been
+         * backgrounded. Keeping the timestamp process-global lets the staleness
+         * check in [onCreate] and [onStart] work even across Activity recreation.
          */
         @Volatile
         private var backgroundedAt = 0L
 
-        // The 30-second re-auth threshold moved to [AppLock.REAUTH_THRESHOLD_MS]
-        // in the 0.83.0 QA round, so the arithmetic is testable on the JVM
-        // against the shared `test-vectors/app-lock.json` — the file the iOS
-        // suite already asserts.
+        // The 30-second re-auth threshold is [AppLock.REAUTH_THRESHOLD_MS]:
+        // there the arithmetic is testable on the JVM against the shared
+        // `test-vectors/app-lock.json`, which the iOS suite asserts too.
 
         private const val TAG = "MainActivity"
     }
@@ -270,8 +268,8 @@ class MainActivity : AppCompatActivity() {
         // Opt into edge-to-edge rendering (mandatory on Android 15+ / API 35+).
         // The window extends behind system bars; composables use Modifier.imePadding()
         // and Modifier.navigationBarsPadding() to handle their own insets.
-        // This replaces the deprecated android:windowSoftInputMode="adjustResize"
-        // attribute which was removed from AndroidManifest.xml.
+        // android:windowSoftInputMode="adjustResize" is deprecated and has no place
+        // beside it.
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         val app = application as PotillusApp
@@ -348,8 +346,8 @@ class MainActivity : AppCompatActivity() {
      * WHY AN UNREADABLE STORE KEEPS THE APP CLOSED. The lock is a setting like any
      * other, so without the settings nobody knows whether there is one. Opening
      * would show the diary of a user who set a lock to whoever holds the phone.
-     * Up to v0.86.0 the defaults stood in for the unreadable settings, and by
-     * default the lock is off.
+     * Falling back to the defaults would do just that, because by default the lock
+     * is off.
      *
      * @param app The [PotillusApp] singleton that owns the preferences.
      */
@@ -551,8 +549,7 @@ class MainActivity : AppCompatActivity() {
      * The arithmetic itself lives in [AppLock.requiresReauth] so the JVM suite
      * can pin it against the shared `app-lock.json` vectors alongside the iOS
      * suite. The comparison is `>=` — "exactly at the threshold: prompt" — the
-     * boundary the vectors fix; the strict `>` this method used before the
-     * 0.83.0 QA round diverged from iOS by that one millisecond.
+     * boundary the vectors fix for both platforms.
      */
     private fun isReauthDueToInactivity(): Boolean = AppLock.requiresReauth(
         backgroundedAtMillis = backgroundedAt.takeIf { it > 0L },
@@ -560,7 +557,7 @@ class MainActivity : AppCompatActivity() {
     )
 
     /**
-     * Manually locks the app — the overflow-menu "Lock app" action (Variant A).
+     * Manually locks the app — the overflow-menu "Lock app" action.
      *
      * It clears the authenticated state and shows the prompt immediately,
      * INDEPENDENTLY of the auto-lock setting ([biometricEnabled]), because the user
@@ -685,8 +682,8 @@ class MainActivity : AppCompatActivity() {
      * visible again after a background period.
      *
      * Called before [onResume], so the gate is set before the first frame is
-     * drawn. [discardContent] sees to it that this frame no longer holds the old
-     * content; without it the diary was visible for a moment.
+     * drawn. [discardContent] sees to it that this frame does not hold the content
+     * from before; without it the diary would be visible for a moment.
      *
      * Only acts once [biometricEnabled] is known (it is `false` on the very first
      * onStart of a freshly created Activity, before the onCreate coroutine has read
@@ -702,9 +699,9 @@ class MainActivity : AppCompatActivity() {
             isAuthenticatedThisSession = false
             backgroundedAt = 0L
             // Unconditionally, as in onCreate: without an authenticator the
-            // prompt fails and the Activity finishes — fail closed. The former
-            // isBiometricAvailable() guard left the gate READY here, i.e. the
-            // diary stayed visible and the lock never re-engaged.
+            // prompt fails and the Activity finishes — fail closed. A guard on
+            // isBiometricAvailable() would leave the gate READY here, and the
+            // diary would stay visible.
             _uiGate.value = UiGate.BIOMETRIC
             discardContent()
             showBiometricPrompt(application as PotillusApp)

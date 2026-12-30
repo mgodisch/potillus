@@ -1,5 +1,5 @@
 Rettet: „Lås appen“ gælder, indtil appen låses op, også hvis den lukkes imens. Når den biometriske lås er slået til, ses posterne ikke længere et øjeblik, før låsen vises.
 
-Importen „Erstat“ gendanner sproget „(System)“, holder drikke med samme navn adskilt og afviser filer, der ikke er en backup.
+Import holder drikke med samme navn adskilt; „Erstat“ gendanner sproget „(System)“ og afviser filer, der ikke er en backup. Poster kan ikke ligge i fremtiden.
 
 Klokkeslæt kan også tastes ind. Legemsvægten kan fjernes. Den længste afholdenhed i PDF-rapporten medregner dagene før den første drik.

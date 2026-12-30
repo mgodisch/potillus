@@ -31,10 +31,9 @@ package de.godisch.potillus.domain
 //
 // Asserts `WeekdayProfile` against `test-vectors/weekday-profile.json`, the file
 // the iOS suite loads too (`WeekdayProfileVectorTest.swift` against
-// `StatsAggregator.weekdayAverages`). Until the v0.86.0 review this object had no
-// test of its own: the Statistics screen and the PDF report both draw it, and
-// the two ports had been compared by reading. The `summaries` are positional
-// `[isoDate, grams]` pairs, as in chart-bucketing.json.
+// `StatsAggregator.weekdayAverages`). The Statistics screen and the PDF report
+// both draw it. The `summaries` are positional `[isoDate, grams]` pairs, as in
+// chart-bucketing.json.
 // =============================================================================
 
 import de.godisch.potillus.domain.model.DaySummary

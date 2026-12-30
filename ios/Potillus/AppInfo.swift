@@ -28,9 +28,9 @@ import Foundation
 // =============================================================================
 // AppInfo — the app's own name, version, and the notices it must display.
 //
-// The version was read in StatsScreenExport for the report footer; it belongs
-// here, where the About screen also needs it, so both read one definition rather
-// than two copies of the same Bundle lookup drifting apart.
+// Read here for the report footer (StatsScreenExport) and the About screen
+// alike, so both share one definition rather than two copies of the same Bundle
+// lookup drifting apart.
 // =============================================================================
 
 enum AppInfo {

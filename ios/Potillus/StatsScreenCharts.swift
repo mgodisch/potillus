@@ -145,8 +145,8 @@ extension StatsScreen {
     ///
     /// `formatter.locale`, as every other DateFormatter in this project sets it.
     /// Without it the symbols follow the DEVICE language while the rest of the
-    /// screen follows the in-app one, so a German app on an English phone drew an
-    /// English axis under German headings.
+    /// screen follows the in-app one, so a German app on an English phone would
+    /// draw an English axis under German headings.
     private func weekdaySymbol(_ iso: Int) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale

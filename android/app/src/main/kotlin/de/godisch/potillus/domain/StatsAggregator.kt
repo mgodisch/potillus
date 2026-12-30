@@ -34,14 +34,12 @@ import de.godisch.potillus.domain.model.DrinkDefinition
 // report share, in one place
 // =============================================================================
 //
-// The Kotlin twin of PotillusKit's `StatsAggregator`. Until the v0.86.0 review
-// the 24-hour histogram was written twice on this side — once in
-// `StatsViewModel`, once in `PdfReportData` — and the category breakdown and
-// the 3-hour buckets lived in the view model, where nothing tested them. Now
-// all three are pure functions here, pinned to the iOS port by
+// The Kotlin twin of PotillusKit's `StatsAggregator`: the category breakdown,
+// the 24-hour histogram and the 3-hour buckets, shared by `StatsViewModel` and
+// `PdfReportData`. Pure functions, pinned to the iOS port by
 // `test-vectors/stats-aggregator.json` (`StatsAggregatorVectorTest` on each
 // side). `WeekdayProfile` next door is the fourth aggregation, kept in its own
-// file because it has a history of its own.
+// file.
 //
 // THE HOUR IS THE HOUR IT WAS LOGGED AT
 //   `hourlyGrams` reads each entry's clock hour in the frame it was logged in

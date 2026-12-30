@@ -79,14 +79,13 @@ EXIT STATUS
     `make clean-android` removes it.
 
 VERIFICATION NOTE
-    The element id and the `pluginId` field are Gradle's, not this project's,
-    and no Gradle build runs in the review sandbox. Both were read off the
-    writer Gradle 9.9.4 ships, `HtmlReportWriter` in
-    https://github.com/gradle/configuration-cache-report (version 1.36). Gradle
-    calls the format an internal detail that any release may change, so check it
-    again whenever the wrapper is raised. The recursive search keeps a smaller
-    format change from turning into a false "no problems"; the first real proof
-    is a `make qa-android` run on a machine with the SDK.
+    The element id and the `pluginId` field are Gradle's, not this
+    project's. Both are read off the writer Gradle 9.9.4 ships,
+    `HtmlReportWriter` in
+    https://github.com/gradle/configuration-cache-report (version 1.36).
+    Gradle calls the format an internal detail that any release may change,
+    so check it again whenever the wrapper is raised. The recursive search
+    keeps a smaller format change from turning into a false "no problems".
 """
 
 import json

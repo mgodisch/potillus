@@ -25,15 +25,14 @@
 #
 # CodeQL: semantic static analysis of the Kotlin and the Swift sources.
 #
-# WHAT THIS ADDS THAT THE PROJECT DID NOT HAVE
-#   Every static check the project runs so far is a LINTER: ktlint, Android Lint,
+# WHAT THIS ADDS
+#   Every other static check of the project is a LINTER: ktlint, Android Lint,
 #   SwiftLint and the tools/ scripts all reason about one file, or one
 #   declaration, at a time. CodeQL reasons about the program -- it builds a
 #   database of the compiled code and answers queries over data flow across
 #   functions and files ("does anything reachable from user input end up in this
-#   sink"). That class of question has had no answer in this repository, on
-#   either platform, and there is no equivalent on the canonical pipeline: GitLab
-#   offers SAST of this depth only on paid tiers.
+#   sink"). There is no equivalent on the canonical pipeline: GitLab offers SAST
+#   of this depth only on paid tiers.
 #
 # WHY IT DOES NOT RUN ON EVERY BRANCH
 #   Unlike the android and ios workflows, this one runs on `main` and on a weekly

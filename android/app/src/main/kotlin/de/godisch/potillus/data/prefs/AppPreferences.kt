@@ -57,7 +57,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.GeneralSecurityException
-import java.time.Instant
 import java.time.ZoneId
 
 // =============================================================================
@@ -232,9 +231,9 @@ internal const val READ_RETRY_MS = 2_000L
  *
  * WHY NOT EMIT THE DEFAULTS, as the Jetpack DataStore guidance suggests? Because
  *   nobody could tell them from settings the user chose. The biometric lock is off
- *   by default, so an unreadable file opened the diary of a user who had set a
- *   lock, and the logical days were derived anew under a day-change time that is
- *   not theirs. Emitting nothing is the honest answer. DataStore reads the file
+ *   by default, so an unreadable file would open the diary of a user who had set a
+ *   lock, and the logical days would be derived anew under a day-change time that
+ *   is not theirs. Emitting nothing is the honest answer. DataStore reads the file
  *   afresh for every new collection as long as no read has succeeded, so
  *   collecting again is all a retry takes; after the first success it serves the
  *   settings from memory, and this function has nothing left to do.
@@ -273,30 +272,41 @@ internal suspend fun firstOrNullIfUnreadable(source: Flow<Preferences>): Prefere
  * defaults declared on [AppSettings] itself.
  *
  * DERIVED, NOT REPEATED. Every fallback below reads its value from one
- * [AppSettings] instance rather than restating a literal. The previous version
- * restated them, the two lists drifted, and for two fields the app shipped
- * defaults no one had chosen: a fresh install got 100 g/week and 5 drink days
- * while `AppSettings` declared 80 and 4. The KDoc above `settingsFlow` claimed
- * the two matched the whole time. A literal here cannot diverge from the data
- * class because there is no literal here.
+ * [AppSettings] instance rather than restating a literal. Two lists of defaults
+ * drift apart unnoticed, and a fresh install then gets values no one has
+ * chosen. A literal here cannot diverge from the data class because there is no
+ * literal here.
  *
  * A NEW FIELD CANNOT REINTRODUCE THE BUG. `defaultsAreTheDataClassDefaults` in
  * AppPreferencesDefaultsTest asserts that an EMPTY snapshot maps to
  * `AppSettings()` as a whole value, so any field added with a hand-written
  * fallback fails that test the moment it disagrees.
  *
- * @param installDate The one deliberate exception, see [AppSettings.statsFromDate]:
- *        a fresh install counts statistics from its install date rather than from
- *        the data class's empty-string sentinel. Passed in because the date comes
- *        from the package manager, which this pure function must not reach for.
+ * THE ONE DELIBERATE EXCEPTION is [AppSettings.statsFromDate]: a fresh install
+ * counts statistics from the day it was installed on rather than from the data
+ * class's empty-string sentinel. That day is the LOGICAL one, under the day-change
+ * time of this same snapshot. Someone who installs the app at one in the morning
+ * and logs the evening's drinks files them under the day before, and a start date
+ * on the calendar day would leave exactly those entries out.
+ *
+ * @param installMillis When the app was installed, Unix timestamp in milliseconds.
+ *        Passed in because it comes from the package manager, which this pure
+ *        function must not reach for.
+ * @param zone The zone the installation time is read in; the device zone in
+ *        production.
  */
-internal fun Preferences.toAppSettings(installDate: String): AppSettings {
+internal fun Preferences.toAppSettings(
+    installMillis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+): AppSettings {
     val defaults = AppSettings()
+    val dayChangeHour = this[AppPreferences.KEY_DAY_HOUR] ?: defaults.dayChangeHour
+    val dayChangeMinute = this[AppPreferences.KEY_DAY_MINUTE] ?: defaults.dayChangeMinute
     return AppSettings(
         themeMode = runCatching { ThemeMode.valueOf(this[AppPreferences.KEY_THEME] ?: "") }
             .getOrDefault(defaults.themeMode),
-        dayChangeHour = this[AppPreferences.KEY_DAY_HOUR] ?: defaults.dayChangeHour,
-        dayChangeMinute = this[AppPreferences.KEY_DAY_MINUTE] ?: defaults.dayChangeMinute,
+        dayChangeHour = dayChangeHour,
+        dayChangeMinute = dayChangeMinute,
         dailyLimitGrams = this[AppPreferences.KEY_DAILY_LIMIT] ?: defaults.dailyLimitGrams,
         weeklyLimitGrams = this[AppPreferences.KEY_WEEKLY_LIMIT] ?: defaults.weeklyLimitGrams,
         maxDrinkDaysPerWeek = this[AppPreferences.KEY_MAX_DRINK_DAYS] ?: defaults.maxDrinkDaysPerWeek,
@@ -306,7 +316,12 @@ internal fun Preferences.toAppSettings(installDate: String): AppSettings {
             ?: defaults.alternativeStatusSymbols,
         language = this[AppPreferences.KEY_LANGUAGE] ?: defaults.language,
         weightKg = this[AppPreferences.KEY_WEIGHT_KG] ?: defaults.weightKg,
-        statsFromDate = this[AppPreferences.KEY_STATS_FROM] ?: installDate,
+        statsFromDate = this[AppPreferences.KEY_STATS_FROM] ?: DayResolver.resolve(
+            timestampMillis = installMillis,
+            utcOffsetSeconds = DayResolver.utcOffsetSeconds(installMillis, zone),
+            changeHour = dayChangeHour,
+            changeMinute = dayChangeMinute,
+        ),
     )
 }
 
@@ -345,13 +360,13 @@ class AppPreferences(private val context: Context) : IAppPreferences {
         internal val KEY_DAY_HOUR = intPreferencesKey("day_change_hour")
         internal val KEY_DAY_MINUTE = intPreferencesKey("day_change_minute")
 
-        // KEY_DAILY_LIMIT keeps the historical key name "custom_limit_grams" so
-        // that a user's previously configured daily limit survives the upgrade to
-        // the always-on three-limit model.
+        // KEY_DAILY_LIMIT keeps the key name "custom_limit_grams", under which
+        // existing installations store their daily limit.
         internal val KEY_DAILY_LIMIT = doublePreferencesKey("custom_limit_grams")
         internal val KEY_WEEKLY_LIMIT = doublePreferencesKey("weekly_limit_grams")
 
-        // KEY_MAX_DRINK_DAYS keeps the historical key name "custom_max_drink_days".
+        // KEY_MAX_DRINK_DAYS keeps the stored key name "custom_max_drink_days" for
+        // the same reason.
         internal val KEY_MAX_DRINK_DAYS = intPreferencesKey("custom_max_drink_days")
         internal val KEY_BIOMETRIC = booleanPreferencesKey("biometric_lock")
         internal val KEY_ALLOW_SCREENSHOTS = booleanPreferencesKey("allow_screenshots")
@@ -364,16 +379,10 @@ class AppPreferences(private val context: Context) : IAppPreferences {
         // IAppPreferences.isLockedByHand.
         internal val KEY_LOCKED_BY_HAND = booleanPreferencesKey("locked_by_hand")
 
-        // Removed in the three-limit refactor: "gender", "limit_mode" and
-        // "weekly_gram_mode". Removed in the rolling-window refactor (v0.62.0):
-        // "week_start_day" — the app no longer has a configurable first weekday and
-        // uses a gliding 7-day window for all metrics; the calendar grid and PDF
-        // weekday profile derive their first column from the device locale instead.
-        // Removed in v0.73.3: "info_dialog_shown_year" — the annual info dialog
-        // (shown once on December 27th) was dropped, so its "shown year" marker is
-        // no longer written or read.
-        // Any leftover values for those keys in an existing DataStore file are
-        // simply ignored by settingsFlow below.
+        // RETIRED KEY NAMES, not to be used again: "gender", "limit_mode",
+        // "weekly_gram_mode", "week_start_day" and "info_dialog_shown_year". An
+        // existing DataStore file may still hold values under them, which
+        // settingsFlow ignores.
     }
 
     /**
@@ -399,9 +408,9 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      *   states the limit. A file that merely cannot be read NOW is a different
      *   case and keeps the app closed, see [retryWhileUnreadable] and [readOrNull].
      *
-     * [preferencesDataStoreFile] produces the same path as the old delegate:
-     *   `files/datastore/potillus_settings.preferences_pb` – so a future migration
-     *   to a plain DataStore (if encryption is ever removed) is trivial.
+     * [preferencesDataStoreFile] produces
+     *   `files/datastore/potillus_settings.preferences_pb`, the path the
+     *   [preferencesDataStore] delegate would use as well.
      */
     private val dataStore: DataStore<Preferences> = DataStoreFactory.create(
         serializer = EncryptedPreferencesSerializer(keyAlias = PREFS_KEY_ALIAS),
@@ -410,29 +419,26 @@ class AppPreferences(private val context: Context) : IAppPreferences {
     )
 
     /**
-     * The calendar date on which this app installation was first created on the device.
+     * When this app installation was first created on the device, as a Unix
+     * timestamp in milliseconds.
      *
-     * Derived from [PackageManager.getPackageInfo.firstInstallTime], which is the
-     * Unix timestamp when the APK was first installed (not updated). Falls back to
-     * the current time if the package info is unavailable for any reason.
+     * That is [PackageManager.getPackageInfo.firstInstallTime], the time when the APK
+     * was first installed (not updated). Falls back to the current time if the
+     * package info is unavailable for any reason.
      *
      * KOTLIN "by lazy":
      *   The value is computed on first access and then cached for the lifetime
      *   of this AppPreferences instance. Thread-safe by default.
      *
-     * Used as the default value for [AppSettings.statsFromDate] when the user
-     * has not explicitly set a statistics start date.
+     * [toAppSettings] derives the default of [AppSettings.statsFromDate] from it
+     * when the user has not explicitly set a statistics start date.
      */
-    private val installDate: String by lazy {
-        val installMs = try {
+    private val installMillis: Long by lazy {
+        try {
             context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
         } catch (e: Exception) {
             System.currentTimeMillis()
         }
-        Instant.ofEpochMilli(installMs)
-            .atZone(ZoneId.systemDefault())
-            .toLocalDate()
-            .format(DayResolver.DATE_FORMATTER)
     }
 
     /**
@@ -445,19 +451,19 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      * The mapping itself is [toAppSettings], a pure function so the first-run
      * defaults can be asserted from a plain JVM test. Absent keys take their value
      * from [AppSettings] rather than from a literal restated here; the one
-     * deliberate exception is [AppSettings.statsFromDate], which falls back to the
-     * computed [installDate] so statistics start at the install date until the user
-     * picks another.
+     * deliberate exception is [AppSettings.statsFromDate], which is derived from
+     * [installMillis] so statistics start on the day of the installation until the
+     * user picks another.
      *
      * While the file cannot be read, the stream emits nothing and tries again
      * ([retryWhileUnreadable]), so a momentary read fault neither crashes a
      * collector nor hands it settings the user did not choose.
      */
     override val settingsFlow: Flow<AppSettings> =
-        retryWhileUnreadable(dataStore.data).map { it.toAppSettings(installDate) }
+        retryWhileUnreadable(dataStore.data).map { it.toAppSettings(installMillis) }
 
     override suspend fun readOrNull(): AppSettings? =
-        firstOrNullIfUnreadable(dataStore.data)?.toAppSettings(installDate)
+        firstOrNullIfUnreadable(dataStore.data)?.toAppSettings(installMillis)
 
     override suspend fun isLockedByHand(): Boolean? =
         firstOrNullIfUnreadable(dataStore.data)?.isLockedByHand()
@@ -493,13 +499,11 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      * hour has been updated but the minute has not (or vice versa), which
      * could temporarily assign a drink to the wrong logical date.
      *
-     * Values are clamped to the valid clock ranges — this was the ONE setter in
-     * this class without the belt-and-suspenders clamp the class contract
-     * promises ("range clamping lives in AppPreferences, so every call-site
-     * shares the same validation"). Today's only caller is the Material
-     * TimePicker, which cannot produce out-of-range values; the clamp protects
-     * the invariant against future callers, exactly like the other setters
-     * (v0.79.0 QA fix).
+     * Values are clamped to the valid clock ranges, like in every other setter of
+     * this class: range clamping lives in AppPreferences, so every call-site shares
+     * the same validation. The only caller is the Material TimePicker, which cannot
+     * produce out-of-range values; the clamp protects the invariant against other
+     * callers.
      *
      * @param hour    New day-change hour (0–23); out-of-range values are clamped.
      * @param minute  New day-change minute (0–59); out-of-range values are clamped.

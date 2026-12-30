@@ -46,9 +46,8 @@ import SwiftUI
 //   native: a SwiftUI `Menu` behind the ellipsis "More" affordance at the
 //   trailing edge of the navigation bar — where Photos, Files and Notes put
 //   theirs — not a Material dropdown. Same choices, native idiom — the rule the
-//   rest of this port follows. (Until the 0.84.0 QA round the menu wore
-//   Android's hamburger at the LEADING edge; iOS has no hamburger convention,
-//   so it was the one Android-ism left in the navigation.)
+//   rest of this port follows. A hamburger at the LEADING edge has no
+//   convention on iOS.
 // =============================================================================
 
 struct AppOverflowMenu: ViewModifier {
@@ -92,10 +91,10 @@ struct AppOverflowMenu: ViewModifier {
                             Label(Loc.string("Help", locale: locale), systemImage: "questionmark.circle")
                         }
                         // "Lock app" appears whenever the device can authenticate,
-                        // matching Android: a manual lock no longer requires auto-lock
-                        // to be armed, and lockNow()/retry() can always clear the cover
-                        // again. Hidden only when there is no biometric and no passcode,
-                        // where a cover would strand the user.
+                        // matching Android: a manual lock does not require auto-lock to
+                        // be armed, and lockNow()/retry() can always clear the cover
+                        // again. Hidden only when there is no biometric and no
+                        // passcode, where a cover would strand the user.
                         if lock?.deviceCanAuthenticate() == true {
                             Button {
                                 Task { await lock?.lockNow() }
@@ -141,8 +140,8 @@ struct AppOverflowMenu: ViewModifier {
                 }
             }
             .sheet(isPresented: $showingAbout) {
-                // About is now reached from the overflow menu (as on Android),
-                // not from Settings. It carries its own stack so its "Copyright &
+                // About is reached from the overflow menu (as on Android), not
+                // from Settings. It carries its own stack so its "Copyright &
                 // license" link can push the full document, and a Done button to
                 // dismiss the sheet.
                 NavigationStack {

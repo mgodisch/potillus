@@ -42,12 +42,11 @@ import Observation
 //   views, and the store is what survives.
 //
 // TWO SETTINGS THIS SCREEN GATES ON A CAPABILITY
-//   `biometricEnabled` and `allowScreenshots` are stored, ported, and — since
-//   0.83.0 — offered, because the things they promise now exist: `LAContext`
-//   behind `AppLockModel`, and `PrivacyCover` for the app-switcher snapshot.
-//   The rule that held them back still binds: a switch that flips a flag nothing
-//   reads is worse than a missing switch, because it promises a lock that does
-//   not exist. So `SettingsScreen` shows the app-lock switch only when
+//   `biometricEnabled` and `allowScreenshots` are offered because the things
+//   they promise exist: `LAContext` behind `AppLockModel`, and `PrivacyCover`
+//   for the app-switcher snapshot. A switch that flips a flag nothing reads is
+//   worse than a missing switch, because it promises a lock that does not exist.
+//   So `SettingsScreen` shows the app-lock switch only when
 //   `BiometricAuthenticator.canEvaluate()` is true, and puts a line of
 //   explanation where the switch would be when it is not — arming a lock the
 //   device cannot open would put the diary away for good.
@@ -99,12 +98,12 @@ public final class SettingsModel {
     /// field a change invalidates.
     ///
     /// WHY READ BACK RATHER THAN TRUST THE WRITE
-    ///   `settings` used to be refreshed only by the observation loop, so between
-    ///   a write and the store's next emission the model reported the value the
-    ///   caller ASKED for rather than the one that was kept. A limit of 9999 g
-    ///   would read as set while the store held 500; a stepper could bounce back
-    ///   under the user's thumb; and a model that has not called `start()` — a
-    ///   test, or a screen not yet on screen — would never learn the truth at all.
+    ///   Refreshed only by the observation loop, `settings` would between a write
+    ///   and the store's next emission report the value the caller ASKED for
+    ///   rather than the one that was kept. A limit of 9999 g would read as set
+    ///   while the store held 500; a stepper could bounce back under the user's
+    ///   thumb; and a model that has not called `start()` — a test, or a screen
+    ///   not yet on screen — would never learn the truth at all.
     ///
     ///   Reading back makes `settings` mean "what is stored", which is the only
     ///   definition the sanitiser leaves room for: the store may legitimately keep

@@ -29,15 +29,12 @@ package de.godisch.potillus
 // AppViewModelFactory.kt – Manual ViewModelProvider.Factory for the whole app
 // =============================================================================
 //
-// WHY a dedicated factory class?
-//   Previously this factory was an anonymous object defined inline inside the
-//   MainContent composable in MainActivity.kt. Defining it inline has two
-//   drawbacks for a teaching app:
-//     1. The dependency graph is buried inside a UI file, making it hard to find
-//        during code review or when onboarding a new developer.
-//     2. Every recomposition of MainContent would re-evaluate the `remember { }`
-//        block, which in turn checks all ViewModel class entries. Extracting the
-//        factory to a named class makes the graph explicit and centralised.
+// WHY a dedicated factory class, and not an anonymous object in MainContent?
+//   1. Inside a UI file the dependency graph is hard to find during code review
+//      or when onboarding a new developer.
+//   2. Every recomposition of MainContent would re-evaluate the `remember { }`
+//      block, which in turn checks all ViewModel class entries. A named class
+//      makes the graph explicit and centralised.
 //
 // MANUAL DI (no Hilt / Koin):
 //   This factory is the app's entire dependency-injection mechanism.

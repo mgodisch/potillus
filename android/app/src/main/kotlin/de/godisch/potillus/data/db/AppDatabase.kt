@@ -126,29 +126,28 @@ abstract class AppDatabase : RoomDatabase() {
         /** File name of the Room database. */
         private const val DATABASE_NAME = "potillus.db"
 
-        // ── Legacy SQLCipher artefacts (removed in v0.73.0) ───────────────────
-        //   Until v0.73.0 the database was encrypted with SQLCipher: a random
+        // ── Legacy SQLCipher artefacts ─────────────────────────────────────────
+        //   Up to v0.72 the database was encrypted with SQLCipher: a random
         //   passphrase, sealed by a dedicated Android Keystore key and stored in a
         //   private SharedPreferences file, was handed to a SupportOpenHelperFactory.
-        //   SQLCipher has been removed — the database now relies on Android's
-        //   file-based storage encryption and the per-app sandbox — so those two
-        //   artefacts are obsolete and are cleaned up once by
-        //   [purgeLegacyEncryptedDatabase].
+        //   The database relies on Android's file-based storage encryption and the
+        //   per-app sandbox, so those two artefacts are obsolete and are cleaned up
+        //   once by [purgeLegacyEncryptedDatabase].
         private const val LEGACY_PASSPHRASE_PREFS = "potillus_db_key"
         private const val LEGACY_PASSPHRASE_PREFS_KEY = "passphrase"
         private const val LEGACY_PASSPHRASE_KEY_ALIAS = "potillus_db_passphrase_key"
 
         /**
-         * One-shot clean break from the former SQLCipher-encrypted database.
+         * One-shot removal of a SQLCipher-encrypted database.
          *
-         * A plaintext SQLite engine cannot open the old SQLCipher file — it would
-         * fail with "file is not a database" — and this release deliberately does
-         * NOT migrate the encrypted data (a conscious clean break). The legacy
-         * passphrase SharedPreferences file is the unambiguous marker of a
-         * pre-removal install: it existed ONLY while SQLCipher was in use. When it
-         * is present we delete the encrypted database (with its -wal/-shm/-journal
-         * side files), the passphrase file, and the now-unused Keystore key, then
-         * let Room create a fresh, empty plaintext database in its place.
+         * A plaintext SQLite engine cannot open a SQLCipher file — it would fail
+         * with "file is not a database" — and the app deliberately does NOT
+         * migrate the encrypted data. The passphrase SharedPreferences file is the
+         * unambiguous marker of such an install: it exists ONLY where SQLCipher
+         * was in use. When it is present we delete the encrypted database (with
+         * its -wal/-shm/-journal side files), the passphrase file, and the unused
+         * Keystore key, then let Room create a fresh, empty plaintext database in
+         * its place.
          *
          * Idempotent and safe everywhere: removing the passphrase file clears the
          * marker, so this never runs a second time; a clean install never has the
@@ -192,10 +191,10 @@ abstract class AppDatabase : RoomDatabase() {
          * STORAGE SECURITY:
          *   The database is a plain (unencrypted) SQLite file in the app's private
          *   storage. At rest it is protected by Android's file-based storage
-         *   encryption and the per-app sandbox; there is no application-level
-         *   database encryption layer (SQLCipher was removed in v0.73.0). On the
-         *   first open after upgrading from an encrypted build, any leftover
-         *   SQLCipher artefacts are cleaned up by [purgeLegacyEncryptedDatabase].
+         *   encryption and the per-app sandbox; there is no application-level database
+         *   encryption layer. On the first open after upgrading from an encrypted
+         *   build, any leftover SQLCipher artefacts are cleaned up by
+         *   [purgeLegacyEncryptedDatabase].
          *
          * @param context          Application context – must be the application context
          *                         (not an Activity context) to avoid a memory leak.
@@ -204,8 +203,8 @@ abstract class AppDatabase : RoomDatabase() {
         fun getInstance(context: Context, applicationScope: CoroutineScope): AppDatabase = instance ?: synchronized(this) {
             instance ?: run {
                 val appContext = context.applicationContext
-                // One-shot clean break from the former SQLCipher database (a no-op
-                // on clean installs and on every start after the first upgrade).
+                // One-shot removal of a SQLCipher database (a no-op on clean
+                // installs and on every start after the first upgrade).
                 purgeLegacyEncryptedDatabase(appContext)
 
                 Room.databaseBuilder(
@@ -318,10 +317,9 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
  * `ALTER TABLE … ADD COLUMN` is safe on a table with data: SQLite rewrites no
  * row, and a nullable column needs no DEFAULT.
  *
- * SUPERSEDED BY [MIGRATION_3_4], which does backfill and drops the nullability.
- * The reasoning above still describes what was known in v0.83.0 and is left
- * standing as history; the weighing that overturned it — the second code path
- * costs more than the frozen estimate does — is written out there.
+ * SUPERSEDED BY [MIGRATION_3_4], which does backfill and drops the nullability;
+ * why is written out there. The reasoning above explains the state a version 3
+ * database is in.
  */
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -337,11 +335,11 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
  *
  *  1. BACKFILL, in Kotlin. Every row still holding NULL gets the offset the
  *     device zone had AT THAT ROW'S INSTANT, through the zone's historical
- *     rules. This is exactly the value the readers computed on every read while
- *     the column was nullable, so the migration freezes what the app already
- *     showed rather than inventing a number. The step is Kotlin and not SQL
- *     because SQLite has no timezone database: `strftime('%s', …, 'localtime')`
- *     answers for the CURRENT rules, not for the rules in force in 2024.
+ *     rules. While the column was nullable, the readers computed exactly this
+ *     value on every read, so the migration freezes what the app showed rather
+ *     than inventing a number. The step is Kotlin and not SQL because SQLite has
+ *     no timezone database: `strftime('%s', …, 'localtime')` answers for the
+ *     CURRENT rules, not for the rules in force in 2024.
  *
  *  2. REBUILD, in SQL. SQLite cannot add `NOT NULL` to an existing column, so
  *     the table is recreated with the constraint and the rows are copied. Column
@@ -363,7 +361,7 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
  *   then repairs the pre-0.85.0 calendar entries and recomputes the whole column
  *   under the setting it reads from the preferences. Keeping settings out of the
  *   migration is what lets the database open before the preferences are
- *   readable: a locked store delays the realignment, it no longer blocks the
+ *   readable: a locked store delays the realignment, it does not block the
  *   start.
  *
  * WHAT A USER SEES IF THIS IS INTERRUPTED

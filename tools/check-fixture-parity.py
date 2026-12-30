@@ -33,8 +33,8 @@ WHY TWO FILES
 
     fastlane/screenshot-fixture.json is a format-3 export of the same data. It
     exists for its settings block: the screenshot runs read the limits out of the
-    store they seed, and a fixture without settings left an emulator reporting
-    whatever a previous session had stored.
+    store they seed, and a fixture without settings would leave an emulator
+    reporting whatever a previous session had stored.
 
     Two roles, two files, and one set of demo data that must stay one set. Two
     copies of 85 entries drift, and when they do, the file that proves the app
@@ -42,9 +42,9 @@ WHY TWO FILES
 
 WHAT IS COMPARED
     Drinks by (name, volume, percent, category); entries by (timestamp, grams,
-    drink name, note). By CONTENT, not by id or position: the format-3 export was
-    taken from a device that had renumbered both, so an element-wise comparison
-    would fail on a pair of files that agree about every drink and every entry.
+    drink name, note). By CONTENT, not by id or position: the format-3
+    export numbers both differently, so an element-wise comparison would
+    fail on a pair of files that agree about every drink and every entry.
 
     The settings block is deliberately NOT compared. It is the whole reason the
     second file exists, and a format-2 file cannot carry one.

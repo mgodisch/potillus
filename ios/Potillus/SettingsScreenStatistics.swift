@@ -30,18 +30,17 @@ import SwiftUI
 // SettingsScreen - the Statistics section
 // =============================================================================
 //
-// Split from SettingsScreen.swift the way StatsScreenPeriod was split from
-// StatsScreen: the view outgrew SwiftLint's type-body limit, and this section is
-// the seam that offered itself. It holds the two rows Android groups under
-// Statistics - when a day begins, and how far back the figures reach - plus the
-// sheet the second one opens.
+// Split from SettingsScreen.swift the way StatsScreenPeriod is split from
+// StatsScreen, for SwiftLint's type-body limit; this section is a natural seam.
+// It holds the two rows Android groups under Statistics - when a day begins, and
+// how far back the figures reach - plus the sheet the second one opens.
 // =============================================================================
 
 extension SettingsScreen {
 
     // ── The logical day ──────────────────────────────────────────────────────
-    // The day-change time now lives inside the Statistics section (below),
-    // matching Android, where it is the first row of that section.
+    // The day-change time lives inside the Statistics section (below), matching
+    // Android, where it is the first row of that section.
 
     /// The stored hour and minute, as a `Date` the picker can edit. Only the time
     /// components are read back, so the date part is irrelevant.
@@ -78,21 +77,23 @@ extension SettingsScreen {
                 displayedComponents: .hourAndMinute
             )
             // A `DatePicker` is two accessibility elements — its title and the
-            // wheel — so VoiceOver read the label, stopped, and then announced a
-            // bare hour as a collapsed control belonging to nothing. Combining
-            // them joined the two elements but left the TIME unsaid: a collapsed
-            // picker contributes its label, not its value. Stating label and
-            // value outright says both and keeps the picker's own action.
+            // wheel — so VoiceOver would read the label, stop, and then announce
+            // a bare hour as a collapsed control belonging to nothing. Combining
+            // them joins the two elements but leaves the TIME unsaid: a
+            // collapsed picker contributes its label, not its value. Stating
+            // label and value outright says both and keeps the picker's own
+            // action.
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Loc.string("New Day Starts At", locale: locale))
             .accessibilityValue(Text(dayChangeDate, style: .time))
 
-            // The footnote sits HERE, as a row of its own, and no longer in the
+            // The footnote sits HERE, as a row of its own, and not in the
             // Section's footer. A footer belongs to the whole Section, so a
-            // reader met this sentence after the statistics start date — three
-            // rows below the setting it explains, and attached to the wrong one.
-            // Android states the same rule inside the card that carries the
-            // control. Secondary and small, so the eye still reads it as a note.
+            // reader would meet this sentence after the statistics start date —
+            // three rows below the setting it explains, and attached to the
+            // wrong one. Android states the same rule inside the card that
+            // carries the control. Secondary and small, so the eye still reads
+            // it as a note.
             Text(Loc.string("A drink logged before this time counts towards the previous day.", locale: locale))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -104,25 +105,23 @@ extension SettingsScreen {
             //   date, so a stored "" survives the next launch instead of decaying
             //   back into a floor.
             //
-            //   A `DatePicker` has no empty state. The row therefore fell back to
-            //   today and displayed a floor that was not set — and a stray scroll
-            //   on the wheel then set it for real. Two states shown where there
-            //   are three, and the missing one silently overwritten.
+            //   A `DatePicker` has no empty state. The row would have to fall
+            //   back to today and display a floor that is not set — and a stray
+            //   scroll on the wheel would then set it for real. Two states shown
+            //   where there are three, and the missing one silently overwritten.
             //
             //   Android's row shows the date only while one is set
             //   (`SettingsScreen.kt`: `if (settings.statsFromDate.isNotEmpty())`)
             //   and opens its picker from a pencil that is always present. This
             //   row is the same shape: it states what is true, and the sheet is
-            //   reachable either way. That preserves what the inline picker was
-            //   introduced for in 0.83.0 — a way back to picking a date after
-            //   clearing — without the control having to invent a value.
+            //   reachable either way. A date can be picked again after clearing
+            //   without the control having to invent a value.
             //
             // NO `Button` AND NO SHEET, and both for reasons this screen has
             // already paid for once.
             //
-            //   A `Button` in a list row is what left the statistics arrows dead
-            //   through two releases; a shaped `onTapGesture` is what this app
-            //   has that works (see `PagerArrow`).
+            //   A `Button` in a list row can stay dead to taps; a shaped
+            //   `onTapGesture` works (see `PagerArrow`).
             //
             //   The picker opens INLINE rather than in a sheet. The Form already
             //   carries six presentations — one alert on `model.failure`, a file
@@ -160,9 +159,9 @@ extension SettingsScreen {
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 // Committed on Done, dropped on Cancel: opening the row out of
-                // curiosity writes nothing. The inline picker this replaces wrote
-                // on every turn of the wheel, so a stray scroll set a floor the
-                // user never chose.
+                // curiosity writes nothing. A picker inline would write on every
+                // turn of the wheel, so a stray scroll would set a floor the user
+                // never chose.
                 HStack {
                     Button(Loc.string("Cancel", locale: locale), role: .cancel) {
                         isPickingStatsFloor = false

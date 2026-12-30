@@ -29,25 +29,21 @@ import SwiftUI
 // Metric rows
 // =============================================================================
 //
-// WHAT WENT WRONG, TWICE
+// WHY NOT `LabeledContent`
 //   `LabeledContent(_:)` builds its label from a `Text`, and a `Text` bargaining
-//   for width truncates before it wraps. On a 4.7-inch screen that left most of
-//   this screen unreadable: "Total in Peri...", "Days Over Dai...". One row
-//   escaped it, "Average per Drinking Day", not because it was built differently
-//   but because it is long enough that SwiftUI abandons the side-by-side
-//   arrangement and stacks value under label. The good behaviour was an accident
-//   of length.
+//   for width truncates before it wraps. On a 4.7-inch screen that leaves most of
+//   this screen unreadable: "Total in Peri...", "Days Over Dai...". Only a label
+//   as long as "Average per Drinking Day" escapes, because there SwiftUI abandons
+//   the side-by-side arrangement and stacks value under label.
 //
-//   Telling the label to wrap instead of truncate then made every row worse: it
-//   wrapped INSIDE the label's half of the row, two cramped lines against a
-//   value that stayed put, and the row outgrew its height. The one row that had
-//   been right lost what made it right.
+//   Telling the label to wrap instead of truncate makes every row worse: it
+//   wraps INSIDE the label's half of the row, two cramped lines against a value
+//   that stays put, and the row outgrows its height.
 //
 // WHAT THE ROW HAS TO DO
 //   Side by side while both fit. When they do not: label on the first line with
 //   the WHOLE width to itself, value alone on the second, pinned to the trailing
-//   edge where the eye scans for numbers. That is what the accidental row did,
-//   and it is what every row should do.
+//   edge where the eye scans for numbers.
 //
 // HOW
 //   `ViewThatFits` is handed both arrangements and picks the first that fits.

@@ -1,5 +1,5 @@
 Correções: “Bloquear aplicativo” vale até o app ser desbloqueado, mesmo que ele seja fechado nesse meio-tempo. Com o bloqueio biométrico ligado, os registros não aparecem mais por um instante antes do bloqueio.
 
-A importação “Substituir” restaura o idioma “(Sistema)”, mantém separadas as bebidas de mesmo nome e recusa arquivos que não são um backup.
+A importação separa bebidas de mesmo nome; “Substituir” restaura o idioma “(Sistema)” e só aceita backups. Sem registros com data futura.
 
 A hora também pode ser digitada. O peso corporal pode ser removido. A maior abstinência no relatório PDF inclui os dias antes da primeira bebida.

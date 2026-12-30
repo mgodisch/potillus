@@ -158,7 +158,7 @@ class BackupManagerTest {
         }
     }
 
-    // ── Guard 5: referential integrity (v0.79.0 QA) ───────────────────────────
+    // ── Guard 5: referential integrity ────────────────────────────────────────
 
     /**
      * An entry whose drinkId points at no drink IN THE BACKUP must be rejected
@@ -187,8 +187,8 @@ class BackupManagerTest {
 
     /**
      * Two drinks with one id would send the first one's entries to the second
-     * (the id map is last-wins) without any check noticing; refused since the
-     * v0.86.0 review.
+     * (the id map is last-wins) without any check noticing, so the file is
+     * refused.
      */
     @Test fun `duplicate drink ids are rejected as ReadError`() {
         val json = buildBackupJson(
@@ -290,10 +290,9 @@ class BackupManagerTest {
 
     @Test fun `utcOffsetSeconds is optional on the wire and filled when absent`() {
         // Every file written before the field existed lacks it, and that is not an
-        // error. It is no longer carried as "unknown" either: the column is NOT
-        // NULL from schema 4 on, so the parser fills the frame from the device
-        // zone for that instant — the same replacement every read derived while
-        // the column was nullable.
+        // error. It is not carried as "unknown" either: the column is NOT NULL
+        // from schema 4 on, so the parser fills the frame from the device zone for
+        // that instant.
         val json = buildBackupJson(
             drinks = listOf(drinkJson(id = 1)),
             entries = listOf(entryJson(drinkId = 1)),
@@ -516,11 +515,11 @@ class BackupManagerTest {
     }
 
     /**
-     * An unsupported language tag degrades to the "" (follow system) sentinel
-     * (v0.81.0 QA fix): the picker only ever stores tags from SupportedLocales,
-     * so anything else must be a hand-edited or foreign file — accepting it
-     * verbatim used to persist an arbitrary tag and even apply it via
-     * AppCompatDelegate on a REPLACE restore.
+     * An unsupported language tag degrades to the "" (follow system) sentinel:
+     * the picker only ever stores tags from SupportedLocales, so anything else
+     * must be a hand-edited or foreign file — accepting it verbatim would
+     * persist an arbitrary tag and even apply it via AppCompatDelegate on a
+     * REPLACE restore.
      */
     @Test fun `unsupported language degrades to follow-system`() {
         val json = buildBackupJson(version = 3, settings = settingsJson(language = "xx-XX"))

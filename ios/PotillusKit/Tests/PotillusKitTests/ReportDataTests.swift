@@ -210,7 +210,7 @@ final class ReportDataTests: XCTestCase {
         XCTAssertEqual(hours[20], 0, accuracy: Self.epsilon)
     }
 
-    // ── Streak anchoring: the v0.81.0 lesson ─────────────────────────────────
+    // ── Streak anchoring ──────────────────────────────────────────────────────
 
     /// A report over a HISTORICAL range anchors at the day after it ends.
     ///
@@ -257,9 +257,9 @@ final class ReportDataTests: XCTestCase {
     /// A day of alcohol-free entries belongs to the period but is not a drink
     /// day: abstinent, out of the drink-day divisor, and no break in a run.
     ///
-    /// The day carries entries, so it has a summary row and every figure here
-    /// used to read it as drinking (v0.85.0). The dry day sits inside the gap
-    /// from 1 to 11 March, which the old reading split in two.
+    /// The day carries entries, so it has a summary row although it is no drink
+    /// day. It sits inside the gap from 1 to 11 March, which a count of rows
+    /// would split in two.
     func testADayOfAlcoholFreeEntriesIsAbstinent() throws {
         let entries = [
             entry(1, drink: 1, date: "2026-03-01", grams: 10),
@@ -451,8 +451,8 @@ extension ReportDataTests {
         XCTAssertEqual(ReportData.streakStart(periodStart: "2026-01-01", periodEnd: nil), "")
     }
 
-    /// One bound is not a window: `periodEnd` alone, as the historical streak
-    /// anchor passed it before the window existed, leaves the entry span.
+    /// One bound is not a window: `periodEnd` alone, as a historical streak
+    /// anchor, leaves the entry span.
     func testPeriodEndAloneLeavesTheEntrySpanInPlace() throws {
         let report = try XCTUnwrap(
             ReportData.make(
@@ -505,8 +505,8 @@ extension ReportDataTests {
 
 extension ReportDataTests {
 
-    /// The recorded frame is the only frame: the reader's zone is not an argument
-    /// any more, so it cannot override anything.
+    /// The recorded frame is the only frame: the reader's zone is not an
+    /// argument, so it cannot override anything.
     func testTheHourlyProfileFollowsTheRecordedFrame() {
         // 2026-03-02T00:30:00Z, logged where the offset was +01:00 — 01:30 there.
         let millis: Int64 = 1_772_411_400_000

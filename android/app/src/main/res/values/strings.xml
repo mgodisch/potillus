@@ -126,6 +126,8 @@ apply to it are stated in the accompanying COPYING.md file.
          logical day other than the one the dialog was opened on. %1$s is that day,
          formatted medium-length in the app's language. -->
     <string name="entry_counts_toward">Counts toward %1$s</string>
+    <!-- Entry dialog: the chosen date and time lie ahead of the present moment, so the entry cannot be saved. -->
+    <string name="entry_in_future">This time is in the future.</string>
     <!-- Suffix after the computed grams preview ('g Pure Alcohol') in entry/drink dialogs. -->
     <string name="pure_alcohol">g Pure Alcohol</string>
     <!-- Entry dialog: optional note field label. -->
@@ -212,6 +214,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="save">Save</string>
     <!-- Generic dismiss ('Cancel') button in dialogs. -->
     <string name="cancel">Cancel</string>
+    <!-- Closes a message that needs no decision. -->
+    <string name="ok">OK</string>
     <!-- Title of the message shown when saving, changing or deleting an entry
          fails; the technical reason follows on the next line. -->
     <string name="something_went_wrong">Something went wrong</string>
@@ -375,6 +379,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="import_error_read">Read error: %1$s</string>
     <!-- Import: a REPLACE backup carried biometricEnabled=true, but the device has no credential to satisfy the lock, so the setting was left off (appended to the success message). -->
     <string name="import_lock_not_restored">The biometric lock was not restored: this device has no screen lock.</string>
+    <!-- Title of the message that reports what an import did. -->
+    <string name="import_finished">Import finished</string>
     <!-- Shown when deleting a drink that still has entries. Uses the custom {name}/{count} template (NOT %-args): keep the literal braces. {name} = drink name, {count} = entry count. -->
     <string name="drink_delete_blocked">\u201c{name}\u201d has {count} entries and cannot be deleted.</string>
     <!-- Validation error messages for the Add/Edit Drink form -->
@@ -447,10 +453,10 @@ apply to it are stated in the accompanying COPYING.md file.
          its value a mean over that month’s days, not a total. The day
          views use a11y_caption_grams, whose figure IS the day. -->
     <string name="a11y_bucket_average">%1$s: %2$s grams of alcohol per day on average</string>
-    <!-- Amount field label, visible AND spoken. The unit used to sit beside
-         the field as a "ml" suffix, which is its own node and reached a screen
-         reader as two letters after the field name. In the label it is a word
-         for everyone. -->
+    <!-- Amount field label, visible AND spoken. A "ml" suffix beside
+         the field would be its own node and reach a screen reader as two
+         letters after the field name. In the label it is a word for
+         everyone. -->
     <string name="volume_ml_unit">Amount in millilitres</string>
     <!-- TalkBack: a calendar day with no entries. %1$s = the day. A silent cell
          leaves a reader with the bare day number and no way to tell an empty
@@ -542,7 +548,7 @@ apply to it are stated in the accompanying COPYING.md file.
         <item quantity="other">%1$s days</item>
     </plurals>
 
-    <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
+    <!-- Capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
     <string name="capacity_status_ok">Within your limits</string>
     <string name="capacity_status_low">Almost at your limit</string>
     <string name="capacity_status_reached">Limit reached</string>

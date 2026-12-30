@@ -151,13 +151,12 @@ TOKEN_RE = re.compile(r"\{\{([a-z0-9_]+)\}\}")
 # The two jobs stay apart through the character class alone: TOKEN_RE never sees
 # a marker, because `#` and `/` are not in `[a-z0-9_]`.
 #
-# This was anchored to the whole line (`^...$`) until the German guide was
-# written against it. Nearly every divergence between the two platforms is one
-# word inside a sentence, and an anchored parser forces each of them into its own
-# paragraph, which reads badly and hands the translator a construct instead of a
-# sentence. Worse, the anchored form failed QUIETLY: a mid-line `{{#ios}}` simply
-# was not a marker, so the block stayed in the Android text and the build died
-# further along on an iOS-only token, pointing at the wrong thing.
+# Not anchored to the whole line (`^...$`): nearly every divergence between the
+# two platforms is one word inside a sentence, and an anchored parser forces each
+# of them into its own paragraph, which reads badly and hands the translator a
+# construct instead of a sentence. Worse, it would fail QUIETLY: a mid-line
+# `{{#ios}}` simply is no marker then, the block stays in the Android text, and
+# the build dies further along on an iOS-only token, pointing at the wrong thing.
 MARKER_RE = re.compile(r"\{\{(#|/)([a-z]+)\}\}")
 
 # Each guide token names a screen title, a settings row, a field label or one of
@@ -169,12 +168,9 @@ MARKER_RE = re.compile(r"\{\{(#|/)([a-z]+)\}\}")
 # iOS never shows (`pure_alcohol`, `no_data`, `select_drink`), which is why those
 # tokens are absent here and must appear only inside an {{#android}} block.
 #
-# EVERY VALUE IS A LABEL THE APP ACTUALLY SHOWS. Five of them were not: the map
-# pointed `biometric_lock` at "App lock", `backup_export` at "Export backup",
-# `backup_import` at "Import backup", `import_replace` at "Replace my data" and
-# `import_merge` at "Merge with my data" -- catalogue keys that no view reads, so
-# the guide named buttons the user cannot find (0.85.0 QA round). When a label
-# changes in a view, it changes here.
+# EVERY VALUE IS A LABEL THE APP ACTUALLY SHOWS, not merely a catalogue key: a key
+# that no view reads would make the guide name a button the user cannot find. When
+# a label changes in a view, it changes here.
 TOKEN_TO_KEY = {
     # The four main screens and the overflow menu.
     "today": "Today",

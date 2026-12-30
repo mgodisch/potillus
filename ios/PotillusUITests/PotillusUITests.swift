@@ -34,12 +34,11 @@ import XCTest
 // fastlane/screenshots/ios/<locale>/. The Makefile's `screenshots-ios` target
 // wraps the whole thing; nobody drives the app by hand.
 //
-// The app is launched in the deterministic screenshot mode added in patch -100:
-// `-screenshotMode` swaps in an ephemeral, clock-pinned store seeded from the
-// demo fixture, so every locale shows the same dated data. The fixture travels as
-// JSON in `SCREENSHOT_FIXTURE_JSON`; the store locale travels in
-// `SCREENSHOT_LOCALE` so the app can name the report PDF it writes for pages
-// 07/08.
+// The app is launched in the deterministic screenshot mode: `-screenshotMode`
+// swaps in an ephemeral, clock-pinned store seeded from the demo fixture, so
+// every locale shows the same dated data. The fixture travels as JSON in
+// `SCREENSHOT_FIXTURE_JSON`; the store locale travels in `SCREENSHOT_LOCALE` so
+// the app can name the report PDF it writes for pages 07/08.
 //
 // Navigation is by `accessibilityIdentifier` only (`tab.*`, `nav.*`), never by
 // visible label — the labels are localised, the identifiers are not, and the same
@@ -123,10 +122,10 @@ final class PotillusUITests: XCTestCase {
 
         // Dismissed by tapping Done, not by swiping. `app.swipeDown` gestures on the
         // application element, i.e. the middle of the screen, where the Settings
-        // sheet has a scrollable Form: the swipe scrolled that Form and left the
+        // sheet has a scrollable Form: the swipe scrolls that Form and leaves the
         // sheet up. The Today toolbar button stays in the accessibility tree behind
-        // a presented sheet, so the following tap resolved, landed on the sheet, and
-        // the run shipped a picture of Settings labelled "add drink".
+        // a presented sheet, so the following tap resolves, lands on the sheet, and
+        // the next picture shows Settings under another screen's name.
         let settingsDone = app.buttons["nav.settingsDone"]
         XCTAssertTrue(settingsDone.waitForExistence(timeout: 10), "Settings had no Done button")
         settingsDone.tap()
@@ -142,10 +141,10 @@ final class PotillusUITests: XCTestCase {
         XCTAssertTrue(addDrink.waitForExistence(timeout: 10), "Today never came back")
         addDrink.tap()
 
-        // The sheet's own Cancel button, not the Form: `app.otherElements` did not
-        // match an identifier put on the Form, and the run failed here with five of
-        // six screens captured. A button is a button whatever SwiftUI renders the
-        // container as, and this one exists only while the sheet is up.
+        // The sheet's own Cancel button, not the Form: `app.otherElements` does not
+        // match an identifier put on the Form. A button is a button whatever
+        // SwiftUI renders the container as, and this one exists only while the
+        // sheet is up.
         let entrySheet = app.buttons["sheet.entryCancel"]
         XCTAssertTrue(entrySheet.waitForExistence(timeout: 10), "the log-a-drink sheet never appeared")
         snapshot("05_add_drink")

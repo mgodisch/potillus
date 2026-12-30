@@ -33,11 +33,11 @@ import UIKit
 //
 // WHY A WINDOW OF ITS OWN
 //   SwiftUI presents sheets, alerts and dialogs above the view tree they belong to.
-//   Up to v0.86.0 the covers were an `.overlay` on the root view and lay beneath
-//   them: with the settings or an entry open, a locked app still showed that sheet
-//   and let it be used. A second window with a higher level lies above everything
-//   the app's own window presents, whatever is added there later, and no screen has
-//   to know about the lock.
+//   An `.overlay` on the root view would lie beneath them: with the settings or an
+//   entry open, a locked app would still show that sheet and let it be used. A
+//   second window with a higher level lies above everything the app's own window
+//   presents, whatever is added there later, and no screen has to know about the
+//   lock.
 //
 //   The sheet stays open underneath, so a half-typed entry survives the lock.
 //

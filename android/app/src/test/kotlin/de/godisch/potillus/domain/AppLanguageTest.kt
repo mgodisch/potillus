@@ -95,7 +95,7 @@ class AppLanguageTest {
 
     // ── reconcile: the user changed the language in the system settings ──────
 
-    /** The case that used to be undone at the next start. */
+    /** The case a launch must not undo. */
     @Test fun `a language picked outside the app is adopted`() {
         assertEquals(AppLanguage.Correction(preference = "fr"), reconcile(preference = "", appLocale = "fr", system = "de-DE"))
         assertEquals(AppLanguage.Correction(preference = "fr"), reconcile(preference = "de", appLocale = "fr", system = "de-DE"))

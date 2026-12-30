@@ -101,8 +101,8 @@ _toolchain_row_states() {
 #
 # The unit compared is the PARAGRAPH the anchor sits in, not its line. Markdown
 # prose is hard-wrapped, so which line a value lands on is a formatting accident;
-# an earlier version of this check read the anchor line alone and failed on a
-# correct README the moment the sentence rewrapped.
+# reading the anchor line alone would fail on a correct README the moment the
+# sentence rewraps.
 #
 # $1 file, $2 anchor phrase identifying the passage, $3 the string the passage
 # must contain, $4 the source file, named in the failure message.

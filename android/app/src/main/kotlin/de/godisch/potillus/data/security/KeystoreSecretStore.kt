@@ -45,14 +45,10 @@ import javax.crypto.spec.GCMParameterSpec
  *
  *   the serialised user-preferences bytes       (see AppPreferences)
  *
- * It formerly also sealed the 32-byte SQLCipher database passphrase, but
- * SQLCipher was removed in v0.73.0, so the preferences DataStore is now the sole
- * user. The preferences path always used the Android Keystore directly; the
- * earlier database-passphrase path had used the Jetpack
- * `androidx.security:security-crypto` library (`MasterKey` +
- * `EncryptedSharedPreferences`). Google **deprecated** that library in April 2025
- * (v1.1.0-alpha07) in favour of using the Android Keystore directly. So the code
- * base had two ways of doing the same thing, one of them deprecated.
+ * The preferences DataStore is its sole user. It uses the Android Keystore
+ * directly rather than the Jetpack `androidx.security:security-crypto` library
+ * (`MasterKey` + `EncryptedSharedPreferences`), which Google **deprecated** in
+ * April 2025 (v1.1.0-alpha07) in favour of exactly that.
  *
  * This class unifies everything onto a single, auditable primitive built only on
  * platform APIs, and the deprecated dependency is removed entirely.
@@ -100,9 +96,9 @@ import javax.crypto.spec.GCMParameterSpec
  * operations with no atomic check-and-create between them, and a second
  * generation under the same alias would replace the first key and leave
  * anything already sealed under it unreadable. The method is therefore
- * `@Synchronized` on this instance. (An earlier comment argued that DataStore
- * serialises `readFrom` and `writeTo` under one writer; whether that holds for
- * the `data` flow's reads is not something this class should depend on.) Two
+ * `@Synchronized` on this instance. (DataStore serialises `readFrom` and
+ * `writeTo` under one writer; whether that holds for the `data` flow's reads is
+ * not something this class should depend on.) Two
  * INSTANCES on the same alias are still not protected against each other, so a
  * second consumer must share this instance rather than construct its own.
  *

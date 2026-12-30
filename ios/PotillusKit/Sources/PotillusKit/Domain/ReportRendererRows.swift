@@ -29,9 +29,9 @@ import Foundation
 // ReportRenderer – the ten repeat blocks
 // =============================================================================
 //
-// Split from ReportRenderer.swift because the type outgrew SwiftLint's body
-// limit, and the seam it offered was the honest one: that file decides the
-// document's values, this one builds its rows.
+// Split from ReportRenderer.swift for SwiftLint's body limit, and the seam is
+// an honest one: that file decides the document's values, this one builds its
+// rows.
 // =============================================================================
 
 extension ReportRenderer {

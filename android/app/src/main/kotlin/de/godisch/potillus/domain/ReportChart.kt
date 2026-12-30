@@ -63,10 +63,9 @@ object ReportChart {
     const val BAR_CHART_HEADROOM = 1.15
 
     /**
-     * The 100 % mark of the trend chart: the taller of the tallest bar and the
-     * limit line, plus headroom. Pinned by `report-chart.json` (`ceiling`);
-     * until v0.86.0 the builder wrote `* 1.1` and `* 1.15` inline while iOS kept
-     * the factors in its ReportChart — the same numbers, in two places.
+     * The 100 % mark of the trend chart: the taller of the tallest bar and the limit
+     * line, plus headroom. Pinned by `report-chart.json` (`ceiling`), which holds the
+     * factors equal on both platforms.
      */
     fun trendCeiling(tallest: Double, limit: Double): Double = maxOf(tallest, limit) * TREND_HEADROOM
 
@@ -86,12 +85,10 @@ object ReportChart {
      * What tells them apart is the value printed above the bar, which the callers
      * leave blank in the first case.
      *
-     * A function rather than three inline expressions: the rule used to be
-     * written out once per chart (trend, hour, weekday), which is three chances
-     * for it to drift and no way for `ReportChartVectorTest` to reach it. `test-vectors/report-chart.json` holds
-     * the `barHeight` cases that the Swift `ReportChart.barHeight` is pinned
-     * against, and this is the function that lets the Kotlin suite assert the
-     * same ones (0.85.0 QA round).
+     * A function rather than three inline expressions, one per chart (trend,
+     * hour, weekday), which would be three chances to drift.
+     * `test-vectors/report-chart.json` holds the `barHeight` cases that both this
+     * function and the Swift `ReportChart.barHeight` are pinned against.
      *
      * @param value   The bucket's value, or null when the bucket holds no value.
      * @param ceiling The value the full plot height stands for; see the headroom
@@ -162,8 +159,7 @@ object ReportChart {
      * series (≤ 12 bars) every bucket is labelled; for longer series a small,
      * evenly spaced subset of [target] labels keeps the axis readable. The
      * first and last buckets are always included. The report asks for
-     * [REPORT_AXIS_LABELS], the Statistics screen for [SCREEN_AXIS_LABELS];
-     * until v0.86.0 the screen kept a copy of this loop in its composable.
+     * [REPORT_AXIS_LABELS], the Statistics screen for [SCREEN_AXIS_LABELS].
      *
      * The step is a 32-bit Float on purpose, on both platforms: for 16 of the
      * first 400 series lengths the truncation lands on other indices than the

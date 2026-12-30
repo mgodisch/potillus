@@ -182,8 +182,8 @@ class DrinksViewModelTest {
     // DrinkValidator.VOLUME_ML_RANGE) and promises they "stay usable". These two
     // tests pin the contract that makes that promise hold at the ViewModel:
     // the favourite star must work on such a drink (setFavorite skips field
-    // validation, v0.81.0 QA fix), while a real EDIT of it is still rejected
-    // until the values are brought into range.
+    // validation), while a real EDIT of it is still rejected until the values are
+    // brought into range.
 
     @Test fun `setFavorite toggles an imported out-of-range drink`() = runTest(dispatcher) {
         // 8000 ml is legal for the backup reader (1..10 000) but outside the
@@ -259,12 +259,12 @@ class DrinksViewModelTest {
         }
     }
 
-    // ── Failed writes (v0.86.0) ───────────────────────────────────────────────
+    // ── Failed writes ─────────────────────────────────────────────────────────
 
     /**
      * A write the database refuses reaches the screen as
      * [DrinksViewModel.writeFailures] instead of escaping `viewModelScope`,
-     * which used to end the process.
+     * which would end the process.
      */
     @Test fun `a failed write is reported, not thrown`() = runTest(dispatcher) {
         val beer = DrinkDefinition(id = 1, name = "Lager", volumeMl = 500, alcoholPercent = 5.0)

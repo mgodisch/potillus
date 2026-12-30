@@ -33,8 +33,8 @@
 #
 #  Repository-wide concerns also live in the include fragments under make/ (guard,
 #  store, checks, release, publish, bestpractices). Run `make help` for the full
-#  target list: it is the single source of truth, so this header no longer
-#  duplicates it.
+#  target list: it is the single source of truth, so this header does not
+#  duplicate it.
 # =============================================================================
 
 # =============================================================================
@@ -146,10 +146,7 @@ help:
 # published artifacts. Clearing them is a deliberate act, never a side effect of
 # housekeeping -- remove them by hand when you mean it.
 
-# Aggregate: fan out to BOTH platforms. This is honest only now that iOS has a
-# Makefile of its own: the previous root deliberately had no bare `clean`, because
-# back then it would have cleaned Android and left the entire iOS tree standing --
-# a name that promised twice what it delivered.
+# Aggregate: fan out to BOTH platforms.
 clean: clean-android clean-ios
 
 distclean: distclean-android distclean-ios
@@ -332,8 +329,8 @@ endef
 # `sbom` runs BEFORE the gates, and the position is the point. release-check
 # SECTION 12 scans the dependencies' META-INF/NOTICE files and is gated on the
 # SBOM naming which dependencies those are; with no SBOM in the tree it reports
-# "SBOM not present" and skips, so the battery was carrying a check that never
-# ran. Generating the document first is what makes that section do its work
+# "SBOM not present" and skips, so the battery would carry a check that never
+# runs. Generating the document first is what makes that section do its work
 # here. `sbom-inventory` then prints what the document holds -- one line per
 # component with its version and license -- because the file itself is
 # git-ignored build output that never reaches a reviewer, while the log does.

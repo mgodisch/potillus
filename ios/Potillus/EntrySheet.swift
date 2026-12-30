@@ -30,9 +30,10 @@ import SwiftUI
 // EntrySheet.swift – logging a drink
 // =============================================================================
 //
-// Reached from two places: the Today screen's "+", where the drink is picked, and
-// a tap on a row of the Drinks screen, where it is already chosen. One sheet, so
-// the two cannot offer different fields.
+// Reached from three places: the "+" of the Today screen and of the calendar, where
+// the drink is picked, and a tap on a row of the Drinks screen, where it is already
+// chosen. Editing an entry opens it too. One sheet, so they cannot offer different
+// fields.
 //
 // The volume bound is `DrinkValidator.volumeMlRange`, the same range a drink's
 // own serving size must satisfy — a fifth copy of "1...5000" would be a fifth
@@ -52,8 +53,7 @@ struct EntrySheet: View {
     /// Returns whether the entry was stored, so the sheet stays open on failure.
     ///
     /// Takes the whole reading — the composed instant AND the frame it is read in
-    /// — because the sheet is what composes it. The models used to place a bare
-    /// time on a day of their own choosing.
+    /// — because the sheet is what composes it.
     let onSave: (DrinkDefinition, Int, Int64, Int, String) async -> Bool
 
     /// Today's budget snapshot, for the capacity dot next to the grams preview.
@@ -102,6 +102,14 @@ struct EntrySheet: View {
     /// change its answer while the sheet is open.
     private let now: Date
 
+    /// Reads the present moment afresh. The one question that cannot be answered
+    /// with `now` is whether a reading still lies ahead: a sheet left open for ten
+    /// minutes would call a time from five minutes ago the future.
+    ///
+    /// Callers write `now: clock.now()` and read as if they passed an instant; the
+    /// parameter is an autoclosure, so the sheet keeps the question, not the answer.
+    private let currentTime: () -> Date
+
     /// What `timestamp` was seeded with — `now`, or the edited entry's time —
     /// kept so `isDirty` can tell a touched date wheel from an untouched one
     /// (the other seeds are recomputable from the stored lets; `now` is not
@@ -111,7 +119,7 @@ struct EntrySheet: View {
     init(
         drinks: [DrinkDefinition],
         preselected: DrinkDefinition?,
-        now: Date,
+        now currentTime: @autoclosure @escaping () -> Date,
         capacity: DrinkCapacity? = nil,
         useSymbols: Bool = false,
         editing: ConsumptionEntry? = nil,
@@ -128,7 +136,9 @@ struct EntrySheet: View {
         self.editing = editing
         self.logicalDay = logicalDay
         self.origin = origin
+        let now = currentTime()
         self.now = now
+        self.currentTime = currentTime
         self.dayChangeHour = dayChangeHour
         self.dayChangeMinute = dayChangeMinute
         self.onSave = onSave
@@ -189,10 +199,13 @@ struct EntrySheet: View {
 
     private var volume: Int? { Int(volumeText) }
 
-    private var canSave: Bool {
+    /// Whether drink and amount are complete, so that the grams can be computed.
+    private var hasServing: Bool {
         guard let volume else { return false }
         return selection != nil && DrinkValidator.volumeMlRange.contains(volume)
     }
+
+    private var canSave: Bool { hasServing && !liesAhead }
 
     /// "11.0 grams of pure alcohol: within your limits" — the preview row as one
     /// sentence, matching what Android's preview says.
@@ -234,10 +247,11 @@ struct EntrySheet: View {
                     }
 
                     // A bare TextField shows its placeholder only while empty, so
-                    // once a value was typed the row read "40" with nothing naming
-                    // it — on screen and to a reader alike. LabeledContent keeps the
-                    // name in view beside the value, as the rows below it do, and
-                    // the unit sits in the name rather than in a suffix node.
+                    // once a value is typed the row would read "40" with nothing
+                    // naming it — on screen and to a reader alike. LabeledContent
+                    // keeps the name in view beside the value, as the rows below it
+                    // do, and the unit sits in the name rather than in a suffix
+                    // node.
                     LabeledContent(Loc.string("Amount in millilitres", locale: locale)) {
                         TextField("", text: $volumeText)
                             .keyboardType(.numberPad)
@@ -252,10 +266,10 @@ struct EntrySheet: View {
                     // SELECTABLE UP TO TODAY, DISPLAYED WITHOUT LIMIT. A drink
                     // cannot be had in the future, so the picker does not offer
                     // one; the bound is raised to the current value when that
-                    // already lies ahead, because an entry the previous release
-                    // wrote into the future must not be moved merely by opening
-                    // it, and the calendar follow-up legitimately puts a time
-                    // before the boundary on tomorrow's date.
+                    // already lies ahead, because an entry that versions before
+                    // 0.86.0 wrote into the future must not be moved merely by
+                    // opening it, and the calendar follow-up legitimately puts
+                    // a time before the boundary on tomorrow's date.
                     DatePicker(
                         Loc.string("Date", locale: locale),
                         selection: dateBinding,
@@ -287,18 +301,27 @@ struct EntrySheet: View {
                             .accessibilityElement(children: .combine)
                     }
 
+                    // This one does block the save, so it says why, in the colour
+                    // of an error.
+                    if liesAhead {
+                        Text(Loc.string("This time is in the future.", locale: locale))
+                            .font(.footnote)
+                            .foregroundStyle(Color.statusError)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityElement(children: .combine)
+                    }
+
                     TextField(Loc.string("Note", locale: locale), text: $note, axis: .vertical)
                 } footer: {
                     if let volume, !DrinkValidator.volumeMlRange.contains(volume) {
                         // The whole sentence is ONE catalogue key, verbatim equal
                         // to Android's `drink_validation_volume_range`, so the
                         // parity gate holds the two platforms to the same words.
-                        // The earlier form appended the numbers to a translated
-                        // fragment — "Das Volumen muss liegen zwischen 1 and
-                        // 5000 ml." — leaving the glue words English in every
-                        // language (0.84.0 QA round). The upper bound is an argument,
-                        // so it follows `DrinkValidator.volumeMlRange` and the
-                        // number format of the app language.
+                        // A translated fragment with the numbers appended would leave
+                        // the glue words English in every language. The upper bound
+                        // is an argument, so it follows
+                        // `DrinkValidator.volumeMlRange` and the number format of the
+                        // app language.
                         Text(Loc.string(
                             "The amount must be between 1 ml and %@ ml.",
                             Loc.count(DrinkValidator.volumeMlRange.upperBound, locale: locale),
@@ -308,7 +331,7 @@ struct EntrySheet: View {
                     }
                 }
 
-                if let drink = selection, let volume, canSave {
+                if let drink = selection, let volume, hasServing {
                     // An edit that keeps the entry's drink keeps its recorded
                     // strength (`EntryEdit`), so the figure and the dot show
                     // what saving will store, not the drink's current strength.
@@ -321,13 +344,19 @@ struct EntrySheet: View {
                     // Content", "Within your limits" and "11.0 g" with nothing
                     // joining them. The sentence states the amount and how it
                     // stands against the limit, as Android's preview row does.
+                    //
+                    // No dot while the entry counts toward another day: `capacity`
+                    // holds TODAY's figures, and a dot answering the wrong day's
+                    // question is worse than none. The calendar passes no capacity
+                    // for the same reason.
+                    let shownCapacity = countsToward == nil ? capacity : nil
                     LabeledContent(Loc.string("Alcohol Content", locale: locale)) {
                         HStack(spacing: 8) {
-                            if let capacity {
+                            if let shownCapacity {
                                 // Same dot as the drinks list, recomputed for the
                                 // volume actually entered here.
                                 TrafficLightDot(
-                                    light: capacity.status(forServing: grams),
+                                    light: shownCapacity.status(forServing: grams),
                                     useSymbols: useSymbols
                                 )
                             }
@@ -336,7 +365,7 @@ struct EntrySheet: View {
                         }
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(alcoholSpoken(grams, capacity: capacity))
+                    .accessibilityLabel(alcoholSpoken(grams, capacity: shownCapacity))
                 }
             }
             .navigationTitle(Loc.string(
@@ -349,7 +378,7 @@ struct EntrySheet: View {
                         // The screenshot run waits for this before it shoots, so the
                         // frame is never of the presenting screen mid-animation. On
                         // the button rather than on the Form: an identifier on the
-                        // Form did not surface in the element tree, and a button is
+                        // Form does not surface in the element tree, and a button is
                         // addressable whatever SwiftUI renders the container as. The
                         // title would be the natural anchor and is not usable — it is
                         // localized into 21 languages.
@@ -364,8 +393,7 @@ struct EntrySheet: View {
         // A half-typed entry must not vanish under an accidental swipe: with
         // unsaved input, only the explicit Cancel and Save leave the sheet.
         // Apple's own compose sheets guard the same way, and the modifier does
-        // not touch programmatic dismissal, so both buttons keep working
-        // (0.84.0 QA round).
+        // not touch programmatic dismissal, so both buttons keep working.
         .interactiveDismissDisabled(isDirty)
     }
 
@@ -439,8 +467,7 @@ extension EntrySheet {
     /// `EntrySheetDate.compose` in the frame that applies. While an edit leaves
     /// the date alone that is the entry's recorded frame — a Berlin entry
     /// corrected from Tokyo stays a Berlin reading — otherwise it is the device
-    /// zone. Instant and offset come out of one call and are never taken apart;
-    /// the 0.86.0 review found them composed here in two frames.
+    /// zone. Instant and offset come out of one call and are never taken apart.
     ///
     /// The date counts as left alone by its VALUE, not by whether the picker was
     /// touched: a date moved and put back is the same reading, as on Android.
@@ -449,6 +476,24 @@ extension EntrySheet {
         let reading = EntryReading(date: timestamp, hour: parts.hour ?? 0, minute: parts.minute ?? 0)
         let recorded = editing.flatMap { sameDay(timestamp, initialTimestamp) ? $0.utcOffsetSeconds : nil }
         return EntrySheetDate.compose(reading: reading, recordedOffsetSeconds: recorded)
+    }
+
+    /// Whether the reading must not be saved because it lies in the future.
+    ///
+    /// The date picker offers no day after today, but a time later today, or a time
+    /// before the day-change boundary that the calendar puts on the next day, can
+    /// still lie ahead. The rule is `EntrySheetDate.liesAhead`.
+    ///
+    /// "Untouched" is compared to the minute, which is what the pickers set: a time
+    /// moved and put back is the same reading, whatever seconds the entry recorded.
+    private var liesAhead: Bool {
+        let untouched = editing != nil
+            && Calendar(identifier: .gregorian).isDate(timestamp, equalTo: initialTimestamp, toGranularity: .minute)
+        return EntrySheetDate.liesAhead(
+            composed: composed,
+            nowMillis: Int64((currentTime().timeIntervalSince1970 * 1000).rounded()),
+            untouched: untouched
+        )
     }
 
     private func sameDay(_ lhs: Date, _ rhs: Date) -> Bool {

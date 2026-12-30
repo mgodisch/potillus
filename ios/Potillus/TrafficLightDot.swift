@@ -36,9 +36,8 @@ import SwiftUI
 // COLOUR (always): green / amber / red from `StatusPalette`, the measured
 //   values Android's TrafficLightDot draws (successColor / warningColor /
 //   dangerRedColor). NOT `Emphasis.tint`: that palette paints the Today screen's
-//   limit bars, whose calm state is the app tint (blue), and an earlier version
-//   of this dot borrowed it — a "servings remain" dot then read blue here and
-//   green on Android. See `color` below.
+//   limit bars, whose calm state is the app tint (blue), and with it a "servings
+//   remain" dot would read blue here and green on Android. See `color` below.
 //
 // SYMBOLS (opt-in, Settings → Appearance → alternative status symbols): the dot
 //   adds a glyph that encodes the state by SHAPE as well as hue, for red–green
@@ -66,10 +65,8 @@ struct TrafficLightDot: View {
 
     private var color: Color {
         switch light {
-        // A traffic light's calm state is GREEN, not the app's blue accent. iOS
-        // mapped `.green` to `.accentColor` (blue), so the "servings remain" dot
-        // read as blue while Android drew it green (successColor). The three
-        // states now match Android's TrafficLightDot: green / amber / red.
+        // A traffic light's calm state is GREEN, not the app's blue accent. The
+        // three states match Android's TrafficLightDot: green / amber / red.
         case .green: return .statusSuccess
         case .yellow: return .statusWarning
         case .red: return .statusDanger

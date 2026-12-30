@@ -34,8 +34,7 @@ import XCTest
 ///
 /// Complements `YearGridTests`, the unit suite these boundaries were harvested
 /// from. That suite asserts the rule; this one asserts that the rule is the SAME
-/// rule the other platform applies. Until 0.85.0 Android's half lived inside a
-/// composable and could not be reached at all.
+/// rule the other platform applies.
 final class YearGridVectorTest: XCTestCase {
 
     func testTheDrawingWindowMatchesTheVectors() throws {

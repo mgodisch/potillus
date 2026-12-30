@@ -28,7 +28,7 @@ import XCTest
 
 /// Drives `MonthGrid` from the shared `month-grid.json` vectors — the file
 /// Android's `MonthGridVectorTest.kt` feeds to `domain/MonthGrid.kt`, the Kotlin
-/// twin that replaced two inline computations in the v0.86.0 review.
+/// twin.
 final class MonthGridVectorTest: XCTestCase {
 
     func testTheGridMatchesTheVectors() throws {

@@ -31,9 +31,7 @@ import XCTest
 ///
 /// This complements `StatsWindowTests` rather than replacing it: that suite is the
 /// expressive one, and its expectations are where these vectors came from. This
-/// file exists so the same boundaries are enforced on the Kotlin side, which until
-/// the 0.84.0 review had the derivation inline in `StatsViewModel` with no test
-/// that could reach it.
+/// file exists so the same boundaries are enforced on the Kotlin side.
 final class StatsWindowVectorTest: XCTestCase {
 
     private func period(_ raw: String) throws -> StatsPeriod {
@@ -85,7 +83,7 @@ final class StatsWindowVectorTest: XCTestCase {
     /// `offsetOf` answers how many steps of a period lie between a day and today,
     /// and the statistics screen turns that into `canGoEarlier`. A wrong ceiling
     /// misdraws nothing — it disables a button, which reads as a broken control
-    /// rather than as a boundary. It reached 0.85.0 without shared coverage.
+    /// rather than as a boundary.
     func testEarliestOffsetMatchesTheVectors() throws {
         let vectors = try TestVectors.load("stats-window", as: StatsWindowVectors.self)
         XCTAssertFalse(

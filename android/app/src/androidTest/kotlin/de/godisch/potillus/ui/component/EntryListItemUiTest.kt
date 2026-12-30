@@ -104,8 +104,8 @@ class EntryListItemUiTest {
      * by the `ui-test-manifest` artifact). We use createAndroidComposeRule rather
      * than the bare createComposeRule(): the former launches the host Activity
      * explicitly via an ActivityScenario, which reliably establishes a Compose
-     * hierarchy on real devices. The bare rule was observed to fail on-device with
-     * "No compose hierarchies found".
+     * hierarchy on real devices, where the bare rule can fail with "No compose
+     * hierarchies found".
      *
      * This uses the v2 factory (androidx.compose.ui.test.junit4.v2): since Compose
      * 1.11 the v1 factories are deprecated. v2 establishes the test environment on

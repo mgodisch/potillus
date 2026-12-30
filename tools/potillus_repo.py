@@ -27,15 +27,11 @@
 # shell tools' tools/release-checks/lib.sh).
 #
 # PURPOSE
-#   Two facts about the repository were, until this module, copied into almost
-#   every tool by hand:
+#   Two facts about the repository are needed by almost every tool:
 #
-#     * where the repository root is, relative to a tool -- fifteen tools each
-#       carried their own one-line `repository_root()` (or a `ROOT = ...`
-#       constant) in one of three interchangeable idioms; and
+#     * where the repository root is, relative to a tool; and
 #     * how the marketing version is spelled in CHANGELOG.md -- the top
-#       `## vX.Y.Z` entry, whose regex two tools (gen-ios-version.py and
-#       check-ios-metadata.py) had each written out identically.
+#       `## vX.Y.Z` entry.
 #
 #   Both are single facts about the project, so they belong in one place where
 #   a change (a new root layout, a version-string format change) is made once
@@ -51,9 +47,7 @@
 #
 # NOT FOR EVERY TOOL
 #   A tool that anchors somewhere other than the repository root keeps its own
-#   constant. render-guide.py used to be such a case, back when Android and iOS
-#   had separate renderers and its `ROOT` pointed at android/; the merged one
-#   reads docs/guide/ at the top and is an ordinary consumer.
+#   constant.
 # =============================================================================
 
 import re

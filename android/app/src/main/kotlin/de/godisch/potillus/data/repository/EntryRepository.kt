@@ -79,7 +79,8 @@ class EntryRepository(
      * Reactive stream of per-day totals for a date range.
      *
      * The aggregation is performed in SQLite (GROUP BY + SUM) for efficiency.
-     * Only days with at least one entry appear; zero-gram days are omitted.
+     * Only days with at least one entry appear; a day of alcohol-free entries
+     * totals 0 g.
      *
      * @param from  Start date inclusive.
      * @param to    End date inclusive.
@@ -204,17 +205,15 @@ class EntryRepository(
     /**
      * Updates an entry, deriving its logical day from the edited reading.
      *
-     * THE DATE NO LONGER SURVIVES AN EDIT, and that is the point of schema 4. An
-     * entry corrected from 23:00 to 02:00 moves to the previous logical day,
-     * because 02:00 is before the boundary and that is what the reading says.
-     * Until v0.86.0 this method preserved the stored date and the view models
-     * moved the timestamp to fit it, which meant a correction of the time
-     * silently changed the calendar day the entry sat on instead.
+     * THE DATE DOES NOT SURVIVE AN EDIT, and that is the point of the
+     * derivation. An entry corrected from 23:00 to 02:00 moves to the previous
+     * logical day, because 02:00 is before the boundary and that is what the
+     * reading says. Preserving the stored date would mean moving the timestamp
+     * to fit it, and a correction of the time would silently change the calendar
+     * day of the entry.
      *
-     * THE FRAME IS THE CALLER'S, and is written as handed in. It used to be
-     * re-read here from the device zone, which was right while the sheet could
-     * only change the time — every edit was then a fresh reading in the present
-     * frame. With a date beside the time the two cases part company: correcting a
+     * THE FRAME IS THE CALLER'S, and is written as handed in. Re-reading it here
+     * from the device zone would be right only for a fresh reading. Correcting a
      * time INSIDE a recorded reading must keep that reading's frame, or the row
      * would come back at an hour nobody typed, while moving the date to another
      * day is a new reading and takes the frame the user is in now. Only the sheet
@@ -290,8 +289,7 @@ class EntryRepository(
      * WHAT THE SCREENS DO. Nothing, until the transaction commits; then Room
      * reports `entries` as changed and every observing query re-emits by itself.
      * In the window between the setting being written and the commit, the screens
-     * show the old days — which is what the app showed permanently before this
-     * existed.
+     * show the days derived under the old setting.
      *
      * THREAD. The caller decides; nothing here touches the main thread on its
      * own. `PotillusApp` collects the settings on `Dispatchers.IO`.
@@ -328,8 +326,7 @@ class EntryRepository(
                 )
                 // Only the rows that actually moved. A no-op update is still a
                 // write, and on the first run after an upgrade nearly every row
-                // is a no-op: the previous release placed timestamps so that they
-                // resolve to the day it stored beside them.
+                // is a no-op.
                 rewritten.takeIf { it != row }
             }
             dao.updateAll(changed)

@@ -28,9 +28,9 @@ import XCTest
 
 /// Drives `StatsAggregator.weekdayAverages` and `weekdayOrder` from the shared
 /// `weekday-profile.json` vectors — the file Android's `WeekdayProfileVectorTest.kt`
-/// feeds to `domain/WeekdayProfile.kt`. The Kotlin twin had no test at all before
-/// the v0.86.0 review; `StatsAggregatorTests` covers the same ground for this side,
-/// but only this file makes the two ports answer one question sheet.
+/// feeds to `domain/WeekdayProfile.kt`. `StatsAggregatorTests` covers the same
+/// ground for this side, but only this file makes the two ports answer one question
+/// sheet.
 final class WeekdayProfileVectorTest: XCTestCase {
 
     func testOrderMatchesTheVectors() throws {

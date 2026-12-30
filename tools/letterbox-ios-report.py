@@ -34,11 +34,10 @@
 #   against the device's 0.46.
 #
 #   Google Play accepts that.  Its rule is a RANGE -- 320..3840 px per side and
-#   at most 2:1 -- which an A4 page at 200 dpi satisfies comfortably, which is
-#   why the Android set has always uploaded cleanly and why nothing here ever
-#   objected.  The App Store does not have a range.  It accepts an ENUMERATED
-#   set of device resolutions and rejects everything else, so the very same page
-#   that Play welcomes was refused for all 21 locales:
+#   at most 2:1 -- which an A4 page at 200 dpi satisfies comfortably.  The App
+#   Store does not have a range.  It accepts an ENUMERATED set of device
+#   resolutions and rejects everything else, the very page that Play welcomes
+#   included:
 #
 #       Invalid screen size (Screenshot size is not supported.
 #       Actual size is 1654x2339.)

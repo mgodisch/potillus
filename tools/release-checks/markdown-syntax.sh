@@ -72,11 +72,11 @@ check_markdown_syntax() {
     # Run the checker. This MUST be guarded by `if` rather than a bare
     # `output=$(...)` assignment: under `set -e` a standalone assignment whose
     # command substitution exits non-zero aborts the WHOLE script at this line —
-    # before the problems captured on stdout can be printed. That is why a
-    # markdown error used to surface only as a bare "Error 1" naming no file. The
-    # `if` puts the command in a tested context, so a non-zero exit is handled
-    # here instead of killing the run. Its stderr is captured so an unexpected
-    # crash of the checker itself is surfaced rather than failing silently.
+    # before the problems captured on stdout can be printed, and a markdown error
+    # surfaces only as a bare "Error 1" naming no file. The `if` puts the command
+    # in a tested context, so a non-zero exit is handled here instead of killing
+    # the run. Its stderr is captured so an unexpected crash of the checker
+    # itself is surfaced rather than failing silently.
     local output err
     err=$(mktemp)
     if output=$(python3 ../tools/md-syntax.py "${files[@]}" 2>"$err"); then

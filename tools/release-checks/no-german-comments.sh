@@ -58,9 +58,7 @@ check_no_german_comments() {
     # are German nouns, which are always capitalised; lowercase entries are verb
     # and modal forms. The match itself is case-INSENSITIVE (`grep -iE` below),
     # so the casing here is documentation, not a filter. That is deliberate: a
-    # noun that slipped in lowercase is still caught. Until the 0.84.0 QA round
-    # this comment claimed the matching was case-sensitive, which the `-i` flag
-    # had never made true.
+    # noun that slipped in lowercase is still caught.
     local german_words=(
         # Unambiguous German nouns / technical terms (capitalised)
         "Methode" "Klasse" "Funktion" "Eigenschaft" "Rückgabe"
@@ -84,39 +82,24 @@ check_no_german_comments() {
 
     local matches
     # Scan the Kotlin sources, the Gradle build scripts, the Swift sources of the
-    # iOS port, and the Python/shell tooling — the convention covers "all source
-    # code … build files" (CONTRIBUTING, "English everywhere"), and tools/ is
-    # 5,700 lines of it. Widened in the 0.83.0 QA round twice: first for the
-    # German prose that sat in build.gradle.kts, exactly the file class the old
-    # *.kt-only filter skipped; then for tools/, which the convention has always
-    # covered and no gate ever read (the thirteenth round found the scope, not a
-    # violation — tools/ was already clean, and this keeps it that way). Widened
-    # again in the 0.84.0 QA round for the MAKE layer: tools/check-headers.py had
-    # just gained `.mk` and the `Makefile` basename, so the build files count as
-    # sources the project owns, while this gate still could not see them. That
-    # round found the scope, not a violation either — the Makefiles were clean.
-    # Widened once more for the declarative build and configuration files —
-    # the version catalog, gradle.properties, the ProGuard rules, the CI
-    # definitions, project.yml, the SwiftLint and REUSE and osv-scanner configs,
-    # the F-Droid metadata. check-headers.py had long counted .yml, .toml,
-    # .properties and .pro as project-owned sources; those eighteen files were
-    # simply the last class no comment-language gate read. Clean as well.
-    # The build scripts are named explicitly (a recursive *.kts glob would descend
-    # into .gradle/ caches), the iOS, tools and make roots are scanned only when
-    # present so a partial source drop skips them gracefully, and every grep is
-    # `|| true`-guarded: "found nothing" is grep exit 1, which `set -e` would
-    # otherwise turn into a dead gate — the §10 lesson.
-    # We pipe through grep -E twice: first to find comment lines, then to find German.
+    # iOS port, the Python/shell tooling, the make layer and the declarative build
+    # and configuration files (version catalog, gradle.properties, ProGuard rules,
+    # CI definitions, project.yml, the SwiftLint, REUSE and osv-scanner configs,
+    # the F-Droid metadata) — the convention covers "all source code … build
+    # files" (CONTRIBUTING, "English everywhere"), and tools/check-headers.py
+    # counts the same classes as project-owned. The build scripts are named
+    # explicitly (a recursive *.kts glob would descend into .gradle/ caches), the
+    # iOS, tools and make roots are scanned only when present so a partial source
+    # drop skips them gracefully, and every grep is `|| true`-guarded: "found
+    # nothing" is grep exit 1, which `set -e` would otherwise turn into a dead
+    # gate — the §10 lesson. We pipe through grep -E twice: first to find comment
+    # lines, then to find German.
     matches=$(
         {
             grep -rn --include='*.kt' "//\|^\s*\*" "$SOURCE_ROOT" || true
-            # The Kotlin TEST sources. They were the last file class this gate
-            # could not see, while its Swift arm -- which walks ../ios wholesale
-            # -- had been reading PotillusKitTests, PotillusTests and
-            # PotillusUITests all along: 69 Kotlin files held to a convention
-            # that 42 Swift files were already checked against. Both roots are
-            # guarded, so a partial source drop skips them, like the ios, tools
-            # and make arms below.
+            # The Kotlin TEST sources; the Swift arm walks ../ios wholesale and reads
+            # its test targets as well. Both roots are guarded, so a partial source
+            # drop skips them, like the ios, tools and make arms below.
             for kotlin_tests in app/src/test app/src/androidTest; do
                 [[ -d "$kotlin_tests" ]] || continue
                 grep -rn --include='*.kt' "//\|^\s*\*" "$kotlin_tests" || true
@@ -170,17 +153,13 @@ check_no_german_comments() {
             # The NON-translation XML sources. The blanket .xml exclusion above
             # exists for values-*/strings.xml, whose CONTENT is the translations;
             # these nine files are ordinary project sources whose comments carry
-            # the English-everywhere convention like any .kt file, and until the
-            # 0.85.0 QA round no gate read them although check-headers.py owns
-            # the .xml suffix. The BASE values/strings.xml belongs here too: it is
-            # the English source, not a translation, and its translator notes are
-            # exactly the comment prose this gate exists for — the same round's
-            # second pass found it as the one non-translation file the blanket
-            # exclusion swept up without its reason applying. Only its
-            # `<!--`-carrying lines are scanned, like the files below, so the
-            # English string CONTENT on comment-free lines stays out of the match.
-            # Named as explicit roots like the build scripts:
-            # a recursive glob would sweep in the translation files.
+            # the English-everywhere convention like any .kt file. The BASE
+            # values/strings.xml belongs here too: it is the English source, not a
+            # translation, and its translator notes are exactly the comment prose
+            # this gate exists for. Only its `<!--`-carrying lines are scanned,
+            # like the files below, so the English string CONTENT on comment-free
+            # lines stays out of the match. Named as explicit roots like the build
+            # scripts: a recursive glob would sweep in the translation files.
             grep -Hn "<!--" app/src/main/AndroidManifest.xml \
                 app/src/main/res/values/strings.xml \
                 app/src/main/res/values/themes.xml \

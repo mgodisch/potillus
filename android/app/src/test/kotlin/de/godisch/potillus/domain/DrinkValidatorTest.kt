@@ -29,8 +29,8 @@ package de.godisch.potillus.domain
 // DrinkValidatorTest.kt
 // =============================================================================
 //
-// The rules the ViewModel enforces and the dialog's Save button obeys. They were
-// two rule sets until v0.81.0; these tests exist so they stay one.
+// The rules the ViewModel enforces and the dialog's Save button obeys. These
+// tests exist so they stay one rule set.
 // =============================================================================
 
 import org.junit.Assert.assertEquals

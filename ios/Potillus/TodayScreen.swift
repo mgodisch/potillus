@@ -115,11 +115,10 @@ struct TodayScreen: View {
                 }
                 // The visible way into deletion, as Apple's own list apps do it:
                 // the edit toggle puts the list into edit mode, where each row
-                // shows a red delete badge. It replaces the per-row trash icon the
-                // row used to carry — a control Apple's guidance keeps in an edit
-                // mode or a detail view, not stamped on every row. Shown only when
-                // there is something to edit, so it never toggles an empty list;
-                // localized via EditToggleButton (0.84.0 QA round).
+                // shows a red delete badge. Apple's guidance keeps that control in
+                // an edit mode or a detail view, not stamped on every row. Shown
+                // only when there is something to edit, so it never toggles an
+                // empty list; localized via EditToggleButton.
                 if !model.state.entries.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         EditToggleButton(
@@ -269,10 +268,8 @@ extension TodayScreen {
         Section {
             // Headline pair, mirroring Android's Today card: today's own gram
             // total on the left, the month-so-far per-day average (with its
-            // trend arrow) on the right. On iOS these used to be missing (the
-            // total entirely) or placed below the bars (the average); the
-            // 0.83.0 UI-parity pass lifts them here so someone who switches
-            // platforms reads the same two numbers in the same place.
+            // trend arrow) on the right. Someone who switches platforms reads
+            // the same two numbers in the same place.
             //
             // WHAT THE FIRST ROW SHOWS. Someone who has set out to abstain is
             // served better by the length of the run than by a gram total that
@@ -426,14 +423,13 @@ extension TodayScreen {
     }
 
     /// One entry: the drink, its detail line and its note. The whole row is the
-    /// edit affordance now — tapping it opens the same sheet the pencil used to.
+    /// edit affordance — tapping it opens the edit sheet.
     ///
     /// The row is a `Button`, not an `HStack` with an `.onTapGesture`, on purpose:
     /// SwiftUI suppresses a row button's action while the list is in edit mode, so
-    /// tapping a row to delete it never also opens the editor. The pencil and trash
-    /// icons the row used to carry are gone — edit is the row tap, delete is the
-    /// swipe or the edit-mode badge — matching how Apple's list apps behave once
-    /// the row's primary tap is spoken for.
+    /// tapping a row to delete it never also opens the editor. Edit is the row tap,
+    /// delete is the swipe or the edit-mode badge — matching how Apple's list apps
+    /// behave once the row's primary tap is spoken for.
     private func entryRow(_ entry: ConsumptionEntry) -> some View {
         Button {
             editingEntry = entry
@@ -512,13 +508,12 @@ extension TodayScreen {
     }
 
     /// "<time> · <ml> ml · <percent> % · <grams> g" in the in-app locale, the same
-    /// fields — and now the same time rendering — the calendar's row shows. The
-    /// time uses the device zone (a wall clock the user recognises); its FORMAT
-    /// follows the in-app locale via `setLocalizedDateFormatFromTemplate("Hm")`,
-    /// so a 12-hour locale reads "6:30 PM" and a 24-hour one "18:30". This used to
-    /// be a hard-coded "HH:mm", which showed the same entry as "18:30" here but
-    /// "6:30 PM" on the calendar for a 12-hour locale — the two rows claimed to be
-    /// identical while disagreeing. They now share the calendar's formatter setup.
+    /// fields and the same time rendering the calendar's row shows. The time uses
+    /// the device zone (a wall clock the user recognises); its FORMAT follows the
+    /// in-app locale via `setLocalizedDateFormatFromTemplate("Hm")`, so a 12-hour
+    /// locale reads "6:30 PM" and a 24-hour one "18:30". A hard-coded "HH:mm"
+    /// would show the same entry as "18:30" here but "6:30 PM" on the calendar for
+    /// a 12-hour locale. Both rows share one formatter setup.
     private func entryDetail(_ entry: ConsumptionEntry) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
@@ -650,24 +645,22 @@ struct LimitBar: View {
     /// because only the caller still has the raw numbers: by the time they reach
     /// `value` and `limit` they are display strings carrying a "g", and the
     /// caption may carry a date range that is worth showing and not worth saying.
-    /// Without this the row was three elements — the value, the "caption · limit"
-    /// pair, and nothing at all for the bar — and a reader met the figures with no
-    /// statement of which limit they belonged to.
+    /// Without this the row would be three elements — the value, the "caption ·
+    /// limit" pair, and nothing at all for the bar — and a reader would meet the
+    /// figures with no statement of which limit they belong to.
     let spokenSummary: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             // Label order mirrors Android's LimitBar: the CONSUMED value sits on
-            // the left, the caption (with its limit) on the right. iOS
-            // previously had the caption on the left and the value on the
-            // right; the 0.83.0 UI-parity pass flips them so the two platforms
-            // read alike.
+            // the left, the caption (with its limit) on the right, so the two
+            // platforms read alike.
             //
             // Side by side while both fit on one line, else the caption below the
-            // value with the whole width to itself. Pinned to one line it was cut
-            // off at large text, and the limit, which stands last, went first.
-            // `StatsScreenMetrics` explains why both parts ask for their natural
-            // width in the first arrangement.
+            // value with the whole width to itself. Pinned to one line it would
+            // be cut off at large text, and the limit, which stands last, would
+            // go first. `StatsScreenMetrics` explains why both parts ask for
+            // their natural width in the first arrangement.
             ViewThatFits(in: .horizontal) {
                 HStack {
                     valueText

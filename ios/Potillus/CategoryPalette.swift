@@ -37,10 +37,6 @@ import PotillusKit
 //   only translates that hex string into a SwiftUI Color, so the Statistics
 //   donut, the PDF report and the Android app cannot drift apart.
 //
-//   Its docstring has claimed all along that it "matches the on-screen palette";
-//   until the donut existed, iOS had no on-screen palette to match. Now it does,
-//   and the claim is true.
-//
 // WHY THIS LIVES IN THE APP TARGET
 //   PotillusKit imports no SwiftUI anywhere — it is deliberately UI-free, which
 //   is what lets it be tested without a host app. A `Color` cannot live there, so

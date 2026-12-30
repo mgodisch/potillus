@@ -26,15 +26,15 @@
 # iOS: generate the project, lint it, compile it, run PotillusKit's tests.
 #
 # WHY THIS IS THE MOST VALUABLE THING ON THE MIRROR
-#   Until now the iOS side had no machine other than the maintainer's own Mac.
+#   Without it the iOS side has no machine other than the maintainer's own Mac.
 #   The canonical GitLab pipeline runs on Linux, where xcodebuild does not exist,
 #   which is why the project reimplemented parts of the Swift review in Python
 #   (tools/check-swift-symbols.py, check-swift-length.py, check-swift-tests.py) --
-#   a deliberate approximation of what SwiftLint and a compiler would say. A
-#   macOS runner replaces the approximation with the real thing for the duration
-#   of this job: real SwiftLint at the pinned version, a real compile, the real
-#   test suite. The Python checks stay exactly as they are; they are what keeps
-#   the Swift side covered on the canonical pipeline, where none of this can run.
+#   a deliberate approximation of what SwiftLint and a compiler would say. A macOS
+#   runner replaces the approximation with the real thing for the duration of this
+#   job: real SwiftLint at the pinned version, a real compile, the real test
+#   suite. The Python checks stay exactly as they are; they are what keeps the
+#   Swift side covered on the canonical pipeline, where none of this can run.
 #
 # STILL NOT A GATE
 #   Like every workflow here, this cannot block a merge request on GitLab. It

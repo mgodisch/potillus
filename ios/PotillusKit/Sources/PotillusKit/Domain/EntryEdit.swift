@@ -33,17 +33,16 @@ import Foundation
 //   A `ConsumptionEntry` is a snapshot: drink name, alcohol content and grams
 //   are copied from the drink at log time, so that editing the drink later does
 //   not rewrite history. The edit sheet, however, works with the drink
-//   CATALOGUE — its picker lists the current definitions — and the Today and
-//   Calendar screens used to copy name and alcohol content from whatever
-//   definition the picker held. Changing only the note of a three-month-old
-//   beer therefore re-stamped it with the beer's current strength, and its
-//   grams moved with it.
+//   CATALOGUE — its picker lists the current definitions. A screen that copied
+//   name and alcohol content from the definition the picker holds would
+//   re-stamp a three-month-old beer with the beer's current strength when only
+//   its note was changed, and its grams would move with it.
 //
 //   The sheet also composes the reading from a date and an hour:minute pair, so
-//   an untouched reading came back with its seconds and milliseconds cut off.
-//   That alone moved the entry's timestamp, and with it the MERGE duplicate key
-//   of `BackupImporter`: an older backup merged after such an edit brought the
-//   entry in twice.
+//   an untouched reading would come back with its seconds and milliseconds cut
+//   off. That alone would move the entry's timestamp, and with it the MERGE
+//   duplicate key of `BackupImporter`: an older backup merged after such an
+//   edit would bring the entry in twice.
 //
 // THE RULE
 //   An edit changes what the user changed, and nothing else:

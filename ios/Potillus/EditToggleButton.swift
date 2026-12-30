@@ -32,9 +32,9 @@ import SwiftUI
 // SwiftUI's `EditButton` titles itself "Edit"/"Done" against the SYSTEM
 // language, not the app's own language setting — the environment it consults is
 // the one the in-app language feature exists to override. With the device on
-// English and the app on German, three screens showed an English "Edit" over an
-// otherwise German toolbar (0.84.0 QA round): exactly the "half its labels in
-// another language" failure Localization.swift's header forbids.
+// English and the app on German, it would show an English "Edit" over an
+// otherwise German toolbar: exactly the "half its labels in another language"
+// failure Localization.swift's header forbids.
 //
 // This is the drop-in replacement: the same toggle, titled through `Loc` with
 // the "Edit"/"Done" keys the catalogue already carries for every language.
@@ -74,10 +74,10 @@ struct EditToggleButton: View {
     let locale: Locale
 
     /// What the button says it will edit, in the in-app language. The glyph is
-    /// the same everywhere, so without this every screen announced a bare
-    /// "Edit" and a reader had to infer the list from context. The DONE state
-    /// keeps the plain word: by then the answer is on screen, and the button's
-    /// job is to leave, not to name what is being left.
+    /// the same everywhere, so without this every screen would announce a bare
+    /// "Edit" and a reader would have to infer the list from context. The DONE
+    /// state keeps the plain word: by then the answer is on screen, and the
+    /// button's job is to leave, not to name what is being left.
     let editLabel: String
 
     var body: some View {

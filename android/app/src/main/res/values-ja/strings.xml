@@ -80,6 +80,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="time">時刻</string>
     <string name="date">日付</string>
     <string name="entry_counts_toward">%1$s に加算されます</string>
+    <string name="entry_in_future">この日時は未来です。</string>
     <string name="pure_alcohol">g 純アルコール</string>
     <string name="note">メモ（任意）</string>
 
@@ -131,6 +132,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Actions -->
     <string name="save">保存</string>
     <string name="cancel">キャンセル</string>
+    <string name="ok">OK</string>
     <string name="something_went_wrong">問題が発生しました</string>
     <string name="back">戻る</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
@@ -225,6 +227,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="import_error_file_too_large">バックアップファイルが大きすぎます（最大 %1$d MB）。</string>
     <string name="import_error_read">読み込みエラー：%1$s</string>
     <string name="import_lock_not_restored">生体認証ロックは復元されませんでした。このデバイスには画面ロックがありません。</string>
+    <string name="import_finished">インポートが完了しました</string>
     <string name="drink_delete_blocked">「{name}」には {count} 件の記録があるため削除できません。</string>
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">飲み物の名前を入力してください。</string>
@@ -304,7 +307,7 @@ apply to it are stated in the accompanying COPYING.md file.
         <item quantity="other">%1$s日</item>
     </plurals>
 
-    <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
+    <!-- Capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
     <string name="capacity_status_ok">上限の範囲内です</string>
     <string name="capacity_status_low">上限まであとわずかです</string>
     <string name="capacity_status_reached">上限に達しました</string>

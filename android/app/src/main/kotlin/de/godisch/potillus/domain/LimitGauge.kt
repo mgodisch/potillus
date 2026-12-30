@@ -29,11 +29,11 @@ package de.godisch.potillus.domain
 // LimitGauge.kt – what a progress bar should show, without knowing about UI
 // =============================================================================
 //
-// The Kotlin twin of PotillusKit's `LimitGauge`. The rules `LimitBar` and
-// `DrinkDaysBar` in ui/component/Components.kt encode — how full the bar is,
-// and whether it reads calm, warning or danger — used to sit inline in the two
-// composables, where Kover does not measure and no JVM test reaches. Now they
-// are here, and pinned to the iOS port by `test-vectors/limit-gauge.json`
+// The Kotlin twin of PotillusKit's `LimitGauge`: the rules `LimitBar` and
+// `DrinkDaysBar` in ui/component/Components.kt follow — how full the bar is,
+// and whether it reads calm, warning or danger. They are here and not in the
+// two composables, where Kover does not measure and no JVM test reaches, and
+// they are pinned to the iOS port by `test-vectors/limit-gauge.json`
 // (`LimitGaugeVectorTest` on each side). The composables map [Emphasis] onto
 // colours and nothing else.
 //

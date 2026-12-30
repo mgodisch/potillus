@@ -55,8 +55,8 @@ import java.util.Locale
 //
 //   will keep producing month names in the *system* language even though the
 //   surrounding labels (drawn from string resources) are in the *app* language.
-//   The visible symptom was a PDF report whose "Export Date"/"Period" labels were
-//   English while the month names next to them were still German.
+//   The visible symptom is a PDF report whose "Export Date"/"Period" labels are
+//   English while the month names next to them are German.
 //
 // THE FIX
 //   Read the locale from the Context's own configuration instead of from
@@ -136,14 +136,15 @@ fun Context.formattingLocale(): Locale {
  *     only by wrapping the base context of each `AppCompatActivity` as it is
  *     created. The Application context keeps the SYSTEM configuration, so
  *     `application.getString(...)` silently resolves in the system language —
- *     wrong whenever the in-app language differs from it. The symptom was CSV
+ *     wrong whenever the in-app language differs from it. The symptom is CSV
  *     column headers, the whole PDF report and ViewModel status messages
  *     appearing in the system language on Android 11–12L.
  *
  *   This helper closes the gap uniformly: it reads the per-app locale list
  *   from [AppCompatDelegate.getApplicationLocales] and derives a context whose
  *   configuration carries exactly those locales. On API 33+ it is a harmless
- *   re-statement of what the framework already did; on API 30–32 it is the fix.
+ *   re-statement of what the framework already does; on API 30–32 it is the
+ *   fix.
  *
  * API 33+ SUBTLETY (verified against the AndroidX source): on T+ the
  * AppCompatDelegate get/set calls reach the framework `LocaleManager` through
@@ -203,10 +204,9 @@ internal fun Context.localizedContextFor(locales: LocaleListCompat): Context {
 //
 // WHY NOT DateTimeFormatter.ofPattern("MMMM yyyy", locale)?
 //   A literal pattern localizes only the month NAME. Two whole language groups
-//   need more (found in the v0.79.0 QA review, the same fault class as the
-//   fixed formatStatsDate/"d.M." labels):
+//   need more:
 //     • FIELD ORDER — CJK writes the year first: "2026年6月" (zh/ja), "2026년
-//       6월" (ko). The literal pattern rendered "6月 2026".
+//       6월" (ko). The literal pattern would render "6月 2026".
 //     • GRAMMATICAL FORM — in inflected languages the "MMMM" (format-context)
 //       month is the GENITIVE, meant to follow a day number: "28 czerwca". A
 //       bare month+year label needs the STANDALONE form ("czerwiec 2026",

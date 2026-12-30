@@ -76,9 +76,9 @@ class MigrationTest {
     /**
      * Creates/opens the historical schema versions from the exported JSONs.
      *
-     * The database is a plain (unencrypted) SQLite file since SQLCipher was
-     * removed in v0.73.0, so the helper uses Room's default framework open
-     * factory — no passphrase or native library is required.
+     * The database is a plain (unencrypted) SQLite file, so the helper uses
+     * Room's default framework open factory — no passphrase or native
+     * library is required.
      */
     @get:Rule
     val helper = MigrationTestHelper(

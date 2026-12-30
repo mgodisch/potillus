@@ -117,7 +117,7 @@ public final class StatsModel {
     /// so a failed load leaves the statistics on their last good snapshot without
     /// telling the user. `StatsScreen`'s own `exportFailure` is a separate,
     /// view-local value and IS shown. See `CalendarModel.failure` for the full
-    /// note on the three unpresented surfaces (0.84.0 QA round).
+    /// note on the three unpresented surfaces.
     public private(set) var failure: String?
 
     private let entries: any EntryRepositoryProtocol
@@ -194,10 +194,10 @@ public final class StatsModel {
     // `flatMapLatest`. The screen is live: log a drink, and the statistics behind it
     // have already changed.
     //
-    // This model used to be a SNAPSHOT. It loaded on `.task` and on pull-to-refresh,
-    // and nothing else. Import a backup while the statistics screen sits in another
-    // tab, come back, and it shows the numbers from before the import. Add an entry
-    // on the Today screen, and the totals here are a drink behind. Neither says so.
+    // A SNAPSHOT loaded on `.task` and on pull-to-refresh would not do. Import a
+    // backup while the statistics screen sits in another tab, come back, and it
+    // would show the numbers from before the import. Add an entry on the Today
+    // screen, and the totals here would be a drink behind. Neither would say so.
     //
     // WHY THE TICKERS ARE `_` AND THE WORK IS `reload()`
     //   `reload()` recomputes the window from the period and the settings, and then
@@ -246,12 +246,13 @@ public final class StatsModel {
                 }
             },
             // The ticker. The streams above fire on data events only, so a
-            // screen left open across the day-change time kept yesterday's
-            // window: every aggregate stayed pinned until the next database
-            // write. Android's StatsViewModel runs the same 60-second ticker.
-            // It is DAY-KEYED, as in TodayModel: it re-derives the logical day
-            // each tick and reloads only when it moved, so the database queries
-            // do not rerun once a minute for nothing.
+            // screen left open across the day-change time would keep
+            // yesterday's window: every aggregate would stay pinned until the
+            // next database write. Android's StatsViewModel runs the same
+            // 60-second ticker. It is DAY-KEYED, as in TodayModel: it
+            // re-derives the logical day each tick and reloads only when it
+            // moved, so the database queries do not rerun once a minute for
+            // nothing.
             Task { [weak self] in
                 guard let self else { return }
                 while !Task.isCancelled {
@@ -318,13 +319,10 @@ public final class StatsModel {
         //
         // HELD LOCALLY, NOT WRITTEN TO `state` HERE. Everything this function
         // computes is published in ONE assignment at the end, `state = next`.
-        // These three were written straight onto `state` up here instead, and
-        // that assignment then replaced them with a fresh `StatsState`'s
-        // defaults: 0, false, false. The screen therefore drew two dead arrows
-        // whatever the floor was, and any offset a tap did manage to set was
-        // discarded by the next load. Nothing else was affected, because every
-        // other field is copied into `next` below — which is why the figures and
-        // the date range were right while the navigation was not.
+        // Written straight onto `state` up here, these three would be replaced by
+        // that assignment with a fresh `StatsState`'s defaults: 0, false, false.
+        // The screen would draw two dead arrows whatever the floor is, while every
+        // other figure is right.
         let offset = min(max(0, state.periodOffset), maxOffset)
         let canGoEarlier = offset < maxOffset
         let canGoLater = offset > 0
@@ -350,7 +348,7 @@ public final class StatsModel {
         // dilute the average until the day is over. THE RULE IS ABOUT TODAY, NOT
         // ABOUT THE WINDOW'S LAST DAY: `window.to` equals today only at offset 0,
         // and handing the last day of a finished month to the superposition rule
-        // dropped it from the count. `windowDays` takes both and decides.
+        // would drop it from the count. `windowDays` takes both and decides.
         let windowEndsToday = window.to == today
         let todayIsDrinkDay = windowEndsToday
             && summaries.contains {

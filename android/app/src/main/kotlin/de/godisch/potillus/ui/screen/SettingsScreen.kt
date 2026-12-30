@@ -64,8 +64,6 @@ import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.l10n.localizedContextFor
 import de.godisch.potillus.ui.component.*
 import de.godisch.potillus.ui.theme.errorColor
-import de.godisch.potillus.ui.theme.successColor
-import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -82,7 +80,7 @@ import java.time.format.FormatStyle
  *   6. Appearance       – theme, language
  *
  * CSV/PDF data export lives on the Statistics screen; only the JSON
- * backup import/export lives here now.
+ * backup import/export lives here.
  *
  * @param vm The [SettingsViewModel]; defaults to the Activity-scoped instance.
  * @param onBack Invoked when the top-bar Up arrow is tapped (returns to the
@@ -139,28 +137,16 @@ fun SettingsScreen(
         }
     }
 
-    // Auto-dismiss the export status banner after 3 seconds
-    state.exportStatus?.let { status ->
-        LaunchedEffect(status) {
-            delay(3_000)
-            vm.clearExportStatus()
-        }
-    }
-
     // Share the exported file immediately after a successful export.
     // The share chooser is opened once and then cleared so it does not
     // reappear on recomposition.
     //
     // Only the JSON backup export produces a shareTarget on this screen
     // ("application/json" from BackupManager.exportToJson): CSV and PDF export
-    // moved to the Statistics screen, and the PDF path never writes a file at
-    // all — the system print dialog owns saving/sharing there. The former
-    // "application/pdf" chooser branch here (an ACTION_VIEW base with an
-    // injected ACTION_SEND for PDF readers) was therefore unreachable and was
-    // removed in the v0.81.0 QA review; its ACTION_VIEW rationale lives on in
-    // the git history should a viewable file type ever be shared from Settings
-    // again. ACTION_SEND is the right base for a JSON backup (messengers,
-    // email, cloud storage — there is no dedicated "JSON viewer" audience).
+    // are on the Statistics screen, and the PDF path never writes a file at
+    // all — the system print dialog owns saving/sharing there. ACTION_SEND is
+    // the right base for a JSON backup (messengers, email, cloud storage —
+    // there is no dedicated "JSON viewer" audience).
     val shareTarget = state.shareTarget
     LaunchedEffect(shareTarget) {
         shareTarget ?: return@LaunchedEffect
@@ -224,10 +210,10 @@ fun SettingsScreen(
             item { SettingsSectionHeader(stringResource(R.string.personal_data)) }
             item {
                 SectionCard {
-                    // LAYOUT HARDENING (v0.81.0 QA, eighth round): the label carries
-                    // the weight so the fixed-size edit button is measured first and
-                    // can never be pushed out of the row by a verbose translation.
-                    // The sibling switch rows below already used this pattern.
+                    // LAYOUT HARDENING: the label carries the weight so the
+                    // fixed-size edit button is measured first and can never be
+                    // pushed out of the row by a verbose translation. The sibling
+                    // switch rows below use the same pattern.
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             stringResource(R.string.body_weight) + ": " +
@@ -353,9 +339,9 @@ fun SettingsScreen(
                         }
                         IconButton(onClick = { showTimePicker = true }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.change), tint = MaterialTheme.colorScheme.primary) }
                     }
-                    // The rule the setting implies, stated where the setting is.
-                    // iOS has carried this sentence since 0.85.0; Android had it
-                    // nowhere, so the hour stood without the consequence it has.
+                    // The rule the setting implies, stated where the setting is,
+                    // as on iOS. Without it the hour would stand without the
+                    // consequence it has.
                     Spacer(Modifier.height(4.dp))
                     Text(
                         stringResource(R.string.day_change_desc),
@@ -482,24 +468,6 @@ fun SettingsScreen(
                             Text(stringResource(R.string.backup_import))
                         }
                     }
-                    // Backup/import status banner. Previously this was rendered by the
-                    // (now-removed) CSV/PDF export section; since backup shares the same
-                    // exportStatus flow, the status line moves here so import/export
-                    // results stay visible to the user.
-                    state.exportStatus?.let { status ->
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            when (status) {
-                                is ExportStatus.Done -> status.message
-                                is ExportStatus.Err -> status.message
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = when (status) {
-                                is ExportStatus.Done -> successColor()
-                                is ExportStatus.Err -> errorColor()
-                            },
-                        )
-                    }
                 }
             }
 
@@ -622,6 +590,21 @@ fun SettingsScreen(
 
     // ── Dialogs ───────────────────────────────────────────────────────────────
 
+    // What an import did, or why it or an export failed. The state lives in the
+    // ViewModel, so the message outlasts a rotation and the change of language that
+    // a restored backup can bring.
+    state.exportStatus?.let { status ->
+        MessageDialog(
+            title = stringResource(
+                when (status) {
+                    is ExportStatus.Done -> R.string.import_finished
+                    is ExportStatus.Err -> R.string.something_went_wrong
+                },
+            ),
+            message = status.message,
+            onDismiss = { vm.clearExportStatus() },
+        )
+    }
     if (showTimePicker) {
         TimePickerDialog(
             title = stringResource(R.string.day_change_time),
@@ -665,8 +648,9 @@ fun SettingsScreen(
             title = stringResource(R.string.drink_days_setting),
             initial = settings.maxDrinkDaysPerWeek.toDouble(),
             suffix = "",
+            maxValue = 7.0,
             onConfirm = { v ->
-                vm.setMaxDrinkDaysPerWeek(v.toInt().coerceIn(1, 7))
+                vm.setMaxDrinkDaysPerWeek(v.toInt())
                 showMaxDrinkDays = false
             },
             onDismiss = { showMaxDrinkDays = false },
@@ -675,7 +659,8 @@ fun SettingsScreen(
     if (showWeightInput) {
         GramsInputDialog(
             title = stringResource(R.string.body_weight),
-            initial = settings.weightKg,
+            // 0 is the sentinel for "not set" and no weight; the field opens empty.
+            initial = settings.weightKg.takeIf { it > 0 },
             suffix = "kg",
             allowDecimal = false,
             onConfirm = { v ->
@@ -756,11 +741,10 @@ private fun formatStatsDate(dateStr: String): String {
         val ld = LocalDate.parse(dateStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"))
         // ofLocalizedDate(LONG), not ofPattern("d. MMMM yyyy"): a hardcoded
         // pattern with a locale localizes only the month NAME — the field
-        // ORDER and the ". " punctuation stayed German for every language
-        // ("28. June 2026" instead of "June 28, 2026"). The localized style
-        // takes order, separators AND names from CLDR, matching what
-        // PdfReportBuilder already does for its date lines (found in the
-        // v0.79.0 QA delta review).
+        // ORDER and the ". " punctuation would stay German for every
+        // language ("28. June 2026" instead of "June 28, 2026"). The
+        // localized style takes order, separators AND names from CLDR, as
+        // PdfReportBuilder does for its date lines.
         ld.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale))
     } catch (e: Exception) {
         dateStr
@@ -795,17 +779,16 @@ private fun StatsFromDatePickerDialog(
     //
     // WHY LocalDate.now(DayResolver.clock()) and not LocalDate.now(ZoneOffset.UTC)?
     //   The DatePicker addresses its day CELLS by UTC-midnight epoch millis, but
-    //   the day the user perceives as "today" is their LOCAL calendar day. The
-    //   previous bound, LocalDate.now(ZoneOffset.UTC), used the UTC day instead:
-    //   east of UTC (e.g. UTC+9) the local today was NOT selectable for up to
-    //   nine hours after local midnight, and west of UTC the local TOMORROW was
-    //   selectable for the mirror-image window (v0.81.0 QA fix). Deriving the
-    //   bound from the local calendar day — read through DayResolver.clock() so
+    //   the day the user perceives as "today" is their LOCAL calendar day. With the
+    //   UTC day as the bound, the local today would NOT be selectable east of UTC
+    //   (e.g. UTC+9) for up to nine hours after local midnight, and west of UTC the
+    //   local TOMORROW would be selectable for the mirror-image window. Deriving
+    //   the bound from the local calendar day — read through DayResolver.clock() so
     //   screenshot runs pin it like every other date-relative surface — and
-    //   converting THAT day to the picker's UTC-midnight representation makes
-    //   the last selectable cell exactly the user's today on every timezone.
-    //   (ExportDateRangeDialog already used this derivation via the logical
-    //   today string; this brings the two pickers in line.)
+    //   converting THAT day to the picker's UTC-midnight representation makes the
+    //   last selectable cell exactly the user's today on every timezone.
+    //   ExportDateRangeDialog derives its bound the same way, via the logical today
+    //   string.
     val today = remember {
         java.time.LocalDate.now(DayResolver.clock())
             .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
@@ -860,7 +843,7 @@ private fun SettingsSectionHeader(title: String) {
  * Confirmation is disabled until the parsed value lies in [[minValue], [maxValue]].
  *
  * @param title        Dialog title.
- * @param initial      Pre-filled value.
+ * @param initial      Pre-filled value, or `null` for an empty field.
  * @param suffix       Unit suffix shown after the field (default "g").
  * @param allowDecimal Whether one decimal place is permitted.
  * @param minValue     Inclusive lower bound for a valid value.
@@ -871,7 +854,7 @@ private fun SettingsSectionHeader(title: String) {
 @Composable
 private fun GramsInputDialog(
     title: String,
-    initial: Double,
+    initial: Double?,
     suffix: String = "g",
     allowDecimal: Boolean = false,
     minValue: Double = 1.0,
@@ -891,10 +874,10 @@ private fun GramsInputDialog(
     // for the read-only-display counterpart that DOES follow the per-app locale).
     var text by rememberSaveable {
         mutableStateOf(
-            if (allowDecimal) {
-                String.format(java.util.Locale.ROOT, "%.1f", initial)
-            } else {
-                initial.toInt().toString()
+            when {
+                initial == null -> ""
+                allowDecimal -> String.format(java.util.Locale.ROOT, "%.1f", initial)
+                else -> initial.toInt().toString()
             },
         )
     }
@@ -940,11 +923,10 @@ private fun GramsInputDialog(
 private fun LanguageDropdown(selected: String, onSelect: (String) -> Unit) {
     // Language list is sourced from SupportedLocales.ALL (de.godisch.potillus.l10n).
     // To add a language: follow the four-step guide in SupportedLocales.kt.
-    // Do NOT add entries here directly — the list is now the single source of truth.
-    // The empty tag means "follow the system language" — the app default. It is
-    // offered as the first entry, "(System)", so a user can return to it after
-    // choosing a fixed language (0.83.0: previously there was no way back). The
-    // remaining entries come from SupportedLocales.ALL, the single source of truth.
+    // Do NOT add entries here directly — the list is the single source of truth. The
+    // empty tag means "follow the system language" — the app default. It is offered
+    // as the first entry, "(System)", so a user can return to it after choosing a
+    // fixed language. The remaining entries come from SupportedLocales.ALL.
     //
     // Its label is resolved against the SYSTEM locale, not the per-app one, for
     // the reason the other entries are autonyms: whoever needs the way back has

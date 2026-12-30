@@ -44,19 +44,16 @@
 # WHAT THIS FILE DOES NOT DO:
 #   It pins every dependency by VERSION, not by content -- nothing checks that
 #   the artifact a repository serves is the one named here. Gradle answers that
-#   with `gradle/verification-metadata.xml`, and the project carried such a file
-#   briefly before taking it out again. What that attempt established, so a next
-#   one does not rediscover it:
+#   with `gradle/verification-metadata.xml`. What to know before adding one:
 #
-#   The file was generated in the most maintenance-heavy shape Gradle offers --
-#   `verify-metadata` on, `verify-signatures` off -- so every artifact carried a
-#   per-version checksum and EVERY dependency bump invalidated the file.
-#   Regenerating it correctly is harder than it looks: a task Gradle reports as
-#   up to date resolves nothing and records nothing, KSP pulls its processor and
-#   coroutines through a detached configuration at execution time, the CycloneDX
-#   plugin cannot run in the same invocation as the assemble tasks, and an
-#   artifact already in the local cache is reused unread and goes unrecorded.
-#   Four regeneration attempts each failed on a different one of these.
+#   In the most maintenance-heavy shape Gradle offers -- `verify-metadata` on,
+#   `verify-signatures` off -- every artifact carries a per-version checksum and
+#   EVERY dependency bump invalidates the file. Regenerating it correctly is
+#   harder than it looks: a task Gradle reports as up to date resolves nothing
+#   and records nothing, KSP pulls its processor and coroutines through a
+#   detached configuration at execution time, the CycloneDX plugin cannot run in
+#   the same invocation as the assemble tasks, and an artifact already in the
+#   local cache is reused unread and goes unrecorded.
 #
 #   The way out is the configuration, not a better command: prefer
 #   `<trusted-key>` entries over checksums wherever an artifact is signed, since
@@ -117,16 +114,14 @@ kotlin              = "2.4.21"
 # Replaces kapt (Annotation Processor); faster, less RAM usage.
 # Used by Room to generate DAO implementations at build time.
 #
-# VERSION SCHEME CHANGED (was previously coupled to Kotlin):
-#   Up to and including the 2.0.21-1.0.28 series, KSP versions were written as
-#   "<kotlin-version>-<ksp-patch>" and had to match the Kotlin version exactly.
-#   Since KSP 2.3.0, KSP is decoupled from the Kotlin version: the plugin now
-#   carries a plain "<major>.<minor>.<patch>" version (e.g. 2.3.16) and a single
-#   release is compatible with Kotlin 2.2.* and newer. Therefore we no longer
-#   mirror the Kotlin version here; 2.3.16 is the latest KSP 2.3 release and is
-#   itself based on Kotlin 2.4.21 (KSP runs standalone and is not rebuilt per
-#   compiler). If a build reports a KSP/Kotlin mismatch, move to the newest KSP
-#   release that targets Kotlin 2.4.21.
+# VERSION SCHEME:
+#   Since KSP 2.3.0, KSP is decoupled from the Kotlin version: the plugin carries
+#   a plain "<major>.<minor>.<patch>" version (e.g. 2.3.16) and a single release
+#   is compatible with Kotlin 2.2.* and newer. Do not mirror the Kotlin version
+#   here; 2.3.16 is the latest KSP 2.3 release and is itself based on Kotlin
+#   2.4.21 (KSP runs standalone and is not rebuilt per compiler). If a build
+#   reports a KSP/Kotlin mismatch, move to the newest KSP release that targets
+#   Kotlin 2.4.21.
 ksp                 = "2.3.16"
 
 # Jetpack Compose BOM (Bill of Materials)
@@ -176,11 +171,9 @@ navigation-compose  = "2.10.2"
 # 2.8.5 is the latest Room 2.x. Room 2.x is in maintenance mode;
 # Room 3.0 is a separate package (androidx.room3) and is not adopted here. 2.8.x
 # keeps the SupportSQLite APIs the migration and pre-population callback use.
-# NOTE: room-ktx was merged into room-runtime as of 2.x's later releases (the
-# artifact is now empty), so the room-ktx library entry and dependency are
-# removed — its coroutine/Flow APIs now ship inside room-runtime. room-runtime
-# also brings in the small androidx.sqlite surface transitively, so it is no
-# longer pinned explicitly (the SQLCipher-era pin was dropped in v0.73.0).
+# There is no room-ktx entry: since Room 2.8 its coroutine/Flow APIs ship inside
+# room-runtime, and the artifact is empty. room-runtime also brings in the small
+# androidx.sqlite surface transitively, so it is not pinned explicitly.
 room                = "2.8.5"
 
 # DataStore: asynchronous key-value store (successor to SharedPreferences)
@@ -189,15 +182,11 @@ datastore           = "1.3.0"
 # Biometric: fingerprint and face recognition
 biometric           = "1.4.0"
 
-# NOTE (SEC-04): androidx.security:security-crypto was removed in v0.37 (Google
+# NOTE: androidx.security:security-crypto is deliberately absent (Google
 # deprecated it in April 2025 in favour of using the Android Keystore directly).
-# See KeystoreSecretStore for the replacement primitive.
-
-# NOTE (SEC-05): SQLCipher (net.zetetic:sqlcipher-android) and the explicit
-# androidx.sqlite pin were removed in v0.73.0. The database is no longer encrypted
-# at the application level — it relies on Android's file-based storage encryption
-# and the per-app sandbox — and the small androidx.sqlite surface Room needs now
-# comes in transitively via room-runtime. See AppDatabase.kt and the CHANGELOG.
+# See KeystoreSecretStore. SQLCipher is absent as well: the database is not
+# encrypted at the application level — it relies on Android's file-based storage
+# encryption and the per-app sandbox. See AppDatabase.kt.
 
 # ── Instrumented (androidTest) test stack — TEST-01 ───────────────────────────
 # androidx.test.ext:junit provides AndroidJUnit4 + ext assertions. The Compose
@@ -208,8 +197,8 @@ biometric           = "1.4.0"
 # change rather than a wish for newer numbers. Espresso reaches
 # `android.hardware.input.InputManager.getInstance` by reflection from
 # `Espresso.onIdle`; that method is gone from recent system images, so every
-# Compose UI test on one of them died with a NoSuchMethodException before it
-# could assert anything — including tests that touch nothing but a heading.
+# Compose UI test on one of them dies with a NoSuchMethodException before it
+# can assert anything — including tests that touch nothing but a heading.
 # `espresso-core`, `androidx.test:runner` and `androidx.test.ext:junit` share a
 # release train and a set of transitive `androidx.test` artefacts, so they are
 # raised as a set even where only Espresso is implicated.
@@ -221,9 +210,9 @@ biometric           = "1.4.0"
 # release, not part of that train, and Gradle resolves the higher version.
 androidx-test-ext-junit = "1.3.0"
 
-# ── Previously inline-pinned versions, consolidated here (single source of truth) ──
-# These were hard-coded as string literals in app/build.gradle.kts; the rationale
-# for each is documented at the dependency's usage site. Note: kotlin-test has no
+# ── Test and support libraries ────────────────────────────────────────────────
+# The rationale for each is documented at the dependency's usage site in
+# app/build.gradle.kts. Note: kotlin-test has no
 # entry of its own — its library coordinate references the `kotlin` version above,
 # so it can never drift from the compiler version.
 tracing                 = "1.1.0"     # androidx.tracing (see TEST classpath note)
@@ -345,21 +334,19 @@ navigation-compose          = { group = "androidx.navigation",    name = "naviga
 # @Serializable route objects. The -core artefact is sufficient; -json is
 # not needed because Navigation handles its own serialisation internally.
 #
-# COMPATIBILITY FIX (was 1.7.3): kotlinx.serialization ships a compiler plugin
+# COMPATIBILITY: kotlinx.serialization ships a compiler plugin
 # (org.jetbrains.kotlin.plugin.serialization, versioned via the kotlin key) and
 # a runtime, and the two are bound by Kotlin's forward-compatibility rule: a
-# runtime built with Kotlin 2.Y works with 2.(Y+1) but not 2.(Y+2). The old
-# 1.7.3 runtime was built against Kotlin 2.0, so it was NOT valid under newer
-# compilers. 1.13.0 is the runtime in use; it is built against Kotlin 2.4.10,
-# the same line as the compiler. If the
-# build reports a kotlinx.serialization runtime/plugin mismatch, bump this to
-# the current kotlinx-serialization release.
+# runtime built with Kotlin 2.Y works with 2.(Y+1) but not 2.(Y+2). 1.13.0 is
+# built against Kotlin 2.4.10, the same line as the compiler. If the build
+# reports a kotlinx.serialization runtime/plugin mismatch, bump this to the
+# current kotlinx-serialization release.
 kotlinx-serialization-core  = { group = "org.jetbrains.kotlinx",  name = "kotlinx-serialization-core", version = "1.13.0" }
 
 # ── Room (SQLite database) ────────────────────────────────────────────────────
 # room-runtime: core runtime (open database, transactions). As of Room 2.8 this
-# also contains the former room-ktx APIs (coroutine/Flow support), so there is no
-# separate room-ktx entry — it was merged in and the standalone artifact is empty.
+# also contains the coroutine/Flow support, so there is no separate room-ktx
+# entry.
 room-runtime                = { group = "androidx.room",          name = "room-runtime",                version.ref = "room" }
 
 # room-compiler: KSP processor that generates DAOImpl classes at build time
@@ -393,7 +380,7 @@ compose-ui-test-junit4      = { group = "androidx.compose.ui",    name = "ui-tes
 # debug (test) manifest only. BOM-managed (no version).
 compose-ui-test-manifest    = { group = "androidx.compose.ui",    name = "ui-test-manifest" }
 
-# ── Previously inline-pinned coordinates, now catalog-managed ──────────────────
+# ── Test and support libraries ────────────────────────────────────────────────
 # kotlin-test references the `kotlin` version so it always matches the compiler.
 tracing                     = { group = "androidx.tracing",       name = "tracing",                     version.ref = "tracing" }
 junit                       = { group = "junit",                  name = "junit",                       version.ref = "junit" }

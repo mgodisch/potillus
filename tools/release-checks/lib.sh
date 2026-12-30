@@ -39,14 +39,13 @@ warn() { echo -e "  ${YELLOW}⚠ WARN:${NC} $*";   WARNS=$(( WARNS  + 1 )); }
 # A check that could not run because its INPUT was absent, as opposed to one
 # that ran and found nothing wrong.
 #
-# WHY THIS EXISTS: such a check used to report `pass`, so the summary counted a
-# verification that never happened and a reader saw only a green line. The
+# WHY THIS EXISTS: reported as `pass`, such a check would count a verification
+# that never happened, and a reader would see only a green line. The
 # distinction matters most for the NOTICE scan, which is gated on an SBOM the
-# static run does not build: on a machine without one it verified nothing and
-# said so in an info line, while the counter above said otherwise. A skip does
-# NOT affect the exit code — the release path builds the SBOM first, so a skip
-# there cannot happen — but it is counted and named in the summary, so nobody
-# reads a green run as a complete one.
+# static run does not build: on a machine without one it verifies nothing. A
+# skip does NOT affect the exit code — the release path builds the SBOM first,
+# so a skip there cannot happen — but it is counted and named in the summary,
+# so nobody reads a green run as a complete one.
 skip() { echo -e "  ${BLUE}⊘ SKIP:${NC} $*";     SKIPS=$(( SKIPS  + 1 )); }
 info() { echo -e "  ${BLUE}▶${NC} $*"; }
 

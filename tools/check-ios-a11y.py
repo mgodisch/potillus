@@ -27,12 +27,9 @@
 check-ios-a11y.py -- icon-only buttons must say what they do.
 
 WHY THIS EXISTS
-    release-check.sh Section 13 has enforced this on Android since its own
-    review rounds: an interactive `IconButton` whose icon carries
-    `contentDescription = null` is a control TalkBack announces as nothing at
-    all.  The iOS side had no counterpart -- the convention held only because
-    somebody remembered it (0.83.0 QA round: all eleven icon-only buttons were
-    in fact labelled; nothing was watching).  A rule enforced on one platform
+    release-check.sh Section 13 enforces this on Android: an interactive
+    `IconButton` whose icon carries `contentDescription = null` is a control
+    TalkBack announces as nothing at all.  A rule enforced on one platform
     and merely remembered on the other is exactly how the two drift.
 
     This is that counterpart.  Same rule, native spelling: a `Button` whose

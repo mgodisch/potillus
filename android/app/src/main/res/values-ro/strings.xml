@@ -81,6 +81,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="time">Oră</string>
     <string name="date">Dată</string>
     <string name="entry_counts_toward">Se contabilizează la %1$s</string>
+    <string name="entry_in_future">Această oră este în viitor.</string>
     <string name="pure_alcohol">g alcool pur</string>
     <string name="note">Notă (opțional)</string>
 
@@ -133,6 +134,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Actions -->
     <string name="save">Salvează</string>
     <string name="cancel">Anulare</string>
+    <string name="ok">OK</string>
     <string name="something_went_wrong">A apărut o eroare</string>
     <string name="back">Înapoi</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
@@ -230,6 +232,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="import_error_file_too_large">Fișierul de copie de rezervă este prea mare (max. %1$d MB).</string>
     <string name="import_error_read">Eroare de citire: %1$s</string>
     <string name="import_lock_not_restored">Blocarea biometrică nu a fost restaurată: acest dispozitiv nu are blocare a ecranului.</string>
+    <string name="import_finished">Import finalizat</string>
     <string name="drink_delete_blocked">„{name}” are {count} înregistrări și nu poate fi șters.</string>
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Numele băuturii nu poate fi gol.</string>
@@ -314,7 +317,7 @@ apply to it are stated in the accompanying COPYING.md file.
         <item quantity="other">%1$s de zile</item>
     </plurals>
 
-    <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
+    <!-- Capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
     <string name="capacity_status_ok">În limitele tale</string>
     <string name="capacity_status_low">Aproape de limita ta</string>
     <string name="capacity_status_reached">Limită atinsă</string>

@@ -331,7 +331,7 @@ extension DayResolverTests {
 
     /// 22:30 in Berlin in January, read from a device that has since moved to New
     /// York. The recorded frame still says 22:30 — and there is no zone to pass
-    /// in any more, which is what makes that unconditional.
+    /// in, which is what makes that unconditional.
     func testARecordedFrameSurvivesAChangeOfZone() {
         let instant = Date(timeIntervalSince1970: 1_768_512_600)  // 2026-01-15T21:30Z
         var calendar = Calendar(identifier: .gregorian)
@@ -347,8 +347,7 @@ extension DayResolverTests {
     // weekday histogram. This side reads `Calendar.firstWeekday`, which counts
     // Sunday as 1, and converts to the ISO numbering Kotlin's `WeekFields`
     // returns directly. Two schemes, one off-by-one away from rotating the whole
-    // week — and until the 0.85.0 QA round neither platform asserted the
-    // conversion. The shared vectors now do.
+    // week. The shared vectors assert the conversion on both platforms.
 
     func testFirstDayOfWeekIsoAgainstSharedVectors() {
         for testCase in vectors.firstDayOfWeekIso {

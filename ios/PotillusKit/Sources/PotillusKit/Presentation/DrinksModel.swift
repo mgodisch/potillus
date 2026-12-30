@@ -33,7 +33,7 @@ import Observation
 // The counterpart of Android's `DrinksViewModel`. Validation goes through
 // `DrinkValidator`, the same rules the view consults to decide whether its Save
 // button may be tapped — so the button can never offer what the model rejects.
-// That symmetry is the whole point: on Android the two disagreed until v0.81.0.
+// That symmetry is the whole point.
 //
 // DELETION IS GUARDED, NOT ATTEMPTED
 //   `entries.drinkId` references `drinks.id` with ON DELETE RESTRICT, so deleting
@@ -77,7 +77,7 @@ public final class DrinksModel {
     /// Set when the catalogue could not be LOADED. Recorded, but NOT PRESENTED: a
     /// failed load leaves the list on its last good snapshot without telling the
     /// user. See `CalendarModel.failure` for the full note on the three
-    /// unpresented surfaces (0.84.0 QA round).
+    /// unpresented surfaces.
     public private(set) var failure: String?
 
     /// Set when the database refused a write; `DrinksScreen` shows it and clears
@@ -151,9 +151,7 @@ public final class DrinksModel {
 
     /// Updates a drink, validated exactly like `add`.
     ///
-    /// Android's `updateDrink` trusted its caller until v0.81.0. The favourite
-    /// toggle below is a second caller; a third would have been free to write a
-    /// 0 ml drink.
+    /// A caller that does not validate would otherwise write a 0 ml drink.
     @discardableResult
     public func update(_ drink: DrinkDefinition) -> Bool {
         guard accept(
@@ -169,8 +167,7 @@ public final class DrinksModel {
     /// `update`'s validation: a drink that is already stored stays storable,
     /// however its name or volume would fare against today's rules (a drink
     /// from an older backup, say). Android's `setFavorite` writes the same way.
-    /// Until v0.86.0 this went through `update`, and such a drink could not be
-    /// (un)starred here while it could on Android.
+    /// Going through `update`, such a drink could not be (un)starred.
     @discardableResult
     public func toggleFavorite(_ drink: DrinkDefinition) -> Bool {
         var flipped = drink

@@ -44,9 +44,9 @@
 
 // ── built-in Kotlin: pin the compiler version ───────────────────────────────
 // AGP 9 has built-in Kotlin support: the Android plugin compiles Kotlin itself
-// and no longer needs org.jetbrains.kotlin.android. To provide this, AGP 9 has
-// a runtime dependency on the Kotlin Gradle plugin (KGP) and bundles 2.2.10 as
-// a floor; a lower KGP is silently upgraded to 2.2.10.
+// and does not need org.jetbrains.kotlin.android. To provide this, AGP 9 has a
+// runtime dependency on the Kotlin Gradle plugin (KGP) and bundles 2.2.10 as a
+// floor; a lower KGP is silently upgraded to 2.2.10.
 //
 // This project wants Kotlin 2.4.21 (see `kotlin` in libs.versions.toml: the
 // Compose compiler, serialization plugin and several test libraries are aligned

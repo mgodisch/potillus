@@ -35,11 +35,10 @@ package de.godisch.potillus.ui.screen
 //   - Backup import in REPLACE and MERGE modes, and the logical day afterwards
 //   - Error localisation via StringProvider
 //
-// WHY these tests were missing before:
-//   The ViewModel previously depended on AndroidViewModel (needed a real
-//   Application context for getString). Once StringProvider was introduced
-//   (a functional interface), the ViewModel became fully framework-agnostic and
-//   testable with a plain lambda.
+// WHY these tests run on the JVM:
+//   The ViewModel takes a StringProvider (a functional interface) instead of
+//   extending AndroidViewModel, which would need a real Application context for
+//   getString. A plain lambda is enough here.
 //
 // STRUCTURE:
 //   Each test group is independent (setUp creates fresh fakes). The StringProvider
@@ -283,8 +282,8 @@ class SettingsViewModelTest {
 
     /**
      * A MERGE writes no setting, so nothing but the import itself can put the
-     * derived day back in force. Until the v0.86.0 QA round nothing did, and
-     * a merged backup kept the file's days until the next start.
+     * derived day back in force. Otherwise a merged backup would keep the
+     * file's days until the next start.
      */
     @Test fun `applyImport MERGE realigns the days under the local boundary`() = runTest(dispatcher) {
         addEntryFiledUnderMidnight()
@@ -530,12 +529,12 @@ class SettingsViewModelTest {
         }
     }
 
-    // ── Failed writes (v0.86.0) ───────────────────────────────────────────────
+    // ── Failed writes ─────────────────────────────────────────────────────────
 
     /**
      * Every setter reports a write the preferences store refuses as
      * [SettingsViewModel.writeFailures] instead of letting it escape
-     * `viewModelScope`, which used to end the process.
+     * `viewModelScope`, which would end the process.
      */
     @Test fun `a failed preference write is reported, not thrown`() = runTest(dispatcher) {
         val before = prefs.currentSettings

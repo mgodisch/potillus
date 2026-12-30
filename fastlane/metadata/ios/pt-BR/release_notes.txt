@@ -6,6 +6,6 @@ Correções: o idioma escolhido no app vale para todos os textos e seletores de 
 
 Um toque em uma bebida favorita abre a janela de registro já preenchida; “Salvar” registra a bebida.
 
-A importação “Substituir” restaura o idioma “(Sistema)” e as estatísticas de todo o histórico, mantém separadas as bebidas de mesmo nome e recusa arquivos que não são um backup.
+A importação separa bebidas de mesmo nome; “Substituir” restaura o idioma “(Sistema)” e as estatísticas de todo o histórico e recusa arquivos que não são um backup. Sem registros com data futura.
 
 As telas e os diálogos se adaptam ao texto grande. Números grandes têm separador de milhar, também no relatório PDF. O período de sete dias nas estatísticas agora se chama “7 dias”. A maior abstinência no relatório PDF inclui os dias antes da primeira bebida.

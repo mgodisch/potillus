@@ -51,10 +51,9 @@ public enum CsvHeaderLabels {
     /// The nine column captions in the order `CsvExporter` writes them: date,
     /// time, drink, category, volume, alcohol percent, grams, note, logical day.
     ///
-    /// The ninth arrived with v0.86.0, when column 1 became the calendar day of
-    /// the reading: the logical day the entry counts toward needed a column of
-    /// its own, and the export is the only place a user takes that attribution
-    /// out of the app.
+    /// Column 1 is the calendar day of the reading. The logical day the entry
+    /// counts toward therefore has a column of its own, the ninth; the export is
+    /// the only place a user takes that attribution out of the app.
     ///
     /// English is the source language and the fallback for the "System" setting
     /// (an empty tag) and for any language without its own row.
@@ -67,8 +66,8 @@ public enum CsvHeaderLabels {
     /// or `"zh-Hant"`), in column order. Falls back to `englishCells`.
     ///
     /// A keyed table rather than a `switch`: one language per row, and a lookup
-    /// that stays flat as locales are added. (The former switch had one branch
-    /// per language and tripped SwiftLint's cyclomatic-complexity limit.)
+    /// that stays flat as locales are added. (A switch would have one branch per
+    /// language and trip SwiftLint's cyclomatic-complexity limit.)
     public static func cells(language: String) -> [String] {
         localizedCells[language] ?? englishCells
     }

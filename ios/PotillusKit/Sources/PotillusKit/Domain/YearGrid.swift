@@ -49,8 +49,7 @@ import Foundation
 //   gets, so using it for these days would put a claim on the screen that no
 //   entry supports — on a fresh install, where the start date defaults to the
 //   install day (`PreferencesStore.seedOnFirstLaunch`), that claim would cover
-//   most of the grid. Android reached the same conclusion in its 0.85.0 round and
-//   hides the same two spans in `YearCalendarView`.
+//   most of the grid. Android hides the same two spans in `YearCalendarView`.
 //
 // WHY A TYPE AND NOT A LOOP IN THE VIEW
 //   The decision is a pure function of four strings, so it can be asserted

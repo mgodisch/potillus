@@ -83,7 +83,7 @@ interface DrinkDao {
      *   query that is safe to call inside transactions.
      *
      * Used exclusively by [de.godisch.potillus.data.repository.BackupRepository]
-     * to look up existing drink names before ID remapping.
+     * to match the drinks of a backup against the existing ones.
      */
     @Query("SELECT * FROM drinks ORDER BY isFavorite DESC, name ASC")
     suspend fun getAllOnce(): List<DrinkEntity>
@@ -95,10 +95,8 @@ interface DrinkDao {
      *
      * NOTE: no production code calls this — its sole consumer is
      * BackupRepositoryInstrumentedTest, which uses it to verify that imported
-     * entries were re-linked to the correct drink row. It is kept for that
-     * white-box assertion; the repository layer deliberately does NOT expose it
-     * (the former IDrinkRepository.getById was removed as dead API in the
-     * v0.78.0 QA review).
+     * entries were re-linked to the correct drink row. The repository layer
+     * deliberately does NOT expose it.
      */
     @Query("SELECT * FROM drinks WHERE id = :id")
     suspend fun getById(id: Long): DrinkEntity?
@@ -120,15 +118,14 @@ interface DrinkDao {
      *       ([de.godisch.potillus.data.db.AppDatabase]) inserts with `id = 0`.
      *   ABORT therefore never triggers in practice; it is chosen so that any FUTURE
      *   explicit-id insert that DID collide fails loudly instead of silently
-     *   overwriting an existing row (the behaviour of the previous
-     *   [OnConflictStrategy.REPLACE]).
+     *   overwriting an existing row, which is what [OnConflictStrategy.REPLACE]
+     *   would do.
      *
      *   NOTE: the `drinks` table has NO UNIQUE constraint on `name` (only the
      *   primary key on `id`; see the exported schema in `app/schemas/`), so REPLACE
-     *   never served a name-uniqueness purpose — the earlier "re-insert presets
-     *   without failing on the unique constraint" rationale did not apply. Name-based
-     *   de-duplication for a MERGE import is handled explicitly in
-     *   [de.godisch.potillus.data.repository.BackupRepository] (`buildIdMap`).
+     *   would serve no name-uniqueness purpose either. Which drinks of a MERGE
+     *   import are already there is decided in
+     *   [de.godisch.potillus.domain.DrinkMerge].
      *
      * @return The auto-generated row ID of the inserted drink.
      */
@@ -180,15 +177,13 @@ interface DrinkDao {
      * blank slate before re-inserting the backup's own drinks (which carry their
      * `isPreset` flag, so presets contained in the backup are recreated verbatim).
      *
-     * WHY DELETE PRESETS TOO (v0.83.0 fix)?
-     *   REPLACE means "make the catalogue identical to the backup". The earlier
-     *   `deleteUserCreatedDrinks` (removed in v0.86.0 as dead code) kept the
-     *   built-in presets, so a preset that the
-     *   backup did NOT contain survived the import and reappeared ALONGSIDE the
-     *   backup's drinks — most visibly right after a fresh install or a "clear
-     *   storage", where the pre-population callback had just seeded the full preset
-     *   set. Wiping presets as well makes REPLACE authoritative: a drink is present
-     *   afterwards if and only if the backup defined it.
+     * WHY DELETE PRESETS TOO?
+     *   REPLACE means "make the catalogue identical to the backup". Keeping the
+     *   built-in presets would let a preset that the backup does NOT contain survive
+     *   the import and appear ALONGSIDE the backup's drinks — most visibly right
+     *   after a fresh install or a "clear storage", where the pre-population callback
+     *   has just seeded the full preset set. A drink is present afterwards if and
+     *   only if the backup defines it.
      *
      * FK SAFETY: the caller ([de.godisch.potillus.data.repository.BackupRepository.importReplace])
      * runs [de.godisch.potillus.data.db.dao.EntryDao.deleteAll] first, so no

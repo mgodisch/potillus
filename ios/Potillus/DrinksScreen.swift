@@ -32,8 +32,7 @@ import SwiftUI
 //
 // Layout only. Every rule lives in `DrinkValidator`, and the Save button asks it
 // the same question the model will ask — so the button cannot offer to save what
-// the model would then reject. On Android those were two different rule sets
-// until v0.81.0, and the button lied.
+// the model would then reject.
 // =============================================================================
 
 struct DrinksScreen: View {
@@ -52,8 +51,8 @@ struct DrinksScreen: View {
     /// gesture in edit mode the way it suppresses a button. That is what makes
     /// the second meaning possible at all: the gesture still fires while the
     /// delete badges are showing. Owning the state (rather than reading the
-    /// `\.editMode` environment, as before the 0.84.0 QA round) makes the row
-    /// read the very value the List obeys.
+    /// `\.editMode` environment) makes the row read the very value the List
+    /// obeys.
     @State private var editMode: EditMode = .inactive
 
     @State private var model: DrinksModel
@@ -112,15 +111,11 @@ struct DrinksScreen: View {
                         Label(Loc.string("Add Drink", locale: locale), systemImage: "plus")
                     }
                 }
-                // The visible path to both rare actions, replacing the per-row
-                // pencil and trash icons: the edit toggle puts the list into edit
-                // mode, where each row shows a red delete badge and answers a tap
-                // with its editor (see `row`). The trailing swipe keeps offering
-                // the same two, for the user who reaches for it; neither is a
-                // hidden-only gesture any more. Shown only when there is a drink
-                // to act on. (An earlier revision of this comment claimed a
-                // long-press context menu; none was ever built — corrected in the
-                // 0.84.0 QA round.)
+                // The visible path to both rare actions: the edit toggle puts the
+                // list into edit mode, where each row shows a red delete badge
+                // and answers a tap with its editor (see `row`). The trailing
+                // swipe offers the same two, for the user who reaches for it.
+                // Shown only when there is a drink to act on.
                 if !model.state.drinks.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         EditToggleButton(
@@ -231,7 +226,7 @@ struct DrinksScreen: View {
 
     private func row(_ drink: DrinkDefinition) -> some View {
         HStack {
-            // The star is gone while the list is in edit mode, and on purpose:
+            // The star is hidden while the list is in edit mode, and on purpose:
             // SwiftUI suppresses a row button's action there, so it would sit in
             // the row looking tappable and do nothing — and, being a button, it
             // would swallow the tap that the rest of the row answers with the
@@ -264,10 +259,9 @@ struct DrinksScreen: View {
             // real property of the drink (the statistics group by it), and Android
             // states it here through its category glyph.
             // An HStack, NOT a Group: a Group hands its modifiers to each child
-            // separately, so `children: .ignore` made the dot and the text column
-            // two elements that each announced the whole sentence, and the dot
-            // stayed audible (0.85.0). A real container takes the modifier once.
-            // Default spacing throughout, so the row looks as it did.
+            // separately, so `children: .ignore` would make the dot and the text
+            // column two elements that each announce the whole sentence, and the
+            // dot would stay audible. A real container takes the modifier once.
             HStack {
             // Capacity dot: how many more of this drink fit within today's
             // remaining budget, against the same snapshot for every row. Between
@@ -333,7 +327,7 @@ struct DrinksScreen: View {
         // than to drink from it. There the same tap opens the drink's editor,
         // alongside the delete badge. The trailing swipe keeps both actions for
         // the user who reaches for it (Mail is the model: tap acts, swipe acts
-        // too); the per-row pencil and trash icons the row used to carry are gone.
+        // too).
         .onTapGesture {
             if editMode.isEditing {
                 model.clearErrors()
@@ -448,8 +442,8 @@ private struct DrinkEditor: View {
     /// The percent goes through `DrinkValidator.parseDecimal`, which accepts a
     /// comma as well as a dot: the decimal keyboard below offers only the
     /// LOCALE's separator key, and on the comma-decimal locales `Double("4,9")`
-    /// is nil — before the 0.84.0 QA round that made every fractional ABV
-    /// unenterable there, with the Save button greyed out and no message.
+    /// is nil, which would make every fractional ABV unenterable there, with
+    /// the Save button greyed out and no message.
     private var volume: Int? { Int(volumeText) }
     private var percent: Double? { DrinkValidator.parseDecimal(percentText) }
 
@@ -505,10 +499,10 @@ private struct DrinkEditor: View {
                     }
                 }
             }
-            // Through Loc, like every user-facing string: the bare ternary of
-            // literals this used to be rendered English in all twenty non-English
-            // languages (0.84.0 QA round). The keys are Android's `add_drink` /
-            // `edit_drink`, so the parity gate keeps the wording in step.
+            // Through Loc, like every user-facing string: a bare ternary of
+            // literals would render English in every language. The keys are
+            // Android's `add_drink` / `edit_drink`, so the parity gate keeps the
+            // wording in step.
             .navigationTitle(Loc.string(drink == nil ? "Add Drink" : "Edit Drink", locale: locale))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -527,8 +521,7 @@ private struct DrinkEditor: View {
         // A half-typed drink must not vanish under an accidental swipe: with
         // unsaved input, only the explicit Cancel and Save leave the sheet.
         // Apple's own compose sheets guard the same way, and the modifier does
-        // not touch programmatic dismissal, so both buttons keep working
-        // (0.84.0 QA round).
+        // not touch programmatic dismissal, so both buttons keep working.
         .interactiveDismissDisabled(isDirty)
     }
 
@@ -547,10 +540,8 @@ private struct DrinkEditor: View {
     ///
     /// Every message is a catalogue key equal to its Android string
     /// (`drink_validation_*`), so the parity gate holds the two platforms to the
-    /// same words in every language. These used to be raw English literals,
-    /// which put English into the footer of all twenty non-English languages
-    /// (0.84.0 QA round). The volume sentence takes its upper bound as an
-    /// argument; see the note in EntrySheet.
+    /// same words in every language. The volume sentence takes its upper bound
+    /// as an argument; see the note in EntrySheet.
     private func message(for violation: DrinkValidator.Violation) -> String {
         switch (violation.field, violation.reason) {
         case (.name, .blank):

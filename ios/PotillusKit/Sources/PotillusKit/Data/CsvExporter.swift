@@ -108,8 +108,7 @@ public enum CsvExporter {
 
         // One formatter per frame, not per row: an export is almost always a
         // single frame, and building a DateFormatter is the expensive part. There
-        // is no fallback zone any more — schema 4 gave every row a frame — so
-        // this function no longer needs a zone of its own.
+        // is no fallback zone: every row records a frame.
         var timeFormatters: [Int: DateFormatter] = [:]
         func timeFormatter(for entry: ConsumptionEntry) -> DateFormatter {
             let zone = DayResolver.displayTimeZone(utcOffsetSeconds: entry.utcOffsetSeconds)
@@ -140,9 +139,9 @@ public enum CsvExporter {
                 // THE CALENDAR DAY OF THE READING, not the logical one. Columns 1
                 // and 2 describe the same moment: an entry read at 01:00 exports
                 // its own date beside its own time. The logical day it counts
-                // toward has a column of its own at the end. Before v0.86.0 column
-                // 1 held the logical day, so a night entry's date and time
-                // contradicted each other and nothing in the file said why.
+                // toward has a column of its own at the end. With the logical day
+                // in column 1, a night entry's date and time would contradict each
+                // other.
                 dateFormatter(for: entry).string(from: instant),
                 timeFormatter(for: entry).string(from: instant),
                 escapeField(entry.drinkName),

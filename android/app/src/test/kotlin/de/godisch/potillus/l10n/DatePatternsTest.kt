@@ -110,7 +110,6 @@ class DatePatternsTest {
         // sv is deliberately in THIS list: its SHORT pattern is year-first
         // ("y-MM-dd"), whose naive year-stripping yields month-first — but the
         // Swedish day+month convention is day-first ("28/6", CLDR Md = "d/M").
-        // The pre-v0.79.0 suite pinned sv as month-first, enshrining the bug.
         for (tag in listOf("de", "fr", "it", "es", "nl", "pl", "ru", "uk", "el", "pt", "pt-BR", "sv")) {
             val pattern = shortDayMonthPattern(Locale.forLanguageTag(tag))
             assertTrue(

@@ -28,16 +28,15 @@
 WHY THIS EXISTS
     The report's KPI grid puts four tiles in a row and lets each label wrap. A
     label that needs two lines makes its whole row taller, and four rows of that
-    grew sheet one by 35pt in Greek, Russian and Italian — enough to push the
-    page footer onto a page of its own and, because the printer drew only the
-    pages the renderer had counted, to drop the second sheet from the exported
-    file entirely. The reader lost the drink categories, the time-of-day pattern
-    and the weekday profile, and nothing said so.
+    can grow sheet one enough to push the page footer onto a page of its own
+    and, because the printer draws only the pages the renderer has counted,
+    to drop the second sheet from the exported file entirely. The reader
+    would lose the drink categories, the time-of-day pattern and the weekday
+    profile, and nothing would say so.
 
-    The cure was to shorten the four longest labels in sixteen languages and to
-    give the tile more room. Neither survives on its own: the next translation,
-    or a padding tweak made for looks, puts a label over the edge again. This is
-    the check that notices.
+    Short labels and a roomy tile prevent that, but neither survives on its
+    own: the next translation, or a padding tweak made for looks, puts a
+    label over the edge again. This is the check that notices.
 
 WHAT IT MEASURES
     The three template values that decide how much room a label has -- the grid

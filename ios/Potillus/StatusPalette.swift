@@ -29,15 +29,14 @@ import UIKit
 // StatusPalette – the measured status colours, shared with Android
 // =============================================================================
 //
-// Until the v0.86.0 review this port coloured "within limits", "approaching" and
-// "over" with Apple's system green, orange and red. In dark mode those clear
-// every WCAG threshold; in light mode they do not: system green (#34C759) and
-// orange (#FF9500) sit at about 2.2 : 1 on a white card, below the 3 : 1 a
-// non-text indicator needs and far below the 4.5 : 1 small text needs, and the
-// green was used as TEXT — the abstinent-day count, the days-under-limit
-// figures, the trend arrow. Android measured its palette in
-// `ui/theme/Color.kt`; these are the same six values, so the two apps read
-// alike and the measurements below hold on both.
+// WHY NOT APPLE'S SYSTEM COLOURS for "within limits", "approaching" and "over".
+// In dark mode green, orange and red clear every WCAG threshold; in light mode
+// they do not: system green (#34C759) and orange (#FF9500) sit at about 2.2 : 1
+// on a white card, below the 3 : 1 a non-text indicator needs and far below the
+// 4.5 : 1 small text needs, and the green is used as TEXT — the abstinent-day
+// count, the days-under-limit figures, the trend arrow. Android measured its
+// palette in `ui/theme/Color.kt`; these are the same six values, so the two apps
+// read alike and the measurements below hold on both.
 //
 // MEASURED (WCAG 2.2 contrast, sRGB) against the iOS backgrounds each colour
 // meets — white / the grouped card (#F2F2F7) in light mode, black / the card
@@ -57,9 +56,9 @@ import UIKit
 // TEXT uses `dangerText`, a step lighter, and dots and bars use `danger`.
 //
 // WHAT IS LOST. Apple's system colours respond to "Increase Contrast"; these
-// fixed values do not. The trade was made knowingly: the system colours failed
-// the ordinary reader in light mode, and a measured palette that holds on both
-// platforms was judged worth more than a switch few users know exists.
+// fixed values do not. The trade is made knowingly: the system colours fail the
+// ordinary reader in light mode, and a measured palette that holds on both
+// platforms is worth more than a switch few users know exists.
 //
 // CALM IS NOT HERE. The calm state of a bar is the app tint (`.accentColor`),
 // as Android's primary; only a traffic light's calm is green, and that one
@@ -81,8 +80,7 @@ extension Color {
     /// The empty year-cell fill: a lightness step of about 10 L* above the card
     /// in both modes, the difference Android's Color.kt found readable on a
     /// device where a contrast ratio was the wrong instrument (1.29 : 1 light,
-    /// 1.36 : 1 dark). Until v0.86.0 the dark value sat 3.4 L* above the card and
-    /// read as nothing.
+    /// 1.36 : 1 dark). A dark value only 3.4 L* above the card reads as nothing.
     static let yearCellEmpty = Color(light: 0xDDE3F0, dark: 0x303032)
 
     /// One colour per appearance, resolved by UIKit's trait collection.

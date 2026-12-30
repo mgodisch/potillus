@@ -121,11 +121,10 @@ class KeystoreSecretStoreTest {
      * A truncated blob must throw a [GeneralSecurityException] — the SAME
      * exception family as tampering — because [KeystoreSecretStore.open]'s
      * public contract promises GSE for any malformed blob, and AppPreferences'
-     * corruption handling catches exactly that family to reset the file. This
-     * test previously pinned an `IllegalArgumentException` here, i.e. it
-     * enshrined the contract violation: a truncated on-disk blob bypassed the
-     * `ReplaceFileCorruptionHandler` and crashed the preferences read instead
-     * of self-healing (found in the v0.79.0 QA delta review).
+     * corruption handling catches exactly that family to reset the file. An
+     * `IllegalArgumentException` would bypass the
+     * `ReplaceFileCorruptionHandler`, and a truncated on-disk blob would crash
+     * the preferences read instead of healing itself.
      */
     @Test
     fun blobTooShort_throwsGeneralSecurityException() {

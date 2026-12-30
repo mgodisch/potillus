@@ -33,10 +33,9 @@ WHY THIS EXISTS
     in DIFFERENT words -- Android "Average per Day" vs iOS "Per day", Android
     "Abstinent Days" vs iOS "Dry days in period". Those never share a key, so
     the divergence is invisible to a key-based check, and a platform switcher
-    meets two vocabularies for one app (0.83.0 UI-parity pass). This tool is the
-    instrument for that: a curated equivalence map of iOS catalogue key <->
-    Android string name, reporting where the English texts differ so they can be
-    aligned.
+    meets two vocabularies for one app. This tool is the instrument for
+    that: a curated equivalence map of iOS catalogue key <-> Android string
+    name, reporting where the English texts differ so they can be aligned.
 
     It is a DIAGNOSTIC, deliberately NOT wired into release-check: label wording
     is a judgement call (strict equality vs a shorter iOS idiom), not a
@@ -92,8 +91,7 @@ MAP = ROOT / "tools" / "ui-string-parity.json"
 # (UNLOCALISED_VIEWS); this mirrors it, because a scan that does not skip them
 # reports their prose as "an iOS label not yet in the map" -- which invites
 # someone to map a legal heading onto an Android string and translate it, the
-# exact outcome the About screen exists to prevent (0.83.0 QA round: this gate
-# was reporting AboutScreen's Section("Open-source components")).
+# exact outcome the About screen exists to prevent.
 UNLOCALISED_VIEWS = {
     "Localization.swift",
     "AboutScreen.swift",

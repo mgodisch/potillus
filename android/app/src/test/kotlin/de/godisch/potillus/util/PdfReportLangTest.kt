@@ -36,10 +36,9 @@ package de.godisch.potillus.util
 //   zh/ja/ko but prefer region-specific glyph shapes, so WITHOUT a language hint
 //   Blink falls back to Simplified-Chinese forms: a Japanese, Korean or
 //   Traditional-Chinese report would then show Chinese-style glyphs for those
-//   shared characters (verified in the v0.79.0 QA review via `pdffonts` on the
-//   committed sample reports, which embedded NotoSansCJK*SC* even for ja/ko/
-//   zh-TW). The fix threads the per-app locale into the template's root element
-//   as <html lang="{{REPORT_LANG}}">, filled by PdfReportBuilder.
+//   shared characters (`pdffonts` lists NotoSansCJK*SC* in such a file even for
+//   ja/ko/zh-TW). The per-app locale is therefore threaded into the template's
+//   root element as <html lang="{{REPORT_LANG}}">, filled by PdfReportBuilder.
 //
 //   Two things must therefore stay true, and this test pins BOTH:
 //     1. INVARIANT — the template keeps the lang attribute wired to the

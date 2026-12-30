@@ -433,8 +433,7 @@ struct AlcoholCalculatorVectors: Decodable {
 ///
 /// The window arithmetic is duplicated by necessity — `java.time` on Android,
 /// Foundation's `Calendar` here — so this file is what holds the two to the same
-/// boundaries. Added in the 0.84.0 review, when these cases existed only as Swift
-/// unit tests and the Kotlin derivation sat inline in its ViewModel.
+/// boundaries.
 struct StatsWindowVectors: Decodable {
     let window: [Case]
     let windowOffset: [Case]

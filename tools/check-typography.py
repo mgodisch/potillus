@@ -31,16 +31,12 @@ WHY THIS EXISTS
     Quotation marks and the apostrophe are not decoration: `„…“` is what a
     German reader expects, `«…»` a French one, `「…」` a Japanese one, and the
     apostrophe in `aujourd'hui` or `об'єм` is a letter-level part of the word,
-    not a typewriter stand-in. Before the 0.85.0 pass the tree carried all of it
-    at once -- 33 backslash-escaped `\\'` in strings.xml, 930 straight quotes
-    across the 21 user guides, three languages that OPENED with `„` and CLOSED
-    with `"` in the same sentence -- because nothing looked. Every text source is
-    hand-edited by a different pair of hands at a different time, so the drift is
-    not a mistake anyone makes, it is what happens without a gate.
-
-    The 0.85.0 pass fixed the tree. This tool is what keeps it fixed: the next
-    new string, guide paragraph or store description is checked the moment it
-    lands, not in another audit round.
+    not a typewriter stand-in. Every text source is hand-edited by a
+    different pair of hands at a different time, so without a gate straight
+    quotes, escaped apostrophes and pairs that open with `„` and close with
+    `"` creep in. That is not a mistake anyone makes, it is what happens
+    when nothing looks. Here each new string, guide paragraph or store
+    description is checked the moment it lands.
 
 WHAT IT CHECKS, PER LANGUAGE
     1. STRAIGHT: no `'` and no `"` in user-facing text. The apostrophe is U+2019;

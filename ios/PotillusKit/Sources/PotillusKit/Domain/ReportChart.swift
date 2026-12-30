@@ -53,9 +53,7 @@ public enum ReportChart {
     public static let barChartHeadroom = 1.15
 
     /// The 100 % mark of the trend chart: the taller of the tallest bar and the
-    /// limit line, plus headroom. Pinned by `report-chart.json` (`ceiling`);
-    /// until v0.86.0 Android wrote `* 1.1` inline in its builder while this side
-    /// multiplied by the constants above in three places.
+    /// limit line, plus headroom. Pinned by `report-chart.json` (`ceiling`).
     public static func trendCeiling(tallest: Double, limit: Double) -> Double {
         Swift.max(tallest, limit) * trendHeadroom
     }
@@ -90,8 +88,7 @@ public enum ReportChart {
     ///
     /// Up to twelve buckets, all of them. Beyond that, roughly `target` evenly
     /// spaced ones, always including the first and the last. The report asks for
-    /// `reportAxisLabels`, the Statistics screen for `screenAxisLabels`; until
-    /// v0.86.0 the screen kept a copy of this loop in its view, in `Double`.
+    /// `reportAxisLabels`, the Statistics screen for `screenAxisLabels`.
     ///
     /// THE STEP IS A 32-BIT FLOAT, deliberately. Kotlin writes
     /// `((n - 1).toFloat() / (target - 1))`, and the truncation that follows lands

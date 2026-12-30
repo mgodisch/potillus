@@ -134,7 +134,7 @@ data class ConsumptionEntry(
     // LAST, and without a default: the order matches `ConsumptionEntry` on the
     // Swift side, whose call sites `check-swift-argument-order.py` holds to the
     // declaration, and dropping the default is what makes the compiler point at
-    // every place that used to leave the frame unrecorded.
+    // every place that leaves the frame unrecorded.
     val utcOffsetSeconds: Int,
 )
 
@@ -159,8 +159,8 @@ data class AlcoholDose(
 /**
  * Aggregated per-day drinking summary produced by a SQL GROUP BY query.
  *
- * Only days with at least one entry appear; zero-gram days are omitted
- * (the database query uses `GROUP BY logicalDate` without a CROSS JOIN).
+ * Only days with at least one entry appear. A day that holds nothing but
+ * alcohol-free entries is one of them and totals 0 g.
  *
  * @param date        ISO-8601 logical date ("YYYY-MM-DD").
  * @param totalGrams  SUM of [ConsumptionEntry.gramsAlcohol] for this date.
@@ -177,13 +177,12 @@ data class DaySummary(
  * [de.godisch.potillus.domain.AlcoholCalculator.countLimitViolations].
  *
  * @param daysOverDailyLimit     Days whose own total exceeds the daily gram limit.
- * @param daysOverWeeklyLimit    Consumption days on which the running weekly total
- *                               had already reached or was pushed past the weekly
- *                               gram limit (the over-shooting day and every later
- *                               consumption day in that week).
- * @param daysOverDrinkDayLimit  Consumption days beyond the allowed number of drink
- *                               days in their week (e.g. the 6th and 7th drink day
- *                               when the limit is 5).
+ * @param daysOverWeeklyLimit    Consumption days whose trailing 7-day gram total
+ *                               (the day itself plus the six before it) exceeds
+ *                               the 7-day gram limit.
+ * @param daysOverDrinkDayLimit  Consumption days whose trailing 7-day window holds
+ *                               more drink days than allowed (e.g. the 6th drink
+ *                               day within seven days when the limit is 5).
  */
 data class LimitViolations(
     val daysOverDailyLimit: Int,
@@ -203,9 +202,8 @@ enum class ThemeMode { SYSTEM, DAY, NIGHT }
 /**
  * The resolved set of active drinking limits.
  *
- * All three limits are always in force simultaneously (there is no longer a
- * WHO / DHS / custom mode and no daily-vs-weekly toggle): a day or a week is
- * "within limits" only when none of the three thresholds is exceeded.
+ * All three limits are always in force simultaneously: a day or a week is "within
+ * limits" only when none of the three thresholds is exceeded.
  *
  * @param limitGrams           Daily pure-alcohol limit in grams.
  * @param weeklyLimitGrams     Pure-alcohol limit in grams for a gliding 7-day
@@ -271,8 +269,7 @@ data class DrinkCapacity(
  * DataStore, so the UI always has a consistent initial state.
  *
  * LIMITS:
- *   Three independent limits are always active at the same time — there is no
- *   guideline mode (WHO/DHS/custom) and no daily-vs-weekly toggle any more:
+ *   Three independent limits are always active at the same time:
  *     - [dailyLimitGrams]     pure-alcohol grams allowed per day (default 20).
  *     - [weeklyLimitGrams]    pure-alcohol grams allowed per gliding 7-day window (default 80).
  *     - [maxDrinkDaysPerWeek] distinct drink days allowed per gliding 7-day window (default 4).
@@ -313,8 +310,8 @@ data class AppSettings(
      * Selected UI language as a BCP-47 tag, or `""` when the user has not chosen
      * one yet.
      *
-     * The empty string is the deliberate "follow the system" state, and since
-     * v0.86.0 the normal one on both platforms: it matches the `?:` fallback in
+     * The empty string is the deliberate "follow the system" state and the
+     * normal one on both platforms: it matches the `?:` fallback in
      * [de.godisch.potillus.data.prefs.AppPreferences.settingsFlow] and is what
      * [de.godisch.potillus.domain.AppLanguage] reads as "the platform decides".
      * A non-empty default such as `"en"` would contradict the flow fallback and

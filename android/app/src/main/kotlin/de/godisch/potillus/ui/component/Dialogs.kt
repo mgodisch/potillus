@@ -49,8 +49,8 @@ package de.godisch.potillus.ui.component
 // SCROLLING: the content of every AlertDialog here that is taller than one field
 //   carries `verticalScroll`. AlertDialog does not scroll by itself: it gives its
 //   `text` slot the height that title and buttons leave over and cuts off the
-//   rest. With large text, on a small display or in landscape that hid the note
-//   field and the grams preview, with no way to reach them.
+//   rest. With large text, on a small display or in landscape that would hide the
+//   note field and the grams preview, with no way to reach them.
 //
 // KEYBOARD: Tab leads out of every text field. Compose takes the key for itself in
 //   a field that can hold several lines and types a tab character; only a field
@@ -62,6 +62,7 @@ package de.godisch.potillus.ui.component
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -208,8 +209,9 @@ fun AddEditEntryDialog(
     // reading in the frame the user is in now. `EntrySheetDate.compose` keeps
     // instant and offset together either way — see there for what went wrong
     // when the dialog composed the one and attached the other.
+    val reading = EntryReading(date, hour, minute)
     val composed = EntrySheetDate.compose(
-        reading = EntryReading(date, hour, minute),
+        reading = reading,
         recordedOffsetSeconds = entry?.utcOffsetSeconds?.takeIf { date == initReading.date },
     )
     val timestampMillis = composed.timestampMillis
@@ -224,15 +226,38 @@ fun AddEditEntryDialog(
     } ?: 0.0
     // The serving size an entry may record is the serving size a drink may have:
     // one constant, not a fourth copy of the same number.
+    //
+    // A drink cannot be had in the future. The date picker offers no day after
+    // today, but a time later today, or a time before the day-change boundary that
+    // the calendar puts on the next day, can still lie ahead.
+    val liesAhead = EntrySheetDate.liesAhead(
+        composed = composed,
+        nowMillis = DayResolver.clock().millis(),
+        untouched = isEdit && reading == initReading,
+    )
     val canSave = selectedDrink != null &&
-        (volumeText.toIntOrNull() ?: 0) in DrinkValidator.VOLUME_ML_RANGE
+        (volumeText.toIntOrNull() ?: 0) in DrinkValidator.VOLUME_ML_RANGE &&
+        !liesAhead
     // Per-app locale for the figures shown here (see l10n/NumberFormat.kt).
     val locale = LocalContext.current.formattingLocale()
 
+    // Whether the reading falls on another logical day than the one the dialog was
+    // opened on.
+    val belongsElsewhere = DayResolver.logicalDayDiffers(
+        timestampMillis = timestampMillis,
+        utcOffsetSeconds = utcOffsetSeconds,
+        changeHour = dayChangeHour,
+        changeMinute = dayChangeMinute,
+        logicalDay = logicalDay,
+    )
+
     // Traffic-light: recalculated on every recomposition caused by selectedDrink
     // or volumeText change (both are state variables → Compose recomposes automatically).
-    // Shown only when capacity is provided AND a drink is selected.
-    val trafficLight = if (capacity != null && selectedDrink != null && volume > 0) {
+    // Shown only when capacity is provided AND a drink is selected AND the entry
+    // stays on the day the dialog was opened on: capacity holds TODAY's figures, and
+    // a dot answering the wrong day's question is worse than none. The calendar
+    // passes no capacity for the same reason.
+    val trafficLight = if (capacity != null && selectedDrink != null && volume > 0 && !belongsElsewhere) {
         AlcoholCalculator.trafficLight(
             gramsPerDrink = previewGrams,
             todayGrams = capacity.todayGrams,
@@ -306,9 +331,9 @@ fun AddEditEntryDialog(
                 OutlinedTextField(
                     value = volumeText,
                     onValueChange = { volumeText = it.filter { c -> c.isDigit() } },
-                    // The unit is IN the label, and the "ml" suffix beside the field
-                    // is gone. The suffix was its own node and reached a reader as
-                    // two letters trailing the field name.
+                    // The unit is IN the label. A "ml" suffix beside the field would
+                    // be its own node and reach a reader as two letters trailing the
+                    // field name.
                     //
                     // Not a separate spoken description: a Material text field reads
                     // as VALUE, ROLE, LABEL, and a contentDescription is added to
@@ -409,20 +434,12 @@ fun AddEditEntryDialog(
                 // The note: one condition, no special cases. Adding, editing,
                 // typing a time, picking a date, arriving from the calendar — all
                 // of them end in a reading and a day the dialog was opened on, and
-                // `logicalDayDiffers` compares the two. The entry is not wrong
-                // when they part company, it just belongs elsewhere, so there is
-                // no warning colour, no symbol and nothing blocking the save.
+                // `belongsElsewhere` compares the two. The entry is not wrong
+                // when they part company, so there is no warning colour, no symbol
+                // and nothing blocking the save.
                 val countsToward: String? = DayResolver
                     .resolve(timestampMillis, utcOffsetSeconds, dayChangeHour, dayChangeMinute)
-                    .takeIf {
-                        DayResolver.logicalDayDiffers(
-                            timestampMillis = timestampMillis,
-                            utcOffsetSeconds = utcOffsetSeconds,
-                            changeHour = dayChangeHour,
-                            changeMinute = dayChangeMinute,
-                            logicalDay = logicalDay,
-                        )
-                    }
+                    .takeIf { belongsElsewhere }
                     ?.let {
                         LocalDate.parse(it).format(
                             DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale),
@@ -444,6 +461,19 @@ fun AddEditEntryDialog(
                             .semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
+                if (liesAhead) {
+                    // This one does block the save, so it says why, in the colour of
+                    // an error. A node of its own for the reason given above.
+                    Text(
+                        stringResource(R.string.entry_in_future),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+
                 // ── Note ──────────────────────────────────────────────────────
                 OutlinedTextField(
                     value = noteText,
@@ -504,9 +534,8 @@ fun AddEditEntryDialog(
                 onClick = {
                     val drink = selectedDrink ?: return@TextButton
                     val vol = volumeText.toIntOrNull()?.takeIf { it > 0 } ?: return@TextButton
-                    // BOTH fields, composed here. The view models used to place a
-                    // bare time on a day of their own choosing; the dialog now
-                    // hands over the whole reading, and the day follows from it.
+                    // BOTH fields, composed here: the dialog hands over the whole
+                    // reading, and the day follows from it.
                     onSave(drink, vol, timestampMillis, utcOffsetSeconds, noteText.trim())
                 },
                 enabled = canSave,
@@ -562,7 +591,7 @@ fun AddEditEntryDialog(
  *
  * SELECTABLE UP TO TODAY, DISPLAYED WITHOUT LIMIT. A drink cannot be had in the
  * future, so the picker refuses to offer one. It does NOT clamp what it is
- * SHOWN: an entry whose timestamp already lies ahead — the previous release
+ * SHOWN: an entry whose timestamp already lies ahead — versions before 0.86.0
  * could write one — must not be moved merely by opening it, and the calendar
  * follow-up legitimately puts a time before the day-change boundary on tomorrow's
  * date. Both are at most a day out, both follow from rules the user just applied,
@@ -617,6 +646,37 @@ fun EntryDatePickerDialog(
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+// MESSAGE DIALOG
+// ════════════════════════════════════════════════════════════════════════════
+
+/**
+ * A message that stays until the user closes it.
+ *
+ * WHY NOT A TOAST OR A BANNER THAT LEAVES BY ITSELF
+ *   The messages shown here report the outcome of something the user started, some
+ *   in two sentences, some with a technical reason meant for a bug report. How long
+ *   that takes to read depends on the reader, and on whether a screen reader is
+ *   reading it out (WCAG 2.2.1). iOS shows the same messages in an alert.
+ *
+ * The text is selectable, so a reason or an address can be copied.
+ *
+ * @param title     What happened, in a few words.
+ * @param message   The message.
+ * @param onDismiss Invoked by the button and by every other way out.
+ */
+@Composable
+fun MessageDialog(title: String, message: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            SelectionContainer(Modifier.verticalScroll(rememberScrollState())) { Text(message) }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+    )
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 // TIME PICKER DIALOG
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -645,7 +705,7 @@ fun EntryDatePickerDialog(
  * drops the invalid number, because the clock has no way to show or correct it.
  *
  * The clock is forced to 24-hour mode (`is24Hour = true`) for consistency with
- * the rest of the app (the previous dropdowns were 0–23 / 0–59).
+ * the rest of the app.
  *
  * @param title         Dialog title (e.g. the localised "Time" or "Day change time").
  * @param initialHour   Pre-selected hour (0–23).
@@ -744,10 +804,8 @@ fun AddEditDrinkDialog(
     val volume = volText.toIntOrNull()
     val percent = pctText.toDoubleOrNull()
 
-    // One source of truth, shared with DrinksViewModel: the Save button can no
-    // longer be enabled for input the ViewModel would then reject. Before v0.81.0
-    // a name longer than 100 characters left this button enabled, and the write
-    // was silently dropped afterwards.
+    // One source of truth, shared with DrinksViewModel: the Save button is never
+    // enabled for input the ViewModel would then reject.
     val volumeValid = volume != null && volume in DrinkValidator.VOLUME_ML_RANGE
     val percentValid = percent != null && percent in DrinkValidator.ALCOHOL_PERCENT_RANGE
     val canSave = volume != null &&

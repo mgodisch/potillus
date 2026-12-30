@@ -181,7 +181,7 @@ class LocaleDetectorTest {
         assertEquals("PT-BR", LocaleDetector.detect(Locale.forLanguageTag("pt-BR"), mixedCaseSupported))
     }
 
-    // ── Step 2/3: script-carrying Chinese locales (v0.79.0 QA regression) ────
+    // ── Step 2/3: script-carrying Chinese locales ─────────────────────────────
     //
     // Modern Android reports Chinese WITH a script subtag ("zh-Hant-TW",
     // "zh-Hans-CN"), which the original full-tag/base-language strategy could
@@ -226,7 +226,7 @@ class LocaleDetectorTest {
         assertEquals("en", LocaleDetector.detect(Locale.forLanguageTag("zh-Hant-TW"), simplifiedOnly))
     }
 
-    // ── Step 4 alias: Norwegian macrolanguage code (v0.79.0 QA) ──────────────
+    // ── Step 4 alias: Norwegian macrolanguage code ────────────────────────────
 
     /**
      * "no" / "no-NO" (the macrolanguage code Google Play's store locale uses)
@@ -244,7 +244,7 @@ class LocaleDetectorTest {
 
     /**
      * Nynorsk has no translation of its own; Bokmål is the closest shipped one,
-     * and English — where the base-language step used to land — is not.
+     * and English — where the base-language step alone would land — is not.
      */
     @Test fun `nn resolves to nb`() {
         val withNorwegian = supported + "nb"

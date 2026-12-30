@@ -121,8 +121,7 @@ final class DrinksModelTests: XCTestCase {
 
     /// A stored drink that today's validator would refuse — a name over the
     /// limit from an older backup, say — can still be starred: the flip is not
-    /// an edit. Android's `setFavorite` behaves the same; until v0.86.0 this side
-    /// routed the flip through `update` and refused.
+    /// an edit. Android's `setFavorite` behaves the same.
     func testTogglingAFavouriteDoesNotRevalidateTheDrink() throws {
         var legacy = DrinkDefinition(
             name: String(repeating: "x", count: DrinkValidator.maxNameLength + 1),

@@ -102,8 +102,8 @@ final class BackupImporterTests: XCTestCase {
 
     // ── Id remapping: the quiet corruption ───────────────────────────────────
 
-    /// The backup's drink ids belong to another device. Joining on the NAME is
-    /// what stops an entry logged as "Pils" from reappearing as "Whisky".
+    /// The backup's drink ids belong to another device. Joining on what the user
+    /// sees is what stops an entry logged as "Pils" from reappearing as "Whisky".
     func testEntriesAreRemappedOntoTheLocalDrinkOfTheSameName() async throws {
         // Local: Whisky is id 1, Pils is id 2.
         _ = try drinks.add(DrinkDefinition(name: "Whisky", volumeMl: 40, alcoholPercent: 40))
@@ -135,7 +135,7 @@ final class BackupImporterTests: XCTestCase {
         XCTAssertEqual(stored.drinkId, catalogue[0].id)
     }
 
-    /// A MERGE of a backup that lists the same name twice must not create two
+    /// A MERGE of a backup that lists the same drink twice must not create two
     /// local rows.
     func testDuplicateNamesInTheBackupMapToOneLocalDrink() async throws {
         let file = backup(
@@ -178,8 +178,7 @@ final class BackupImporterTests: XCTestCase {
     /// REPLACE makes the catalogue identical to the backup: the old log and every
     /// local drink are wiped, including presets. A preset the backup omits ("Preset"
     /// here) is dropped; a preset the backup carries ("House Lager") is recreated
-    /// with its `isPreset` flag intact. This is the v0.83.0 fix — previously the
-    /// seeded presets lingered alongside the imported drinks.
+    /// with its `isPreset` flag intact.
     func testReplaceMakesTheCatalogueMatchTheBackupExactly() async throws {
         _ = try drinks.add(DrinkDefinition(name: "Preset", volumeMl: 500, alcoholPercent: 5, isPreset: true))
         _ = try drinks.add(DrinkDefinition(name: "House Lager", volumeMl: 500, alcoholPercent: 4.8, isPreset: true))
@@ -260,9 +259,9 @@ final class BackupImporterTests: XCTestCase {
     }
 
     /// Two servings of one drink in the same minute share the key and are still
-    /// two entries. The former per-row existence check skipped the second one
-    /// against the first, which the same import had just written — even here,
-    /// on an empty device (v0.86.0).
+    /// two entries. A per-row existence check would skip the second one against
+    /// the first, which the same import has just written — even here, on an
+    /// empty device.
     func testMergeKeepsTwoServingsThatShareTheKey() async throws {
         let file = backup(
             drinks: [DrinkDefinition(id: 1, name: "Pils", volumeMl: 500, alcoholPercent: 4.9)],
@@ -324,9 +323,8 @@ final class BackupImporterTests: XCTestCase {
         XCTAssertEqual(stored.language, "fr")
     }
 
-    /// A MERGE must not touch the local settings. Nothing asserted this until the
-    /// 0.84.0 review, which is how the two platforms diverged unseen: Android has
-    /// always ignored a merged backup's settings, this side applied them.
+    /// A MERGE must not touch the local settings; Android ignores a merged
+    /// backup's settings as well.
     func testMergeLeavesTheLocalSettingsAlone() async throws {
         try await preferences.update { $0.themeMode = .day; $0.dailyLimitGrams = 20.0 }
 
@@ -508,8 +506,8 @@ extension BackupImporterTests {
     }
 
     /// A MERGE writes no setting, so nothing but the import itself can put the
-    /// derived day back in force. Until the v0.86.0 QA round nothing did, and a
-    /// merged backup kept the file's days until the next launch.
+    /// derived day back in force. Otherwise a merged backup would keep the
+    /// file's days until the next launch.
     func testMergeDerivesTheImportedDaysUnderTheLocalBoundary() async throws {
         let file = backup(
             drinks: [DrinkDefinition(id: 1, name: "x", volumeMl: 500, alcoholPercent: 4.9)],
@@ -563,4 +561,52 @@ extension BackupImporterTests {
         XCTAssertEqual(stored.logicalDate, "2026-01-02", "nothing derived: the collector will")
     }
 
+}
+
+// Drinks that share a name, in an extension for the same reason.
+extension BackupImporterTests {
+
+    /// The name is not a key in a MERGE either, and the reason it matters: the
+    /// duplicate check runs on (instant, drink), so entries that change their drink
+    /// on the way in are not recognised the next time.
+    func testMergeKeepsDrinksThatShareANameAndRecognisesTheirEntries() async throws {
+        let file = backup(
+            drinks: [
+                DrinkDefinition(id: 1, name: "Pils", volumeMl: 330, alcoholPercent: 4.9),
+                DrinkDefinition(id: 2, name: "Pils", volumeMl: 500, alcoholPercent: 4.9),
+            ],
+            entries: [entry(drinkId: 1, at: 1_000), entry(drinkId: 2, at: 2_000), entry(drinkId: 2, at: 3_000)]
+        )
+
+        let first = try await makeImporter().restore(file, mode: .merge)
+        XCTAssertEqual(first, ImportStats(imported: 3, skipped: 0))
+
+        let catalogue = try drinks.allOnce()
+        XCTAssertEqual(catalogue.map(\.volumeMl).sorted(), [330, 500])
+        let small = try XCTUnwrap(catalogue.first { $0.volumeMl == 330 })
+        let large = try XCTUnwrap(catalogue.first { $0.volumeMl == 500 })
+        let stored = try entries.all().sorted { $0.timestampMillis < $1.timestampMillis }
+        XCTAssertEqual(stored.map(\.drinkId), [small.id, large.id, large.id])
+
+        let second = try await makeImporter().restore(file, mode: .merge)
+        XCTAssertEqual(second, ImportStats(imported: 0, skipped: 3), "the second merge adds nothing")
+        XCTAssertEqual(try drinks.allOnce().count, 2, "nor a drink")
+    }
+
+    /// A drink whose volume the user changed after the backup is still the same one:
+    /// the name finds it, and the backup's entries match the ones already here.
+    func testMergeFindsADrinkTheUserHasChangedSince() async throws {
+        let file = backup(
+            drinks: [DrinkDefinition(id: 1, name: "Pils", volumeMl: 500, alcoholPercent: 4.9)],
+            entries: [entry(drinkId: 1, at: 1_000)]
+        )
+        try await makeImporter().restore(file, mode: .merge)
+        var local = try XCTUnwrap(try drinks.allOnce().first)
+        local.volumeMl = 400
+        try drinks.update(local)
+
+        let stats = try await makeImporter().restore(file, mode: .merge)
+        XCTAssertEqual(stats, ImportStats(imported: 0, skipped: 1))
+        XCTAssertEqual(try drinks.allOnce().map(\.volumeMl), [400], "no second drink")
+    }
 }

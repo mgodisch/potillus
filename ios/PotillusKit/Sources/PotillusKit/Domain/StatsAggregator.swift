@@ -30,12 +30,10 @@ import Foundation
 // =============================================================================
 //
 // On Android the weekday profile lives in `domain/WeekdayProfile.kt`, the other
-// three in `domain/StatsAggregator.kt` (since the v0.86.0 review; before it they
-// sat in `StatsViewModel`, the histogram twice); the two are pinned to this file
-// by `test-vectors/weekday-profile.json` and `test-vectors/stats-aggregator.json`.
-// Everything is a pure function here, for the same reason the drink-day gate was
-// extracted: an unnamed calculation buried in a view model is a calculation
-// nobody can check and everybody will copy.
+// three in `domain/StatsAggregator.kt`; the two are pinned to this file by
+// `test-vectors/weekday-profile.json` and `test-vectors/stats-aggregator.json`.
+// Everything is a pure function here: an unnamed calculation buried in a view
+// model is a calculation nobody can check and everybody will copy.
 //
 // TWO CLOCKS, ON PURPOSE
 //   A drink at 01:00 belongs to the previous LOGICAL day — that is how the totals
@@ -77,12 +75,10 @@ public enum StatsAggregator {
 
     /// Grams per clock hour, 0…23, each entry read in the frame it was logged in.
     ///
-    /// NO ZONE PARAMETER. There used to be one, as the fallback for an entry that
-    /// recorded no frame; schema 4 gave every row a frame and the fallback went
-    /// with it. Reading entries in the CURRENT frame instead moved every bar of a
-    /// travelled or daylight-saving-crossed history by an hour, which is the
-    /// whole reason an entry carries its own offset. Kotlin's twin never took a
-    /// zone, so the two now read alike.
+    /// NO ZONE PARAMETER. Every entry records its own frame. Reading entries in
+    /// the CURRENT frame instead would move every bar of a travelled or
+    /// daylight-saving-crossed history by an hour, which is the whole reason an
+    /// entry carries its own offset. Kotlin's twin takes no zone either.
     public static func hourlyGrams(entries: [ConsumptionEntry]) -> [Double] {
         var calendar = Calendar(identifier: .gregorian)
 
@@ -139,9 +135,7 @@ public enum StatsAggregator {
     /// The report already states the two forms separately elsewhere — average per
     /// day beside average per drink day — and the neighbouring hour chart divides
     /// by the period's length for the same reason: only then do the bars sum to
-    /// something, seven weekday averages to a week's consumption. Dividing one
-    /// chart by a different denominator than the other, with nothing in the
-    /// caption to say so, was the earlier behaviour.
+    /// something, seven weekday averages to a week's consumption.
     ///
     /// Computed from the DAILY SUMMARIES — one total per day — not from
     /// individual entries, so a day with six beers counts once, as a day. A day
@@ -156,9 +150,9 @@ public enum StatsAggregator {
     /// THE RUNNING DAY. A day is only a dry day once it is over, so the running
     /// day counts towards its weekday's divisor only if it has already seen
     /// alcohol — the superposition rule `DayResolver.windowDays` and
-    /// `ChartBucketing.bucketize` apply. Before v0.86.0 the running day always
-    /// counted, so Monday morning showed a 0 g Monday bar that the rest of the
-    /// screen still called undecided.
+    /// `ChartBucketing.bucketize` apply. Counting it always would show a 0 g
+    /// Monday bar on Monday morning that the rest of the screen still calls
+    /// undecided.
     ///
     /// - Parameters:
     ///   - summaries: Daily totals; days absent from the list count as 0 g.

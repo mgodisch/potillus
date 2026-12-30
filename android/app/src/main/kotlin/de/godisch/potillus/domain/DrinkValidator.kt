@@ -30,25 +30,22 @@ package de.godisch.potillus.domain
 // =============================================================================
 //
 // WHY THIS EXISTS
-//   Before v0.81.0 these rules lived in two places with two different answers:
-//   [de.godisch.potillus.ui.screen.DrinksViewModel] rejected a volume outside
-//   1..10_000 ml and a name longer than 100 characters, while
-//   [de.godisch.potillus.ui.component.AddEditDrinkDialog] enabled its Save button
-//   for any volume in 1..5000 ml and never looked at the name's length.
+//   Two places ask whether a drink is valid: the Save button of
+//   [de.godisch.potillus.ui.component.AddEditDrinkDialog] and the write in
+//   [de.godisch.potillus.ui.screen.DrinksViewModel]. With rules of their own they
+//   give two different answers.
 //
-//   The consequences were small and both were bugs. No user could ever create a
-//   drink larger than 5000 ml, though the domain allowed twice that. And a
-//   101-character name left the Save button enabled, after which the ViewModel
-//   silently threw the input away and emitted an error event — a button that
-//   lied about what it would do.
+//   A form that restates the limits can disagree with the ViewModel in both
+//   directions: it may refuse a value the domain allows, or leave the Save button
+//   enabled for one the ViewModel silently throws away — a button that lies about
+//   what it will do.
 //
 //   One definition, consulted by both, cannot disagree with itself.
 //
 // THE BOUNDS
 //   Volume 1..5000 ml. Five litres is already beyond any single serving; the
 //   limit exists to catch a typo (50000 for 500), not to express a belief about
-//   drinking vessels. This is the narrower of the two former bounds, so nothing a
-//   user could previously create becomes invalid.
+//   drinking vessels.
 //
 //   Alcohol 0.0..100.0 %, and finite. Zero is legitimate: alcohol-free beer is a
 //   drink one wants to log. NaN and the infinities are excluded explicitly,

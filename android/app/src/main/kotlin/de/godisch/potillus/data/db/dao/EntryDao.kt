@@ -149,9 +149,8 @@ interface EntryDao {
 
     // ── Single-row queries ────────────────────────────────────────────────────
 
-    // getById(id) has been removed: no production code ever looked an entry up
-    // by primary key (dead API found in the v0.78.0 QA review). Edits flow
-    // through [update] with the already-loaded entity instead.
+    // There is no getById(id): edits flow through [update] with the
+    // already-loaded entity.
 
     // ── Write operations ──────────────────────────────────────────────────────
 
@@ -159,11 +158,11 @@ interface EntryDao {
      * Inserts a new entry and returns its auto-generated row ID.
      *
      * WHY [OnConflictStrategy.ABORT] here?
-     *   The previous strategy was [OnConflictStrategy.REPLACE], which silently
-     *   overwrites an existing row when a primary-key collision occurs. For normal
-     *   inserts this is never intended: new entries always carry `id = 0`, which
-     *   Room treats as "unset" and replaces with the next auto-incremented value.
-     *   Using ABORT makes a collision a hard error rather than a silent data loss.
+     *   The alternative, [OnConflictStrategy.REPLACE], silently overwrites an
+     *   existing row when a primary-key collision occurs. For normal inserts this
+     *   is never intended: new entries always carry `id = 0`, which Room treats as
+     *   "unset" and replaces with the next auto-incremented value. Using ABORT
+     *   makes a collision a hard error rather than a silent data loss.
      *
      *   Backup-import code that needs to re-insert entries with specific IDs
      *   should call [insertOrReplace] instead, which uses REPLACE explicitly and

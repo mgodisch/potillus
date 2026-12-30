@@ -31,10 +31,8 @@ import Foundation
 //
 // A faithful port of `domain/DrinkValidator.kt`, asserted against
 // `test-vectors/drink-validation.json` — whose bounds are GENERATED from that
-// Kotlin source. This matters more than usual here: these rules had already
-// drifted apart once on Android, where the ViewModel and the edit dialog held
-// two different volume limits and only one of them checked the name's length.
-// A generated vector is the only mechanism that makes a fourth copy impossible.
+// Kotlin source. Rules that are written down in several places drift apart, and
+// a generated vector is the only mechanism that keeps this copy in step.
 //
 // THE BOUNDS, and why each is where it is
 //   Volume 1...5000 ml. Five litres is past any single serving; the bound exists
@@ -67,10 +65,9 @@ import Foundation
 //      and `isSpaceChar` covers the whole Zs category, non-breaking spaces
 //      included. Kotlin therefore trims U+00A0, and Swift's
 //      `.whitespacesAndNewlines` agrees. The two are equivalent for every
-//      character a drink name can carry, and no custom set is needed. (This was
-//      not obvious: Java alone excludes the non-breaking spaces, and an earlier
-//      version of this file "corrected" Swift to match Java, which the shared
-//      vectors then proved wrong on the JVM.)
+//      character a drink name can carry, and no custom set is needed. Java
+//      alone excludes the non-breaking spaces, so "correcting" Swift to match
+//      Java would be the mistake; the shared vectors catch it.
 // =============================================================================
 
 /// Validates the three user-supplied fields of a `DrinkDefinition`.
@@ -163,10 +160,9 @@ public enum DrinkValidator {
     /// `Double.init(String)` understands only the dot form, but iOS's decimal
     /// keyboard offers exactly ONE separator key — the LOCALE's. On the
     /// comma-decimal locales this app ships (de, fr, es, it, ru, …) that key
-    /// types a comma, so `Double("4,9")` was nil, the Save button greyed out,
-    /// and a fractional alcohol content simply could not be entered (0.84.0 QA
-    /// round). Normalising the comma to a dot before the standard parse accepts
-    /// both spellings.
+    /// types a comma, so `Double("4,9")` is nil and a fractional alcohol content
+    /// could not be entered at all. Normalising the comma to a dot before the
+    /// standard parse accepts both spellings.
     ///
     /// Deliberately NOT a `NumberFormatter` parse bound to one locale: grouping
     /// separators never occur in the short fields this serves (an ABV), and a

@@ -33,13 +33,13 @@ import PotillusKit
 // =============================================================================
 //
 // Enabled by the `-screenshotMode` launch argument (set by the PotillusUITests
-// target added in patch -101). It replaces the live composition root with an
+// target). It replaces the live composition root with an
 // EPHEMERAL one whose clock is frozen at the pinned date and whose database is
 // seeded from the shared demo fixture, so every locale renders the same, dated
 // data. This is the iOS counterpart of Android's ScreenshotClock +
 // demo-backup.json flow, and it leaves no trace on disk.
 //
-// CONTRACT with the UI-test target (patch -101):
+// CONTRACT with the UI-test target:
 //   -screenshotMode                launch argument — enable this mode
 //   SCREENSHOT_FIXTURE_JSON  env   the demo backup, as JSON text
 //   SCREENSHOT_LOCALE        env   the store locale, for the report file name

@@ -51,8 +51,8 @@ import WebKit
 //   the compiler checks it.
 //
 // This file cannot be unit-tested: it needs a screen, a web engine and a run loop.
-// Everything that could be tested was moved out of it — the HTML into
-// `ReportRenderer`, the file name into `ReportJob`.
+// Everything that can be tested sits outside it — the HTML into `ReportRenderer`,
+// the file name into `ReportJob`.
 // =============================================================================
 
 @MainActor
@@ -83,25 +83,20 @@ final class ReportPdfPrinter: NSObject {
     // CSS resolves a millimetre at 96 dpi. `UIPrintPageRenderer` draws at 72. Left
     // alone, one CSS pixel prints as one point, every millimetre comes out 4/3 too
     // large, and each 267 mm sheet needs 356 mm of a 267 mm page. Two sheets, four
-    // pages. That is what the report did.
+    // pages.
     //
-    // TWO WRONG FIXES CAME FIRST, and both are worth remembering.
+    // THE WIDTH OF THE VIEW IS NOT THE LEVER. `UIViewPrintFormatter` does not SCALE
+    // the view down to the printable width, it RE-LAYS-OUT the content for the page
+    // width: sizing the view in CSS pixels so that a scale would land on 0.75 changes
+    // the line breaks and nothing else. The type never looks too large, which makes
+    // the mistake easy to miss. Insetting the printable box by some amount is no
+    // answer either, because the scale then falls where it may.
     //
-    //   Patch -59 inset the printable box by an invented 24 pt and let the scale
-    //   fall where it may.
-    //
-    //   Patch -61 assumed `UIViewPrintFormatter` SCALES the view down to the
-    //   printable width, and sized the view in CSS pixels so that the scale would
-    //   land on 0.75. It does not scale. It RE-LAYS-OUT the content for the page
-    //   width, so the view's width changed the line breaks and nothing else. Still
-    //   four pages, and the type never looked too large — which is exactly why the
-    //   wrong theory survived a round.
-    //
-    // `pageZoom` was the third attempt and does less than it seems. WebKit sets the
-    // zoom of a document that is being printed to 1 (StyleResolveForDocument.cpp), so
-    // text and boxes on the paper ignore it. What fitted the sheets to their pages is
-    // `ReportPageBox`. The value stays because the committed reports were laid out
-    // with it, and anything that has to change the size on paper goes through CSS.
+    // `pageZoom` does less than it seems. WebKit sets the zoom of a document that is
+    // being printed to 1 (StyleResolveForDocument.cpp), so text and boxes on the
+    // paper ignore it. What fits the sheets to their pages is `ReportPageBox`. The
+    // value stays because the committed reports are laid out with it, and anything
+    // that has to change the size on paper goes through CSS.
 
     /// Points per millimetre: 72 dpi over 25.4 mm per inch.
     private static let pointsPerMm: CGFloat = 72.0 / 25.4
@@ -124,8 +119,8 @@ final class ReportPdfPrinter: NSObject {
     /// WHY SHRINK RATHER THAN SET A LINE HEIGHT
     ///   Which face the system picks, and how tall its lines are, is Apple's to
     ///   change with every release. Shrinking until the document is complete does
-    ///   not need to know. It also leaves the languages that fit at full size
-    ///   exactly as they were: they never get past the first entry.
+    ///   not need to know. The languages that fit at full size are left alone: they
+    ///   never get past the first entry.
     ///
     /// WHERE IT STOPS
     ///   WebKit prints the template's 9 pt body text at 10.8 pt, so 80 % is still
@@ -204,7 +199,7 @@ final class ReportPdfPrinter: NSObject {
         // but WKWebView's DEFAULT is JavaScript ON, unlike Android's WebView,
         // whose disabled default the report render there simply keeps. One line
         // makes the two platforms' stance identical and turns "escaping holds"
-        // from the only line of defence into one of two (0.83.0 QA round).
+        // from the only line of defence into one of two.
         let configuration = WKWebViewConfiguration()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = false
 
@@ -237,11 +232,8 @@ final class ReportPdfPrinter: NSObject {
         // THE FORMATTER HAS MARGINS OF ITS OWN, and they default to a full inch on
         // every side. 72 pt top and bottom is 50.8 mm taken out of a printable box
         // that already carries the template's `@page` margins — so a 267 mm sheet
-        // never fit the 216 mm it was actually given, and printed on two pages.
-        //
-        // The same inch on each side is why patch -61's change to the view's width
-        // moved the line breaks and nothing else: the formatter was re-flowing the
-        // text inside its own narrower column all along.
+        // would have to fit 216 mm, and print on two pages. The same inch on each
+        // side would re-flow the text inside a narrower column of its own.
         //
         // `printableBox` is the margin box. Nothing else may add to it.
         let formatter = webView.viewPrintFormatter()
@@ -294,12 +286,10 @@ final class ReportPdfPrinter: NSObject {
     ///   `numberOfPages` is the formatter's own count, and the loop above trusts it.
     ///   When it under-reports, the pages beyond it are never drawn and the file is
     ///   simply short — structurally perfect, `%%EOF` and all, with a whole sheet
-    ///   missing. That shipped: the Russian screenshot report came out as two pages
-    ///   whose second page held nothing but a stray disclaimer, while the German one
-    ///   was complete. Sheet one had overflowed by a line, everything moved down a
-    ///   page, and the last page fell off the end. Nothing said so — not the printer,
-    ///   not `isWellFormed`, not the screenshot recipe, which rasterised the empty
-    ///   page and shipped it to the App Store in nine languages.
+    ///   missing. One line of overflow on sheet one is enough: everything moves down
+    ///   a page, and the last page falls off the end. Nothing else says so — not the
+    ///   printer, not `isWellFormed`, not the screenshot recipe, which rasterises the
+    ///   empty page as readily as a full one.
     ///
     ///   A reader who exports a report in one of those languages loses the drink
     ///   categories, the time-of-day pattern, the weekday profile and the risk block,
@@ -317,7 +307,7 @@ final class ReportPdfPrinter: NSObject {
     ///   are safe to look for.
     ///
     /// WHY IT READS THE OUTPUT
-    ///   The bug is a disagreement between what the renderer measured and what it
+    ///   The fault is a disagreement between what the renderer measured and what it
     ///   drew. Only the drawn document can settle that, so this asks the bytes that
     ///   are about to be handed out, not the renderer that produced them.
     private func verifyLastSheetReachedThePaper(_ data: Data) throws {

@@ -135,9 +135,7 @@ final class EntryLoggerTests: XCTestCase {
 
     /// THE READING IS PASSED THROUGH, NOT PLACED. The sheet composes an instant
     /// from its own date and time fields and the logger stores it as given; the
-    /// day follows from it. Until the sheet had a date, this path moved a
-    /// night-hour time onto the calendar day that kept the entry on today,
-    /// because a bare time had to be filed somewhere.
+    /// day follows from it.
     func testTheStoredReadingIsTheOneTheSheetComposed() async throws {
         let drinkId = try environment.drinks.add(
             DrinkDefinition(name: "Pils", volumeMl: 500, alcoholPercent: 4.9)
@@ -220,10 +218,10 @@ final class EntryLoggerTests: XCTestCase {
         XCTAssertEqual(model.state.drinks.count, 2, "the sheet can pick from the whole catalogue")
     }
 
-    /// The fallback the log sheet used to derive on its own: with nothing logged
-    /// yet there is nothing to repeat, so the head of the catalogue stands in.
-    /// The catalogue orders favourites first and the rest by name, so that head
-    /// is "Aperol Spritz" here, not the drink added first.
+    /// The fallback of the log sheet: with nothing logged yet there is nothing
+    /// to repeat, so the head of the catalogue stands in. The catalogue orders
+    /// favourites first and the rest by name, so that head is "Aperol Spritz"
+    /// here, not the drink added first.
     func testAnUnusedCatalogueFallsBackToItsFirstDrink() async throws {
         _ = try environment.drinks.add(
             DrinkDefinition(name: "Aperol Spritz", volumeMl: 180, alcoholPercent: 11)
@@ -243,9 +241,9 @@ final class EntryLoggerTests: XCTestCase {
         XCTAssertEqual(model.state.preselectionForLogging?.name, "Aperol Spritz")
     }
 
-    /// The regression this whole chain started from: an entry logged onto ANOTHER
-    /// day carries that day's instant, so ordering by timestamp hands back the
-    /// wrong row forever. The pre-selection follows the row written last.
+    /// An entry logged onto ANOTHER day carries that day's instant, so ordering
+    /// by timestamp hands back the wrong row forever. The pre-selection follows
+    /// the row written last.
     func testAnEntryBackdatedAfterwardsDoesNotWinThePreselection() async throws {
         let spritzId = try environment.drinks.add(
             DrinkDefinition(name: "Aperol Spritz", volumeMl: 180, alcoholPercent: 9.25)
@@ -258,8 +256,8 @@ final class EntryLoggerTests: XCTestCase {
         let ouzo = try XCTUnwrap(catalogue.first { $0.id == ouzoId })
 
         let logger = makeLogger(at: evening)
-        // The spritz is written FIRST but stamped LATER: the shape a calendar
-        // entry for a past day used to take, and still takes for a future time.
+        // The spritz is written FIRST but stamped LATER: the shape an entry for
+        // a future time has.
         _ = try await logger.log(drink: spritz, volumeMl: 180, timestampMillis: evening + 3_600_000)
         _ = try await logger.log(drink: ouzo, volumeMl: 40, timestampMillis: evening)
 

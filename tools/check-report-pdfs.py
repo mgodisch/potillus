@@ -27,21 +27,20 @@
 
 WHY THIS EXISTS
     The report is designed as two sheets and the store screenshots rasterize page
-    one and page two of it. Nothing checked that a rendered report actually came
-    out at two pages, and in the 0.84.0 round it did not: on iOS a label wrapped,
-    sheet one grew past the page, the printer drew only the pages the renderer had
-    counted, and the exported file lost its second sheet. Nine locales shipped a
-    blank screenshot 08 to the App Store.
+    one and page two of it. A label that wraps can push sheet one past the
+    page; the printer then draws only the pages the renderer has counted, and
+    the exported file loses its second sheet. Screenshot 08 would come out
+    blank.
 
-    ReportPdfPrinter now refuses to hand out a truncated document, which catches
+    ReportPdfPrinter refuses to hand out a truncated document, which catches
     it at export time on one platform. This catches it in the repository, on the
     artefacts that are actually committed, for both.
 
 WHAT IT CHECKS AND WHAT IT DOES NOT
     The page count, and only that. Whether the right things are ON those pages
     needs a text layer, and reading one means a PDF library this project does not
-    otherwise require. A wrong page count is the failure that shipped; a wrong
-    page one would have been visible in the screenshot.
+    otherwise require. A wrong page one is visible in the screenshot; a
+    missing page two is not.
 
 WHY IT PARSES THE BYTES ITSELF
     `.gitlab-ci.yml` runs the static checks on a pip-free image, so a gate in

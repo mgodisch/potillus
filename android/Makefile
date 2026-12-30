@@ -283,7 +283,7 @@ endif
 # strings.xml (writes nothing), and verify each bundled raw/license_*.md still
 # matches its project-root source byte-for-byte. A copy that does not exist YET is
 # not stale -- nothing has drifted, the build simply has not run -- so it is
-# reported and skipped, not failed (which used to break a fresh clone).
+# reported and skipped, not failed, or a fresh clone could not pass.
 check-guides:
 	python3 ../tools/render-guide.py --platform android --check
 	for pair in \
@@ -442,11 +442,9 @@ clean:
 #
 # The license copies are removed through $(LICENSE_OUTPUTS), the same variable the
 # copy rules above are generated from, rather than through a second hand-written
-# list. A hand-written list is what this target had, and it went stale the moment
-# a fourth document was added: it kept naming three while the build produced four,
-# so `distclean` left one file behind and the tree did not return to its
-# fresh-clone state. Referencing the variable means a document added to the build
-# is removed here without anyone remembering to.
+# list, which would go stale with the next document and leave files behind.
+# Referencing the variable means a document added to the build is removed here
+# without anyone remembering to.
 distclean: clean
 	rm -f $(LICENSE_OUTPUTS)
 	rm -f app/src/main/res/raw*/usersguide.md

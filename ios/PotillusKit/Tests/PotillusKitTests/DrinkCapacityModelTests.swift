@@ -35,11 +35,9 @@ import XCTest
 // value test cannot see: that the snapshot follows the clock.
 //
 // WHY A SEPARATE FILE
-//   The existing suite drives `DrinkCapacityModel` nowhere — the dots were only
-//   ever tested through the value type they carry. That is precisely how the
-//   missing ticker survived the round that added tickers to Today, Statistics
-//   and Calendar (0.83.0 QA round): nothing here advanced a clock, so nothing
-//   was red.
+//   These tests drive the MODEL. The value type the dots carry has tests of its
+//   own, but nothing there advances a clock, so a missing ticker would leave all
+//   of them green.
 //
 // A real in-memory database and a real preferences store, with only the CLOCK
 // frozen — the shape TodayModelTests uses, for the same reason.

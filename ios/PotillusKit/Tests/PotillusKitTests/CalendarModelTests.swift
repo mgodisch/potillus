@@ -63,9 +63,9 @@ final class CalendarModelTests: XCTestCase {
     //
     // The point of these: a calendar entry belongs to the day the user tapped,
     // and the sheet's date field is what puts it there. The model stores the
-    // reading it is handed. `EntryLogger` derived the date from the instant
-    // unconditionally until 0.83.0, so an entry booked onto the 12th would have
-    // landed on today -- silently, and only noticed once the month was reopened.
+    // reading it is handed. An `EntryLogger` that derived the date from the
+    // present instant would file an entry booked onto the 12th under today --
+    // silently, and only noticed once the month is reopened.
 
     func testTheStoredReadingIsTheOneTheSheetComposed() async throws {
         let model = makeModel(at: midJanuary)
@@ -73,9 +73,7 @@ final class CalendarModelTests: XCTestCase {
         await model.select("2026-01-12")
 
         // What the sheet composes for the tapped day: its date field follows the
-        // selection, so 12:00 on 12 January, not 12:00 today. The model used to
-        // do that placing itself, because the sheet handed back today at a
-        // chosen time and the two facts had to be reconciled somewhere.
+        // selection, so 12:00 on 12 January, not 12:00 today.
         let noonOnTheTwelfth: Int64 = 1_768_219_200_000
         let drink = try XCTUnwrap(environment.drinks.allOnce().first)
         await model.addEntry(drink: drink, volumeMl: 500, timestampMillis: noonOnTheTwelfth)
@@ -346,9 +344,9 @@ final class CalendarModelTests: XCTestCase {
 
     // ── The month is live ────────────────────────────────────────────────────
     //
-    // The calendar used to load on `.task` and never again. A backup imported while
-    // it sat in another tab left the month showing its old dots. It observes now,
-    // reloading the CURRENT month whatever the change was.
+    // The calendar observes, reloading the CURRENT month whatever the change was.
+    // Loading on `.task` alone would leave the month showing its old dots after a
+    // backup was imported while it sat in another tab.
 
     /// `start()` loads the visible month without a separate `load()`.
     func testStartLoadsTheMonth() async throws {
@@ -445,9 +443,7 @@ extension CalendarModelTests {
     /// `date`, read at +00:00, plus that many milliseconds; the cases pass 0, 1
     /// or 2 and use it only to order rows. Noon is on the far side of every
     /// plausible day-change boundary, so the day the repository DERIVES is the
-    /// day the case asked for. The parameter took a full instant while the seeded
-    /// `logicalDate` was stored as handed in; it is a derivation now, and an
-    /// instant in mid-January no longer states a day in mid-January.
+    /// day the case asked for.
     private func addEntry(on date: String, grams: Double, at millis: Int64) throws -> Int64 {
         let noon = try XCTUnwrap(DayResolver.parseDate(date))
         return try environment.entries.add(
@@ -505,5 +501,25 @@ extension CalendarModelTests {
 
         await model.deleteEntry(stored)
         XCTAssertNil(model.writeFailure, "the next successful write clears the last refusal")
+    }
+}
+
+// ── Adding to a day ──────────────────────────────────────────────────────────
+
+extension CalendarModelTests {
+
+    /// The "+" is offered up to and including today, and never without a selection.
+    /// It decides on the LOGICAL today, the one the grid rings.
+    func testAnEntryCanBeAddedToTodayAndThePastOnly() {
+        var state = CalendarState()
+        state.today = "2026-01-15"
+        XCTAssertFalse(state.canAddEntry)
+
+        state.selectedDate = "2025-12-31"
+        XCTAssertTrue(state.canAddEntry)
+        state.selectedDate = "2026-01-15"
+        XCTAssertTrue(state.canAddEntry)
+        state.selectedDate = "2026-01-16"
+        XCTAssertFalse(state.canAddEntry)
     }
 }

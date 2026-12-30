@@ -96,8 +96,8 @@ struct CalendarScreen: View {
             // the swipe and the edit-mode badge, and those live only in a List's
             // `ForEach`. The month — header, weekday row, grid — rides along as a
             // Section whose separators are hidden and whose insets are zeroed, so it
-            // keeps the edge-to-edge look it had in the ScrollView (each of those
-            // views carries its own `.padding(.horizontal)`).
+            // runs edge to edge (each of those views carries its own
+            // `.padding(.horizontal)`).
             List {
                 Section {
                     if model.state.viewMode == .month {
@@ -138,17 +138,18 @@ struct CalendarScreen: View {
                 // likewise shown only once a day is picked: without a selection
                 // there is no day to book onto, and a "+" that asks "which day?"
                 // after being tapped is a worse question than one that waits to be
-                // asked. It sits top trailing beside the overflow menu rather
-                // than floating over the grid.
+                // asked. A day still to come offers none either. It sits top
+                // trailing beside the overflow menu rather than floating over the
+                // grid.
                 //
                 // `.topBarTrailing`, not `.primaryAction`: the overflow menu and
                 // the other screens' toolbar items all declare that placement,
                 // and SwiftUI orders items WITHIN one placement by the order of
                 // their toolbar blocks. Mixing the two makes it two groups, which
-                // SwiftUI is free to arrange on its own — on the calendar it put
-                // the overflow menu leftmost while Drinks and Today read
-                // "+ / edit / overflow" (0.85.0 QA round, found on device).
-                if model.state.selectedDate != nil {
+                // SwiftUI is free to arrange on its own: the overflow menu can
+                // end up leftmost here while Drinks and Today read "+ / edit /
+                // overflow".
+                if model.state.canAddEntry {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             isLogging = true
@@ -158,10 +159,9 @@ struct CalendarScreen: View {
                         .disabled(model.state.drinks.isEmpty)
                     }
                 }
-                // Edit mode for the day's entries, the visible delete path that
-                // replaces the per-row trash icon. Shown only when the selected day
-                // actually has entries to act on; localized via EditToggleButton
-                // (0.84.0 QA round).
+                // Edit mode for the day's entries, the visible path to deletion.
+                // Shown only when the selected day actually has entries to act on;
+                // localized via EditToggleButton.
                 if !model.state.selectedEntries.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         EditToggleButton(
@@ -213,11 +213,8 @@ struct CalendarScreen: View {
                 }
                 .modifier(writeFailureAlert(isActive: true))
             }
-            // The edit sheet, moved here from the selected-day block: it now hangs
-            // off the List rather than the VStack that block used to be. The whole
-            // catalogue with the entry's drink preselected, as Android's calendar
-            // edit offers (v0.86.0; until then a one-element catalogue kept the
-            // drink fixed).
+            // The edit sheet hangs off the List. It offers the whole catalogue
+            // with the entry's drink preselected, as Android's calendar edit does.
             .sheet(item: $editingEntry) { entry in
                 EntrySheet(
                     drinks: model.state.drinks,
@@ -321,9 +318,9 @@ struct CalendarScreen: View {
         guard let date = calendar.date(from: components) else { return "" }
 
         let formatter = DateFormatter()
-        // Without this the month name came from the SYSTEM language while every
-        // other string on the screen came from the in-app one — the split
-        // `Localization.swift` exists to prevent.
+        // Without this the month name would come from the SYSTEM language while
+        // every other string on the screen comes from the in-app one — the
+        // split `Localization.swift` exists to prevent.
         formatter.locale = locale
         formatter.setLocalizedDateFormatFromTemplate("yMMMM")
         return formatter.string(from: date)
@@ -335,11 +332,11 @@ struct CalendarScreen: View {
                 Text(weekdaySymbol(iso))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                    // Silent, as on Android. Writing the name out was the first
-                    // answer to "capital M", but it puts seven stops before the
-                    // month's first day for a fact every cell below carries: each
-                    // day states its own full date. A column header helps an eye
-                    // scanning a grid; a reader moves through the cells.
+                    // Silent, as on Android. Writing the name out would put seven
+                    // stops before the month's first day for a fact every cell
+                    // below carries: each day states its own full date. A column
+                    // header helps an eye scanning a grid; a reader moves through
+                    // the cells.
                     .accessibilityHidden(true)
             }
         }
@@ -391,9 +388,9 @@ struct CalendarScreen: View {
             // The selected day's tint. It is stronger in dark mode: against a
             // near-black background a 0.2 wash of the accent colour barely lifts
             // off the surface, while against the light theme's white it reads
-            // clearly at the same value (0.85.0 QA round, judged on device —
-            // `accentColor` is a dynamic system colour, so its resulting contrast
-            // cannot be computed from a literal and has to be looked at).
+            // clearly at the same value. `accentColor` is a dynamic system
+            // colour, so its resulting contrast cannot be computed from a literal
+            // and has to be looked at on a device.
             .background(isSelected ? Color.accentColor.opacity(colorScheme == .dark ? 0.35 : 0.2) : .clear)
             .overlay { if isToday { todayRing } }
             .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -437,12 +434,11 @@ struct CalendarScreen: View {
 // CalendarScreen – the selected day
 // ============================================================================
 //
-// Split off because the view outgrew SwiftLint's type_body_length, and this is
-// the seam that was already there: above, the month as a grid of days; here, one
-// day as a list of entries. An extension IN THIS FILE, not a new one -- unlike
-// StatsScreenExport, which had to drop `private` from the members it reaches
-// across the file boundary. Nothing here needs to be visible to anything else,
-// so nothing is.
+// Split off because of SwiftLint's type_body_length, and the seam is a natural
+// one: above, the month as a grid of days; here, one day as a list of entries.
+// An extension IN THIS FILE, not a new one -- unlike StatsScreenExport, which
+// had to drop `private` from the members it reaches across the file boundary.
+// Nothing here needs to be visible to anything else, so nothing is.
 // ============================================================================
 
 extension CalendarScreen {
@@ -471,20 +467,16 @@ extension CalendarScreen {
     /// bar) with its separators hidden so it reads as a caption, and a second
     /// section of the day's entries. The entries carry `.onDelete`, so the swipe
     /// and the edit-mode badge both reach the confirmation. The edit sheet and the
-    /// delete alert moved to the `body`'s List — this block is now content, not a
+    /// delete alert hang off the `body`'s List — this block is content, not a
     /// container. A `Group` lets the property hand the List two sections at once.
     private var selectedDay: some View {
         Group {
             Section {
                 if let date = model.state.selectedDate {
-                    // The heading showed the STORED form, "2026-08-06", because the
-                    // string went into the Text unparsed. It is a date on screen and
-                    // a date to a reader, so it is formatted here like every other
-                    // date in the app.
-                    //
-                    // The grams that sat beside it are gone. The bar below states
-                    // the same figure against its limit, which is the more useful
-                    // of the two, and a reader met the number twice.
+                    // Formatted, because the stored form ("2026-08-06") is not one: it is a
+                    // date on screen and a date to a reader, like every other date in the
+                    // app. No grams beside it: the bar below states the figure against its
+                    // limit, and a reader would meet the number twice.
                     Text(longDate(date)).font(.headline)
                         // Silent: the bar below opens with this date, so the card
                         // speaks as one sentence rather than two stops.
@@ -543,10 +535,10 @@ extension CalendarScreen {
 
     /// One entry row: name and the full "time · ml · % · g" detail line (plus the
     /// note when present). The whole row is the edit affordance — tapping it opens
-    /// the sheet the pencil used to. Like Today's row it is a `Button`, so SwiftUI
-    /// suppresses the tap while the list is in edit mode and a delete-tap never also
-    /// opens the editor. The pencil and trash icons are gone: edit is the row tap,
-    /// delete is the swipe or the edit-mode badge, matching Today.
+    /// the sheet. Like Today's row it is a `Button`, so SwiftUI suppresses the tap
+    /// while the list is in edit mode and a delete-tap never also opens the editor.
+    /// Edit is the row tap, delete is the swipe or the edit-mode badge, matching
+    /// Today.
     private func entryRow(_ entry: ConsumptionEntry) -> some View {
         Button {
             editingEntry = entry
@@ -584,10 +576,10 @@ extension CalendarScreen {
     ///
     /// NOT CONCATENATED. `Text(_:style:)` hands VoiceOver a date VALUE, which it
     /// speaks in the locale's clock form; a formatted string is just digits, read
-    /// out as digits — "19 0 5" for 19:05. That was the reasoning here already,
-    /// but the `+` undid it: joining two Texts flattens them into one string, and
-    /// the style went with it. The drink name now travels in the row's value
-    /// instead, where it does not have to share a Text with a date.
+    /// out as digits — "19 0 5" for 19:05. Joining two Texts with `+` undoes
+    /// that: it flattens them into one string, and the style goes with it. So the
+    /// drink name travels in the row's value instead, where it does not have to
+    /// share a Text with a date.
     private func entrySpokenLabel(_ entry: ConsumptionEntry) -> Text {
         // See Today's `entrySpokenLabel` for why the instant is shifted rather
         // than the formatter configured: `Text(_:style:)` has no time zone.
@@ -676,9 +668,9 @@ extension CalendarScreen {
 
     /// One weekday out of a `DateFormatter` symbol list, by ISO number.
     ///
-    /// The formatter carries the in-app locale. It used to be built bare, so the
-    /// header's letters came from the SYSTEM language while the month name above
-    /// them and the day list below came from the in-app one.
+    /// The formatter carries the in-app locale. Built bare, it would take the
+    /// header's letters from the SYSTEM language while the month name above them
+    /// and the day list below come from the in-app one.
     private func weekdaySymbols(
         _ list: KeyPath<DateFormatter, [String]?>, iso: Int
     ) -> String {
@@ -692,16 +684,16 @@ extension CalendarScreen {
 }
 
 // The spoken label sits in an extension rather than in the view body: SwiftLint
-// counts only the body against `type_body_length`, and the view had reached it.
+// counts only the body against `type_body_length`.
 extension CalendarScreen {
 
     /// The label names the day, its grams and — for a drink day — its limit
     /// status.
     ///
-    /// The status used to be left out, on the grounds that it belongs to the dot.
-    /// It does, and that is the problem: the dot carries it in COLOUR alone, which
-    /// is exactly what WCAG 1.4.1 asks a second channel for. A reader who cannot
-    /// see the dot heard the grams and nothing about the limit they sit against.
+    /// The status is part of it although it belongs to the dot: the dot carries it
+    /// in COLOUR alone, which is exactly what WCAG 1.4.1 asks a second channel
+    /// for. A reader who cannot see the dot would hear the grams and nothing about
+    /// the limit they sit against.
     ///
     /// The status is stated only where a dot is drawn. A day of alcohol-free
     /// entries reads as "0.0 grams" with no status: naming one over a cell that
@@ -738,7 +730,7 @@ extension CalendarScreen {
     /// the day the grid drew.
     ///
     /// Not `private`: the year heat-map in CalendarScreenYear.swift needs the same
-    /// spoken date, and read the raw ISO string until it had this.
+    /// spoken date.
     func dayAndMonth(_ date: String) -> String {
         guard let day = DayResolver.parseDate(date) else { return date }
         let formatter = DateFormatter()

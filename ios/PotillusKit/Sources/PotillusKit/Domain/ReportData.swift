@@ -90,11 +90,12 @@ public struct MonthStat: Sendable, Equatable {
 ///
 /// WHY A CAP AT ALL
 ///   Sheet one holds the header, the key figures, the trend chart and this table,
-///   and the table was the only part with no upper bound: one row per calendar
-///   month, for however long the period ran. Sheet one has room for roughly eight
-///   more rows than the six a half-year report shows, so a two-year report ran off
-///   the page — and a report that outgrew its sheets lost the last one entirely,
-///   which is what `ReportPdfPrinter`'s completeness check now refuses to ship.
+///   and the table is the only part that would have no upper bound: one row per
+///   calendar month, for however long the period runs. Sheet one has room for
+///   roughly eight more rows than the six a half-year report shows, so a two-year
+///   report would run off the page — and a report that outgrows its sheets loses
+///   the last one entirely, which is what `ReportPdfPrinter`'s completeness check
+///   refuses to ship.
 ///
 /// WHAT IT DOES
 ///   Keeps the most recent `keeping` months in full and folds everything older
@@ -235,14 +236,11 @@ public struct ReportData: Sendable, Equatable {
     ///     of the weekday profile matches the column names printed over it:
     ///     Monday-first under German or Greek headings, Sunday-first under
     ///     US-English ones. The app has no configurable week start. Android's
-    ///     `PdfReportData.from` takes the same locale for the same reason (a
-    ///     0.84.0 fix: Sunday-first columns under Greek headings in the store
-    ///     assets). Until the v0.86.0 review this side left the parameter at the
-    ///     DEVICE locale, and the two doc comments each claimed the other port
-    ///     did the same as itself. The SCREENS keep the device locale on both
-    ///     platforms; only the printed report follows its own language. The
-    ///     default exists for tests and stays `.current`; production call
-    ///     sites pass the report locale explicitly.
+    ///     `PdfReportData.from` takes the same locale for the same reason. The
+    ///     SCREENS keep the device locale on both platforms; only the printed
+    ///     report follows its own language. The default exists for tests and
+    ///     stays `.current`; production call sites pass the report locale
+    ///     explicitly.
     /// - Returns: `nil` if `entries` is empty.
     public static func make(
         entries: [ConsumptionEntry],
@@ -398,14 +396,14 @@ extension ReportData {
     ///   and last month, the chart's axis, and the period the header prints.
     ///
     /// WHY NOT THE SPAN OF THE ENTRIES
-    ///   Derived from the entries, they answered a question nobody asked: a July
-    ///   export by someone who drank from the 10th to the 20th became a report
-    ///   over 11 days, while the Statistics screen divided the same July by 31.
-    ///   The export dialog knew the window; it never reached the arithmetic.
+    ///   Derived from the entries, they would answer a question nobody asked: a
+    ///   July export by someone who drank from the 10th to the 20th would become a
+    ///   report over 11 days, while the Statistics screen divides the same July by
+    ///   31.
     ///
     ///   The window applies when the caller passes BOTH bounds. With neither, or
-    ///   with `periodEnd` alone — the shape the historical streak anchor arrived
-    ///   in — the entry span stands, so no legacy call changed its figures.
+    ///   with `periodEnd` alone as a historical streak anchor, the entry span
+    ///   stands.
     ///
     /// THE LAST DAY
     ///   A window ending today ends on an unfinished day. Dividing by it deflates
@@ -488,8 +486,6 @@ extension ReportData {
     /// `computeCurrentAbstinence` count the dry days up to and including the last
     /// report day. A range ending today keeps the real anchor, so that the report
     /// and the Statistics screen agree about an in-progress day.
-    ///
-    /// Android learned this the hard way (v0.81.0); its comment is worth reading.
     static func streakAnchor(periodEnd: String?, today: String) -> String {
         guard let periodEnd, periodEnd < today, let end = DayResolver.parseDate(periodEnd) else {
             return today
@@ -506,9 +502,9 @@ extension ReportData {
         var calendar = Calendar(identifier: .gregorian)
 
         // The hour a drink was logged at, in the frame it was logged in. Reading
-        // every entry in the CURRENT frame moved every bar of a travelled or
-        // daylight-saving-crossed history by an hour. There is no fallback zone
-        // any more: schema 4 gave every row a frame.
+        // every entry in the CURRENT frame would move every bar of a travelled
+        // or daylight-saving-crossed history by an hour. There is no fallback
+        // zone: every row records a frame.
         var hours = [Double](repeating: 0.0, count: 24)
         for entry in entries {
             calendar.timeZone = DayResolver.displayTimeZone(utcOffsetSeconds: entry.utcOffsetSeconds)
@@ -522,11 +518,11 @@ extension ReportData {
     /// One row per calendar month the period touches, ascending.
     ///
     /// EVERY such month is listed, the dry ones included. Listing only the months
-    /// with entries left a table whose rows did not add up to the period printed
-    /// above it: a reader of a January-to-June report that skips April cannot tell
-    /// an abstinent month from a missing one, while the abstinent days in the KPIs
-    /// counted April all along. In a report meant for a conversation the dry month
-    /// is often the row that matters.
+    /// with entries would leave a table whose rows do not add up to the period
+    /// printed above it: a reader of a January-to-June report that skips April
+    /// cannot tell an abstinent month from a missing one, while the abstinent days
+    /// in the KPIs count April all along. In a report meant for a conversation the
+    /// dry month is often the row that matters.
     ///
     /// `avgPerCalendarDay` divides by the month's days INSIDE the period, not by the
     /// month's full length. For a partial first or last month the untouched tail

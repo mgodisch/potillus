@@ -41,7 +41,7 @@ import XCTest
 // `DayResolver.instant(logicalDate:)` placed the one on the other;
 // `utcOffsetSeconds` recorded the frame that instant fell in.
 //
-// THAT PLACEMENT IS GONE FROM THE APP — the sheet composes a whole reading now,
+// NOTHING IN THE APP DOES THAT PLACEMENT — the sheet composes a whole reading,
 // so nothing in production maps a logical day back onto an instant — and
 // `placeOnLogicalDay` below is a deliberate copy of it. A test of a historical
 // write path has to carry that path itself; calling the successor would be
@@ -50,7 +50,7 @@ import XCTest
 // about.
 //
 // The suite deliberately does NOT cover entries older than v0.86.0: those are
-// exactly the ones that DO move, and 2.6 of the specification says so.
+// exactly the ones that DO move.
 // =============================================================================
 
 final class LogicalDateTransitionTests: XCTestCase {

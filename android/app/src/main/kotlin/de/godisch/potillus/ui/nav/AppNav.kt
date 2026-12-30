@@ -51,16 +51,13 @@ package de.godisch.potillus.ui.nav
 //
 // MAIN-SCREEN NAVIGATION (a selected index, no swiping):
 //   The four top-level screens (Today, Calendar, Statistics, Drinks) are switched
-//   by the bottom bar and nothing else. Until 0.85.0 they were pages of a
-//   HorizontalPager, so a horizontal swipe anywhere on a screen moved to the
-//   neighbouring one. Material's own guidance argues against exactly that for
-//   bottom-navigation destinations: a lateral transition implies a relationship
-//   between the destinations that does not exist, and it teaches the horizontal
-//   axis as "change screen", which then cannot mean anything else INSIDE a
-//   screen. iOS never had it either — RootView uses a plain TabView — so the two
-//   ports share one model: the screen is chosen by tapping. The statistics screen
-//   briefly kept a horizontal swipe of its own to move the period; that went the
-//   same way in 0.85.0, and the horizontal axis now means nothing anywhere.
+//   by the bottom bar and nothing else. Material's own guidance argues against
+//   swiping between bottom-navigation destinations: a lateral transition implies
+//   a relationship between the destinations that does not exist, and it teaches
+//   the horizontal axis as "change screen", which then cannot mean anything else
+//   INSIDE a screen. iOS has a plain TabView in its RootView, so the two ports
+//   share one model: the screen is chosen by tapping. The horizontal axis means
+//   nothing anywhere, the period of the statistics screen included.
 //
 //   Crossfade, which is the transition Material recommends here, and which says
 //   the destinations are peers rather than neighbours on a strip.
@@ -163,9 +160,9 @@ sealed interface Screen {
 /**
  * UI metadata for one main screen / bottom-bar tab.
  *
- * The screen is identified by its position in [mainPages], so — unlike the former
- * NavItem — it no longer carries a navigation route object: the four main screens
- * are switched inside the Home destination, not separate NavHost destinations.
+ * The screen is identified by its position in [mainPages], so it carries no
+ * navigation route object: the four main screens are switched inside the Home
+ * destination, not separate NavHost destinations.
  *
  * @param titleRes  String resource for the bottom-bar label / accessibility text.
  * @param icon      Material icon shown in the [NavigationBar].
@@ -336,7 +333,7 @@ private fun MainScreenHost(
 
     Scaffold(
         // Each page's own Scaffold handles the top inset; this one only owns the
-        // bottom bar, so content insets are zero (matches the previous behaviour).
+        // bottom bar, so content insets are zero.
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             NavigationBar {

@@ -54,11 +54,8 @@ import de.godisch.potillus.R
  * The top-bar overflow menu shared by all four main screens.
  *
  * WHY A SINGLE SHARED COMPOSABLE?
- *   Previously each of the four screens (Today / Calendar / Statistics / Drinks)
- *   carried an identical settings `IconButton` in its `TopAppBar`. That was four
- *   copies of the same UI to keep in sync. This composable replaces all of them
- *   with one definition, so the menu's icon, entries and order live in exactly
- *   one place.
+ *   The four main screens (Today / Calendar / Statistics / Drinks) share it, so
+ *   the menu's icon, entries and order live in exactly one place.
  *
  * BEHAVIOUR
  *   The button shows a "burger" icon ([Icons.Default.Menu]). Tapping it opens a
@@ -97,10 +94,10 @@ import de.godisch.potillus.R
  * @param onLockApp      Invoked when the "Lock app" entry is chosen (manually locks
  *                       the app). The entry is only shown when an authenticator
  *                       (biometric or device credential) is available — otherwise
- *                       locking would strand the user (Variant A).
+ *                       locking would strand the user.
  * @param tint           Colour for the burger icon. Defaults to the ambient
  *                       content colour; the main screens pass their top-bar
- *                       `onPrimary` colour so the icon matches the former gear.
+ *                       `onPrimary` colour.
  */
 @Composable
 fun AppOverflowMenu(
@@ -116,7 +113,7 @@ fun AppOverflowMenu(
     // transient menu.
     var expanded by remember { mutableStateOf(false) }
 
-    // Variant A: the "Lock app" entry is shown only when the device can actually
+    // The "Lock app" entry is shown only when the device can actually
     // authenticate (strong biometric OR device credential). Without an
     // authenticator, manually locking would leave no way back in, so the entry is
     // hidden. Computed once per composition instance (cheap binder call, cached).
@@ -160,8 +157,8 @@ fun AppOverflowMenu(
                 onOpenHelp()
             },
         )
-        // "Lock app" — manual lock (Variant A). Only present when an authenticator
-        // is available, so it never leaves the user unable to get back in.
+        // "Lock app" — manual lock. Only present when an authenticator is
+        // available, so it never leaves the user unable to get back in.
         if (canLock) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.lock_app)) },

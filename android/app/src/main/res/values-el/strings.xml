@@ -53,6 +53,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="time">Ώρα</string>
     <string name="date">Ημερομηνία</string>
     <string name="entry_counts_toward">Προσμετράται στις %1$s</string>
+    <string name="entry_in_future">Αυτή η ώρα είναι στο μέλλον.</string>
     <string name="pure_alcohol">γρ. καθαρής αλκοόλης</string>
     <string name="note">Σημείωση (προαιρετικό)</string>
     <string name="add_drink">Προσθήκη ποτού</string>
@@ -97,6 +98,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_current_abstinence">Τρέχουσα αποχή</string>
     <string name="save">Αποθήκευση</string>
     <string name="cancel">Ακύρωση</string>
+    <string name="ok">OK</string>
     <string name="something_went_wrong">Κάτι πήγε στραβά</string>
     <string name="back">Πίσω</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
@@ -180,6 +182,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="import_error_file_too_large">Το αρχείο αντιγράφου ασφαλείας είναι πολύ μεγάλο (μέγ. %1$d MB).</string>
     <string name="import_error_read">Σφάλμα ανάγνωσης: %1$s</string>
     <string name="import_lock_not_restored">Το βιομετρικό κλείδωμα δεν επαναφέρθηκε: αυτή η συσκευή δεν έχει κλείδωμα οθόνης.</string>
+    <string name="import_finished">Η εισαγωγή ολοκληρώθηκε</string>
     <string name="drink_delete_blocked">«{name}» έχει {count} εγγραφές και δεν μπορεί να διαγραφεί.</string>
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Το όνομα του ποτού δεν μπορεί να είναι κενό.</string>
@@ -260,7 +263,7 @@ apply to it are stated in the accompanying COPYING.md file.
         <item quantity="other">%1$s ημέρες</item>
     </plurals>
 
-    <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
+    <!-- Capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
     <string name="capacity_status_ok">Εντός των ορίων σας</string>
     <string name="capacity_status_low">Σχεδόν στο όριό σας</string>
     <string name="capacity_status_reached">Το όριο συμπληρώθηκε</string>

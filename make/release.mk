@@ -326,15 +326,14 @@ release-ios:
 	# cleaned before each: Apple's linker folds the input object files' PATHS into the
 	# Mach-O LC_UUID, so two builds under DIFFERENT derivedDataPaths emit byte-identical
 	# code but a different UUID -- the only bytes that then differ, which this very check
-	# would (and first did) reject. One clean shared path makes the .o paths, and thus
+	# would reject. One clean shared path makes the .o paths, and thus
 	# the UUID, identical; the rm below keeps each build clean. DEVELOPMENT_TEAM is passed
 	# so team-scoped lookups resolve. The FIRST archive is the throwaway reference; the
 	# SECOND is the one exported and staged. errexit aborts the release if an archive fails.
 	# Coverage gate, the iOS counterpart of release-android's cover-check: fail
 	# before the expensive archive if PotillusKit line coverage is below the floor.
 	$(MAKE) -C ios cover-check
-	# (Re)generate the Xcode project from project.yml before archiving (was the
-	# `ios-project` prerequisite in the old root Makefile).
+	# (Re)generate the Xcode project from project.yml before archiving.
 	$(MAKE) -C ios project
 	xcodebuild archive \
 		-project "$(IOS_XCODEPROJ)" \

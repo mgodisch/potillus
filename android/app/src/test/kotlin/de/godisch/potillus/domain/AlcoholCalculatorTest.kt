@@ -58,19 +58,19 @@ class AlcoholCalculatorTest {
     }
 
     @Test fun `calculateGrams 188ml 13_5pct is 20_0 g (not over a 20 g limit)`() {
-        // Regression: 188 × 0.135 × 0.789 = 20.024 g. Previously stored as 20.02
-        // and displayed as "20.0 g", yet counted as over a 20 g limit. With 0.1 g
-        // rounding it is 20.0 g, matching the display and the limit comparison.
+        // 188 × 0.135 × 0.789 = 20.024 g. Stored as 20.02 it would display as
+        // "20.0 g" and yet count as over a 20 g limit. With 0.1 g rounding it is
+        // 20.0 g, matching the display and the limit comparison.
         val result = AlcoholCalculator.calculateGrams(188, 13.5)
         assertEquals(20.0, result, 0.001)
     }
 
     // ── calculateBAC (Widmark) ─────────────────────────────────────────────────
 
-    // r is fixed at the conservative value 0.6 (worst-case / maximum BAC), so
-    // the per-sex parameter is gone from the signature. Elimination runs dose by
-    // dose and is clamped at zero between them; the shared vectors pin the
-    // figures, these tests pin the properties.
+    // r is fixed at the conservative value 0.6 (worst-case / maximum BAC), so the
+    // signature has no per-sex parameter. Elimination runs dose by dose and is
+    // clamped at zero between them; the shared vectors pin the figures, these
+    // tests pin the properties.
 
     /** 2026-01-01T18:00Z, the instant the shared vectors are anchored to. */
     private val anchor = 1_767_290_400_000L
@@ -321,9 +321,9 @@ class AlcoholCalculatorTest {
 
     private fun ds(date: String, grams: Double) = DaySummary(date, grams, 1)
 
-    // As of v0.62.0 these checks use a gliding 7-day window (today + the previous
-    // six calendar days) instead of a fixed calendar week, so the violation counts
-    // below are derived from trailing windows, not Monday-to-Sunday buckets.
+    // These checks use a gliding 7-day window (today + the previous six calendar
+    // days), so the violation counts below are derived from trailing windows, not
+    // Monday-to-Sunday buckets.
 
     @Test fun `countLimitViolations counts days over the daily limit`() {
         // 2026-01-05..06. Daily limit 20: only the 25 g day is over. The daily check
@@ -435,15 +435,15 @@ class AlcoholCalculatorTest {
         assertEquals(0, v.daysOverDrinkDayLimit)
     }
 
-    // ── isOverLimit / exactly-at-limit floating point (v0.79.0 QA) ────────────
+    // ── isOverLimit / exactly-at-limit floating point ─────────────────────────
 
     /**
      * Reaching a limit EXACTLY is allowed on every surface — even when the total
      * is a binary-floating-point SUM of 0.1-g-grid values that does not hit the
      * limit bit-exactly. 14.3 is not representable in binary, so seven summands
-     * of 14.3/14.2 accumulate to 100.000000000000014…; a strict `>` (the
-     * pre-v0.79.0 comparison) flagged that as an exceedance the user could not
-     * see, against the "displayed number == compared number" principle.
+     * of 14.3/14.2 accumulate to 100.000000000000014…; a strict `>` would flag
+     * that as an exceedance the user cannot see, against the "displayed number
+     * == compared number" principle.
      */
     @Test fun `isOverLimit tolerates drift at the exact boundary but not a real exceedance`() {
         // A total that DISPLAYS as exactly the limit but carries upward binary
@@ -469,8 +469,8 @@ class AlcoholCalculatorTest {
         // eviction path); days 3–9 form a full 7-day window summing exactly
         // 100.0 on the 0.1 g grid. With THIS sequence the incrementally
         // maintained double sum provably lands at 100.00000000000001 (verified
-        // by replaying the algorithm on the JVM), so the pre-v0.79.0 strict `>`
-        // counted the day as over the weekly limit — the regression this pins.
+        // by replaying the algorithm on the JVM), so a strict `>` would count
+        // the day as over the weekly limit.
         val exactWindow = listOf(14.3, 14.3, 14.3, 14.3, 14.3, 14.3, 14.2)
         val summaries = listOf(0.1, 0.1).mapIndexed { i, g ->
             DaySummary("2026-06-%02d".format(i + 1), g, 1)

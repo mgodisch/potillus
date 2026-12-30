@@ -70,14 +70,13 @@ import kotlin.math.abs
 //   yesterday, which are common.
 //
 // WHY THIS DOES NOT USE `DayResolver`
-//   Reading a zone's historical offset exists in `DayResolver` too, and placing a
-//   wall-clock time on a logical day did until the entry sheet grew a date field.
-//   Both are spelled out here on purpose. A repair runs ONCE per device, and a device
-//   that has already run it must not be reinterpreted by a later change to the
-//   domain; a device that has not yet run it must compute the same thing as one
-//   that ran it a year ago. Binding the repair to a moving definition would give
-//   two phones with the same history two different answers. `DayResolver.resolve`
-//   itself is not among the copies: nothing here resolves a day.
+//   Reading a zone's historical offset exists in `DayResolver` too. It is spelled
+//   out here on purpose. A repair runs ONCE per device, and a device that has
+//   already run it must not be reinterpreted by a later change to the domain; a
+//   device that has not yet run it must compute the same thing as one that ran it
+//   a year ago. Binding the repair to a moving definition would give two phones
+//   with the same history two different answers. `DayResolver.resolve` itself is
+//   not among the copies: nothing here resolves a day.
 // =============================================================================
 
 /**
@@ -170,9 +169,8 @@ object LegacyDayRepair {
      * boundary belongs to the following CALENDAR day: with a 04:00 boundary,
      * 01:00 on the logical 30th is 01:00 on the calendar 31st.
      *
-     * `DayResolver` carried a public function of the same shape until the entry
-     * sheet grew a date field and stopped needing one. The copy here was never
-     * that function and outlives it, for the reason in the file header.
+     * `DayResolver` has no function of this shape, and needs none; the reason for
+     * keeping this one here is in the file header.
      *
      * A time that does not exist in the zone (the spring-forward gap) resolves to
      * what the zone offers instead, which is `ZonedDateTime`'s own behaviour.

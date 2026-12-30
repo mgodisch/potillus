@@ -63,6 +63,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="time">时间</string>
     <string name="date">日期</string>
     <string name="entry_counts_toward">计入 %1$s</string>
+    <string name="entry_in_future">该时间尚未到来。</string>
     <string name="pure_alcohol">克纯酒精</string>
     <string name="note">备注（可选）</string>
 
@@ -114,6 +115,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <!-- Actions -->
     <string name="save">保存</string>
     <string name="cancel">取消</string>
+    <string name="ok">好</string>
     <string name="something_went_wrong">出了点问题</string>
     <string name="back">返回</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
@@ -208,6 +210,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="import_error_file_too_large">备份文件过大（最大 %1$d MB）。</string>
     <string name="import_error_read">读取错误：%1$s</string>
     <string name="import_lock_not_restored">未恢复生物识别锁定：此设备没有屏幕锁定。</string>
+    <string name="import_finished">导入完成</string>
     <string name="drink_delete_blocked">\u201c{name}\u201d有 {count} 条记录，无法删除。</string>
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">饮品名称不能为空。</string>
@@ -287,7 +290,7 @@ apply to it are stated in the accompanying COPYING.md file.
         <item quantity="other">%1$s天</item>
     </plurals>
 
-    <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
+    <!-- Capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
     <string name="capacity_status_ok">在您的限额之内</string>
     <string name="capacity_status_low">即将达到您的限额</string>
     <string name="capacity_status_reached">已达到限额</string>

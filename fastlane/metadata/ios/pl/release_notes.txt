@@ -6,6 +6,6 @@ Poprawki: język wybrany w aplikacji obowiązuje we wszystkich tekstach i przy w
 
 Dotknięcie ulubionego napoju otwiera wypełnione okno zapisu; „Zapisz” dodaje wpis.
 
-Import „Zastąp” przywraca język „(Systemowy)” oraz statystyki z całej historii, nie łączy napojów o tej samej nazwie i odrzuca pliki, które nie są kopią zapasową.
+Import nie łączy napojów o tej samej nazwie; „Zastąp” przywraca język „(Systemowy)” oraz statystyki z całej historii i przyjmuje tylko kopie zapasowe. Bez wpisów z przyszłą datą.
 
 Ekrany i okna dialogowe dopasowują się do dużego tekstu. Duże liczby mają separator tysięcy, także w raporcie PDF. Okres siedmiu dni w statystykach nazywa się teraz „7 dni”. Najdłuższa abstynencja w raporcie PDF obejmuje dni przed pierwszym napojem.

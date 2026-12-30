@@ -69,8 +69,8 @@ struct StatsScreen: View {
     /// Foreseeable export failures carry a localized message of their own (an
     /// empty period, an unreadable window — see `StatsScreenExport`); everything
     /// else goes through `describeExportFailure`, which wraps the technical
-    /// description in a localized frame. Both are shown by the alert below, whose
-    /// title was localized all along.
+    /// description in a localized frame. Both are shown by the alert below, under
+    /// a localized title.
     @State var exportFailure: String?
 
     /// Non-nil while the range sheet is up; carries what the range is for.
@@ -93,7 +93,7 @@ struct StatsScreen: View {
             // Order follows Android's, section for section. The consumption chart
             // comes FIRST, right under the period picker: it is the answer to the
             // question the screen is opened with, and the figures below read as its
-            // footnotes. It had sat fourth here, behind two blocks of numbers.
+            // footnotes.
             List {
                 periodPicker
                 periodRange
@@ -136,16 +136,15 @@ struct StatsScreen: View {
             // screen. Pull-to-refresh stays: it costs nothing and it is the gesture
             // people reach for when they doubt what they see.
             .task { model.start() }
-            // NO DRAG GESTURE HERE. A swipe across the whole screen used to move
-            // the period as well; the arrows in `periodRange` are now the only way,
-            // on Android too. A gesture with no affordance has to be known before
-            // it can be found, and this one lay over every chart and figure on the
-            // screen, where a sideways wobble during vertical scrolling could move
-            // the period unasked. The arrows are visible and say which way they go.
-            // Entering the screen returns to the current period. `onAppear` fires
-            // on a tab change and not on a rotation, which does not rebuild the
-            // view here — so no marker is needed, unlike on Android (see
-            // StatsScreen.kt).
+            // NO DRAG GESTURE HERE; the arrows in `periodRange` are the only way to
+            // move the period, on Android too. A gesture with no affordance has to
+            // be known before it can be found, and this one would lie over every
+            // chart and figure on the screen, where a sideways wobble during
+            // vertical scrolling could move the period unasked. The arrows are
+            // visible and say which way they go. Entering the screen returns to the
+            // current period. `onAppear` fires on a tab change and not on a
+            // rotation, which does not rebuild the view here — so no marker is
+            // needed, unlike on Android (see StatsScreen.kt).
             .onAppear { Task { await model.resetToCurrentPeriod() } }
             .onDisappear { model.stop() }
             // Reload on foregrounding; see TodayScreen for the full rationale
@@ -209,12 +208,9 @@ struct StatsScreen: View {
     // The order and the labels track Android's key-metrics card exactly: the
     // three averages, then the three "days over" counts (red when breached,
     // green when held), then the abstinent-day count (green when positive).
-    // iOS used to shorten these ("Total", "Per day") and split the days-over
-    // rows into a separate "Days over limit" section; the 0.83.0 UI-parity pass
-    // adopts Android's wording and grouping so a platform switcher reads one
+    // Wording and grouping are Android's, so a platform switcher reads one
     // vocabulary. The period is NOT repeated in a section header: it already
-    // stands above the cards, formatted for the in-app locale, and the header
-    // spelled the same window a second time in raw ISO dates.
+    // stands above the cards, formatted for the in-app locale.
 
     private var keyMetrics: some View {
         Section {
@@ -352,11 +348,10 @@ struct StatsScreen: View {
                 .accessibilityHidden(true)
 
                 // Two columns, as on Android. The legend is not decoration: it
-                // carries the grams and the percentage the plain list used to show,
-                // which is why the list could go. One column at the accessibility
-                // text sizes, where a name no longer fits into half the width. No
-                // line limit: a cut-off name leaves only the colour to tell the
-                // slices apart.
+                // carries the grams and the percentage. One column at the
+                // accessibility text sizes, where a name no longer fits into half
+                // the width. No line limit: a cut-off name leaves only the colour
+                // to tell the slices apart.
                 LazyVGrid(
                     columns: Array(
                         repeating: GridItem(.flexible(), alignment: .leading),
@@ -489,9 +484,8 @@ extension StatsScreen {
     /// failure state.
     ///
     /// PLAIN at zero, not grey. Android colours its current streak
-    /// `onSurface` at zero (`StatsScreen.kt`), and grey read as "not applicable"
-    /// where the figure is simply nought. Both streak rows use this now; the
-    /// longest one was left in the default colour and never turned green at all.
+    /// `onSurface` at zero (`StatsScreen.kt`), and grey would read as "not
+    /// applicable" where the figure is simply nought. Both streak rows use this.
     ///
     /// The plural noun is part of the value, so it agrees with the count in every
     /// language: "1 day" / "7 days", "1 Tag" / "7 Tage", the four Polish forms,
@@ -521,10 +515,8 @@ private struct CategorySlice {
 // =============================================================================
 //
 // In an extension for the same length-budget reason as the sections below
-// (SwiftLint `type_body_length`): the 0.83.0 QA round gave this chart its
-// daily-limit rule and its over-limit colouring, and that pushed the view's body
-// past the limit. The seam is a real one — this is the one chart the screen is
-// opened for.
+// (SwiftLint `type_body_length`). The seam is a real one — this is the one chart
+// the screen is opened for.
 // =============================================================================
 
 extension StatsScreen {
@@ -562,7 +554,7 @@ extension StatsScreen {
     /// One wording for both would state a total where an average stands.
     ///
     /// The date is spelled out. The stored form goes to the chart's x value, and
-    /// that is what VoiceOver was reading back as digits.
+    /// that is what VoiceOver would otherwise read back as digits.
     private func bucketSpoken(_ bucket: ChartBucket) -> String {
         let grams = Loc.number(bucket.avgPerDay, fractionDigits: 1, locale: locale)
         let parser = DateFormatter()
@@ -661,12 +653,12 @@ extension StatsScreen {
                         .symbol {
                             // Smaller than the surrounding chart text on purpose:
                             // the tick marks a dry day, it does not label one, and
-                            // at caption2 it drew heavier than Android's baseline
-                            // tick (two strokes, capped at 5 dp). `imageScale`
-                            // shrinks the glyph WITHIN its text style, so the mark
-                            // still grows and shrinks with Dynamic Type — a fixed
-                            // point size would freeze it at one accessibility
-                            // setting.
+                            // at caption2 it would draw heavier than Android's
+                            // baseline tick (two strokes, capped at 5 dp).
+                            // `imageScale` shrinks the glyph WITHIN its text
+                            // style, so the mark still grows and shrinks with
+                            // Dynamic Type — a fixed point size would freeze it at
+                            // one accessibility setting.
                             Image(systemName: "checkmark")
                                 .font(.caption2.bold())
                                 .imageScale(.small)
@@ -693,13 +685,9 @@ extension StatsScreen {
                     }
                 }
                 if showsLimitLine {
-                    // The daily limit, as a dashed red rule across the plot area —
-                    // Android has drawn one since the chart existed, and until the
-                    // 0.83.0 QA round iOS drew every bar in the accent colour with
-                    // no reference line at all: the screen showed the numbers but
-                    // not the one line that says what they mean. The state already
-                    // carried `limitInfo`; nothing read it. The app's own PDF report
-                    // draws this line too (`ReportRendererRows`).
+                    // The daily limit, as a dashed red rule across the plot area, as
+                    // on Android: the one line that says what the numbers mean. The
+                    // app's own PDF report draws it too (`ReportRendererRows`).
                     //
                     // The constant-y form spans the plotting area, which is what a
                     // threshold wants. The label passed to `.value` is what Swift

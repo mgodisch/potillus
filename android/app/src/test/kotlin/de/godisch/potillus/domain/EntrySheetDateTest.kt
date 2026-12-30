@@ -26,7 +26,9 @@
 package de.godisch.potillus.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -168,6 +170,26 @@ class EntrySheetDateTest {
         assertNull(
             EntrySheetDate.followUp(EntryDayOrigin.CALENDAR, "2026-3-10", 4, 0, 1, 0, at("2026-03-15T12:00")),
         )
+    }
+
+    // ── The future ───────────────────────────────────────────────────────────
+
+    /** 2026-03-10T20:00Z, read in UTC. */
+    private val eight = ComposedReading(timestampMillis = 1_773_172_800_000L, utcOffsetSeconds = 0)
+
+    @Test fun `a reading later than the present moment lies ahead`() {
+        assertTrue(EntrySheetDate.liesAhead(eight, eight.timestampMillis - 1, untouched = false))
+    }
+
+    @Test fun `the present minute does not lie ahead`() {
+        // The sheet composes whole minutes: 20:00 chosen at 20:00:30 is now.
+        assertFalse(EntrySheetDate.liesAhead(eight, eight.timestampMillis, untouched = false))
+        assertFalse(EntrySheetDate.liesAhead(eight, eight.timestampMillis + 30_000, untouched = false))
+    }
+
+    @Test fun `an old future entry whose reading is left alone may be saved`() {
+        // Its amount or note can be corrected without moving it first.
+        assertFalse(EntrySheetDate.liesAhead(eight, eight.timestampMillis - 86_400_000, untouched = true))
     }
 
     // ── Composing the instant ─────────────────────────────────────────────────

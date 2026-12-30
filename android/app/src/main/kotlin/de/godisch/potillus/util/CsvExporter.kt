@@ -25,16 +25,12 @@
  */
 package de.godisch.potillus.util
 
-import android.content.ContentValues
 import android.content.Context
-import android.os.Environment
-import android.provider.MediaStore
 import androidx.annotation.VisibleForTesting
 import de.godisch.potillus.R
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.model.ConsumptionEntry
 import de.godisch.potillus.domain.model.DrinkDefinition
-import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -74,30 +70,24 @@ object CsvExporter {
 
     /**
      * Exports all [entries] as a CSV file and saves it to the system Downloads folder
-     * via MediaStore (Android 10+ approach; does not require WRITE_EXTERNAL_STORAGE).
+     * (see [DownloadsFile.write]).
      *
      * Column order: date, time, drink name, category, volume (ml),
      * alcohol (%), grams, note.
      *
-     * @param context  Context for string resources and ContentResolver access.
+     * @param context  Context for string resources and for writing the file.
      * @param entries  All consumption entries in chronological order.
      * @param drinks   Full drink catalogue (used to look up the category name
      *                 for each entry's [ConsumptionEntry.drinkId]).
-     * @return A [Result] carrying the [ExportResult] (filename and MediaStore URI)
-     *                 on success, or the failure's cause on any I/O error. The
-     *                 incomplete MediaStore entry is deleted first, so no corrupt
-     *                 file remains in Downloads either way.
+     * @return A [Result] carrying the [ExportResult] on success, or the failure's
+     *         cause. No incomplete file is left behind.
      *
-     * WHY A [Result] AND NOT A NULLABLE (0.84.0 QA round):
-     *   The three failure paths below used to collapse into a bare `null`, so the
-     *   caller could report THAT the export failed but never WHY — the screen
-     *   showed a bare "Export failed." and the user was left without a clue. Two
-     *   of the three paths are not exceptions at all (a ContentResolver
-     *   that declines), so there was nothing to catch further up; the reason has
-     *   to be constructed here, where it is known. The message text is
-     *   deliberately technical and English: like the iOS port's model-level
-     *   failures, its whole value is being quotable into a bug report, and
-     *   [StatsViewModel] wraps it in the localized `export_error` frame.
+     * WHY A [Result] AND NOT A NULLABLE:
+     *   A bare `null` would tell the caller THAT the export failed but never WHY,
+     *   and the user would be left without a clue. The message text is deliberately
+     *   technical and English: like the iOS port's model-level failures, its whole
+     *   value is being quotable into a bug report, and [StatsViewModel] wraps it in
+     *   the localized `export_error` frame.
      */
     @AndroidIoBound
     fun export(
@@ -125,40 +115,9 @@ object CsvExporter {
 
         val csv = buildCsv(headerCells, entries, drinks)
 
-        val contentValues = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-            put(MediaStore.Downloads.MIME_TYPE, "text/csv")
-            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-        }
-        val resolver = context.contentResolver
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
-            ?: return Result.failure( // MediaStore declined to create the entry
-                IOException("MediaStore declined to create the Downloads entry"),
-            )
-
-        return try {
-            // A null stream is a FAILURE, not a success with no content — see the
-            // matching guard in BackupManager.exportToJson. Without it, the app
-            // reported a successful export while an EMPTY .csv sat in Downloads.
-            val out = resolver.openOutputStream(uri) ?: run {
-                resolver.delete(uri, null, null)
-                return Result.failure(
-                    IOException("The Downloads entry provided no output stream"),
-                )
-            }
-            out.use { stream ->
-                // Prepend UTF-8 BOM so Excel detects the encoding automatically
-                stream.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
-                stream.write(csv.toByteArray(Charsets.UTF_8))
-            }
-            Result.success(ExportResult(fileName, uri, "text/csv"))
-        } catch (e: IOException) {
-            // Clean up the orphaned MediaStore entry so Downloads is not polluted
-            resolver.delete(uri, null, null)
-            // `e` is REPORTED now, not swallowed: it is the one failure path that
-            // carries a real system message, and the screen shows it.
-            Result.failure(e)
-        }
+        // Prepend UTF-8 BOM so Excel detects the encoding automatically
+        val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        return DownloadsFile.write(context, fileName, "text/csv", bom + csv.toByteArray(Charsets.UTF_8))
     }
 
     /**
@@ -221,9 +180,9 @@ object CsvExporter {
                 // and 2 describe the same moment: an entry read at 01:00 exports
                 // its own date beside its own time, and a reader who puts the two
                 // together gets the instant the drink was had. The logical day it
-                // counts toward has a column of its own at the end. Before v0.86.0
-                // column 1 held the logical day, so a night entry's date and time
-                // contradicted each other and nothing in the file said why.
+                // counts toward has a column of its own at the end. With the
+                // logical day in column 1, a night entry's date and time would
+                // contradict each other.
                 DayResolver.formatDate(local.toLocalDate()),
                 timeFmt.format(local),
                 escapeField(e.drinkName),

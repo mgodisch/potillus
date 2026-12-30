@@ -30,14 +30,12 @@ WHY
     `:app:koverVerify` answers one question: does the run clear the floors in
     app/build.gradle.kts (LINE >= 90, BRANCH >= 80)? It prints pass or fail and
     no figure. `:app:koverLog` prints a figure, but only the LINE one -- it says
-    nothing about branches. So the branch percentage the project quotes about
-    itself, in .bestpractices.json and in the ROADMAP, came from a measurement
-    nobody could reproduce from a build log.
+    nothing about branches.
 
-    This tool closes that: it reads the machine-readable report written by
-    `:app:koverXmlReport` and prints both percentages together with the counts
-    they are derived from, in a form a reviewer can paste into a justification
-    and a later reviewer can re-measure.
+    This tool closes the gap: it reads the machine-readable report written
+    by `:app:koverXmlReport` and prints both percentages together with the
+    counts they are derived from, in a form a reviewer can paste into a
+    justification and a later reviewer can re-measure.
 
 WHAT IT READS
     Kover writes a JaCoCo-compatible XML report whose ROOT element carries one

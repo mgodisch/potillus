@@ -60,10 +60,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModelTest {
@@ -268,6 +270,20 @@ class CalendarViewModelTest {
         }
     }
 
+    // ── Adding to a day ───────────────────────────────────────────────────────
+
+    /**
+     * The "+" is offered up to and including today, and never without a selection.
+     * It decides on the LOGICAL today, the one the grid rings.
+     */
+    @Test fun `an entry can be added to today and to the past, not to a day still to come`() {
+        val state = CalendarUiState(today = LocalDate.of(2026, 1, 15))
+        assertFalse(state.canAddEntry)
+        assertTrue(state.copy(selectedDate = "2025-12-31").canAddEntry)
+        assertTrue(state.copy(selectedDate = "2026-01-15").canAddEntry)
+        assertFalse(state.copy(selectedDate = "2026-01-16").canAddEntry)
+    }
+
     // ── Date selection ────────────────────────────────────────────────────────
 
     /**
@@ -294,8 +310,8 @@ class CalendarViewModelTest {
 
     /**
      * Paging away from a month drops the selection, as toggling the view mode
-     * and jumping to a month always did (and as iOS does): a selected day the
-     * grid no longer shows would leave the entries list pointing at nothing.
+     * and jumping to a month do (and as on iOS): a selected day the grid no
+     * longer shows would leave the entries list pointing at nothing.
      */
     @Test fun `paging to another month clears the selection`() = runTest {
         val vm = makeVm()
@@ -326,12 +342,10 @@ class CalendarViewModelTest {
      * the repository and the new entry appears in selectedEntries.
      *
      * TEACHING NOTE:
-     *   The calendar-specific contract used to live here: the view model
-     *   overrode the logical date with the selected day, because the sheet
-     *   handed back today at a chosen time. It lives in the SHEET now — its date
-     *   field follows the tapped day — and the view model stores the reading it
-     *   is given. What this test states is therefore the outcome, not the
-     *   mechanism: a drink booked onto 10 January sits on 10 January.
+     *   The calendar-specific contract lives in the SHEET — its date field
+     *   follows the tapped day — and the view model stores the reading it is
+     *   given. What this test states is therefore the outcome, not the mechanism:
+     *   a drink booked onto 10 January sits on 10 January.
      */
     @Test fun `addEntry stores the entry on the day the sheet composed`() = runTest {
         val drink = DrinkDefinition(id = 1, name = "Pils", volumeMl = 500, alcoholPercent = 5.0)
@@ -376,9 +390,7 @@ class CalendarViewModelTest {
 
     /**
      * An edit that crosses the boundary MOVES the entry out of the cell it was
-     * opened from, and the sheet named the day it was going to. Until the sheet
-     * had a date, this method placed the new time on whatever calendar day kept
-     * the entry where it was.
+     * opened from, and the sheet names the day it is going to.
      */
     @Test fun `updateEntry lets an edited time move the entry`() = runTest {
         val drink = DrinkDefinition(id = 1, name = "Pils", volumeMl = 500, alcoholPercent = 5.0)
@@ -426,8 +438,8 @@ class CalendarViewModelTest {
 
         vm.selectDate("2026-01-10")
         // The instant the sheet composes for the tapped day. `now` would land on
-        // today: the view model stores the reading it is handed and no longer
-        // overrides the day with the selection.
+        // today: the view model stores the reading it is handed and does not
+        // override the day with the selection.
         val evening = java.time.LocalDate.parse("2026-01-10").atTime(20, 0)
             .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         vm.addEntry(drink, 500, evening, note = "")
@@ -448,7 +460,7 @@ class CalendarViewModelTest {
     /**
      * A write the database refuses reaches the screen as
      * [CalendarViewModel.writeFailures] instead of escaping `viewModelScope`,
-     * which used to end the process (v0.86.0).
+     * which would end the process.
      */
     @Test fun `a failed write is reported, not thrown`() = runTest {
         val drink = DrinkDefinition(id = 1, name = "Pils", volumeMl = 500, alcoholPercent = 5.0)

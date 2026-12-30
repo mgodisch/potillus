@@ -39,11 +39,9 @@ import SwiftUI
 //                screen's License chapter. Not locale-qualified: a license is
 //                shown in its own language.
 //
-// Until 0.83.0 the licence destination was a single `copyright.md` — COPYING.md
-// and the full GPL text concatenated — and this app carried the Apache-2.0 text
-// for libraries it does not have. Each app now bundles only what it owes;
-// Android additionally bundles license_apache2.md and license_gpl2.md, which is
-// why its viewer takes three license resources where this one takes one.
+// Each app bundles only the licence texts it owes. Android additionally bundles
+// license_apache2.md and license_gpl2.md, which is why its viewer takes three license
+// resources where this one takes one.
 // =============================================================================
 
 struct DocumentViewerScreen: View {
@@ -103,14 +101,13 @@ struct DocumentViewerScreen: View {
     //
     // WHY LINES ARE JOINED
     //   The sources are hard-wrapped at ~79 columns (they are readable Markdown
-    //   files first). The first version of this pass made every SOURCE LINE its
-    //   own block, so each wrapped line rendered as a separate paragraph with a
-    //   10-point gap — the guide showed ragged shreds of sentences, and a list
-    //   item broke apart mid-entry (0.83.0 QA round). Markdown's own rule is
-    //   the fix: consecutive non-blank lines are ONE paragraph, a blank line
-    //   ends it. A line starting a list item (`- `, `* `, or `1. `) also starts
-    //   a new block, and its own wrapped continuation lines join INTO it, so
-    //   the item stays whole.
+    //   files first). A pass that made every SOURCE LINE its own block would
+    //   render each wrapped line as a separate paragraph with a 10-point gap —
+    //   ragged shreds of sentences, and list items broken apart mid-entry.
+    //   Markdown's own rule is the answer: consecutive non-blank lines are ONE
+    //   paragraph, a blank line ends it. A line starting a list item (`- `, `*
+    //   `, or `1. `) also starts a new block, and its own wrapped continuation
+    //   lines join INTO it, so the item stays whole.
 
     /// Internal, not private: the smoke-test bundle drives it with wrapped
     /// paragraphs and list items to pin the joining rules above.

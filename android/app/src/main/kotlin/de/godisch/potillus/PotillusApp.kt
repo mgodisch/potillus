@@ -93,11 +93,10 @@ class PotillusApp : Application() {
      *     - `launch(Dispatchers.Main)` for UI-thread operations (e.g. locale change).
      *     - `launch(Dispatchers.Default)` for CPU-intensive work.
      *
-     *   Previously this scope defaulted to `Dispatchers.IO`, which worked but was
-     *   misleading: callers that needed `Dispatchers.Main` had to switch manually
-     *   (as the language detection of that time did), and a reader unfamiliar
-     *   with that call would assume it runs on IO. Omitting the default makes the
-     *   dispatcher choice explicit at every launch site and avoids surprises.
+     *   A default such as `Dispatchers.IO` would mislead: a caller that needs
+     *   `Dispatchers.Main` has to switch by hand, and a reader unfamiliar with that
+     *   call assumes it runs on IO. Omitting the default makes the dispatcher choice
+     *   explicit at every launch site.
      */
     val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob())
 
@@ -134,8 +133,8 @@ class PotillusApp : Application() {
      * Transactional backup import repository.
      *
      * Owns the database transaction that spans the `entries` and `drinks`
-     * tables during backup import. Injected into [SettingsViewModel] so
-     * the ViewModel no longer needs a direct [AppDatabase] reference.
+     * tables during backup import. Injected into [SettingsViewModel], so
+     * the ViewModel needs no direct [AppDatabase] reference.
      */
     val backupRepository: IBackupRepository by lazy {
         BackupRepository(
@@ -196,10 +195,10 @@ class PotillusApp : Application() {
      * and the design does not need it to: the transaction has rolled back, the
      * key still holds its old value, and the next emission disagrees with the
      * setting again and retries. What the user sees in the meantime is the days
-     * as stored, which is what the previous release showed permanently. The
-     * iOS `DayRealignment.run` swallows the failure for the same reason; here
-     * it is at least logged in a debug build. `CancellationException` is not a
-     * failure and is rethrown, so the scope can still stop the collector.
+     * as stored. The iOS `DayRealignment.run` swallows the failure for the same
+     * reason; here it is at least logged in a debug build.
+     * `CancellationException` is not a failure and is rethrown, so the scope
+     * can still stop the collector.
      */
     private suspend fun keepLogicalDaysAligned() {
         appPreferences.settingsFlow.collect { settings ->

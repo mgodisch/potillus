@@ -132,10 +132,9 @@ fun YearCalendarView(
     statsFrom: LocalDate? = null,
 ) {
     // Per-app locale (LocaleSupport.kt rule: never Locale.getDefault() for
-    // user-visible text). Without the explicit locale this formatter followed
-    // the JVM default — i.e. the SYSTEM language — so the year calendar's
-    // month abbreviations ignored the in-app language on every API level
-    // (found in the v0.79.0 QA delta review).
+    // user-visible text). Without the explicit locale this formatter would
+    // follow the JVM default — i.e. the SYSTEM language — and the month
+    // abbreviations would ignore the in-app language.
     val locale = LocalContext.current.formattingLocale()
     // "LLL" (STANDALONE abbreviated month), not "MMM" (format context): these
     // cells are bare month labels without a day, and in inflected languages the
@@ -161,7 +160,7 @@ fun YearCalendarView(
     val empty = heatmapEmptyColor()
     val todayBorder = MaterialTheme.colorScheme.onSurfaceVariant
 
-    // MEASURED AND LEFT AS IT IS (WCAG 1.4.11, 0.85.0 QA round).
+    // MEASURED AND LEFT AS IT IS (WCAG 1.4.11).
     //
     //   empty cell against the card   1.12 : 1 dark, 1.29 : 1 light
     //
@@ -169,17 +168,16 @@ fun YearCalendarView(
     // and it is deliberate. The DATA cells clear it -- an over-limit cell has
     // 3.25 : 1 -- so what is quiet here is the empty grid, not the information.
     // Raising the empty cells would turn a year of mostly-blank squares into a
-    // lattice of 365 tiles competing with the data drawn on top of it, and the
-    // maintainer judged the current balance right on device.
+    // lattice of 365 tiles competing with the data drawn on top of it.
     //
     // Do not "fix" this from the numbers alone; the decision and the reasoning
     // behind it are the paragraph above.
     //
-    // THE TODAY RING LEFT THAT GROUP. It was drawn in `outline` on top of the
-    // cell fill, at 1.06 : 1 dark and 1.20 : 1 light, and on device it was a
-    // marker nobody could find in either theme -- a different matter from a grid
-    // that is quiet on purpose. It now sits outside the cell padding in
-    // `onSurfaceVariant`, against the card alone: 5.13 : 1 and 5.21 : 1.
+    // THE TODAY RING IS NOT IN THAT GROUP. A marker has to be found, which is a
+    // different matter from a grid that is quiet on purpose. Drawn in `outline`
+    // on top of the cell fill it would have 1.06 : 1 dark and 1.20 : 1 light. It
+    // sits outside the cell padding in `onSurfaceVariant`, against the card
+    // alone: 5.13 : 1 and 5.21 : 1.
     val cellSize = 10.dp
     val cellGap = 2.dp
 
@@ -248,19 +246,20 @@ fun YearCalendarView(
                                     //     show the heat-map counting what the Statistics
                                     //     screen does not.
                                     //
-                                    // Both used to render as a neutral cell, which is the
-                                    // same square an abstinent day gets. The legend calls
-                                    // that colour "no entry" and that stayed true, but a
-                                    // whole grid of it reads as recorded abstinence -- and
-                                    // with statsFromDate defaulting to the install date
-                                    // (AppPreferences.toAppSettings), every fresh install
-                                    // showed a year of it. Drawing nothing says nothing.
+                                    // A neutral cell would be the same square an
+                                    // abstinent day gets. The legend calls that colour
+                                    // "no entry", but a whole grid of it reads as
+                                    // recorded abstinence -- and with statsFromDate
+                                    // defaulting to the install date
+                                    // (AppPreferences.toAppSettings), every fresh
+                                    // install would show a year of it. Drawing nothing
+                                    // says nothing.
                                     //
                                     // The empty box keeps its size and padding, so the week
                                     // columns stay aligned, and it carries no click target
                                     // and no semantics: a hidden day is inert and silent to
-                                    // a screen reader, like the padding cells always were.
-                                    // The two date bounds are [YearGrid.isDrawn]'s, which is
+                                    // a screen reader, like the padding cells. The two
+                                    // date bounds are [YearGrid.isDrawn]'s, which is
                                     // where they are pinned against iOS; only the
                                     // padding case stays here, because a padding cell
                                     // has no date to judge.
@@ -371,8 +370,7 @@ fun YearCalendarView(
                                                     // A labelled cell exposes its description to
                                                     // accessibility services; an empty cell adds
                                                     // no semantics and stays silent. Reading does
-                                                    // not depend on tapping, so the description
-                                                    // outlived the click that used to sit here.
+                                                    // not depend on tapping.
                                                     cellDesc?.let { d ->
                                                         Modifier.semantics { contentDescription = d }
                                                     } ?: Modifier,

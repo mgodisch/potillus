@@ -47,8 +47,8 @@ package de.godisch.potillus.domain
 //   above zero for the whole span. Across a dry afternoon between two rounds it
 //   keeps subtracting from a level that is already zero, and the deficit is
 //   carried into the evening: 40 g at noon and 40 g at ten, asked at eleven,
-//   came out at 0.25 ‰ where the second round alone stands at 0.80 ‰. The error
-//   pointed the unsafe way, and it grew with the length of the gap.
+//   come out at 0.25 ‰ where the second round alone stands at 0.80 ‰. The error
+//   points the unsafe way, and it grows with the length of the gap.
 //
 //   [calculateBAC] therefore walks the doses in time order, eliminates over each
 //   interval, clamps the level at zero before adding the next dose, and
@@ -57,10 +57,10 @@ package de.godisch.potillus.domain
 //   correct figure.
 //
 // WHY A FIXED r = 0.6 (NOT PER-SEX)?
-//   The app no longer stores the user's sex. To keep the BAC display honest as
-//   a *worst-case* estimate, r is fixed at the smaller of the two classic
-//   Widmark coefficients (0.6, the value historically used for women). A smaller
-//   r divides the dose by a smaller distribution volume, so it yields the
+//   The app does not store the user's sex. To keep the BAC display honest as a
+//   *worst-case* estimate, r is fixed at the smaller of the two classic Widmark
+//   coefficients (0.6, the value commonly given for women). A smaller r divides
+//   the dose by a smaller distribution volume, so it yields the
 //   HIGHER BAC of the two sexes — the conservative choice for a safety-oriented
 //   readout.
 //
@@ -115,7 +115,8 @@ object AlcoholCalculator {
      *
      * See the file header for the rationale: 0.6 is the smaller of the two
      * classic coefficients and therefore yields the higher (worst-case) BAC,
-     * which is the safe choice now that the user's sex is no longer recorded.
+     * which is the safe choice for an app that does not ask for the user's
+     * sex.
      */
     private const val R_CONSERVATIVE = 0.6
 
@@ -137,8 +138,7 @@ object AlcoholCalculator {
      *
      * WHY here (not a generic TimeConstants file)?
      *   Every caller that uses this constant does so as part of an alcohol-related
-     *   elapsed-time calculation (the BAC decay in TodayViewModel; the sober-by
-     *   estimate it once also served was removed in v0.78.0). Keeping it in
+     *   elapsed-time calculation (the BAC decay in TodayViewModel). Keeping it in
      *   [AlcoholCalculator] makes the dependency explicit and keeps the constant
      *   close to the formulas it serves.
      */
@@ -173,13 +173,13 @@ object AlcoholCalculator {
      *
      * Formula: g = V [ml] × (p [%] ÷ 100) × 0.789 [g/ml]
      *
-     * The result is rounded to ONE decimal place (0.1 g). This is deliberate and
-     * fixes a visible inconsistency: the UI shows grams with one decimal (e.g.
-     * "20.0 g"), but the daily-limit and binge checks compare the stored grams
-     * against the limit. With the previous two-decimal precision, 188 ml at 13.5 %
-     * stored 20.02 g, which displayed as "20.0 g" yet counted as over a 20 g limit
-     * — an exceedance the user could not see. Rounding to 0.1 g at the source means
-     * the displayed value and every comparison use exactly the same number.
+     * The result is rounded to ONE decimal place (0.1 g), and that is deliberate:
+     * the UI shows grams with one decimal (e.g. "20.0 g"), but the daily-limit and
+     * binge checks compare the stored grams against the limit. With two decimals,
+     * 188 ml at 13.5 % would store 20.02 g, which displays as "20.0 g" yet counts
+     * as over a 20 g limit — an exceedance the user could not see. Rounding to 0.1
+     * g at the source means the displayed value and every comparison use exactly
+     * the same number.
      *
      * @param volumeMl       Volume of the drink in millilitres.
      * @param alcoholPercent Alcohol by volume (ABV) as a percentage, e.g. 4.9.
@@ -263,11 +263,6 @@ object AlcoholCalculator {
         return (level - BETA * hours).coerceAtLeast(0.0)
     }
 
-    // soberByMillis(bacPermille, nowMillis) has been removed: it was never
-    // wired into any screen (dead production code found in the v0.78.0 QA
-    // review). Should a "sober by" estimate ever ship, re-derive it from the
-    // Widmark decay used in [calculateBAC]: t_sober = BAC / β.
-
     /**
      * Returns the [LimitInfo] for the given [settings].
      *
@@ -314,10 +309,6 @@ object AlcoholCalculator {
         assert(fraction >= 0f) { "limitPercent: negative fraction $fraction" }
         return fraction
     }
-
-    // bingeThreshold(gender) has been removed: the binge threshold is now the
-    // sex-independent constant [BINGE_THRESHOLD] (60 g). Callers reference the
-    // constant directly.
 
     /**
      * Whether the drink-day allowance is already spent, so that drinking *now*
@@ -430,13 +421,12 @@ object AlcoholCalculator {
      * "Fits" means what [isOverLimit] means: `k` servings fit when adding them
      * leaves the total at most [LIMIT_EPSILON] above the limit. The budget is
      * therefore widened by that tolerance before the division truncates.
-     * Without it, a serving that fills the budget exactly read as not fitting
-     * whenever the subtraction drifted below the 0.1 g grid: 20 − 12.3 is
-     * 7.699999999999999 in binary floating point, divided by 7.7 it truncates
-     * to 0, and the light showed RED for a drink that lands exactly on the
-     * limit, which [isOverLimit] accepts (v0.86.0 review). The tolerance cannot
-     * admit a real overrun: the smallest one is 0.1 g, five orders of magnitude
-     * above it.
+     * Without it, a serving that fills the budget exactly would read as not
+     * fitting whenever the subtraction drifts below the 0.1 g grid: 20 − 12.3 is
+     * 7.699999999999999 in binary floating point, divided by 7.7 it truncates to
+     * 0, and the light would show RED for a drink that lands exactly on the
+     * limit, which [isOverLimit] accepts. The tolerance cannot admit a real
+     * overrun: the smallest one is 0.1 g, five orders of magnitude above it.
      */
     private fun servingsFitting(remainingGrams: Double, gramsPerDrink: Double): Int {
         if (gramsPerDrink <= 0.0) return 0
@@ -461,9 +451,9 @@ object AlcoholCalculator {
      * against a 100 g window limit) can accumulate to 100.000000000000014… and a
      * strict `>` would flag it as an exceedance the user cannot see. That breaks
      * the app-wide principle that the displayed number IS the compared number
-     * (see [calculateGrams]). Verified empirically in the v0.79.0 QA review:
-     * randomly generated 0.1-g-grid histories with an exactly-at-limit window
-     * flip the strict comparison in a substantial share of runs.
+     * (see [calculateGrams]). The case is common: among random histories on the
+     * 0.1 g grid whose window sits exactly at the limit, a substantial share
+     * flips the strict comparison.
      *
      * 1e-6 g is three orders of magnitude below the 0.1 g data grid, so the
      * tolerance can never absorb a REAL exceedance (the smallest possible one is
@@ -496,12 +486,11 @@ object AlcoholCalculator {
      * end an abstinence streak, and it is not deducted from the abstinent days.
      *
      * WHY A NAMED PREDICATE AND NOT `> 0.0` AT EACH SITE:
-     *   The comparison used to be written out in some places and replaced by "a
-     *   summary row exists for this date" in others, which is a different
-     *   question — one the database answers with a row for every logged entry,
-     *   alcohol-free ones included. The two answers disagreed exactly on the days
-     *   that matter to someone abstaining. Everything that asks "is this a drink
-     *   day" now asks here.
+     *   "A summary row exists for this date" is a different question — one the
+     *   database answers with a row for every logged entry, alcohol-free ones
+     *   included. The two answers disagree exactly on the days that matter to
+     *   someone abstaining, so everything that asks "is this a drink day" asks
+     *   here.
      *
      * NO EPSILON, UNLIKE [isOverLimit]: this compares against zero, not against a
      * user-set limit, and [calculateGrams] rounds to the 0.1 g grid, so the
@@ -535,15 +524,14 @@ object AlcoholCalculator {
      * Counts limit violations across a list of per-day summaries, used by the
      * Statistics screen and the PDF export.
      *
-     * ROLLING 7-DAY WINDOW (changed in v0.62.0)
-     *   The weekly gram limit and the drink-day limit are no longer evaluated per
-     *   fixed calendar week (which reset on a configured weekday). Instead each
-     *   consumption day is judged against the gliding [WINDOW_DAYS]-day window that
-     *   *ends on that day* — i.e. the day itself plus the six calendar days before
-     *   it. This window never "resets" on a weekday boundary, which makes the metric
-     *   harder to game (heavy drinking split across a Sun/Mon boundary no longer
-     *   lands in two separate buckets) and reflects continuous health risk more
-     *   honestly. See CHANGELOG v0.62.0 for the rationale.
+     * ROLLING 7-DAY WINDOW
+     *   The weekly gram limit and the drink-day limit are evaluated per consumption
+     *   day, against the gliding [WINDOW_DAYS]-day window that *ends on that day* —
+     *   i.e. the day itself plus the six calendar days before it — and not per fixed
+     *   calendar week. The window never "resets" on a weekday boundary, which makes
+     *   the metric harder to game (heavy drinking split across a Sun/Mon boundary
+     *   does not land in two separate buckets) and reflects continuous health risk
+     *   more honestly.
      *
      * The three counts answer:
      *   - [LimitViolations.daysOverDailyLimit]   – days whose own total grams exceed
@@ -564,9 +552,8 @@ object AlcoholCalculator {
      * the days actually present in [summaries]. Near the first recorded day — or at
      * the lower edge of a period clipped by the statistics-start date — fewer than
      * seven days of history exist, so the trailing window simply contains fewer days
-     * and is evaluated on what is visible. This preserves the previous "visible days
-     * only" behaviour and matches how the rest of the statistics screen scopes its
-     * figures to the selected period.
+     * and is evaluated on what is visible. This matches how the rest of the
+     * statistics screen scopes its figures to the selected period.
      *
      * IMPLEMENTATION (two-pointer sliding window): the consumption days are sorted
      * ascending once, then a single left pointer trails the current (right) day,

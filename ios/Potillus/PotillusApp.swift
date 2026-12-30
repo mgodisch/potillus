@@ -137,18 +137,16 @@ struct PotillusApp: App {
                 coverWindow.show(appearance, lock: lock)
             }
             // NOTE: the cold-start lock prompt is NOT fired here with a bare
-            // `.task { await lock.onLaunch() }`. That call raced the settings
-            // read: it ran while `lock.isEnabled` still held its `false`
-            // default, so the guard in `onLaunch` skipped the prompt and a cold
-            // start opened the diary unlocked (0.83.0 QA round). The prompt now
-            // runs inside `StartupState.make(arming:)`, strictly AFTER the
-            // stored setting has been loaded and strictly BEFORE any content
-            // view exists.
-            // Keyed on readiness so the observing task RESTARTS when the
-            // environment appears. A plain `.task` fires once, while `startup` is
-            // still `.loading`, sees no environment, and never observes the settings —
-            // leaving the covers in the system language. `.task(id:)` re-runs when
-            // the id changes.
+            // `.task { await lock.onLaunch() }`. That call would race the settings
+            // read: running while `lock.isEnabled` still holds its `false` default,
+            // the guard in `onLaunch` would skip the prompt and a cold start would
+            // open the diary unlocked. The prompt runs inside
+            // `StartupState.make(arming:)`, strictly AFTER the stored setting has been
+            // loaded and strictly BEFORE any content view exists. Keyed on readiness
+            // so the observing task RESTARTS when the environment appears. A plain
+            // `.task` fires once, while `startup` is still `.loading`, sees no
+            // environment, and never observes the settings — leaving the covers in the
+            // system language. `.task(id:)` re-runs when the id changes.
             .task(id: startup.isReady) {
                 if case .ready(let environment) = startup {
                     for await updated in await environment.preferences.observe() {
@@ -228,14 +226,14 @@ enum StartupState {
     /// WHY THE LOCK IS ARMED IN HERE
     ///   `AppLockModel.onLaunch` prompts only while `isEnabled` is true, and
     ///   `isEnabled` mirrors a setting inside the encrypted preferences file.
-    ///   Arming "somewhere else, eventually" (the previous shape: a bare
-    ///   `.task { await lock.onLaunch() }` beside RootView's settings
-    ///   observation) let the launch prompt race the settings read and lose —
-    ///   the diary opened without Face ID after every process death. Loading
-    ///   the settings HERE and awaiting `armAndLaunch` BEFORE returning
-    ///   `.ready` closes the race by ordering, not by timing: the content view
-    ///   cannot exist until the prompt has been answered, and while the prompt
-    ///   is up the lock cover overlays the plain ProgressView.
+    ///   Arming "somewhere else, eventually" (a bare `.task { await
+    ///   lock.onLaunch() }` beside RootView's settings observation) would let
+    ///   the launch prompt race the settings read and lose — the diary would
+    ///   open without Face ID after every process death. Loading the settings
+    ///   HERE and awaiting `armAndLaunch` BEFORE returning `.ready` closes the
+    ///   race by ordering, not by timing: the content view cannot exist until
+    ///   the prompt has been answered, and while the prompt is up the lock
+    ///   cover overlays the plain ProgressView.
     @MainActor
     static func make(arming lock: AppLockModel) async -> StartupState {
         let state = makeEnvironment()

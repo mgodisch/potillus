@@ -183,8 +183,8 @@ final class CsvExporterTests: XCTestCase {
     /// disagree, and that is correct.
     ///
     /// The same instant, recorded in two frames, prints two clock times — and no
-    /// zone is passed in any more, which is the point: the export reads each row
-    /// in the frame it was written in, not in the exporter's.
+    /// zone is passed in, which is the point: the export reads each row in the
+    /// frame it was written in, not in the exporter's.
     func testTimeColumnFollowsTheRecordedFrame() {
         let headers = ["d", "t", "n", "c", "v", "a", "g", "note", "ld"]
         func row(offsetSeconds: Int) -> String {

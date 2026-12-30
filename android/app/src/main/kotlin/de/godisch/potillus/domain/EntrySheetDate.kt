@@ -113,10 +113,9 @@ object EntrySheetDate {
      *    This is the rule a date change follows everywhere in the app; see
      *    `DayResolver.utcOffsetSeconds` for why the zone and not the old offset.
      *
-     * Composing the instant in one frame while keeping the offset of another
-     * was the defect of the 0.86.0 review: the sheet built every instant in the
-     * device zone and then attached the recorded offset to it, so an untouched
-     * edit could move a reading by the difference between the two.
+     * Instant and offset must come from ONE frame. An instant composed in the
+     * device zone with the recorded offset attached to it would let an untouched
+     * edit move a reading by the difference between the two.
      *
      * A time that does not exist in [zoneId] (the spring-forward gap) resolves
      * to what the zone offers instead, which is `ZonedDateTime`'s own behaviour;
@@ -146,6 +145,27 @@ object EntrySheetDate {
             utcOffsetSeconds = zoned.offset.totalSeconds,
         )
     }
+
+    /**
+     * Whether [composed] must not be saved because it lies in the future.
+     *
+     * A drink that has not been had yet is no record. It would count toward figures
+     * of a day that is still to come and make the streaks run ahead of the calendar.
+     *
+     * ONE EXCEPTION, [untouched]: an entry that already lies ahead stays editable as
+     * long as its date and time are left alone. Versions before 0.86.0 could write
+     * one, a backup can bring one in, and someone who corrects its amount must not
+     * be stopped by a time they did not choose. Moving it is held to the rule.
+     *
+     * The present minute is not the future: the sheet composes whole minutes, so a
+     * reading of right now is never later than [nowMillis].
+     *
+     * @param composed  The reading as it would be saved.
+     * @param nowMillis The present moment, Unix timestamp in milliseconds.
+     * @param untouched Whether this is an edit that leaves date and time as recorded.
+     */
+    fun liesAhead(composed: ComposedReading, nowMillis: Long, untouched: Boolean): Boolean =
+        !untouched && composed.timestampMillis > nowMillis
 
     /** The time a calendar sheet offers when the tapped day is not today. */
     private const val CALENDAR_DEFAULT_HOUR = 20

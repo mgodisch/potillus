@@ -101,8 +101,7 @@ final class AppLockModelTests: XCTestCase {
     // The passcode was removed after the lock was switched on (which on iOS
     // disables Face ID and Touch ID too). The lock must NOT open: a cover the
     // owner asked for does not come down because the device lost its key. These
-    // pin the rule SECURITY.md states for both platforms; Android used to open
-    // silently here.
+    // pin the rule SECURITY.md states for both platforms.
 
     func testAnArmedLockWithoutAnAuthenticatorStaysLockedOnLaunch() async {
         fake.capable = false
@@ -275,9 +274,9 @@ final class AppLockModelTests: XCTestCase {
     // `onLaunch` alone is a trap: it consults `isEnabled`, which on a real cold
     // start is still the `false` default until the encrypted settings have been
     // read. The tests above arm the flag by hand and therefore never see that
-    // race — the 0.83.0 QA round found the shipped shell losing it on every
-    // process death. `armAndLaunch` takes the loaded setting as a parameter, so
-    // the ordering bug cannot be written; these tests pin that contract.
+    // race, which would leave the app open after every process death.
+    // `armAndLaunch` takes the loaded setting as a parameter, so the ordering
+    // bug cannot be written; these tests pin that contract.
 
     func testArmAndLaunchPromptsWhenTheStoredSettingIsOn() async {
         fake.willSucceed = false  // keep the cover up so the lock is observable
@@ -397,8 +396,8 @@ extension AppLockModelTests {
         XCTAssertEqual(model.cover, .uncovered)
     }
 
-    /// The diary must not be readable between the return and the lock (v0.87.0). The
-    /// lock therefore stands when `onForeground()` returns, before any prompt.
+    /// The diary must not be readable between the return and the lock. The lock
+    /// therefore stands when `onForeground()` returns, before any prompt.
     func testALongAbsenceLocksBeforeTheContentIsUncovered() {
         let model = makeModel()
         model.isEnabled = true

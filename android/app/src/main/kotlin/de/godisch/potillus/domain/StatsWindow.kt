@@ -57,12 +57,10 @@ package de.godisch.potillus.domain
 //       totals. `DayResolver.effectivePeriodDays` divides by the days that remain.
 //
 // WHY THIS IS ITS OWN FILE
-//   Until the 0.84.0 review this derivation sat inline in `StatsViewModel`, inside
-//   a `flatMapLatest` block that needs a database and a coroutine to reach. iOS
-//   had it extracted as `StatsWindow.swift` with thirteen boundary tests; this
-//   side had one. The two agreed, but nothing held them to it. Extracted, the
-//   arithmetic is reachable from a plain JVM test, and both platforms now assert
-//   it against `test-vectors/stats-window.json`.
+//   Inside `StatsViewModel` the derivation would sit in a `flatMapLatest` block
+//   that needs a database and a coroutine to reach. Here the arithmetic is
+//   reachable from a plain JVM test, and both platforms assert it against
+//   `test-vectors/stats-window.json`.
 // =============================================================================
 
 /**

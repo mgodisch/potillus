@@ -28,8 +28,7 @@
 /// The ported domain logic — `AlcoholCalculator`, `DayResolver`, the chart
 /// bucketing, the GRDB-backed SQLite layer, and the JSON backup reader/writer —
 /// lives in this package so it can be unit tested with `swift test`, mirroring
-/// the Android `domain/` and `data/` layers. (The scaffold-era wording that
-/// described this as still-to-be-ported was refreshed in the v0.84.0 QA round.)
+/// the Android `domain/` and `data/` layers.
 public enum PotillusKit {
 
     /// A short identifier for the kit, asserted non-empty by the package and

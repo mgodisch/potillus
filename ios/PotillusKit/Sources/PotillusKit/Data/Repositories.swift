@@ -111,9 +111,7 @@ public protocol EntryRepositoryProtocol: Sendable {
     /// Friday evening carries that evening's instant. Ordering by timestamp then
     /// answers "which drink was consumed latest", which is not what the question
     /// is — the sheet wants to offer what the user reached for a moment ago.
-    /// (An `observeMostRecentEntry` ordered by timestamp, with the opposite
-    /// argument, existed beside this until v0.86.0; nothing but its tests called
-    /// it. Android's `EntryDao.getMostRecent` states the same rule as this one.)
+    /// Android's `EntryDao.getMostRecent` states the same rule.
     func lastEntry() throws -> ConsumptionEntry?
 
     /// Every logical date on which anything was logged, ascending and distinct.
@@ -522,7 +520,7 @@ public struct EntryRepository: EntryRepositoryProtocol {
     /// WHAT THE SCREENS DO. Nothing, until the transaction commits; then GRDB
     /// reports `entries` as changed and every observation re-emits by itself. In
     /// the window between the setting being written and the commit, the screens
-    /// show the old days — what the app showed permanently before this existed.
+    /// show the days derived under the old setting.
     ///
     /// HOW LONG IT TAKES IS NOT MEASURED. Ten thousand rows are estimated at a
     /// fraction of a second, and that is an estimate about a write transaction
@@ -550,8 +548,7 @@ public struct EntryRepository: EntryRepositoryProtocol {
                 )
                 // Only the rows that actually moved. A no-op update is still a
                 // write, and on the first run after an upgrade nearly every row
-                // is one: the previous release placed timestamps so that they
-                // resolve to the day it stored beside them.
+                // is one.
                 if rewritten != row {
                     try rewritten.update(db)
                 }

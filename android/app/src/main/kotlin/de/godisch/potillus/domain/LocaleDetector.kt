@@ -26,24 +26,21 @@
 package de.godisch.potillus.domain
 
 // =============================================================================
-// LocaleDetector.kt – Maps a locale to a shipped language (T-03 fix)
+// LocaleDetector.kt – Maps a locale to a shipped language
 // =============================================================================
 //
-// WHY EXTRACTED FROM PotillusApp?
-//   The language-detection logic (match system locale against supported BCP-47
-//   tags, fall back to "en") was previously a private suspend fun inside
-//   PotillusApp. That placement had two drawbacks for a teaching app:
-//     1. The logic could not be unit-tested: PotillusApp requires a real
-//        Android Application context that is unavailable on the JVM.
-//     2. Readers of PotillusApp had to navigate into the function to understand
-//        the matching strategy; a named object is easier to find and reference.
+// WHY NOT IN PotillusApp?
+//   1. The matching (system locale against supported BCP-47 tags, falling back
+//      to "en") could not be unit-tested there: PotillusApp requires a real
+//      Android Application context that is unavailable on the JVM.
+//   2. A named object is easier to find and to reference.
 //
 //   Moving the pure matching logic here (no Android dependency, no suspend)
 //   makes it testable in LocaleDetectorTest on the JVM. PotillusApp.kt retains
 //   the side-effectful parts (DataStore write, AppCompatDelegate call); what
 //   follows from the detected tag is decided in AppLanguage.kt.
 //
-// MATCHING STRATEGY (script-aware since the v0.79.0 QA review):
+// MATCHING STRATEGY (script-aware):
 //   1. Exact full-tag match on the IETF language tag, e.g. "zh-CN", "pt-BR".
 //   2. Language + region with the script subtag DROPPED, e.g. the
 //      "zh-Hant-TW" that modern Android actually reports → "zh-TW".
@@ -83,10 +80,9 @@ object LocaleDetector {
      * 2. Language + region with the SCRIPT subtag dropped. Modern Android
      *    reports Chinese with an explicit script — `"zh-Hant-TW"`,
      *    `"zh-Hans-CN"` — so the full tag never equals the shipped `"zh-TW"` /
-     *    `"zh-CN"`. Comparing only language+region closes that gap (found in
-     *    the v0.79.0 QA review: Traditional/Simplified Chinese users were
-     *    silently forced to English on first launch, and the persisted choice
-     *    even overrode Android's own — correct — resource fallback).
+     *    `"zh-CN"`. Comparing only language+region closes that gap; without it,
+     *    Traditional and Simplified Chinese users would silently get English on
+     *    first launch.
      * 3. Chinese script/region mapping for the remaining `zh` variants that
      *    carry neither a supported full tag nor a supported language+region:
      *    the `Hant` script (or, without a script, the traditionally
@@ -104,7 +100,7 @@ object LocaleDetector {
      * suite feeds store locales through this function — see ScreenshotTest.)
      * Nynorsk (`"nn"`) is folded the same way: the app ships no Nynorsk, and a
      * Nynorsk reader is far better served by Bokmål than by the English
-     * fallback the base-language step would otherwise reach (v0.86.0 review).
+     * fallback the base-language step would otherwise reach.
      *
      * @param systemLocale  The JVM locale to match (typically [Locale.getDefault]).
      * @param supportedTags The set of BCP-47 tags the app ships translations for,

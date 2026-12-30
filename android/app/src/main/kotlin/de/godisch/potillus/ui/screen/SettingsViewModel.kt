@@ -34,7 +34,7 @@ package de.godisch.potillus.ui.screen
 //     write is reported through [SettingsViewModel.writeFailures].
 //   - Orchestrates CSV, PDF, and JSON export (delegates I/O to the util layer).
 //   - Runs backup import in REPLACE or MERGE mode via [IBackupRepository].
-//   - Exposes [SettingsUiState] with export/share status for the UI banner.
+//   - Exposes [SettingsUiState] with export/share status for the screen.
 //
 // WHY ViewModel (not AndroidViewModel)?
 //   This is a plain ViewModel, not an AndroidViewModel: string resolution is
@@ -113,19 +113,21 @@ fun interface StringProvider {
 enum class ImportMode { REPLACE, MERGE }
 
 /**
- * Typed export/import status shown in the Settings screen as a dismissible banner.
+ * Outcome of an export or import, for the Settings and the Statistics screen.
  *
- * The message is already localised (built from string resources in SettingsViewModel)
+ * The message is already localised (built from string resources in the ViewModel)
  * so the UI can display it without needing the original string resource ID.
  *
  * WHY a sealed class instead of a single String?
- *   Callers can use `when (status)` to apply different visual treatments:
- *   [Done] gets a success (green) tint; [Err] gets an error (red) tint.
- *   Using a typed hierarchy is more robust than an ad-hoc boolean flag.
+ *   Callers can use `when (status)` to treat the two differently: an [Err] is
+ *   always put in front of the user, a [Done] only where nothing else shows that
+ *   it worked. Using a typed hierarchy is more robust than an ad-hoc boolean flag.
  */
 sealed class ExportStatus {
-    data class Done(val message: String) : ExportStatus()
-    data class Err(val message: String) : ExportStatus()
+    abstract val message: String
+
+    data class Done(override val message: String) : ExportStatus()
+    data class Err(override val message: String) : ExportStatus()
 }
 
 @Immutable
@@ -259,7 +261,7 @@ class SettingsViewModel(
     /** Persists the statistics start date [date] ("YYYY-MM-DD"). */
     fun setStatsFromDate(date: String) = writes.launch(viewModelScope) { prefs.setStatsFromDate(date) }
 
-    /** Dismisses the export/import status banner. */
+    /** Clears the outcome of an export or import after the user has read it. */
     fun clearExportStatus() {
         _exportStatus.value = null
     }
@@ -276,8 +278,9 @@ class SettingsViewModel(
 
     /**
      * Exports all drinks and entries to a JSON backup file in shared storage and,
-     * on success, sets [shareTarget] so the screen can offer a share sheet.
-     * Updates [exportStatus] with the result.
+     * on success, sets [shareTarget] so the screen can offer a share sheet. That
+     * sheet names the file and is the report of the success; [exportStatus] is
+     * set only if the export failed.
      *
      * @param includeSettings When false, the file carries drinks and entries only
      *        and the `settings` key is left out, so importing it elsewhere leaves
@@ -292,14 +295,13 @@ class SettingsViewModel(
             // captures them if we read a snapshot here and hand it to the writer.
             // Without this the exported JSON would omit every user setting.
             val settings = if (includeSettings) prefs.settingsFlow.first() else null
-            val result = withContext(Dispatchers.IO) {
+            val written = withContext(Dispatchers.IO) {
                 BackupManager.exportToJson(appContext, drinks, entries, settings)
-            }
-            _exportStatus.value = if (result != null) {
-                _shareTarget.value = result
-                ExportStatus.Done(result.fileName)
+            }.getOrNull()
+            if (written != null) {
+                _shareTarget.value = written
             } else {
-                ExportStatus.Err(str(R.string.backup_failed))
+                _exportStatus.value = ExportStatus.Err(str(R.string.backup_failed))
             }
         }
     }
@@ -358,15 +360,15 @@ class SettingsViewModel(
                 // does. Writing only the DataStore side (in applyImportedSettings)
                 // would desynchronise the two, because AppCompatDelegate persists
                 // its own locale independently — and PotillusApp.reconcileLanguage
-                // would then settle the difference in favour of the old language.
-                // setApplicationLocales recreates the Activity and
-                // must run on Main; the success state above lives in this ViewModel
-                // (which outlives the Activity), so it survives the recreation.
-                // The call sits in this framework-aware wrapper — not in the
+                // would then settle the difference in favour of the language before
+                // the import. setApplicationLocales recreates the Activity and must
+                // run on Main; the success state above lives in this ViewModel
+                // (which outlives the Activity), so it survives the recreation. The
+                // call sits in this framework-aware wrapper — not in the
                 // unit-tested applyImport — so that helper stays pure. The same
-                // question applyImport asked, asked again here rather than
-                // handed back: a third value in its result would exist for this
-                // one line only.
+                // question applyImport asked, asked again here rather than handed
+                // back: a third value in its result would exist for this one line
+                // only.
                 //
                 // "(System)" is a language choice as well and gets the locales the
                 // picker applies for it. A backup that says nothing about the
@@ -385,7 +387,7 @@ class SettingsViewModel(
                 }
             } catch (e: Exception) {
                 if (BuildConfig.DEBUG) Log.e(TAG, "importBackup: unexpected error", e)
-                _exportStatus.value = ExportStatus.Err(str(R.string.import_error_read, ""))
+                _exportStatus.value = ExportStatus.Err(str(R.string.import_error_read, "$e"))
             }
         }
     }
@@ -418,14 +420,13 @@ class SettingsViewModel(
      *
      *  3. THE DAYS. The import inserts rows without deriving their day and
      *     invalidates the key in `logical_day_key` (see the header of
-     *     BackupRepository). Until the v0.86.0 QA round nothing here derived
-     *     them afterwards: the collector in PotillusApp was expected to, on the
-     *     next settings emission, and that emission does not come from a MERGE,
-     *     from a REPLACE without a settings block, or from a REPLACE whose block
-     *     matches what is stored — DataStore skips a write that changes nothing
-     *     and emits nothing for it. The imported rows then kept the file's days
-     *     until the next start, wrong by a day wherever the file was written
-     *     under another boundary. So the realignment is run here, under the
+     *     BackupRepository). The realignment is run here and not left to the
+     *     collector in PotillusApp: that one waits for a settings emission, which
+     *     does not come from a MERGE, from a REPLACE without a settings block, or
+     *     from a REPLACE whose block matches what is stored — DataStore skips a
+     *     write that changes nothing and emits nothing for it. The imported rows
+     *     would keep the file's days until the next start, wrong by a day
+     *     wherever the file was written under another boundary. It runs under the
      *     settings in force AFTER step 2, which is why it comes last. The
      *     collector finds the key current afterwards and does nothing.
      *
@@ -487,10 +488,10 @@ class SettingsViewModel(
      *
      * All remaining values are written unconditionally; the setters re-clamp
      * every numeric range, so this is idempotent and safe even for a backup that
-     * was hand-edited slightly out of range. One exception, since the v0.86.0
-     * review: `biometricEnabled = true` is applied only when [canAuthenticate] —
-     * the lock fails closed, so arming it on a device without a credential
-     * would lock the user out at the next start. iOS applies the same rule.
+     * was hand-edited slightly out of range. One exception: `biometricEnabled =
+     * true` is applied only when [canAuthenticate] — the lock fails closed, so
+     * arming it on a device without a credential would lock the user out at the
+     * next start. iOS applies the same rule.
      *
      * @param settings        The validated preferences parsed from the backup.
      * @param explicitlyEmpty Which empty values in [settings] the backup states.

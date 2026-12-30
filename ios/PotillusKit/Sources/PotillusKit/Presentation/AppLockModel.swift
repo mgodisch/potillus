@@ -45,18 +45,16 @@ import Observation
 //     the prompt fails, the cover stays, and the way back in is to set a
 //     device credential again. That is the FAIL-CLOSED rule SECURITY.md states
 //     for both platforms; Android's MainActivity applies the same one by
-//     finishing when the prompt cannot be satisfied. (Until the v0.86.0 review
-//     Android silently opened in this case while this model locked, and
-//     neither side had written the rule down.)
+//     finishing when the prompt cannot be satisfied.
 //
 // ONE ANSWER TO "WHAT MAY BE SEEN"
 //   `cover` is derived here from the lock and from whether the app is in front,
-//   and nothing else decides about visibility. The two used to be separate: the
-//   shell removed its switcher cover as soon as the scene became active, and the
-//   lock engaged one asynchronous step later. In between, the diary was readable
-//   (v0.87.0). `onForeground()` therefore settles the lock BEFORE it says that the
-//   app is in front, in one synchronous call on the main actor, so no observer can
-//   see the state in between. The prompt, which takes time, comes after it.
+//   and nothing else decides about visibility. Decided separately, the switcher
+//   cover could go as soon as the scene becomes active while the lock engages one
+//   asynchronous step later, and the diary would be readable in between.
+//   `onForeground()` therefore settles the lock BEFORE it says that the app is in
+//   front, in one synchronous call on the main actor, so no observer can see the
+//   state in between. The prompt, which takes time, comes after it.
 //
 // It talks to the sensor through `BiometricAuthenticator`, so every path here is
 // testable with a fake. The monotonic clock is injected as a closure for the same
@@ -155,11 +153,10 @@ public final class AppLockModel {
     ///   `isEnabled`, and `isEnabled` mirrors a setting that is read from disk
     ///   asynchronously. A shell that fires `onLaunch` "on appear" races that
     ///   read — the guard sees the initial `false`, returns, and the app comes
-    ///   up unlocked even though the user switched the lock on (found in the
-    ///   0.83.0 QA round; the model tests armed the flag by hand and so never
-    ///   saw the race). Taking the setting as a PARAMETER removes the hazard by
-    ///   construction: the caller cannot reach this line without having loaded
-    ///   the settings first.
+    ///   up unlocked even though the user switched the lock on. Model tests
+    ///   that arm the flag by hand do not see the race. Taking the setting as a
+    ///   PARAMETER removes the hazard by construction: the caller cannot reach
+    ///   this line without having loaded the settings first.
     ///
     /// - Parameters:
     ///   - enabled: The stored `biometricEnabled` setting.
@@ -231,7 +228,7 @@ public final class AppLockModel {
     /// when the device has no biometrics and no passcode, because a cover no prompt
     /// could dismiss would strand the diary — the same lock-out the settings
     /// toggle's capability check prevents. The unlock path (`retry`, and
-    /// `onForeground` while already locked) no longer depends on `isEnabled`, so a
+    /// `onForeground` while already locked) does not depend on `isEnabled`, so a
     /// manual lock with auto-lock off can always be opened again. A no-op when
     /// already locked or authenticating.
     ///

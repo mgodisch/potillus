@@ -6,6 +6,6 @@ Opgelost: de taal die je in de app kiest, geldt voor alle teksten en datumkiezer
 
 Een tik op een favoriet opent het ingevulde invoervenster; “Opslaan” noteert de drank.
 
-De import “Vervangen” herstelt de taal “(Systeem)” en statistieken over de hele geschiedenis, houdt dranken met dezelfde naam uit elkaar en weigert bestanden die geen back-up zijn.
+Import houdt dranken met dezelfde naam uit elkaar; “Vervangen” herstelt de taal “(Systeem)” en statistieken over de hele geschiedenis en accepteert alleen back-ups. Invoer kan niet in de toekomst liggen.
 
 Schermen en dialogen passen zich aan grote tekst aan. Grote getallen hebben scheidingstekens voor duizendtallen, ook in het PDF-rapport. De periode van zeven dagen in de statistieken heet nu “7 dagen”. De langste onthouding in het PDF-rapport telt ook de dagen vóór het eerste drankje.

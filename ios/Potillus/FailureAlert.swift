@@ -34,9 +34,8 @@ import SwiftUI
 //   write fails, so the input is not lost. An alert attached to the screen
 //   BEHIND the sheet cannot appear at that moment: the screen's controller is
 //   already presenting the sheet, and UIKit refuses a second presentation from
-//   the same controller ("which is already presenting …" in the console). Until
-//   v0.86.0 the Today screen and the Drinks screen's log sheet had only that
-//   alert, so Save could appear to do nothing.
+//   the same controller ("which is already presenting …" in the console). With
+//   only that alert, Save could appear to do nothing.
 //
 //   The alert therefore hangs in two places that share one model value: on the
 //   content of each sheet, and on the screen itself for the writes made without
@@ -50,7 +49,7 @@ import SwiftUI
 // WHY A MODIFIER VALUE AND NOT A `View` METHOD
 //   Each screen builds the value in one small function — title, failure, what OK
 //   does — and applies it with `.modifier(…)` in both places. The long modifier
-//   chains of the screens stay as cheap to type-check as they were.
+//   chains of the screens stay cheap to type-check this way.
 // =============================================================================
 
 /// Presents `failure` as an alert until the user acknowledges it.

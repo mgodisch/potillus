@@ -111,11 +111,10 @@ public enum AlcoholCalculator {
     /// a dry day: it stays out of the drink-day counts, it does not end an
     /// abstinence streak, and it is not deducted from the abstinent days.
     ///
-    /// **Why a named predicate.** The comparison used to be written out at some
-    /// call sites and replaced by "a summary row exists for this date" at
-    /// others, which is a different question — one the database answers with a
-    /// row for every logged entry, alcohol-free ones included. The two answers
-    /// disagreed on exactly the days that matter to someone abstaining.
+    /// **Why a named predicate.** "A summary row exists for this date" is a
+    /// different question — one the database answers with a row for every logged
+    /// entry, alcohol-free ones included. The two answers disagree on exactly
+    /// the days that matter to someone abstaining.
     ///
     /// **No epsilon, unlike `isOverLimit`.** This compares against zero, not
     /// against a user-set limit, and `calculateGrams` rounds to the 0.1 g grid,
@@ -264,11 +263,11 @@ public enum AlcoholCalculator {
     /// "Fits" means what `isOverLimit` means: `k` servings fit when adding them
     /// leaves the total at most `limitEpsilon` above the limit, so the budget is
     /// widened by that tolerance before the division truncates. Without it, a
-    /// serving that fills the budget exactly read as not fitting whenever the
-    /// subtraction drifted below the 0.1 g grid: 20 − 12.3 is
-    /// 7.699999999999999, divided by 7.7 it truncates to 0, and the light showed
-    /// red for a drink that lands exactly on the limit (v0.86.0 review). The
-    /// tolerance cannot admit a real overrun, whose smallest size is 0.1 g.
+    /// serving that fills the budget exactly would read as not fitting whenever
+    /// the subtraction drifts below the 0.1 g grid: 20 − 12.3 is
+    /// 7.699999999999999, divided by 7.7 it truncates to 0, and the light would
+    /// show red for a drink that lands exactly on the limit. The tolerance
+    /// cannot admit a real overrun, whose smallest size is 0.1 g.
     private static func servingsFitting(remainingGrams: Double, gramsPerDrink: Double) -> Int {
         guard gramsPerDrink > 0.0 else { return 0 }
         // `Int(_:)` truncates toward zero, matching Kotlin's `toInt()`. The
@@ -352,7 +351,7 @@ public enum AlcoholCalculator {
     /// is judged against the gliding `windowDays`-day window that *ends on that
     /// day* — the day itself plus the six calendar days before it. Such a window
     /// never resets on a weekday boundary, which makes the metric harder to game
-    /// (heavy drinking split across a Sunday/Monday boundary no longer lands in
+    /// (heavy drinking split across a Sunday/Monday boundary does not land in
     /// two separate buckets) and reflects continuous health risk more honestly.
     ///
     /// The three counts answer:

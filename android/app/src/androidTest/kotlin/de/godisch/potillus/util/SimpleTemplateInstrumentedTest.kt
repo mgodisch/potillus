@@ -40,10 +40,10 @@ import org.junit.runner.RunWith
 //   metacharacters. Android devices use the stricter ICU engine
 //   (com.android.icu.util.regex), which rejects patterns the JVM accepts.
 //
-//   In v0.61.0–0.61.2 the PLACEHOLDER pattern contained an unescaped `}`. It
-//   compiled fine on the JVM (so the unit tests passed) but threw
-//   java.util.regex.PatternSyntaxException inside SimpleTemplate's static
-//   initialiser on-device, which surfaced only as a swallowed "export failed".
+//   An unescaped `}` in the PLACEHOLDER pattern compiles fine on the JVM (so the unit
+//   tests pass) but throws java.util.regex.PatternSyntaxException inside
+//   SimpleTemplate's static initialiser on-device, which surfaces only as a swallowed
+//   "export failed".
 //
 //   This instrumented test runs the real device engine: merely touching
 //   SimpleTemplate triggers its <clinit> (compiling PLACEHOLDER), so an

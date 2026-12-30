@@ -87,7 +87,7 @@ package de.godisch.potillus.screenshot
 //   - Every capture goes through [capture], which enforces the two-stage
 //     readiness contract described below. No screenshot is ever taken directly.
 //
-// THE TWO-STAGE READINESS CONTRACT (v0.81.0 QA fix)
+// THE TWO-STAGE READINESS CONTRACT
 //   A screenshot is only correct when BOTH of these hold:
 //
 //     (a) DATA-READY — the screen's ViewModel has emitted its first real value.
@@ -95,19 +95,16 @@ package de.godisch.potillus.screenshot
 //         `stateIn(..., <UiState>())`, whose SEED is an all-empty snapshot shown
 //         until the backing Room Flow emits. Waiting for a STATIC element (a nav
 //         label, a section heading) therefore proves nothing: those are laid out
-//         in the very first frame, seed data and all. The captures previously
-//         waited exactly like that, so whether a run caught the seed frame or the
-//         real one was pure timing luck — and the luck differed per locale,
-//         because applyCaptureLanguage() recreates the Activity (and with it the
-//         ViewModels) only in locales that differ from the device language. The
-//         committed store assets showed the symptom directly: 14 of 21 locales
-//         had a Today card reading "Ø" with 0.0 g/day instead of "Ø June" with
-//         8.0 g/day, 6 of 21 had a Calendar with no day markers and no detail
-//         card, and 7 of 21 had an EMPTY Drinks list. Each wait therefore now
-//         keys on a POSITIVE, DATA-DERIVED marker that cannot exist in the seed
-//         state (the month name in the Today average, the day-detail label the
-//         Calendar only renders once a day is selected, the fixture's period
-//         total on Statistics, a drink row's edit icon on Drinks).
+//         in the very first frame, seed data and all. Whether a run then catches
+//         the seed frame or the real one is pure timing luck — and the luck
+//         differs per locale, because applyCaptureLanguage() recreates the
+//         Activity (and with it the ViewModels) only in locales that differ from
+//         the device language. The result is a Today card without a month, a
+//         Calendar without day markers, or an EMPTY Drinks list. Each wait
+//         therefore keys on a POSITIVE, DATA-DERIVED marker that cannot exist in
+//         the seed state (the month name in the Today average, the day-detail
+//         label the Calendar only renders once a day is selected, the fixture's
+//         period total on Statistics, a drink row's edit icon on Drinks).
 //
 //     (b) FRAME-READY — the window that carries those nodes is actually the one
 //         on the display. Compose's idling machinery answers questions about the
@@ -292,10 +289,10 @@ class ScreenshotTest {
             //     in a coroutine launched on the application scope when the database
             //     file is first created (see AppDatabase.PrepopulateCallback). In a
             //     screenshot run the FIRST database access is the importReplace() below,
-            //     so that async seeding and the import would otherwise race. Since
-            //     v0.83.0 importReplace() WIPES the whole drink catalogue (presets
-            //     included) before re-inserting the backup's drinks, so a seeded preset
-            //     cannot end up duplicated by the import itself. We still wait for the
+            //     so that async seeding and the import would otherwise race.
+            //     importReplace() WIPES the whole drink catalogue (presets included)
+            //     before re-inserting the backup's drinks, so a seeded preset cannot
+            //     end up duplicated by the import itself. We still wait for the
             //     one-time seeding to finish first so the run starts from a fully-open,
             //     fully-seeded database and the import's result is deterministic; the
             //     seeding's own countPresets()==0 guard then also sees the imported
@@ -320,11 +317,9 @@ class ScreenshotTest {
             )
             app.backupRepository.importReplace(parsed.drinks, parsed.entries, fixtureDayChange)
 
-            // Apply the fixture's settings. Until 0.84.0 the fixture carried none
-            // and this step did not exist, so the report and the screens showed
-            // whatever the device's store happened to hold - on a reused emulator
-            // 100 g per week over 5 drink days, against the 80 and 4 a fresh
-            // install carries.
+            // Apply the fixture's settings. Without this step the screens would
+            // show whatever the device's store happens to hold - on a reused
+            // emulator not the defaults a fresh install carries.
             val settings = checkNotNull(parsed.settings) {
                 "$SCREENSHOT_FIXTURE_ASSET carries no settings block"
             }
@@ -347,11 +342,10 @@ class ScreenshotTest {
             app.appPreferences.setAllowScreenshots(true)
 
             // 3) The statistics start floor comes from the fixture (2026-01-01, a day
-            //    before the first entry). It used to be cleared here: screengrab
+            //    before the first entry) and must not be cleared here: screengrab
             //    reinstalls per locale, AppSettings.statsFromDate defaults to the
-            //    install date, and a fixture without settings left that default in
-            //    place - which clamped the statistics period to the capture day and
-            //    produced the lone last-day bar on 03_statistics.
+            //    install date, and that default would clamp the statistics period to
+            //    the capture day.
 
             // 4) PIN THE STORED LANGUAGE PREFERENCE to the language screengrab asked
             //    for, so that the first frame already formats its values in it.
@@ -712,12 +706,10 @@ class ScreenshotTest {
      * which waits for the dialog title (a Text node carrying the same localized
      * string as the FAB's description) and for the dialog window to be on screen.
      *
-     * BREADCRUMB: `waitUntilDrinksLoaded()` used to live next to this helper. It
-     * waited for the DISAPPEARANCE of the "no drinks" empty-state label — an
-     * absence condition that is satisfied VACUOUSLY while the Drinks page has not
-     * been composed yet, so it never fired its timeout and let the empty screen be
-     * captured in 7 of 21 locales. It was replaced in the v0.81.0 QA round by the
-     * positive marker in [captureByDescription] ("04_drinks").
+     * Waiting for the DISAPPEARANCE of the "no drinks" empty-state label would not
+     * do: an absence condition is satisfied VACUOUSLY while the Drinks page has
+     * not been composed yet, and the empty screen gets captured.
+     * [captureByDescription] ("04_drinks") waits for a positive marker.
      */
     private fun openAddDrinkDialog() {
         val addDrink = label(R.string.add_drink)
@@ -738,9 +730,9 @@ class ScreenshotTest {
      *
      * It deliberately does NOT wait for the Settings screen here. Waiting for the
      * back arrow's SEMANTICS only proves that the destination has composed, not
-     * that it is drawn — which is how 9 of 21 locales captured the Drinks screen
-     * under the name `06_settings`. The wait now lives in [captureByDescription],
-     * which additionally requires the marker to be visible in the device's own
+     * that it is drawn, and the capture could show the previous screen under the
+     * name `06_settings`. The wait lives in [captureByDescription], which
+     * additionally requires the marker to be visible in the device's own
      * accessibility tree and the device to be idle.
      */
     private fun openSettings() {
@@ -770,13 +762,12 @@ class ScreenshotTest {
      * Resolution goes through [targetLanguageTag] — the DETECTED app tag — and
      * deliberately NOT through the raw store-locale argument: the two differ for
      * Norwegian (store code `no-NO` vs resource tag `nb`), and Android's
-     * resource matcher does not bridge that pair, so raw-code resolution fell
-     * back to ENGLISH labels while the live app (switched via the same detector
-     * in [applyCaptureLanguage]) rendered Norwegian — waitUntilReady() then
-     * waited for a label that could never appear (surfaced by the v0.79.0
-     * store-locale migration). Resolving expected labels and switching the app
-     * through ONE tag removes the divergence by construction, for every present
-     * and future store code.
+     * resource matcher does not bridge that pair, so raw-code resolution would
+     * fall back to ENGLISH labels while the live app (switched via the same
+     * detector in [applyCaptureLanguage]) renders Norwegian — waitUntilReady()
+     * would then wait for a label that can never appear. Resolving expected
+     * labels and switching the app through ONE tag removes the divergence by
+     * construction, for every present and future store code.
      */
     private fun localizedContext(): Context {
         val base = ApplicationProvider.getApplicationContext<Context>()

@@ -52,6 +52,7 @@ Fix language, app lock and restore
 - Tests cover the chart axis labels, the adaptive rows, the Tab key and typed times.
 - The time picker on Android offers number fields next to the clock face.
 - `make check-static` rejects version numbers and history in the badge answers.
+- `make check-static` rejects history in comments.
 - The body weight on Android can be cleared.
 - The About screen links to the privacy policy.
 - The store texts and the user’s guide carry a health notice.
@@ -77,7 +78,7 @@ Fix language, app lock and restore
 - A language picked in the Android system settings stays in force.
 - “(System)” on Android formats dates and numbers by the region of the phone.
 - “Replace” restores “(System)” and the full statistics history from a backup.
-- “Replace” restores drinks that share a name as separate drinks.
+- Imports keep drinks that share a name apart.
 - “Replace” rejects a JSON file that is not a backup.
 - The longest abstinence in the report counts days before the first drink.
 - Picking an unreadable backup file on Android shows an error message.
@@ -102,6 +103,12 @@ Fix language, app lock and restore
 - “Lock app” holds until the app is unlocked, even after closing it.
 - The content stays covered when returning to an app with the biometric lock on.
 - The lock screen on iOS lies above open sheets and dialogs.
+- Entries cannot lie in the future.
+- Number fields in the settings reject values out of range.
+- Export and import messages on Android stay until closed.
+- “About” on Android survives a link without a browser.
+- The status dot covers only entries of today.
+- The statistics start on the logical day of installation.
 
 ### Removed
 

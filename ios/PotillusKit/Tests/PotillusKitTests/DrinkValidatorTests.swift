@@ -148,8 +148,7 @@ final class DrinkValidatorTests: XCTestCase {
     /// Kotlin's `Char.isWhitespace()` is `Character.isWhitespace(c) || isSpaceChar(c)`,
     /// and `isSpaceChar` covers all of Zs — so Kotlin trims the non-breaking
     /// spaces, and Swift's `.whitespacesAndNewlines` agrees. Java's `isWhitespace`
-    /// alone would not, which is what makes this worth a test rather than a
-    /// comment: an earlier version of the port matched Java and was wrong.
+    /// alone would not, which is what makes this worth a test rather than a comment.
     func testNonBreakingSpacesAreTrimmedLikeAnyOtherSpace() {
         XCTAssertEqual(
             DrinkValidator.validate(name: "\u{00A0}", volumeMl: 500, alcoholPercent: 4.9),
@@ -194,10 +193,9 @@ final class DrinkValidatorTests: XCTestCase {
         XCTAssertEqual(DrinkValidator.canonicalName("  Pils  "), "Pils")
     }
 
-    /// `parseDecimal` accepts both separators — the fix for the decimal
-    /// keyboard of the comma-decimal locales, which offers only a comma key
-    /// (0.84.0 QA round). The dot form must keep working, because a value
-    /// seeded from storage renders with a dot (`String(4.9)`).
+    /// `parseDecimal` accepts both separators: the decimal keyboard of the
+    /// comma-decimal locales offers only a comma key, and a value seeded
+    /// from storage renders with a dot (`String(4.9)`).
     func testParseDecimalAcceptsBothSeparators() {
         XCTAssertEqual(DrinkValidator.parseDecimal("4.9"), 4.9)
         XCTAssertEqual(DrinkValidator.parseDecimal("4,9"), 4.9)

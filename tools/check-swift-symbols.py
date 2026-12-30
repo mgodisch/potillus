@@ -27,13 +27,12 @@
 # =============================================================================
 #
 #  WHY THIS EXISTS
-#    Two classes of error reached the repository because nobody could compile
-#    Swift at the time the code was written:
+#    Two classes of error reach the repository when the author has no Swift
+#    compiler at hand:
 #
-#      1. An INVENTED TYPE. `BackupExporter` called `Backup.parse`. There is no
-#         `Backup`; the file is named Backup.swift and declares `BackupReader`
-#         and `BackupWriter`. Nine call sites, written from memory of a file read
-#         weeks earlier.
+#      1. An INVENTED TYPE. `Backup.parse` looks right, but there is no `Backup`;
+#         the file is named Backup.swift and declares `BackupReader` and
+#         `BackupWriter`.
 #
 #      2. A MISSING IMPORT. `SettingsScreen` used the `UTType` value `.json`
 #         without importing UniformTypeIdentifiers.
@@ -43,14 +42,13 @@
 #    where it is built.
 #
 #  WHAT IT CHECKS, AND WHY ONLY THAT
-#    A first attempt verified that `Type.member` named a member the project
-#    declares. It was worthless twice over. It MISSED the very bug it was written
-#    for -- `Backup.makeJSON` was skipped because `Backup` is not a declared type,
-#    and undeclared types were the case it silently ignored -- and it produced
-#    twenty false alarms, because `Drink.filter` and `Entry.order` come from
-#    GRDB's protocols, `allCases` from CaseIterable, and `.self` is not a member
-#    at all. A linter that misses the real fault and cries wolf about the rest
-#    gets switched off, and then finds nothing ever again.
+#    Verifying that `Type.member` names a member the project declares would be
+#    worthless twice over. It would MISS `Backup.makeJSON`, because `Backup` is
+#    not a declared type and an undeclared type says nothing about its members,
+#    and it would raise false alarms, because `Drink.filter` and `Entry.order`
+#    come from GRDB's protocols, `allCases` from CaseIterable, and `.self` is not
+#    a member at all. A linter that misses the real fault and cries wolf about the
+#    rest gets switched off, and then finds nothing ever again.
 #
 #    So it checks two things it can be RIGHT about:
 #
@@ -315,14 +313,13 @@ def parameter_key(params):
 def check_duplicate_declarations(paths):
     """Flags a function declared twice in the same type with the same signature.
 
-    Swift calls this "invalid redeclaration". It happens when a helper is added
-    that already existed a hundred lines up -- privately, so a grep for it came back
-    empty and the absence looked real. Patch -52 did exactly that to
-    `DayResolver.addingDays`, and the compiler found it a minute later.
+    Swift calls this "invalid redeclaration". It happens when a helper is
+    added that already exists a hundred lines up -- privately, so a grep for
+    it comes back empty and the absence looks real.
 
-    The first draft of this check keyed on the name and argument labels alone and
-    flagged three legal overloads, which is the failure mode that gets a linter
-    switched off. The types belong in the key.
+    The name and the argument labels alone would flag legal overloads, which
+    is the failure mode that gets a linter switched off. The types belong in
+    the key.
     """
     seen = {}
     problems = []
@@ -368,14 +365,13 @@ def check_binding_paths(paths):
     """Flags `bind(\\.a, set: { $0.b = $1 })` — a control that reads one setting and
     writes another.
 
-    This check exists because the fix for a concurrency warning created the hazard
-    it guards. `bind` used to take a single `WritableKeyPath`, which could not
-    disagree with itself. A `WritableKeyPath` is not `Sendable`, though, and the
-    transform it was captured by crosses an actor boundary, so the write became a
-    closure literal — and a closure literal can name whatever property it likes.
+    A single `WritableKeyPath` could not disagree with itself. It is not
+    `Sendable`, though, and the transform it would be captured by crosses an
+    actor boundary, so the write is a closure literal -- and a closure
+    literal can name whatever property it likes.
 
-    A stepper that displays the weight and stores it as the daily limit would look
-    entirely correct on screen until the moment it was used.
+    A stepper that displays one limit and stores it as another would look
+    entirely correct on screen until the moment it is used.
     """
     call = re.compile(
         r"bind\(\s*\\\.(?P<read>\w+)\s*,\s*set:\s*\{\s*\$0\.(?P<write>\w+)\s*=\s*\$1\s*\}"

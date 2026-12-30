@@ -304,7 +304,7 @@ public struct AppSettings: Sendable, Equatable, Codable {
     /// not "from the first entry": every period still runs from its own start
     /// (the 1st for a month, January for a year), so days before any data exists
     /// are counted as ordinary days with no drinks. A brand-new installation is
-    /// therefore seeded with the install date; see `PreferencesStore
+    /// therefore seeded with the day of the install; see `PreferencesStore
     /// .seedOnFirstLaunch()`. `SettingsModel.clearStatsFromDate()` writes empty
     /// deliberately, to mean "cover my whole history".
     public var statsFromDate: String

@@ -108,9 +108,9 @@ public struct TodayState: Sendable, Equatable {
     ///
     /// It lives here rather than in the view for two reasons. Android decides
     /// the same fallback in its `TodayViewModel`, so the two platforms answer
-    /// the question in the same layer. And the view had no test that could hold
-    /// it: the sheet used to derive the fallback in its own initialiser, where a
-    /// stale value survived every later presentation and no test could see it.
+    /// the question in the same layer. And no test could hold it in the view:
+    /// derived in the sheet's own initialiser, a stale value would survive every
+    /// later presentation.
     public var preselectionForLogging: DrinkDefinition? {
         lastUsedDrink ?? drinks.first
     }
@@ -279,7 +279,7 @@ public final class TodayModel {
     // ── Loading ──────────────────────────────────────────────────────────────
 
     /// Recomputes the whole state from the stores in one consistent pass. Driven by
-    /// `start()`'s streams now, and still safe to call directly after a write.
+    /// `start()`'s streams, and safe to call directly after a write.
     public func load() async {
         do {
             let settings = await preferences.load()
@@ -377,10 +377,10 @@ public final class TodayModel {
     ///
     /// The month's lower bound is the 1st — or a `statsFromDate` that falls INSIDE
     /// the running month, which then clips both the summed grams and the effective-
-    /// day divisor to the identical span (the v0.81.0 Android QA fix). The baseline
-    /// is the per-day average over `[statsFromDate, last day before this month]`,
-    /// and exists only when the statistics start lies before this month; without it
-    /// `Trend.of` returns `.flat`.
+    /// day divisor to the identical span. The baseline is the per-day average over
+    /// `[statsFromDate, last day before this month]`, and exists only when the
+    /// statistics start lies before this month; without it `Trend.of` returns
+    /// `.flat`.
     private func monthlyAverage(
         today: String, statsFloor: String
     ) throws -> (average: Double, trend: Trend) {
@@ -416,16 +416,12 @@ public final class TodayModel {
     /// The grams are computed here, not taken from the caller: derived facts,
     /// and a view that could pass its own would eventually pass a wrong one.
     ///
-    /// THE DAY IS THE SCREEN'S, THE TIME IS THE USER'S (v0.86.0). The sheet offers
-    /// hours and minutes only, so the entry belongs to the logical day this
-    /// screen shows, and the typed time is placed on the calendar day that keeps
-    /// it there: "02:00" logged at 05:00 on the 11th under a 04:00 day change is
-    /// 02:00 on the calendar 12th, still logically the 11th. Before v0.86.0 the
-    /// instant was today's calendar date plus the time, which resolved to
-    /// YESTERDAY and vanished from the screen it was logged on. The calendar has
-    /// always placed its entries this way; the sheet shows the calendar date it
-    /// is about to store when it differs. Android's `TodayViewModel.addEntry`
-    /// applies the same rule.
+    /// THE DAY FOLLOWS FROM THE READING, NOT FROM THE SCREEN. The sheet carries a
+    /// date beside its time and hands over the whole instant; the repository
+    /// derives the logical day from it. An entry logged here can therefore count
+    /// toward a day other than the one this screen shows — "02:00" typed at 06:00
+    /// is four hours ago, on yesterday's logical day — and the sheet says so
+    /// before the save. Android's `TodayViewModel.addEntry` applies the same rule.
     public func addEntry(
         drink: DrinkDefinition,
         volumeMl: Int,
@@ -460,13 +456,10 @@ public final class TodayModel {
 
     /// Persists edits to `entry`, as the sheet composed them.
     ///
-    /// NOTHING IS PLACED HERE ANY MORE. The sheet carries a date beside its time,
-    /// so a correction that crosses the day-change boundary moves the entry to
-    /// another day — in the user's sight, with the sheet naming the day it is
-    /// going to. Until the sheet had a date, this method moved the timestamp onto
-    /// whatever calendar day kept the entry where it was, and re-read the frame
-    /// with it; both are the sheet's business now, because only the sheet knows
-    /// whether the user touched the date.
+    /// NOTHING IS PLACED HERE. The sheet carries a date beside its time, so a
+    /// correction that crosses the day-change boundary moves the entry to another
+    /// day — in the user's sight, with the sheet naming the day it is going to.
+    /// Only the sheet knows whether the user touched the date.
     public func updateEntry(_ entry: ConsumptionEntry) async {
         await perform { try self.entries.update(entry, settings: self.state.settings) }
     }
@@ -474,11 +467,11 @@ public final class TodayModel {
     /// Clears the surfaced failure — the OK button of the screen's error alert.
     ///
     /// Without this, `failure` (being `private(set)`) could only be reset by the
-    /// NEXT SUCCESSFUL load, so acknowledging the alert changed nothing and the
-    /// still-true `isPresented` binding could re-present it. Every sibling model
-    /// already pairs its `failure` with a clear method wired to OK
+    /// NEXT SUCCESSFUL load, so acknowledging the alert would change nothing and
+    /// the still-true `isPresented` binding could re-present it. Every sibling
+    /// model pairs its `failure` with a clear method wired to OK
     /// (`EntryLogger.clearFailure`, `SettingsModel.clearFailure`,
-    /// `DrinksModel.clearErrors`); this closes the one gap (0.84.0 QA round).
+    /// `DrinksModel.clearErrors`).
     public func clearFailure() { failure = nil }
 
     /// Runs a write, then reloads. A failed write leaves the state untouched and

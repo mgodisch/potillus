@@ -37,9 +37,8 @@
 #
 # It also fails if a literal passed to `Loc.string` is no key of the String
 # Catalog. The lookup does not complain about an unknown key, it returns the key,
-# so the text appears in English in all languages. One character is enough: two
-# sentences in the settings had a straight apostrophe where their keys have a
-# typographic one.
+# so the text appears in English in all languages. One character is enough, a
+# straight apostrophe for instance where the key has a typographic one.
 #
 # WHAT IS ALLOWED
 #   - `Loc.string("...")`            the routed form
@@ -61,10 +60,9 @@ VIEWS = sorted((ROOT / "ios" / "Potillus").glob("*.swift"))
 CALLS = (
     r"(?:Text|Label|Button|Toggle|navigationTitle|Section|ContentUnavailableView"
     r"|Picker|LabeledContent|TextField|DatePicker|Stepper"
-    # Modifiers whose first argument is user-facing but which the earlier version
-    # of this linter missed: alert and dialog titles and the accessibility strings
-    # a screen reader speaks. They are matched here so a raw literal in any of them
-    # fails the build, the same as a stray Text("…").
+    # Modifiers whose first argument is user-facing as well: alert and dialog
+    # titles and the accessibility strings a screen reader speaks. A raw literal in
+    # any of them fails the build, the same as a stray Text("…").
     r"|alert|confirmationDialog|accessibilityLabel|accessibilityHint|accessibilityValue)"
 )
 # DOTALL so the `\s*` between the call's `(` and its first `"` may span lines: an
@@ -75,10 +73,9 @@ LITERAL = re.compile(CALLS + r'\(\s*"([^"]+)"', re.DOTALL)
 
 # The TERNARY shape, `call(cond ? "A" : "B" …)`: both branches are user-facing
 # strings at runtime, but the quote sits after the condition, so LITERAL cannot
-# see them — the hole through which the drink editor's raw ternary title slipped
-# (0.84.0 QA round). Branches may be `+`-concatenations; the runtime string is
-# the join. `Loc.string(cond ? "A" : "B", …)` matches too and is then excused by
-# the same Loc-window check LITERAL's matches go through.
+# see them. Branches may be `+`-concatenations; the runtime string is the join.
+# `Loc.string(cond ? "A" : "B", …)` matches too and is then excused by the same
+# Loc-window check LITERAL's matches go through.
 QUOTED_CONCAT = r'"[^"]*"(?:\s*\+\s*"[^"]*")*'
 TERNARY = re.compile(
     CALLS + r'\(\s*[^"()?]*?\?\s*(' + QUOTED_CONCAT + r')\s*:\s*('
@@ -115,11 +112,6 @@ ALLOWED_EXACT = {
     "Libellus Potionis is locked",             # cover, localised via Loc elsewhere
     "GRDB.swift",                              # proper noun: the dependency's name
 }
-# (An unused `NEUTRAL` one-regex variant of is_pure_interpolation was removed in
-# the 0.84.0 QA round: its character class contained `a-zA-Z`, so it classified
-# every pure-word literal as neutral. Nothing consulted it — the live filter is
-# is_pure_interpolation below — but a future caller would have inherited the
-# hole.)
 
 # Units that carry no translation: they are the same token in every language this
 # app ships. A string that is only interpolation plus these is language-neutral.
@@ -138,8 +130,7 @@ def is_pure_interpolation(text):
     for unit in NEUTRAL_UNITS:
         stripped = stripped.replace(unit, "")
     # The en dash joins two interpolated dates ("from – to"); like the middle
-    # dot it is a language-neutral joiner, not a word (0.84.0 QA round, found
-    # when the ternary scan first saw that literal).
+    # dot it is a language-neutral joiner, not a word.
     return re.fullmatch(r"[\d %lld@\$/·.\s–]*", stripped) is not None
 
 
@@ -279,20 +270,17 @@ def catalogue_completeness_problems():
         The app has two: `Localizable.xcstrings` for the UI, and
         `InfoPlist.xcstrings` for the strings iOS itself renders — the Face ID
         usage description above all, which appears in a system permission dialog.
-        Until the 0.84.0 QA round no gate read the second one. Its content was in
-        fact complete; nothing was watching, which is how the first one drifted
-        would have gone unseen too. `check-l10n-parity.py` cannot cover the gap:
-        it compares against Android's `strings.xml`, and an Info.plist usage
-        description has no Android counterpart to compare with.
+        `check-l10n-parity.py` cannot cover the second one: it compares
+        against Android's `strings.xml`, and an Info.plist usage description
+        has no Android counterpart to compare with.
 
     WHAT COUNTS AS COMPLETE
         The expected set of languages is the union over ALL catalogues, not over
         each one separately, and no hard-coded list — so adding a language cannot
         leave this check behind. The union must be global because `InfoPlist`
-        carries a single key: taken per catalogue, dropping a language from that one
-        key would also drop it from the expectation, and the check would pass on the
-        very file class it was added for. That is not hypothetical — it is what the
-        first version of this function did, and the probe caught it.
+        carries a single key: taken per catalogue, dropping a language from
+        that one key would also drop it from the expectation, and the check
+        would pass on the very file class it is meant for.
 
         A key marked `shouldTranslate: false` is a language-invariant technical
         string and is skipped: that is a deliberate Xcode mechanism, not a gap.

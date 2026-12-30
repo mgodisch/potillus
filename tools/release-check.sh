@@ -146,10 +146,9 @@ done
 # ── Locate the repo root ──────────────────────────────────────────────────────
 # $BASH_SOURCE[0] is the path to this script.
 # cd + pwd -P resolves symlinks to give the canonical physical path.
-# The script now lives in tools/ at the repository ROOT, so anchor to the sibling
-# android/ directory (SCRIPT_DIR/../android). Every path below stays relative to
-# android/ exactly as before (app/... for build files, ../ for repo-root files),
-# so the relocation needs no other path edits here.
+# The script lives in tools/ at the repository ROOT, so anchor to the sibling
+# android/ directory (SCRIPT_DIR/../android). Every path below is relative to
+# android/ (app/... for build files, ../ for repo-root files).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$SCRIPT_DIR/../android"
 

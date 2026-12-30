@@ -25,11 +25,8 @@
  */
 package de.godisch.potillus.util
 
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
-import android.os.Environment
-import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.annotation.VisibleForTesting
 import de.godisch.potillus.domain.AlcoholCalculator
@@ -43,7 +40,6 @@ import de.godisch.potillus.l10n.SupportedLocales
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.io.InputStream
 import java.time.Instant
 import java.time.ZoneId
@@ -106,12 +102,13 @@ import kotlin.math.abs
 //   REPLACE – delete all local data, then import everything from the backup.
 //   MERGE   – keep local data, add backup entries that are not duplicates.
 //             Duplicates are detected by (timestampMillis, drinkId) pairs.
-//             MERGE also merges the backup's DRINK CATALOGUE: a backup drink whose
-//             name is not present locally is inserted, INCLUDING a custom drink
-//             that has no entries of its own. This is intentional — a merge brings
-//             over the user's drink definitions too, not only consumption events —
-//             and it is idempotent (a second merge re-matches the drink by name and
-//             inserts nothing further). REPLACE likewise restores the full catalogue.
+//             MERGE also merges the backup's DRINK CATALOGUE: a backup drink that
+//             is not present locally (see DrinkMerge) is inserted, INCLUDING a
+//             custom drink that has no entries of its own. This is intentional — a
+//             merge brings over the user's drink definitions too, not only
+//             consumption events — and it is idempotent (a second merge finds the
+//             drink and inserts nothing further). REPLACE likewise restores the full
+//             catalogue.
 //
 // KOTLIN "sealed class":
 //   ImportError lists every possible failure as a distinct subtype.
@@ -193,8 +190,7 @@ object BackupManager {
      * }
      * ```
      *
-     * The file is written via MediaStore so no file-system permissions are
-     * required on Android 10+.
+     * The file is written by [DownloadsFile.write].
      *
      * @param context  Context for ContentResolver access.
      * @param drinks   Current drink catalogue (including presets).
@@ -206,7 +202,8 @@ object BackupManager {
      *                 a defaulted one would overwrite them with someone else's.
      *                 iOS draws the same distinction in `BackupExporter
      *                 .makeBackup(includeSettings:)`.
-     * @return [ExportResult] on success; `null` on I/O error.
+     * @return A [Result] carrying the [ExportResult] on success, or the failure's
+     *         cause. No incomplete file is left behind.
      */
     @AndroidIoBound
     fun exportToJson(
@@ -214,7 +211,7 @@ object BackupManager {
         drinks: List<DrinkDefinition>,
         entries: List<ConsumptionEntry>,
         settings: AppSettings?,
-    ): ExportResult? {
+    ): Result<ExportResult> {
         // Capture Instant.now() once so the file name and the
         // "exportedAt" field in the JSON root are guaranteed to match exactly,
         // even on devices where the clock is adjusted between two calls.
@@ -262,9 +259,9 @@ object BackupManager {
                                 put("timestampMillis", e.timestampMillis)
                                 // Written for every entry since schema 4: the
                                 // column is NOT NULL there, so there is no such
-                                // thing as an entry without a frame any more. The
-                                // key stays optional ON THE WIRE, because files
-                                // written before it exist and must stay readable.
+                                // thing as an entry without a frame. The key stays
+                                // optional ON THE WIRE, because files written
+                                // before it exist and must stay readable.
                                 put("utcOffsetSeconds", e.utcOffsetSeconds)
                                 // WHAT THIS FIELD MEANS ON THE WIRE: the day the
                                 // entry counted toward under the day-change time of
@@ -319,30 +316,12 @@ object BackupManager {
             // SettingsScreen, on at every open, matching iOS.
         }
 
-        val contentValues = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-            put(MediaStore.Downloads.MIME_TYPE, "application/json")
-            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-        }
-        val resolver = context.contentResolver
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues) ?: return null
-
-        return try {
-            // A null stream is a FAILURE, not a success with no content: silently
-            // skipping the write used to leave an EMPTY .json in Downloads while
-            // the UI reported a successful backup — a data-loss trap for a health
-            // backup. Treat it exactly like an IOException: delete the orphaned
-            // MediaStore entry and report failure.
-            val stream = resolver.openOutputStream(uri) ?: run {
-                resolver.delete(uri, null, null)
-                return null
-            }
-            stream.use { it.write(root.toString(2).toByteArray(Charsets.UTF_8)) }
-            ExportResult(fileName, uri, "application/json")
-        } catch (e: IOException) {
-            resolver.delete(uri, null, null)
-            null
-        }
+        return DownloadsFile.write(
+            context,
+            fileName,
+            "application/json",
+            root.toString(2).toByteArray(Charsets.UTF_8),
+        )
     }
 
     // ── Import ────────────────────────────────────────────────────────────────
@@ -393,8 +372,8 @@ object BackupManager {
      *
      * On success: [error] is null, [drinks] and [entries] carry the parsed data.
      * The [drinks] IDs are the original backup IDs – the ViewModel remaps them
-     * to local DB IDs before inserting entries (a MERGE matches drinks by name to
-     * detect whether one already exists locally).
+     * to local DB IDs before inserting entries (for a MERGE, `DrinkMerge`
+     * decides whether one already exists locally).
      *
      * On failure: [error] is non-null; [drinks] and [entries] are empty.
      *
@@ -523,11 +502,11 @@ object BackupManager {
      * WHY a bounded read (defence in depth)?
      *   [importFromJson] already performs a fast pre-check via
      *   [OpenableColumns.SIZE], but some providers report the size as -1
-     *   ("unknown"). For those, the previous implementation fell back to an
-     *   unbounded [java.io.BufferedReader.readText], so a maliciously large
-     *   file could exhaust the JVM heap ([OutOfMemoryError]) before any JSON
-     *   parsing started. By stopping as soon as the running total exceeds the
-     *   cap, the whole oversized file is never buffered.
+     *   ("unknown"). For those, an unbounded [java.io.BufferedReader.readText]
+     *   would let a maliciously large file exhaust the JVM heap
+     *   ([OutOfMemoryError]) before any JSON parsing starts. By stopping as
+     *   soon as the running total exceeds the cap, the whole oversized file is
+     *   never buffered.
      *
      * `internal` + [VisibleForTesting] so the overflow logic can be unit-tested
      * with a plain [java.io.ByteArrayInputStream], without an Android Context.
@@ -674,11 +653,9 @@ object BackupManager {
                 // absence is not an error. It is FILLED HERE rather than carried
                 // as "unknown", because the column it lands in is NOT NULL since
                 // schema 4: the device zone's historical rules for that instant,
-                // which is the same replacement the app derived on every read
-                // while the column was nullable, and the same one MIGRATION_3_4
-                // froze into the local rows. When the key IS present it must be a
-                // real offset: the widest zones in the IANA database run from
-                // -12:00 to +14:00.
+                // the same replacement MIGRATION_3_4 wrote into the local rows.
+                // When the key IS present it must be a real offset: the widest
+                // zones in the IANA database run from -12:00 to +14:00.
                 val utcOffsetSeconds = if (obj.has("utcOffsetSeconds") && !obj.isNull("utcOffsetSeconds")) {
                     obj.getInt("utcOffsetSeconds")
                         .also { require(it in -12 * 3600..14 * 3600) { "utcOffsetSeconds out of range: $it" } }
@@ -686,15 +663,15 @@ object BackupManager {
                     DayResolver.utcOffsetSeconds(timestampMillis)
                 }
                 // ── Guard 4: logicalDate – full calendar-semantic validation ─────
-                // Since the 0.84.0 review DayResolver.parseDate performs the same
-                // round-trip, so this is belt over braces. It stays because it names
-                // the offending value in the error the importer shows the reader.
-                // The imported value is consulted only by `LegacyDayRepair`, which
-                // compares it with the day derived from the timestamp; after that
-                // the realignment overwrites it. It still has to be a real date:
-                // the repair does arithmetic on it, and a row that reaches the
-                // table before the realignment runs sits in a column that every
-                // date-scoped query compares as a plain ISO-8601 string.
+                // DayResolver.parseDate performs the same round-trip, so this is
+                // belt over braces. It stays because it names the offending value in
+                // the error the importer shows the reader. The imported value is
+                // consulted only by `LegacyDayRepair`, which compares it with the
+                // day derived from the timestamp; after that the realignment
+                // overwrites it. It still has to be a real date: the repair does
+                // arithmetic on it, and a row that reaches the table before the
+                // realignment runs sits in a column that every date-scoped query
+                // compares as a plain ISO-8601 string.
                 //
                 // A shape-only regex \d{4}-\d{2}-\d{2} would accept
                 // physically impossible values such as "9999-99-99" or "2024-02-31".
@@ -737,18 +714,17 @@ object BackupManager {
 
             // ── Guard 5: referential integrity – every entry must point at a drink
             //    that is actually IN this backup. A dangling drinkId (hand-edited or
-            //    truncated file) previously slipped through to the repository, where
-            //    the REPLACE import's id-remap fallback kept the raw backup id: if
-            //    that number happened to equal a local preset's id, the entry was
-            //    silently attached to the WRONG drink (wrong category in every
-            //    statistic); otherwise the entries→drinks FK (RESTRICT) aborted the
-            //    whole transaction with only a generic error. Failing here instead
-            //    yields a precise, actionable message — and lets the repository drop
-            //    its fallback entirely (v0.79.0 QA fix).
+            //    truncated file) must not reach the repository: if that number
+            //    happens to equal a local preset's id, the entry would silently be
+            //    attached to the WRONG drink (wrong category in every statistic);
+            //    otherwise the entries→drinks FK (RESTRICT) aborts the whole
+            //    transaction with only a generic error. Failing here yields a
+            //    precise, actionable message — and lets the repository do without a
+            //    fallback.
             // Drink ids must be unique: the importer maps entries through them,
             // and a duplicate would send every entry of the first drink to the
-            // second one without any check noticing (v0.86.0 review). Own exports
-            // always write distinct ids; this catches a hand-edited file.
+            // second one without any check noticing. Own exports always write
+            // distinct ids; this catches a hand-edited file.
             val drinkIds = HashSet<Long>()
             drinks.forEach { drink ->
                 require(drinkIds.add(drink.id)) { "duplicate drink id ${drink.id} in the backup's drinks list" }
@@ -842,19 +818,16 @@ object BackupManager {
         // only come from a hand-edited file — or from the iOS app, whose
         // backups spell Chinese by script (`zh-Hans`/`zh-Hant`) where this
         // catalogue uses the region tags (`zh-CN`/`zh-TW`). Accepting a tag
-        // verbatim used to persist an arbitrary value AND apply it via
+        // verbatim would persist an arbitrary value AND apply it via
         // AppCompatDelegate.setApplicationLocales on a REPLACE restore, leaving
-        // the resources on the English fallback while the Settings picker held
-        // an unknown value (v0.81.0 QA fix). [SupportedLocales.canonicalTag]
-        // therefore first migrates a sibling-platform spelling onto this
-        // catalogue's tag (`zh-Hans` → `zh-CN`; v0.84.0 QA fix — before that,
-        // an iOS backup's Chinese choice silently dropped to System here),
-        // then matches case-insensitively and returns the registry's CANONICAL
-        // casing; anything unknown degrades to "" — follow the system language
-        // — matching this function's degrade-to-default contract for every
-        // other field. (The former length cap is subsumed: registry tags are
-        // all short.) The zh cases in `test-vectors/backup-settings.json` pin
-        // this on both platforms.
+        // the resources on the English fallback while the Settings picker holds
+        // an unknown value. [SupportedLocales.canonicalTag] therefore first
+        // migrates a sibling-platform spelling onto this catalogue's tag
+        // (`zh-Hans` → `zh-CN`), then matches case-insensitively and returns
+        // the registry's CANONICAL casing; anything unknown degrades to "" —
+        // follow the system language — matching this function's
+        // degrade-to-default contract for every other field. The zh cases in
+        // `test-vectors/backup-settings.json` pin this on both platforms.
         val language = SupportedLocales.canonicalTag(obj.optString("language", def.language))
 
         return AppSettings(

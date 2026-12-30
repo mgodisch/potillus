@@ -30,8 +30,8 @@ WHY
     The SBOM is the authoritative answer to "what does the app redistribute",
     and a licensing review is the place that question gets asked. But the SBOM
     is written into a build directory that no reviewer receives: it is
-    git-ignored, it is not in the source tarball, and the QA log -- the one
-    artifact a review DOES get -- never mentioned it.
+    git-ignored, it is not in the source tarball, and without this tool the
+    QA log -- the one artifact a review DOES get -- would not mention it.
 
     Printing it makes the inventory travel with the log. The verbatim JSON
     would too, but the Android SBOM covers 158 components against a QA log of
@@ -39,7 +39,7 @@ WHY
     licensing audit reads three fields per component: what it is called, which
     version ships, and under which license. Those fit on one line.
 
-    The generated file stays where it was; this tool only reads it. Its other
+    The generated file stays where it is; this tool only reads it. Its other
     consumers are unaffected -- the release-time OSV scan and the SBOM-gated
     META-INF/NOTICE scan in tools/release-check.sh SECTION 12 both open the
     file itself.
@@ -81,9 +81,7 @@ VERIFICATION NOTE
     Probed against the iOS SBOM (one component, SPDX id) and against a
     synthetic CycloneDX document exercising the paths the iOS one does not: the
     `name` and `expression` spellings, several licenses on one component, a
-    component with no `licenses` key at all, and a missing `version`. No Gradle
-    runs in the review sandbox, so the Android document's first real pass is a
-    `make qa-android` run on a machine with the SDK.
+    component with no `licenses` key at all, and a missing `version`.
 """
 
 import json

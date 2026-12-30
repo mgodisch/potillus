@@ -218,10 +218,7 @@ targeting 16-year-olds does not make the app's alcohol references rarer.
 which actually removes the app from search and download for users Google
 identifies as under 18, rather than merely labelling it — requires "18 and
 over" to be the *only* selected group. Selecting 16–17 as well puts it out of
-reach, deliberately. Google's "restricted content and features" policy, linked
-from the target-audience page, says the feature *must* be enabled for certain
-apps; whether an alcohol tracker is one of them is a question this file does
-not answer, and one worth settling before a Play release.
+reach, deliberately.
 
 Note also that Google flags 16–17 as an age group that may count as children in
 some regions, and asks whoever targets under-21s to check local law. That is a

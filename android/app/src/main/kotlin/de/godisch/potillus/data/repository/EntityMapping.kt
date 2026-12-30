@@ -29,19 +29,14 @@ package de.godisch.potillus.data.repository
 // EntityMapping.kt – Shared entity ↔ domain conversions for the repository layer
 // =============================================================================
 //
-// WHY THIS FILE EXISTS (C-01 fix)
-//   DrinkRepository and EntryRepository each declared their conversion helpers
-//   as file-private (`private fun`) extension functions. BackupRepository
-//   needed identical conversions but could not reuse them, so it redeclared
-//   the same bodies as class-private members. That triplication is a DRY
-//   violation: changing the schema (adding a field, renaming a property) would
-//   require updates in three places.
+// WHY THIS FILE EXISTS
+//   DrinkRepository, EntryRepository and BackupRepository need identical
+//   conversions. With a private copy in each, changing the schema (adding a
+//   field, renaming a property) would require updates in three places.
 //
-//   Moving the four helpers here with `internal` visibility makes them available
-//   to the entire `:app` Gradle module (i.e. every file in `data.repository`)
-//   while keeping them invisible to the domain and UI layers. The callers in
-//   DrinkRepository, EntryRepository, and BackupRepository are updated to use
-//   these shared functions; their previously duplicated code is removed.
+//   The four helpers are `internal`, which makes them available to the entire
+//   `:app` Gradle module (i.e. every file in `data.repository`) while keeping
+//   them out of the domain and UI layers.
 //
 // VISIBILITY CONTRACT:
 //   All four functions are `internal` – accessible within the same Gradle module
@@ -49,8 +44,8 @@ package de.godisch.potillus.data.repository
 //   They are NOT part of any public API.
 //
 // TESTING:
-//   The conversions are now testable in a single place (if ever needed), but
-//   they are so simple that they are currently covered implicitly by the
+//   The conversions are testable in a single place (if ever needed), but they
+//   are so simple that they are currently covered implicitly by the
 //   repository-level tests (BackupRepositoryTest, etc.).
 // =============================================================================
 

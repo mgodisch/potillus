@@ -70,13 +70,13 @@ plugins {
     // Android Application Plugin:
     // Enables the "android { }" block and knows how to build an APK.
     // As of AGP 9 this plugin also provides built-in Kotlin support, so the
-    // separate org.jetbrains.kotlin.android plugin is no longer applied (the
+    // separate org.jetbrains.kotlin.android plugin is not applied (the
     // Kotlin compiler version is pinned in the root build.gradle.kts).
     alias(libs.plugins.android.application)
 
     // Kotlin Compose Compiler Plugin:
     // Required so that @Composable functions are compiled correctly.
-    // Since Kotlin 1.9.20 this is a separate plugin (was built-in before).
+    // A separate plugin since Kotlin 1.9.20.
     alias(libs.plugins.kotlin.compose)
 
     // Kotlin Serialization Plugin:
@@ -150,7 +150,7 @@ android {
         // minSdk: minimum Android version the APK supports.
         // Devices running an older version cannot install the app.
         //
-        // 30 = Android 11. Lowered from 35 (Android 15) in v0.60.1.
+        // 30 = Android 11.
         //
         // WHY 30 IS SAFE — every version-sensitive API this app actually uses is
         // available at API 30 or below, with ONE exception named at the end:
@@ -439,10 +439,10 @@ android {
     }
 
     // Kotlin compiler target: must match compileOptions.targetCompatibility.
-    // NOTE: the old `kotlinOptions { jvmTarget = "21" }` proxy (a String setter)
-    // was removed by the Kotlin 2.3 Gradle plugin — it is now a hard compile
-    // error, not a warning. The replacement lives in the top-level `kotlin { }`
-    // block below, using the type-safe `compilerOptions` DSL.
+    // NOTE: `kotlinOptions { jvmTarget = "21" }` (a String setter) is a hard
+    // compile error since the Kotlin 2.3 Gradle plugin. The replacement lives in
+    // the top-level `kotlin { }` block below, using the type-safe
+    // `compilerOptions` DSL.
 
     // buildFeatures: enable/disable optional build capabilities
     buildFeatures {
@@ -491,11 +491,10 @@ android {
         //   surfaces on every build.
         //
         //   Listing those libraries here marks them as "leave as they are", so AGP
-        //   excludes them from the strip set and no longer attempts (and fails) to
-        //   strip them — the warning disappears. The PACKAGED OUTPUT IS UNCHANGED:
-        //   the "packaging them as they are" fallback shipped the same bytes, so
-        //   there is no size or behaviour difference, only a quieter,
-        //   deterministic build. The two
+        //   excludes them from the strip set and does not attempt (and fail) to
+        //   strip them. The PACKAGED OUTPUT IS UNCHANGED: the "packaging them as
+        //   they are" fallback ships the same bytes, so there is no size or
+        //   behaviour difference, only a quieter, deterministic build. The two
         //   names are listed explicitly (rather than a blanket `**/*.so`) so that
         //   any NEW unstrippable library introduced by a future dependency update
         //   re-surfaces the warning and prompts a conscious decision — matching the
@@ -652,13 +651,12 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_21)
 
         // Treat every Kotlin compiler warning as a build-breaking error. The
-        // project keeps its sources warning-free (the QA passes documented in
-        // CHANGELOG.md and the checks in tools/release-check.sh assume this), so
-        // promoting warnings to errors makes any regression — an unused variable,
-        // a deprecated API call, an always-true `is` check — fail the build
-        // immediately instead of silently accumulating. Unused imports are not
-        // among them: the compiler does not report those, ktlint does (see
-        // .editorconfig).
+        // project keeps its sources warning-free (the checks in
+        // tools/release-check.sh assume this), so promoting warnings to errors
+        // makes any regression — an unused variable, a deprecated API call, an
+        // always-true `is` check — fail the build immediately instead of silently
+        // accumulating. Unused imports are not among them: the compiler does not
+        // report those, ktlint does (see .editorconfig).
         //
         // Scope: this affects the KOTLIN compiler only, across every Kotlin
         // compilation (main, unit-test and androidTest source sets, all build
@@ -682,7 +680,7 @@ kotlin {
 //
 // `rootProject.file("../fastlane/...")`: this is a single-module Gradle build
 // whose root project IS the android/ directory (see settings.gradle.kts). The
-// fastlane tree now lives at the repository root (a sibling of android/, so that
+// fastlane tree lives at the repository root (a sibling of android/, so that
 // F-Droid auto-discovers the store metadata), hence the `../fastlane` prefix —
 // the paths resolve to <repo>/fastlane/... and <repo>/test-vectors/... .
 //
@@ -709,11 +707,11 @@ tasks.matching { it.name == "mergeDebugAndroidTestAssets" }.configureEach {
 // ── Generated guide & copyright resources (build prerequisites) ────────────────
 //
 // The in-app documents under res/raw[-xx]/ are GENERATED, not committed (they are
-// listed in .gitignore). Historically only the Makefile produced them, so a bare
-// `./gradlew assembleRelease` — a fresh clone, CI, or an F-Droid build that does
-// not go through `make` — failed because R.raw.usersguide / R.raw.license_* had no
-// backing files. These two tasks reproduce the Makefile's generation inside Gradle
-// and are wired into `preBuild`, so EVERY Gradle build is self-contained.
+// listed in .gitignore). A bare `./gradlew assembleRelease` — a fresh clone, CI,
+// or an F-Droid build that does not go through `make` — needs R.raw.usersguide /
+// R.raw.license_* all the same. These two tasks reproduce the Makefile's
+// generation inside Gradle and are wired into `preBuild`, so EVERY Gradle build is
+// self-contained.
 
 // Renders app/src/main/res/raw[-xx]/usersguide.md from the docs/guide templates.
 // render-guide.py is idempotent (it no-ops when the outputs are already current),
@@ -723,26 +721,20 @@ tasks.matching { it.name == "mergeDebugAndroidTestAssets" }.configureEach {
 val generateUserGuides = tasks.register<Exec>("generateUserGuides") {
     description = "Render the localized in-app user guides from docs/guide templates."
     workingDir = rootProject.projectDir
-    // workingDir is the android/ Gradle root; the tooling now lives in tools/ at
-    // the repository root, i.e. one level up.
+    // workingDir is the android/ Gradle root; the tooling lives in tools/ at the
+    // repository root, i.e. one level up.
     //
     // --platform IS MANDATORY. One renderer serves both ports from the shared
     // templates in docs/guide/, and it refuses to guess which one it is rendering
-    // for. This call site was missed when the two renderers were merged, and CI
-    // caught it where the Makefile path could not: `make` passes the flag, Gradle
-    // did not, so every build that went through preBuild failed with
-    // "--platform android|ios is required" (0.85.0 QA round).
+    // for. `make` passes the flag on its own path, so a flag missing here would
+    // show only in builds that go through preBuild.
     commandLine("python3", "../tools/render-guide.py", "--platform", "android")
 }
 
 // Copies each verbatim license text the app must reproduce into res/raw, one
 // file per license — a plain copy, the SAME operation the Makefile rules and
 // their check-guides verification perform, so the two build paths cannot
-// disagree about the bytes. Until 0.83.0 both went through
-// tools/render-copyright.py, which existed to CONCATENATE several inputs into
-// one combined copyright.md; once that document was split into one verbatim
-// license per file, nothing was left for it to do that Gradle's own Copy task
-// does not, so it is gone.
+// disagree about the bytes.
 //
 //   license_gpl3.md    the app's own license, linked from the About screen
 //   license_apache2.md required by Apache-2.0 §4(a) for the Apache-licensed
@@ -848,9 +840,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
 
     // ── Room (SQLite) ─────────────────────────────────────────────────────────
-    // room-runtime also provides the coroutine/Flow APIs (suspend DAOs etc.) that
-    // used to live in the separate room-ktx artifact; room-ktx was merged into
-    // room-runtime in Room 2.8 and is no longer declared.
+    // room-runtime also provides the coroutine/Flow APIs (suspend DAOs etc.);
+    // since Room 2.8 there is no separate room-ktx artifact.
     implementation(libs.room.runtime)
 
     // room-compiler: KSP generates DAO implementations → build time only
@@ -866,9 +857,8 @@ dependencies {
     //
     // The database is NOT encrypted at the application level: it is a plain Room/
     // SQLite file protected at rest by Android's file-based storage encryption and
-    // the per-app sandbox. SQLCipher (net.zetetic:sqlcipher-android) was removed in
-    // v0.73.0 — see AppDatabase.kt for the one-shot clean-up of the former
-    // encrypted database, and the CHANGELOG for the rationale.
+    // the per-app sandbox. AppDatabase.kt carries the one-shot clean-up of the
+    // SQLCipher database that versions up to v0.72 used.
     //
     // androidx.sqlite is intentionally NOT declared explicitly: Room pulls in the
     // small SDK surface it needs (SupportSQLiteDatabase, used by the migration and
@@ -892,13 +882,8 @@ dependencies {
 
     // kotlinx-coroutines-test: runTest, UnconfinedTestDispatcher, advanceUntilIdle
     // Required for testing ViewModels that use viewModelScope and StateFlow.
-    // Bumped from 1.9.0: that release was built against Kotlin 2.0 and, by the
-    // same forward-compatibility rule that affects serialization above, is not
-    // guaranteed to load under the Kotlin 2.4 compiler. 1.11.0 is the current
-    // release (built against Kotlin 2.2.x) and is compatible with 2.4. The
-    // test-dispatcher semantics (StandardTestDispatcher as the runTest default,
-    // advanceUntilIdle, UnconfinedTestDispatcher) are unchanged across this bump,
-    // so the existing JVM unit tests keep behaving identically.
+    // 1.11.0 is built against Kotlin 2.2.x and compatible with 2.4, by the same
+    // forward-compatibility rule that affects serialization above.
     testImplementation(libs.kotlinx.coroutines.test)
 
     // turbine: concise Flow / SharedFlow / StateFlow assertions in tests.
@@ -972,17 +957,15 @@ dependencies {
 // the resolver cannot pick one. Naming concrete, resolvable configurations
 // removes the ambiguity.
 //
-// WHICH configurations, and why TWO (0.84.0 QA round): the release runtime
-// classpath alone is NOT what ships. Core library desugaring is declared through
-// the separate `coreLibraryDesugaring` configuration, so `desugar_jdk_libs` never
-// appears on `releaseRuntimeClasspath` — while D8/R8 dexes it INTO the APK. The
-// SBOM therefore listed 156 uniformly Apache-2.0 components and omitted the one
-// GPL-2.0-with-Classpath-Exception component docs/NOTICES.md devotes a section
-// to. Two consumers were reading that incomplete inventory: the release-time OSV
-// scan (`osv-scan-sbom`) and the SBOM-gated META-INF/NOTICE scan in
-// tools/release-check.sh §12. The configuration resolves (verified with
-// `./gradlew :app:dependencies --configuration coreLibraryDesugaring`) and
-// carries `desugar_jdk_libs` plus its transitive `desugar_jdk_libs_configuration`.
+// WHICH configurations, and why TWO: the release runtime classpath alone is NOT
+// what ships. Core library desugaring is declared through the separate
+// `coreLibraryDesugaring` configuration, so `desugar_jdk_libs` never appears on
+// `releaseRuntimeClasspath` — while D8/R8 dexes it INTO the APK. Without it the
+// SBOM would omit the one GPL-2.0-with-Classpath-Exception component
+// docs/NOTICES.md devotes a section to, and two consumers would read an incomplete
+// inventory: the release-time OSV scan (`osv-scan-sbom`) and the SBOM-gated
+// META-INF/NOTICE scan in tools/release-check.sh §12. The configuration carries
+// `desugar_jdk_libs` plus its transitive `desugar_jdk_libs_configuration`.
 //
 // The rule this leaves behind: an SBOM scoped to one configuration is a claim
 // about that configuration, not about the APK. Before trusting it, check the
@@ -1134,10 +1117,10 @@ kover {
                 // which assert the builder's contract with report_template.html
                 // (every placeholder initialised, the lang attribute wired) without
                 // counting toward coverage. The trailing "*" also drops the
-                // generated nested classes. What the builder does NOT hold any more
-                // is the chart arithmetic: bar heights, axis labels and the donut
-                // geometry live in domain/ReportChart.kt, where the JVM suite
-                // reaches them and this exclusion does not.
+                // generated nested classes. What the builder does NOT hold is the
+                // chart arithmetic: bar heights, axis labels and the donut geometry
+                // live in domain/ReportChart.kt, where the JVM suite reaches them and
+                // this exclusion does not.
                 classes(
                     "de.godisch.potillus.util.PdfReportBuilder*",
                     "de.godisch.potillus.util.WebViewPdfPrinter*",
@@ -1173,21 +1156,11 @@ kover {
         //   • LINE   >= 90  locks in the achieved gold statement coverage
         //                   (test_statement_coverage90, and silver _80).
         //   • BRANCH >= 80  locks in the achieved gold branch coverage
-        //                   (test_branch_coverage80). Raised from 75 in the
-        //                   0.84.0 QA round, when the figure was MEASURED for the
-        //                   first time instead of quoted: `koverXmlReport` counts
-        //                   504 of 621 branches, 81.16%. Kover had been measuring
-        //                   branches all along — it could not have enforced a
-        //                   BRANCH bound otherwise — but no run printed the
-        //                   number, so `.bestpractices.json` and docs/ROADMAP.md
-        //                   both carried it as an open goal. Headroom is thin by
-        //                   design: eight covered branches lost, or ten
-        //                   uncovered ones added, take the figure under 80.
-        //                   A figure quoted in prose goes stale the next time a
-        //                   test lands; `make -C android cover-figures` prints
-        //                   the current one, which is why the documents outside
-        //                   this file now name the floor and that command
-        //                   instead of a number.
+        //                   (test_branch_coverage80). Headroom is thin by design: a
+        //                   few uncovered branches take the figure under 80.
+        //                   `make -C android cover-figures` prints the current
+        //                   figure; documents outside this file name the floor and
+        //                   that command instead of a number, which would go stale.
         // Enforced by `release-android` and `release-ios`, which call the
         // per-platform `cover-check` before they build, and by the GitHub mirror's
         // android/ios workflows on every push (visible there, but a mirror cannot

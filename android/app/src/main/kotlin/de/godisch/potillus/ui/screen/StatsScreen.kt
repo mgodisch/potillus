@@ -26,7 +26,6 @@
 package de.godisch.potillus.ui.screen
 
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -128,29 +127,25 @@ fun StatsScreen(
     var showPdfRangeDialog by rememberSaveable { mutableStateOf(false) }
 
     // An export that produces no file (e.g. no entries in the chosen range) is
-    // reported via [exportStatus]. Surface the ERROR as a short, self-dismissing
-    // Toast so it is noticed regardless of scroll position. The SUCCESS case is
-    // deliberately NOT surfaced here: a successful CSV export opens the share sheet
-    // and a PDF export opens the system print dialog, so the outcome is already
-    // obvious; we only consume the status to clear it.
+    // reported via [exportStatus]. The ERROR stays on screen until the user closes
+    // it. The SUCCESS case is deliberately NOT surfaced here: a successful CSV
+    // export opens the share sheet and a PDF export opens the system print dialog,
+    // so the outcome is already obvious; we only consume the status to clear it.
     LaunchedEffect(exportStatus) {
-        when (val status = exportStatus) {
-            is ExportStatus.Err -> {
-                Toast.makeText(context, status.message, Toast.LENGTH_LONG).show()
-                vm.clearExportStatus()
-            }
-
-            // Success is shown by the share/print dialog.
-            is ExportStatus.Done -> vm.clearExportStatus()
-
-            null -> Unit
-        }
+        if (exportStatus is ExportStatus.Done) vm.clearExportStatus()
+    }
+    (exportStatus as? ExportStatus.Err)?.let { failure ->
+        MessageDialog(
+            title = stringResource(R.string.something_went_wrong),
+            message = failure.message,
+            onDismiss = { vm.clearExportStatus() },
+        )
     }
 
     // Open the share sheet once after a successful CSV export, then clear the
-    // target so it does not reappear on recomposition. As of v0.61.0 only CSV
-    // flows through [shareTarget]; the PDF report is handled by the system print
-    // dialog (see the printRequest effect below), so no PDF branch is needed here.
+    // target so it does not reappear on recomposition. Only CSV flows through
+    // [shareTarget]; the PDF report is handled by the system print dialog (see the
+    // printRequest effect below), so no PDF branch is needed here.
     LaunchedEffect(shareTarget) {
         val target = shareTarget ?: return@LaunchedEffect
         val intent = ShareCompat.IntentBuilder(context)
@@ -196,13 +191,12 @@ fun StatsScreen(
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            // NO HORIZONTAL DRAG GESTURE. A swipe across the whole screen used to
-            // move the period as well; the arrows below are now the only way. A
-            // gesture with no affordance is one that has to be known before it can
-            // be found, and it sat over content — charts, figures, the export menu
-            // — where a sideways wobble during vertical scrolling could move the
-            // period without the reader asking for it. The arrows are visible,
-            // reachable, and say which way they go.
+            // NO HORIZONTAL DRAG GESTURE for the period. A gesture with no
+            // affordance is one that has to be known before it can be found, and
+            // it would sit over content — charts, figures, the export menu — where
+            // a sideways wobble during vertical scrolling could move the period
+            // without the reader asking for it. The arrows are visible, reachable,
+            // and say which way they go.
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
@@ -229,8 +223,7 @@ fun StatsScreen(
 
             // ── Which period, and the arrows that move it ─────────────────
             //
-            // OUTSIDE ANY CARD, between the period chips and the first card. It
-            // had sat inside the chart card, which said the wrong thing: the
+            // OUTSIDE ANY CARD, between the period chips and the first card: the
             // arrows govern every figure and every chart on the screen, and a
             // control that lives in one card reads as belonging to that card. Up
             // here it sits with the chips, which are the other control over the
@@ -458,8 +451,7 @@ fun StatsScreen(
                             pluralStringResource(R.plurals.days, state.longestStreak, state.longestStreak.fmtCount(locale)),
                         ),
                         // Coloured like the current streak above: green for an
-                        // achievement, plain at nought, never red. It carried the
-                        // default colour and so never turned green at all.
+                        // achievement, plain at nought, never red.
                         valueColor = if (state.longestStreak > 0) successColor() else MaterialTheme.colorScheme.onSurface,
                     )
                     // Hidden, not zeroed, as on iOS: without a previous period there
@@ -688,16 +680,16 @@ private fun StatRow(
     spoken: String,
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    // Layout hardening (v0.78.0 QA): give the LABEL the flexible width and pin the
-    // VALUE to a single, unbroken line. Without a weight both Texts are measured at
-    // their intrinsic width; a long label (seen with some translations, e.g. the
-    // French "Moyenne par jour de consommation") then eats the row and squeezes the
-    // value into a sliver, where it wrapped character-by-character into a vertical
-    // stack. With the label weighted, the non-weighted value is measured first at
-    // its natural width and the label wraps into the space that remains — so the
-    // value can never stack, in any locale, whatever the label length. The start
-    // padding keeps a gap; the value stays right-aligned because the weighted label
-    // fills the rest of the row.
+    // Layout hardening: give the LABEL the flexible width and pin the VALUE to a
+    // single, unbroken line. Without a weight both Texts are measured at their
+    // intrinsic width; a long label (seen with some translations, e.g. the French
+    // "Moyenne par jour de consommation") would then eat the row and squeeze the
+    // value into a sliver, where it would wrap character by character into a
+    // vertical stack. With the label weighted, the non-weighted value is measured
+    // first at its natural width and the label wraps into the space that remains —
+    // so the value can never stack, in any locale, whatever the label length. The
+    // start padding keeps a gap; the value stays right-aligned because the weighted
+    // label fills the rest of the row.
     Row(
         Modifier.fillMaxWidth()
             .semantics(mergeDescendants = true) { contentDescription = spoken },

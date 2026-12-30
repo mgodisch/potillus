@@ -37,8 +37,7 @@
 #     2. Add a Locale(tag, autonym) entry to SupportedLocales.ALL
 #     3. Add <locale android:name="…"/> to locale_config.xml
 #   Missing any one of these three steps causes the language to be invisible
-#   either in the system picker, in the in-app dropdown, or both.  This was
-#   exactly the class of bug this check is designed to prevent.
+#   either in the system picker, in the in-app dropdown, or both.
 #
 #   Additionally, every translated strings.xml must contain exactly as many
 #   <string> elements as the base file (values/strings.xml).  A lower count
@@ -154,9 +153,9 @@ check_locale_consistency() {
     # store-listing language codes from its fixed list — mostly region-qualified
     # ("cs-CZ", "ja-JP", "no-NO"), a few bare ("ro", "uk"). A directory named
     # with a bare code Play does not know is rejected at upload time, i.e. the
-    # listing silently never reaches the store (the v0.79.0 QA review found 14
-    # of the 21 listings in that state). F-Droid reads the SAME tree and accepts
-    # region-qualified codes, so the Play list is the binding constraint.
+    # listing silently never reaches the store. F-Droid reads the SAME tree and
+    # accepts region-qualified codes, so the Play list is the binding
+    # constraint.
     #
     # Two invariants:
     #   D1. Every metadata locale directory is a valid Play store-listing code.

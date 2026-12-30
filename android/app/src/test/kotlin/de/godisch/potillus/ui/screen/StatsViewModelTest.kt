@@ -103,7 +103,7 @@ class StatsViewModelTest {
     /**
      * NOON on [date], not midnight.
      *
-     * The seeded `logicalDate` is no longer stored as handed in: the repository
+     * The seeded `logicalDate` is not stored as handed in: the repository
      * derives it from the timestamp and the recorded frame. Midnight is BEFORE
      * the 04:00 boundary and would file every seeded entry on the day before the
      * one the case names. Noon is on the far side of every plausible boundary.
@@ -308,8 +308,8 @@ class StatsViewModelTest {
      * A drink logged TODAY makes today a confirmed drink day, so it must join the
      * statistics period immediately: avgPerDay divides totalGrams by the completed
      * days PLUS today (effectivePeriodDays = abstinent days + drink days), not by
-     * the completed days alone. Regression for the avgPerDay off-by-one that
-     * surfaced only on days where a drink had already been logged.
+     * the completed days alone. The off-by-one would surface only on days where a
+     * drink has already been logged.
      *
      * The assertion is wall-clock independent: it checks the invariant
      * avgPerDay == totalGrams / (abstinentDays + drinkDays) rather than an absolute
@@ -380,8 +380,7 @@ class StatsViewModelTest {
     }
 
     /**
-     * The previous-period trend baseline honours the statistics start date
-     * (v0.81.0 QA regression test).
+     * The previous-period trend baseline honours the statistics start date.
      *
      * Scenario: the user sets "Statistics From" to TODAY, so the entire previous
      * 7-day window lies before the floor. An old entry inside that window still
@@ -448,11 +447,11 @@ class StatsViewModelTest {
      * A day holding only alcohol-free entries is not a drink day, does not end
      * the abstinence streak, and counts among the abstinent days.
      *
-     * The database returns a summary row for it — an entry was logged — so
-     * everything here used to read it as a drinking day. The figures now go
-     * through [de.godisch.potillus.domain.AlcoholCalculator.isDrinkDay] instead
-     * (v0.85.0). Dates are derived from the LOGICAL today so the test does not
-     * depend on the wall clock.
+     * The database returns a summary row for it — an entry was logged — but the
+     * figures go through
+     * [de.godisch.potillus.domain.AlcoholCalculator.isDrinkDay]. Dates are
+     * derived from the LOGICAL today so the test does not depend on the wall
+     * clock.
      */
     @Test fun `a day of alcohol-free entries is not a drink day`() = runTest {
         val today = DayResolver.today(4, 0)

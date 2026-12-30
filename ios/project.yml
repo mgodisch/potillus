@@ -214,14 +214,10 @@ targets:
     dependencies:
       - package: PotillusKit
         product: PotillusKit
-    # ONE `settings:` key per target, deliberately. YAML forbids duplicate keys in
-    # a mapping, and this target carried two: an `ASSETCATALOG_COMPILER_APPICON_NAME`
-    # block above `sources:` and this one below `dependencies:`. XcodeGen's parser
-    # merges them rather than letting the last win -- verified from a real build
-    # log, where actool is invoked with `--app-icon AppIcon` -- so nothing was
-    # broken. But the outcome rested on parser behaviour that the YAML spec does
-    # not promise and a Yams upgrade could change; the merge was done by hand in
-    # the 0.84.0 QA round so it no longer depends on it.
+    # ONE `settings:` key per target, deliberately. YAML forbids duplicate keys in a
+    # mapping. XcodeGen's parser merges them rather than letting the last win, but
+    # that is parser behaviour the YAML spec does not promise and a Yams upgrade
+    # could change.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.godisch.potillus
@@ -246,8 +242,8 @@ targets:
         # This value here is the ENGLISH FALLBACK only. The dialog is a system
         # surface and follows the SYSTEM language, so the sentence is localized —
         # like every other user-visible string — via Potillus/InfoPlist.xcstrings,
-        # the String Catalog Xcode consults for generated-Info.plist keys (0.83.0
-        # QA round: without it, all twenty non-English languages saw English here).
+        # the String Catalog Xcode consults for generated-Info.plist keys. Without
+        # it, every other language would see English here.
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Unlock Libellus Potionis with Face ID."
         # Export-compliance declaration. What the app actually encrypts, and with
         # what, decides this answer, so both are named exactly:
@@ -261,9 +257,7 @@ targets:
         #     evaluation, not a stored credential.
         #   • The GRDB/SQLite database is NOT encrypted. It is protected by the
         #     app sandbox and iOS Data Protection, which is a platform guarantee
-        #     rather than cryptography this app performs. (SQLCipher was dropped
-        #     in v0.73.0; `.bestpractices.json`, `crypto_algorithm_agility`,
-        #     records that decision.)
+        #     rather than cryptography this app performs.
         # All of it is standard encryption provided by the operating system, the
         # app ships no proprietary cryptography, and it makes no network calls,
         # so it uses no NON-exempt encryption and the honest, binding answer is

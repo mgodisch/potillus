@@ -107,7 +107,7 @@ class LocaleFormattingInstrumentedTest {
         assertEquals(Locale.FRENCH.language, localized.formattingLocale().language)
     }
 
-    // ── monthYearFormatter (v0.79.0 QA fix) ──────────────────────────────────
+    // ── monthYearFormatter ────────────────────────────────────────────────────
     //
     // These assert the two properties a literal "MMMM yyyy" pattern got wrong
     // (see the section header in LocaleSupport.kt). They run on-device because

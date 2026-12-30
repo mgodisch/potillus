@@ -34,8 +34,7 @@
 #   Apache-2.0 §4(d) requires reproducing any NOTICE text that a redistributed
 #   dependency ships. docs/NOTICES.md documents the policy ("whenever a newly added
 #   dependency carries NOTICE text, copy it into this section"); this check
-#   AUTOMATES the confirmation step that used to be a manual release-process
-#   note.
+#   AUTOMATES the confirmation step.
 #
 # HOW IT WORKS (and why it is SBOM-gated):
 #   The authoritative list of components actually shipped in the release APK is

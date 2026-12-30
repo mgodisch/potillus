@@ -39,17 +39,17 @@ package de.godisch.potillus.data.repository
 //   and self-contained while still exercising the real DAO/transaction path.
 //
 // WHAT THIS GUARDS AGAINST
-//   importReplace() captured the drinks' name→id map BEFORE deleting the user
-//   drinks. A backup drink whose name matched a now-deleted user drink was then
-//   mapped to that drink's OLD (deleted) id instead of being re-inserted, so the
-//   backup entry referenced a missing parent row and tripped the entries→drinks
-//   FK (RESTRICT) constraint, rolling back the entire import. REPLACE now looks
-//   nothing up by name: it inserts every backup drink after the deletes and maps
-//   to the ids of those rows.
+//   An importReplace() that captures the drinks' name→id map BEFORE deleting the
+//   user drinks maps a backup drink whose name matches a deleted user drink to
+//   that drink's OLD id instead of re-inserting it. The backup entry then
+//   references a missing parent row and trips the entries→drinks FK (RESTRICT)
+//   constraint, rolling back the entire import. REPLACE therefore looks nothing up
+//   by name: it inserts every backup drink after the deletes and maps to the ids
+//   of those rows.
 //
 // HOW TO RUN
 //   ./gradlew connectedDebugAndroidTest   (or `make device-tests-android`)
-//   Requires a connected device/emulator (API 35+). Not executed in a headless
+//   Requires a connected device/emulator (API 30+). Not executed in a headless
 //   CI without a device.
 // =============================================================================
 
@@ -101,9 +101,9 @@ class BackupRepositoryInstrumentedTest {
     }
 
     /**
-     * Regression test: a REPLACE import of a backup whose drink name collides
-     * with an existing **user-created** drink must succeed (relinking the entry to
-     * a freshly inserted drink), not fail with a foreign-key violation.
+     * A REPLACE import of a backup whose drink name collides with an existing
+     * **user-created** drink must succeed (relinking the entry to a freshly
+     * inserted drink), not fail with a foreign-key violation.
      *
      * Before the fix this threw `SQLiteConstraintException` and rolled the whole
      * import back; the assertions below would never be reached.
@@ -169,14 +169,13 @@ class BackupRepositoryInstrumentedTest {
     }
 
     /**
-     * Regression test (v0.83.0): after a REPLACE import the drink catalogue must
-     * equal the backup's drink list EXACTLY.
+     * After a REPLACE import the drink catalogue must equal the backup's drink
+     * list EXACTLY.
      *
-     * This pins the reported bug: on a fresh install (or after "clear storage")
-     * the pre-population callback seeds the full preset set; importing a backup
-     * with REPLACE then left those presets in place, so they showed up ALONGSIDE
-     * the backup's drinks instead of being replaced. The fix wipes every drink —
-     * presets included — before re-inserting the backup, so:
+     * On a fresh install (or after "clear storage") the pre-population callback
+     * seeds the full preset set. Left in place, those presets would show up
+     * ALONGSIDE the backup's drinks instead of being replaced. REPLACE wipes
+     * every drink — presets included — before re-inserting the backup, so:
      *   - a preset the backup does NOT contain ("Lager" here) is dropped, and
      *   - a preset the backup DOES contain ("Pils") is recreated with its
      *     `isPreset` flag intact.
@@ -227,7 +226,7 @@ class BackupRepositoryInstrumentedTest {
     /**
      * Two drinks may share a name, for instance a small and a large "Pils". A
      * REPLACE brings back both, and each entry points at the one it was logged
-     * with. MERGE keeps matching by name; see the two tests below for that mode.
+     * with.
      */
     @Test
     fun importReplace_keepsDrinksThatShareAName() = runBlocking {
@@ -247,14 +246,57 @@ class BackupRepositoryInstrumentedTest {
     }
 
     /**
-     * Regression test (v0.86.0): a MERGE keeps two servings that share a
-     * (timestamp, drink) pair.
+     * The same for a MERGE, and the reason it matters: the duplicate check runs on
+     * (timestamp, drink), so entries that change their drink on the way in are not
+     * recognised the next time. Merging a file twice, or merging a device's own
+     * backup into it, adds nothing.
+     */
+    @Test
+    fun importMerge_keepsDrinksThatShareANameAndRecognisesTheirEntries() = runBlocking {
+        val small = SHOT.copy(id = 1, name = "Pils", volumeMl = 330, alcoholPercent = 4.9, category = DrinkCategory.BEER)
+        val large = small.copy(id = 2, volumeMl = 500)
+        val backupEntries = listOf(
+            shotAt(1_000L).copy(drinkId = small.id, drinkName = small.name),
+            shotAt(2_000L).copy(drinkId = large.id, drinkName = large.name),
+            shotAt(3_000L).copy(drinkId = large.id, drinkName = large.name),
+        )
+
+        val first = repo.importMerge(listOf(small, large), backupEntries, FOUR_AM)
+        assertEquals("every entry is new", 3, first.imported)
+        assertEquals(listOf(330, 500), drinkDao.getAllOnce().map { it.volumeMl }.sorted())
+        val volumeOfEntry = entryDao.getAll().sortedBy { it.timestampMillis }
+            .map { checkNotNull(drinkDao.getById(it.drinkId)).volumeMl }
+        assertEquals("each entry keeps its own drink", listOf(330, 500, 500), volumeOfEntry)
+
+        val second = repo.importMerge(listOf(small, large), backupEntries, FOUR_AM)
+        assertEquals("the second merge adds nothing", 0, second.imported)
+        assertEquals(3, second.skipped)
+        assertEquals("nor a drink", 2, drinkDao.getAllOnce().size)
+    }
+
+    /**
+     * A drink whose volume the user changed after the backup is still the same one:
+     * the name finds it, and the backup's entries match the ones already here.
+     */
+    @Test
+    fun importMerge_findsADrinkTheUserHasChangedSince() = runBlocking {
+        repo.importMerge(listOf(SHOT), listOf(shotAt(60_000L)), FOUR_AM)
+        val local = drinkDao.getAllOnce().single()
+        drinkDao.update(local.copy(volumeMl = 20))
+
+        val stats = repo.importMerge(listOf(SHOT), listOf(shotAt(60_000L)), FOUR_AM)
+
+        assertEquals(0, stats.imported)
+        assertEquals("no second drink", listOf(20), drinkDao.getAllOnce().map { it.volumeMl })
+    }
+
+    /**
+     * A MERGE keeps two servings that share a (timestamp, drink) pair.
      *
      * The entry sheet records readings at minute precision, so two shots logged
-     * in the same minute are two rows with one pair. The former check asked
-     * "does the pair exist?" after each insert and therefore skipped the second
-     * shot against the first one the same import had just written — even into
-     * an empty database.
+     * in the same minute are two rows with one pair. Asking "does the pair
+     * exist?" after each insert would skip the second shot against the first
+     * one the same import has just written — even into an empty database.
      */
     @Test
     fun importMerge_keepsTwoServingsLoggedInTheSameMinute() = runBlocking {

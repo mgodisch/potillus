@@ -252,9 +252,8 @@ public enum ReportRenderer {
     /// UTF-16 rather than the Swift default of grapheme clusters, because Android
     /// truncates with `String.take(2)`, which counts UTF-16 code units, and the two
     /// reports must print the same label. For every language this app ships the two
-    /// rules agree — checked over all 21 in the 0.84.0 QA round — so this is not a
-    /// live difference; it is a unit that was chosen implicitly and is now chosen on
-    /// purpose, and pinned by `test-vectors/report-chart.json`.
+    /// rules agree, so this is not a live difference; the unit is chosen on purpose
+    /// and pinned by `test-vectors/report-chart.json`.
     ///
     /// Splitting a surrogate pair produces an unpaired half. That is what Android
     /// does today, so this does it too: the platforms agreeing matters more here

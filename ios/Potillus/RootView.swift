@@ -67,9 +67,9 @@ struct RootView: View {
         //   `calendar.badge.clock` carries the "now" sense while staying in the
         //   same family as its neighbour, and remains legible at tab-bar size.
         //
-        //   `sun.max` was the first choice and was wrong: in Apple's own apps it
-        //   means weather or screen brightness, so it would read as a different
-        //   feature entirely. A tab symbol should depict the content, not a mood.
+        //   Not `sun.max`: in Apple's own apps it means weather or screen
+        //   brightness, so it would read as a different feature entirely. A tab
+        //   symbol should depict the content, not a mood.
         //
         //   No `.fill` variants are named anywhere here. SwiftUI selects the
         //   filled form for tab items on iOS and the outlined one on macOS by

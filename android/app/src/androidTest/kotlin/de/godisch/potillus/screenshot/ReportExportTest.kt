@@ -175,11 +175,9 @@ class ReportExportTest {
             )
             app.backupRepository.importReplace(parsed.drinks, parsed.entries, fixtureDayChange)
 
-            // Apply the fixture's settings. Until 0.84.0 the fixture carried none
-            // and this step did not exist, so the report and the screens showed
-            // whatever the device's store happened to hold - on a reused emulator
-            // 100 g per week over 5 drink days, against the 80 and 4 a fresh
-            // install carries.
+            // Apply the fixture's settings. Without this step the report and the
+            // screens would show whatever the device's store happens to hold - on
+            // a reused emulator not the defaults a fresh install carries.
             val settings = checkNotNull(parsed.settings) {
                 "$SCREENSHOT_FIXTURE_ASSET carries no settings block"
             }
@@ -298,9 +296,8 @@ class ReportExportTest {
      * [LocaleDetector.detect] — the same mapping the app applies — because the
      * two ecosystems differ for Norwegian (store `no-NO` vs resource tag `nb`),
      * a pair Android's resource matcher does not bridge: raw-code resolution
-     * silently produced an ENGLISH sample report for the Norwegian listing
-     * (surfaced by the v0.79.0 store-locale migration; the screenshot suite hit
-     * the same divergence loudly, see ScreenshotTest.localizedContext).
+     * would silently produce an ENGLISH sample report for the Norwegian listing
+     * (see ScreenshotTest.localizedContext).
      */
     private fun localizedContext(): Context {
         val base = ApplicationProvider.getApplicationContext<Context>()

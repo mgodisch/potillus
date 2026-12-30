@@ -1,5 +1,5 @@
 Rettet: «Lås appen» gjelder til appen låses opp, også om den lukkes i mellomtiden. Når den biometriske låsen er på, vises ikke registreringene lenger et øyeblikk før låsen kommer.
 
-Importen «Erstatt» gjenoppretter språket «(System)», holder drikker med samme navn atskilt og avviser filer som ikke er en sikkerhetskopi.
+Import holder drikker med samme navn atskilt; «Erstatt» gjenoppretter språket «(System)» og godtar bare sikkerhetskopier. Registreringer kan ikke ligge i fremtiden.
 
 Klokkeslett kan også tastes inn. Kroppsvekten kan fjernes. Den lengste avholdenheten i PDF-rapporten tar med dagene før den første drikken.

@@ -187,12 +187,12 @@ fun TodayScreen(
                         // LAYOUT HARDENING: a FlowRow, so the right block moves
                         // below the left one when the two do not fit side by side.
                         // That is the case at large text and on a small display,
-                        // and there a Row had to take the missing width from one
-                        // of them: "12 days" became "12 d…", and in Greek, whose
-                        // unit is long (el "γρ./ημέρα"), the gram total was cut.
-                        // Caption and figure sit in ONE block, because a break
-                        // between two rows of captions and figures would separate
-                        // what belongs together.
+                        // and there a Row would have to take the missing width
+                        // from one of them: "12 days" would become "12 d…", and in
+                        // Greek, whose unit is long (el "γρ./ημέρα"), the gram
+                        // total would be cut. Caption and figure sit in ONE block,
+                        // because a break between two rows of captions and figures
+                        // would separate what belongs together.
                         //
                         // TALKBACK: both captions are silent HERE and are spoken
                         // with their figures below them. The pairing is what

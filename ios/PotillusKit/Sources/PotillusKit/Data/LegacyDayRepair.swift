@@ -69,13 +69,12 @@ import Foundation
 //   happened to type on.
 //
 // WHY THIS DOES NOT USE `DayResolver`
-//   Reading a zone's historical offset exists there too, and placing a wall-clock
-//   time on a logical day did until the entry sheet grew a date field. Both are
-//   spelled out here on purpose. A repair runs ONCE per device, and a device that has already run it
-//   must not be reinterpreted by a later change to the domain; a device that has
-//   not yet run it must compute what one that ran it a year ago computed.
-//   Binding the repair to a moving definition would give two phones with the
-//   same history two different answers.
+//   Reading a zone's historical offset exists there too, and is spelled out here
+//   on purpose. A repair runs ONCE per device, and a device that has already run
+//   it must not be reinterpreted by a later change to the domain; a device that
+//   has not yet run it must compute what one that ran it a year ago computed.
+//   Binding the repair to a moving definition would give two phones with the same
+//   history two different answers.
 // =============================================================================
 
 /// A wall-clock reading: the instant, and the frame it is to be read in.
@@ -225,10 +224,8 @@ public enum LegacyDayRepair {
     ///
     /// A logical day runs from one boundary to the next, so a time before the
     /// boundary belongs to the following CALENDAR day: with a 04:00 boundary,
-    /// 01:00 on the logical 30th is 01:00 on the calendar 31st. The private twin
-    /// `DayResolver` carried a public twin of this until the entry sheet grew a
-    /// date field and stopped needing one; the copy here was never that twin, and
-    /// outlives it for the reason in the file header.
+    /// 01:00 on the logical 30th is 01:00 on the calendar 31st. The rule is
+    /// spelled out here rather than shared, for the reason in the file header.
     ///
     /// The day's year, month and day are re-composed in `timeZone` rather than
     /// shifted as an instant, so the result is the wall-clock time in that zone

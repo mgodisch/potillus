@@ -37,15 +37,10 @@ package de.godisch.potillus.domain
 // Swift suite asserts (`AppLockVectorTest.swift` against `AppLock.requiresReauth`
 // in PotillusKit).
 //
-// WHY THIS WAS EXTRACTED (0.83.0 QA round)
-//   The arithmetic used to live inline in MainActivity, untestable without an
-//   instrumented device, and it silently diverged from iOS at the boundary:
-//   Android compared with a strict `>` while the vectors — and the Swift port
-//   that adopted them first — pin `>=` ("exactly at the threshold: prompt").
-//   One millisecond of user-visible difference, but exactly the class of drift
-//   the vector mechanism exists to catch, and it could not catch what only one
-//   platform loaded. The comparison is now `>=` on both platforms, and this
-//   side loads the vectors too.
+// WHY THIS IS NOT IN MainActivity
+//   There it could not be tested without an instrumented device. Here both
+//   platforms load the shared vectors, which pin the boundary: `>=`, "exactly at
+//   the threshold: prompt".
 // =============================================================================
 
 /** The biometric gate's platform-neutral arithmetic. */
@@ -95,8 +90,7 @@ object AppLock {
      *
      * Two locks lead here: the setting, and "Lock app" in the menu. The second does
      * not depend on the first, and it holds until someone unlocks the app, even if
-     * the app was closed in between. Up to v0.86.0 only the setting was asked, so
-     * closing the app opened a lock set by hand.
+     * the app was closed in between.
      *
      * @param lockEnabled   The biometric-lock setting.
      * @param lockedByHand  Whether the app was locked from the menu and not unlocked

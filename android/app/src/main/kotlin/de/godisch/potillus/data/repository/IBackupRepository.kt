@@ -30,10 +30,9 @@ package de.godisch.potillus.data.repository
 // =============================================================================
 //
 // WHY A DEDICATED REPOSITORY?
-//   Backup import requires a database transaction that spans both
-//   the `entries` and `drinks` tables. Previously this transaction lived in
-//   SettingsViewModel, giving the ViewModel direct AppDatabase access – a
-//   layer violation. Moving it here:
+//   Backup import requires a database transaction that spans both the
+//   `entries` and `drinks` tables. In SettingsViewModel it would need direct
+//   AppDatabase access – a layer violation. A repository of its own:
 //     - Keeps ViewModels free of AppDatabase references.
 //     - Makes the import logic independently testable via FakeBackupRepository.
 //     - Separates the "how to import" concern from the "when to import" concern.
@@ -106,16 +105,16 @@ interface IBackupRepository {
      * A duplicate is detected by (timestampMillis, drinkId) pair, counted: a
      * pair the backup holds `k` times and the device `j` times adds `max(0, k − j)`
      * rows, so two servings logged in the same minute both arrive. Drink
-     * definitions in the backup are matched to existing local drinks by name;
-     * if a match is found the existing ID is used, otherwise a new drink is
-     * inserted.
+     * definitions in the backup are matched to existing local drinks by name,
+     * volume and alcohol content, then by name alone (see
+     * [de.godisch.potillus.domain.DrinkMerge]); if a match is found the existing
+     * ID is used, otherwise a new drink is inserted.
      *
      * This drink-matching runs for EVERY backup drink, so a custom drink with no
-     * entries of its own is still added to the local catalogue when its name is not
-     * already present. Merging the drink catalogue alongside the entries is
+     * entries of its own is still added to the local catalogue when it is not
+     * already there. Merging the drink catalogue alongside the entries is
      * intentional (a merge should bring over the user's drink definitions too), and
-     * it is idempotent: a second merge re-matches the drink by name and inserts
-     * nothing further.
+     * it is idempotent: a second merge finds the drink and inserts nothing further.
      *
      * @param backupDrinks   Drink definitions from the parsed backup.
      * @param backupEntries  Consumption entries from the parsed backup.

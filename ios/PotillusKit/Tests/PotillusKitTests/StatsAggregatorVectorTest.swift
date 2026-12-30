@@ -28,10 +28,10 @@ import XCTest
 
 /// Drives `StatsAggregator.categoryBreakdown`, `hourlyGrams` and
 /// `hourBucketAverages` from the shared `stats-aggregator.json` vectors — the
-/// file Android's `StatsAggregatorVectorTest.kt` feeds to its new
+/// file Android's `StatsAggregatorVectorTest.kt` feeds to
 /// `domain/StatsAggregator.kt`. Every vector entry carries `utcOffsetSeconds`,
-/// which is now the only thing that decides an hour: the reader's zone is not a
-/// parameter any more.
+/// which is the only thing that decides an hour: the reader's zone is not a
+/// parameter.
 final class StatsAggregatorVectorTest: XCTestCase {
 
     func testTheThreeAggregationsMatchTheVectors() throws {

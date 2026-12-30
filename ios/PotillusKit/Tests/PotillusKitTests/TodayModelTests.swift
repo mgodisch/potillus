@@ -235,10 +235,10 @@ final class TodayModelTests: XCTestCase {
     }
 
     /// A failed write surfaces its reason, and the error alert's OK button can
-    /// actually CLEAR it. `failure` is `private(set)`, so before `clearFailure()`
-    /// existed the alert acknowledged nothing: the flag — and with it the alert's
-    /// `isPresented` binding — stayed set until the next successful load
-    /// (0.84.0 QA round). The failing write is a real one: a drink that was never
+    /// actually CLEAR it. `failure` is `private(set)`, so without
+    /// `clearFailure()` the alert would acknowledge nothing: the flag — and with
+    /// it the alert's `isPresented` binding — would stay set until the next
+    /// successful load. The failing write is a real one: a drink that was never
     /// stored violates the entries → drinks foreign key (ON DELETE RESTRICT, see
     /// `test-vectors/db-schema.json`), which GRDB enforces, so the insert throws.
     func testAFailureCanBeAcknowledgedAndCleared() async throws {
@@ -257,9 +257,9 @@ final class TodayModelTests: XCTestCase {
 
     // ── Observation ──────────────────────────────────────────────────────────
     //
-    // The Today screen was the last snapshot model. These prove it now reacts to a
-    // change made ELSEWHERE — a repository write not routed through this model — the
-    // way an import or an edit in another tab would arrive.
+    // The Today screen observes. These prove that it reacts to a change made
+    // ELSEWHERE — a repository write not routed through this model — the way an
+    // import or an edit in another tab would arrive.
 
     /// `start()` alone loads the screen; the first stream emission is the load, so
     /// the view needs no separate `load()` on appear.
@@ -426,10 +426,8 @@ extension TodayModelTests {
     // ── The ticker ───────────────────────────────────────────────────────────
 
     /// Nothing in the database changes overnight, yet the screen must not keep
-    /// showing yesterday. The 0.83.0 QA round found the iOS models had no
-    /// counterpart to Android's 60-second ticker: the logical day never rolled
-    /// over while the screen stayed open. This pins the fix: ONLY time passes — no entry, no settings
-    /// write — and the model still notices the new day.
+    /// showing yesterday. ONLY time passes here — no entry, no settings write —
+    /// and the model has to notice the new day by itself.
     func testTheTickerRollsTheLogicalDayOverWithoutADatabaseEvent() async throws {
         // 2026-01-03 at 03:59 UTC: one minute before the default change hour.
         let clock = SteppingClock(millis: 1_767_412_740_000)
@@ -523,8 +521,7 @@ extension TodayModelTests {
 
     /// THE READING IS PASSED THROUGH, NOT PLACED. The sheet composes an instant
     /// from its own date and time fields and the model stores it as given; the day
-    /// follows from it. Until the sheet had a date, this method moved a night-hour
-    /// time onto the calendar day that kept the entry on today.
+    /// follows from it.
     func testTheStoredReadingIsTheOneTheSheetComposed() async throws {
         let pils = try addDrink("Pils")
         let model = makeModel(at: evening)  // 2026-01-02, 20:14 UTC
@@ -541,8 +538,7 @@ extension TodayModelTests {
     }
 
     /// An edit that crosses the boundary MOVES the entry, and the sheet named the
-    /// day it was going to. Until the sheet had a date, this method placed the new
-    /// time on whatever calendar day kept the entry where it was.
+    /// day it is going to.
     func testEditingATimeAcrossTheDayChangeMovesTheEntry() async throws {
         let pils = try addDrink("Pils")
         let model = makeModel(at: evening)

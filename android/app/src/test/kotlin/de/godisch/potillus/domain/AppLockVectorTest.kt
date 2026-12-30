@@ -30,11 +30,10 @@ package de.godisch.potillus.domain
 // =============================================================================
 //
 // Asserts the JVM implementation against `test-vectors/app-lock.json`, the same
-// file the iOS Swift suite loads (`AppLockVectorTest.swift`). Until the 0.83.0
-// QA round this vector was one-sided: only iOS asserted it, so Android's strict
-// `>` at the 30-second boundary diverged unnoticed from the `>=` the vectors
-// pin. Loading the file here is what makes the "loaded by BOTH platforms"
-// promise of test-vectors/README.md true for the lock.
+// file the iOS Swift suite loads (`AppLockVectorTest.swift`). Loading it here is
+// what makes the "loaded by BOTH platforms" promise of test-vectors/README.md
+// true for the lock: a strict `>` at the 30-second boundary on one side and a
+// `>=` on the other would otherwise go unnoticed.
 //
 // The vector times are in SECONDS (as doubles); the Kotlin implementation works
 // in milliseconds, so each reading is scaled on the way in — the same conversion

@@ -35,10 +35,10 @@ import SwiftUI
 // greyed out. The exported range is INDEPENDENT of the period shown on screen —
 // you may be looking at this month and export the whole year.
 //
-// The first iOS draft silently exported whatever window the statistics screen
-// happened to show, and disabled the button when that window was empty. Importing
-// a backup of last spring and finding the export button greyed out in July is not
-// a bug in the data; it is a bug in the question the app failed to ask.
+// Exporting whatever window the statistics screen happens to show would leave
+// someone who imports a backup of last spring with a greyed-out export button in
+// July. That would be no fault in the data but in a question the app failed to
+// ask.
 //
 // SwiftUI has no range picker, so this is two `DatePicker`s. The native idiom for
 // the same question, which is the rule this port follows: same information

@@ -26,14 +26,14 @@
  * UNIT TEST — CsvExporter.buildCsv
  *
  * WHY THIS FILE EXISTS (teaching note)
- *   CsvExporterTest already covers escapeField in isolation, but the full row
- *   assembly was previously untested — and that is exactly where a locale bug
- *   hid: the grams column was formatted with the default locale, so on a
- *   comma-decimal locale (de, fr, es, …) "19.6" became "19,60", whose comma split
- *   the value across two columns and corrupted the export. These tests run under
- *   Locale.GERMANY on purpose, so a regression to a locale-sensitive formatter
- *   would fail here. They also verify that a comma inside a (translator-supplied)
- *   header cell is quoted rather than adding a stray column.
+ *   CsvExporterTest covers escapeField in isolation; this file covers the full
+ *   row assembly, which is exactly where a locale bug can hide: with the grams
+ *   column formatted in the default locale, a comma-decimal locale (de, fr, es,
+ *   …) turns "19.6" into "19,60", whose comma splits the value across two columns
+ *   and corrupts the export. These tests run under Locale.GERMANY on purpose, so
+ *   a locale-sensitive formatter fails here. They also verify that a comma inside
+ *   a (translator-supplied) header cell is quoted rather than adding a stray
+ *   column.
  */
 package de.godisch.potillus.util
 
@@ -65,8 +65,8 @@ class CsvExporterBuildTest {
 
     /**
      * Force a comma-decimal locale for the whole test class. This is the
-     * environment under which the old `"%.2f".format(...)` would have produced a
-     * comma and broken the CSV; the fix uses Locale.ROOT and must stay immune.
+     * environment under which `"%.2f".format(...)` produces a comma and breaks
+     * the CSV; Locale.ROOT is immune.
      */
     @Before fun setUp() {
         originalLocale = Locale.getDefault()

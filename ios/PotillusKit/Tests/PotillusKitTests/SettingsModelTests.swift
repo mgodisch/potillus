@@ -123,7 +123,7 @@ final class SettingsModelTests: XCTestCase {
     // ── The model must not lie about its own state ───────────────────────────
 
     /// `settings` means "what is stored", not "what was asked for". The sanitiser
-    /// may keep something else, and until the model reads back, it reports the
+    /// may keep something else; without reading back, the model would report the
     /// request. Without `start()` there is no observation to correct it — the
     /// state a test, or a screen not yet visible, is in.
     func testAfterAWriteTheModelReportsWhatWasStoredNotWhatWasAsked() async {

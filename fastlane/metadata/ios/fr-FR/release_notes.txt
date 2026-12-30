@@ -6,6 +6,6 @@ Corrections : la langue choisie dans l’app s’applique à tous les textes et
 
 Toucher une boisson favorite ouvre la fenêtre de saisie déjà remplie ; « Enregistrer » l’ajoute.
 
-L’import « Remplacer » rétablit la langue « (Système) » et les statistiques sur tout l’historique, ne fusionne pas les boissons de même nom et refuse un fichier qui n’est pas une sauvegarde.
+L’import distingue les boissons de même nom ; « Remplacer » rétablit la langue « (Système) » et les statistiques sur tout l’historique, et exige une sauvegarde. Pas d’entrée dans le futur.
 
 L’affichage s’adapte aux grands caractères. Les grands nombres ont un séparateur de milliers, aussi dans le PDF. La période de sept jours des statistiques s’appelle désormais « 7 jours ». La plus longue abstinence du PDF inclut les jours avant la première boisson.

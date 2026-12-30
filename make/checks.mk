@@ -30,8 +30,7 @@
 #  is a read-only, DEVICE-FREE check that runs on any host (Linux included) -- which
 #  is the whole point: the Linux release path can verify the shared invariants AND
 #  everything about iOS that does not need a Mac. The Mac-only SwiftLint pass lives
-#  in ios/Makefile as `lint`, and the Android release gate (tools/release-check.sh)
-#  is wired in a later revision; neither is duplicated here.
+#  in ios/Makefile as `lint`.
 #
 #  Each check writes NOTHING (fix-headers is the sole, explicit exception) and
 #  fails loudly on a violation, so any of them is safe to run at any time.
@@ -50,15 +49,21 @@ check-headers:
 check-makefile:
 	python3 tools/check-makefile.py
 
+# check-comment-history: a comment explains the code, not its past. Fails on a QA
+# round, a version tied to a review, or a numbered patch in a source, build or tool
+# file; git and CHANGELOG.md keep that story.
+check-comment-history:
+	python3 tools/check-comment-history.py
+
 # check-report-paper: the report template's page geometry and the iOS
 # ReportPdfPrinter must describe the SAME sheet of paper. Two truths about one
-# thing drift silently otherwise (a two-page report once printed on four).
+# thing drift silently otherwise, and a two-page report prints on four.
 check-report-paper:
 	python3 tools/check-report-paper.py
 
 # check-report-labels: fail if a KPI label needs more room than its tile offers.
-# A wrapped label makes its whole grid row taller, and four rows of that pushed
-# sheet one of the report past the page in Greek, Russian and Italian.
+# A wrapped label makes its whole grid row taller, and four rows of that can
+# push sheet one of the report past the page.
 check-report-labels:
 	python3 tools/check-report-labels.py
 
@@ -71,8 +76,8 @@ check-fixture-parity:
 
 # check-report-pdfs: fail if a committed sample report is not two pages. The
 # report is designed as two sheets and the screenshot recipe rasterizes page one
-# and page two of it; a report that grew past the page silently dropped its second
-# sheet and shipped a blank screenshot in nine locales.
+# and page two of it; a report that grows past the page silently drops its second
+# sheet and leaves a blank screenshot.
 check-report-pdfs:
 	python3 tools/check-report-pdfs.py
 
@@ -98,8 +103,8 @@ check-plural-parity:
 
 # check-typography: every user-facing text quotes and elides the way its language
 # does -- the apostrophe is U+2019, and each language uses its own quotation pair.
-# Catches what an audit round otherwise finds years later: a straight quote in a
-# new string, or an opener from one convention closed by another.
+# Catches what nobody notices otherwise: a straight quote in a new string, or an
+# opener from one convention closed by another.
 check-typography:
 	python3 tools/check-typography.py
 
@@ -143,7 +148,7 @@ check-trackers:
 # =============================================================================
 
 # check-swift-symbols: catch an invented Swift type or a missing module import --
-# compile errors shipped by someone writing Swift on a machine that cannot build it.
+# compile errors, on a machine that cannot build Swift.
 check-swift-symbols:
 	python3 tools/check-swift-symbols.py
 
@@ -224,15 +229,15 @@ check-ios-static: check-headers check-makefile check-swift-tests check-swift-sym
 release-check:
 	bash tools/release-check.sh --Werror
 
-# check-static: every device-free check in one go -- check-ios-static plus the two
-# repo-wide checks it does not include (the UI-literal allow-list and the OpenSSF
-# levels map). The broadest "is the tree consistent?" gate that needs no device,
-# no Mac and no network.
+# check-static: every device-free check in one go -- check-ios-static plus the
+# repo-wide checks it does not include. The broadest "is the tree consistent?" gate
+# that needs no device, no Mac and no network.
 check-static: check-ios-static check-ui-string-parity check-bestpractices-levels check-vex \
               check-report-labels check-fixture-parity check-plural-parity \
-              check-report-pdfs
+              check-report-pdfs check-comment-history
 
-.PHONY: check-headers check-makefile check-report-paper check-report-labels check-report-pdfs \
+.PHONY: check-headers check-makefile check-comment-history \
+        check-report-paper check-report-labels check-report-pdfs \
         check-fixture-parity check-l10n \
         check-l10n-parity check-plural-parity \
         check-typography \

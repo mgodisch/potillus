@@ -1,5 +1,5 @@
 Corecții: „Blochează aplicația” rămâne activ până la deblocare, chiar dacă aplicația este închisă între timp. Cu blocarea biometrică pornită, înregistrările nu se mai văd o clipă înainte de blocare.
 
-Importul „Înlocuiește” restabilește limba „(Sistem)”, păstrează separat băuturile cu același nume și respinge fișiere care nu sunt copii de rezervă.
+Importul păstrează separat băuturile omonime; „Înlocuiește” restabilește limba „(Sistem)” și acceptă doar copii. Fără înregistrări cu dată viitoare.
 
 Ora poate fi și tastată. Greutatea corporală poate fi ștearsă. Cea mai lungă abstinență din raportul PDF include zilele dinaintea primei băuturi.

@@ -30,9 +30,8 @@ import GRDB
 // BackupImporter.swift – applying a parsed backup to the live database
 // =============================================================================
 //
-// The counterpart of Android's `BackupRepository.importReplace/importMerge`, and
-// the step that finally closes the gap left open in the backup port: the
-// `settings` block is now applied, not merely carried through.
+// The counterpart of Android's `BackupRepository.importReplace/importMerge`. It
+// applies the `settings` block as well, if the mode asks for it.
 //
 // WHY IDS ARE REMAPPED, NOT TRUSTED
 //   A backup's `drinkId` values are row ids from the DEVICE THAT WROTE IT. On the
@@ -44,10 +43,9 @@ import GRDB
 //   of its own, so the join is simply "the id in the file → the id just assigned".
 //   Two drinks that share a name stay two drinks.
 //
-//   A MERGE has a catalogue to fit into, and joins on the drink NAME, which is what
-//   the user sees and what carries meaning across devices. A backup drink whose
-//   name already exists locally maps onto the local row; one that does not is
-//   inserted, and the new id is remembered.
+//   A MERGE has a catalogue to fit into. `DrinkMerge` decides which local drink a
+//   backup drink stands for: by name, volume and alcohol content, then by name
+//   alone. One that is not there is inserted, and the new id is remembered.
 //
 //   Either way every entry is then rewritten to point at the local id.
 //
@@ -145,8 +143,7 @@ public struct BackupImporter: Sendable {
     /// does not thereby ask for their daily limit, day-change time, theme and
     /// language to be overwritten — least of all the limits, which decide what the
     /// app then tells them about their drinking. Android states this contract in
-    /// `BackupManager.kt` and has always honoured it; this side applied the block in
-    /// both modes until the 0.84.0 review.
+    /// `BackupManager.kt`.
     ///
     /// Named `restore` rather than `import`: the latter is a Swift keyword, and a
     /// call site full of backticks reads worse than a synonym.
@@ -179,12 +176,12 @@ public struct BackupImporter: Sendable {
     /// Puts the derived logical day back in force over the rows that came in.
     ///
     /// `importData` inserts rows without deriving their day and invalidates the
-    /// key in `logical_day_key`. Until the v0.86.0 QA round nothing here derived
-    /// them afterwards: `DayRealignment` was expected to, on the next settings
-    /// emission, and that emission does not come from a `.merge` (which writes
-    /// no setting) or from a `.replace` without a settings block. The imported
-    /// rows then kept the file's days until the next launch, wrong by a day
-    /// wherever the file was written under another boundary.
+    /// key in `logical_day_key`. The derivation cannot be left to
+    /// `DayRealignment`: that one waits for the next settings emission, which
+    /// does not come from a `.merge` (which writes no setting) or from a
+    /// `.replace` without a settings block. The imported rows would keep the
+    /// file's days until the next launch, wrong by a day wherever the file was
+    /// written under another boundary.
     ///
     /// Runs AFTER `applySettings`, so a restored day-change time is the one the
     /// rows are derived under; `DayRealignment` then finds the key current and
@@ -208,7 +205,7 @@ public struct BackupImporter: Sendable {
     /// The file's own when it carries a settings block: those dates were written
     /// under that boundary, and it may differ from this device's. Otherwise —
     /// formats 1 and 2 — this device's, which is the best available and the one
-    /// the app assumed before it recorded the setting in backups at all.
+    /// the app assumes for every file that records none.
     ///
     /// Only the repair of pre-0.85.0 calendar entries uses it. The days
     /// themselves are NOT taken from the file: the import invalidates the key,
@@ -255,13 +252,12 @@ public struct BackupImporter: Sendable {
                 // Wipe EVERY drink, presets included. The log was just cleared,
                 // so no entry references any drink and the foreign key cannot
                 // trip. REPLACE means "the catalogue becomes exactly the backup":
-                // a preset the backup does not contain must NOT survive. Keeping
-                // presets here was the reported bug — right after a fresh install
-                // (or a storage reset), where the preset set seeded by
-                // `AppDatabase.openOrCreate` was still present, they lingered
-                // ALONGSIDE the imported drinks instead of being replaced.
-                // Presets the backup DOES carry are re-inserted below with their
-                // `isPreset` flag intact.
+                // a preset the backup does not contain must NOT survive. Kept,
+                // the presets that `AppDatabase.openOrCreate` seeds on a fresh
+                // install (or a storage reset) would linger ALONGSIDE the
+                // imported drinks instead of being replaced. Presets the backup
+                // DOES carry are re-inserted below with their `isPreset` flag
+                // intact.
                 _ = try Drink.deleteAll(db)
             }
 
@@ -311,41 +307,43 @@ public struct BackupImporter: Sendable {
 
     /// Maps each backup drink id onto a local one, inserting drinks that are new.
     ///
-    /// REPLACE: every drink is new, because the table has just been emptied. No
-    /// lookup by name: the name is not a key, the user may keep a small and a
-    /// large "Pils", and a lookup would fold the two into one and move the
-    /// entries of the second to the first.
+    /// REPLACE: every drink is new, because the table has just been emptied. The
+    /// name is not a key, the user may keep a small and a large "Pils", so each
+    /// drink of the file becomes a row of its own.
     ///
-    /// MERGE: the map is built from the drink NAME, the only identifier that means
-    /// the same thing on both devices. Names encountered during this loop are added
-    /// to the lookup, so a backup listing the same name twice maps both to one
-    /// local row rather than inserting a duplicate.
+    /// MERGE: which local drink a backup drink stands for is `DrinkMerge`'s
+    /// decision; this function carries it out. Drinks that share one
+    /// `DrinkMerge.Target.new` are inserted once.
     private static func buildIdMap(
         _ db: Database, backupDrinks: [DrinkDefinition], mode: ImportMode
     ) throws -> [Int64: Int64] {
-        var nameToLocalId: [String: Int64] = [:]
-        if mode == .merge {
-            for drink in try Drink.fetchAll(db) {
-                if let id = drink.id { nameToLocalId[drink.name] = id }
-            }
+        let targets: [DrinkMerge.Target]
+        switch mode {
+        case .replace:
+            targets = backupDrinks.indices.map { .new(index: $0) }
+        case .merge:
+            targets = try DrinkMerge.targets(for: backupDrinks, in: Drink.fetchAll(db).map(\.domain))
         }
 
         var idMap: [Int64: Int64] = [:]
-        for backupDrink in backupDrinks {
-            let localId: Int64
-            if mode == .merge, let existing = nameToLocalId[backupDrink.name] {
-                localId = existing
-            } else {
-                var record = Drink(backupDrink)
-                record.id = nil
-                try record.insert(db)
-                guard let newId = record.id else {
-                    throw DatabaseError(message: "insert did not yield a row id")
+        // Position in the backup → id of the row inserted for it.
+        var insertedIds: [Int: Int64] = [:]
+        for (backupDrink, target) in zip(backupDrinks, targets) {
+            switch target {
+            case .existing(let id):
+                idMap[backupDrink.id] = id
+            case .new(let index):
+                if insertedIds[index] == nil {
+                    var record = Drink(backupDrinks[index])
+                    record.id = nil
+                    try record.insert(db)
+                    guard let newId = record.id else {
+                        throw DatabaseError(message: "insert did not yield a row id")
+                    }
+                    insertedIds[index] = newId
                 }
-                localId = newId
-                nameToLocalId[backupDrink.name] = newId
+                idMap[backupDrink.id] = insertedIds[index]
             }
-            idMap[backupDrink.id] = localId
         }
         return idMap
     }
@@ -409,12 +407,12 @@ extension BackupImporter {
     ///
     /// WHY COUNT. The entry sheet composes every reading at minute precision, so
     /// two servings of one drink logged in the same minute share a key while
-    /// being two real entries. Asking "does the key exist?" per row — the check
-    /// this replaces — also saw the rows the same transaction had just written,
-    /// so the second serving was skipped against the first, even on an empty
-    /// device. Comparing counts keeps both and still makes a repeated merge of
-    /// the same file a no-op, because afterwards both sides hold the key equally
-    /// often. Android's `BackupRepository.importMerge` counts the same way.
+    /// being two real entries. Asking "does the key exist?" per row would also
+    /// see the rows the same transaction has just written, and skip the second
+    /// serving against the first, even on an empty device. Comparing counts
+    /// keeps both and still makes a repeated merge of the same file a no-op,
+    /// because afterwards both sides hold the key equally often. Android's
+    /// `BackupRepository.importMerge` counts the same way.
     ///
     /// Must run inside the import transaction and before its first insert, so
     /// the local counts are the device's own. Entries whose drink the map does

@@ -1,0 +1,99 @@
+{
+  "_comment": [
+    "Shared golden vectors for the drink matching of a MERGE import: which local",
+    "drink a drink of the backup stands for. Loaded by BOTH suites:",
+    "DrinkMergeVectorTest.kt drives domain/DrinkMerge.kt, DrinkMergeVectorTest.swift",
+    "drives PotillusKit's DrinkMerge. The rule and its order are explained there.",
+    "Name, volume and alcohol content decide, then the name alone; the id only",
+    "breaks a tie. 'expected' has one element per drink of 'backup', in its order:",
+    "'local' is the id of a row in 'local', 'new' the position in 'backup' of the",
+    "drink to insert. Drinks that carry the same position are inserted once.",
+    "Both suites also merge every case a second time and expect no new drink."
+  ],
+  "cases": [
+    {
+      "description": "one drink, same in every respect: the ids play no part",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [{"id": 1, "name": "Whisky", "volumeMl": 40, "alcoholPercent": 40.0}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": [{"local": 2}]
+    },
+    {
+      "description": "a name the device does not know is new",
+      "backup": [{"id": 7, "name": "Cider", "volumeMl": 500, "alcoholPercent": 4.5}],
+      "local": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": [{"new": 0}]
+    },
+    {
+      "description": "two drinks of one name stay two when both are here",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 330, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [{"id": 11, "name": "Pils", "volumeMl": 330, "alcoholPercent": 4.9}, {"id": 12, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": [{"local": 11}, {"local": 12}]
+    },
+    {
+      "description": "two drinks of one name, neither here: both are new",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 330, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [],
+      "expected": [{"new": 0}, {"new": 1}]
+    },
+    {
+      "description": "two drinks of one name, one here: the other is new",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 330, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [{"id": 5, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": [{"new": 0}, {"local": 5}]
+    },
+    {
+      "description": "the alcohol content tells two drinks apart as well",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 0.0}],
+      "local": [{"id": 5, "name": "Pils", "volumeMl": 500, "alcoholPercent": 0.0}, {"id": 6, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": [{"local": 6}, {"local": 5}]
+    },
+    {
+      "description": "changed since the backup: the name still finds it",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [{"id": 3, "name": "Pils", "volumeMl": 400, "alcoholPercent": 5.0}],
+      "expected": [{"local": 3}]
+    },
+    {
+      "description": "an exact match is not taken by a changed drink listed first",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 330, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [{"id": 3, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}, {"id": 4, "name": "Pils", "volumeMl": 400, "alcoholPercent": 4.9}],
+      "expected": [{"local": 4}, {"local": 3}]
+    },
+    {
+      "description": "both changed on the device that wrote the file: the id pairs them",
+      "backup": [{"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}, {"id": 1, "name": "Pils", "volumeMl": 330, "alcoholPercent": 4.9}],
+      "local": [{"id": 1, "name": "Pils", "volumeMl": 300, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 600, "alcoholPercent": 4.9}],
+      "expected": [{"local": 2}, {"local": 1}]
+    },
+    {
+      "description": "listed twice in the file and unknown here: one new drink",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [],
+      "expected": [{"new": 0}, {"new": 0}]
+    },
+    {
+      "description": "listed twice in the file and here once: one drink",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [{"id": 9, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": [{"local": 9}, {"local": 9}]
+    },
+    {
+      "description": "two look-alikes on the device that wrote the file keep their rows",
+      "backup": [{"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}, {"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "local": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": [{"local": 2}, {"local": 1}]
+    },
+    {
+      "description": "a changed drink listed twice stays one drink",
+      "backup": [{"id": 1, "name": "Pils", "volumeMl": 400, "alcoholPercent": 4.9}, {"id": 2, "name": "Pils", "volumeMl": 400, "alcoholPercent": 4.9}],
+      "local": [{"id": 3, "name": "Pils", "volumeMl": 330, "alcoholPercent": 4.9}],
+      "expected": [{"local": 3}, {"local": 3}]
+    },
+    {
+      "description": "an empty catalogue in the file changes nothing",
+      "backup": [],
+      "local": [{"id": 1, "name": "Pils", "volumeMl": 500, "alcoholPercent": 4.9}],
+      "expected": []
+    }
+  ]
+}

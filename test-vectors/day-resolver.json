@@ -20,8 +20,7 @@
     "reading is the composed date and time in its frame; logicalDay is the day the",
     "sheet was opened on. True means the entry counts toward another day.",
     "",
-    "following calendar day (v0.86.0).",
-    "The instantOnLogicalDate and calendarDate sections are gone with the functions they pinned. Both existed because the entry sheet offered hours and minutes alone: something had to place a bare time on a calendar day and then say which day that was. The sheet composes the whole reading now, so nothing in the app maps a logical day back onto an instant. The one place that still needs the inverse is the repair of pre-0.85.0 calendar entries, which keeps a private copy per platform on purpose (see LegacyDayRepair)."
+    "No section maps a logical day back onto an instant: the sheet composes the whole reading, so nothing in the app does that. The one place that needs the inverse is the repair of pre-0.85.0 calendar entries, which keeps a private copy per platform on purpose (see LegacyDayRepair)."
   ],
   "resolve": [
     {
@@ -296,7 +295,7 @@
   ],
   "windowDays": [
     {
-      "description": "past month counts its last day, dry (the July-31 regression)",
+      "description": "past month counts its last day, dry",
       "from": "2026-07-01",
       "to": "2026-07-31",
       "today": "2026-08-02",

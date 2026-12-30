@@ -76,8 +76,8 @@ data class TodayUiState(
     val entries: List<ConsumptionEntry> = emptyList(),
     val totalGrams: Double = 0.0,
     // Derived from AppSettings, not restated: this seed is what the screen shows
-    // for the instant before the first real emission, and a literal here drifted
-    // from the shipped defaults once already (0.84.0 QA round).
+    // for the instant before the first real emission, and a literal here would
+    // drift from the shipped defaults unnoticed.
     val limitInfo: LimitInfo = AlcoholCalculator.getLimitInfo(AppSettings()),
     /** Number of distinct days in the trailing 7-day window with ≥1 entry (today included if applicable). */
     val drinkDaysThisWeek: Int = 0,
@@ -222,16 +222,15 @@ class TodayViewModel(
      * so the flatMapLatest below — and with it all DB queries — restarts exactly
      * twice a day at most (day rollover) plus on real settings edits.
      *
-     * WHY the day must be an INPUT of flatMapLatest (v0.79.0 QA fix):
-     *   "today" used to be computed once inside the flatMapLatest lambda, which
-     *   was keyed on settings alone. With the screen continuously subscribed
-     *   across the configured day boundary (the 04:00 default exists precisely
-     *   for late evenings), every date-scoped query — today's entries, the
-     *   7-day window, the month total — stayed pinned to the PREVIOUS day:
-     *   a drink logged after the boundary was correctly stored under the new
-     *   logical date and therefore invisible on the Today screen until the
-     *   subscriber count dropped to zero for > 5 s (WhileSubscribed) or the
-     *   settings changed.
+     * WHY the day must be an INPUT of flatMapLatest:
+     *   Computed once inside the flatMapLatest lambda, "today" would be keyed on
+     *   settings alone. With the screen continuously subscribed across the
+     *   configured day boundary (the 04:00 default exists precisely for late
+     *   evenings), every date-scoped query — today's entries, the 7-day window, the
+     *   month total — would stay pinned to the PREVIOUS day: a drink logged after
+     *   the boundary would be stored under the new logical date and therefore be
+     *   invisible on the Today screen until the subscriber count drops to zero for
+     *   > 5 s (WhileSubscribed) or the settings change.
      */
     // TWO CLOCKS MEET HERE, and the seam is deliberate. The screen's "today"
     // comes from the device zone as it is right now; which day an entry counts
@@ -247,10 +246,9 @@ class TodayViewModel(
     }.distinctUntilChanged().flatMapLatest { (settings, today) ->
         val limitInfo = AlcoholCalculator.getLimitInfo(settings)
         // Rolling 7-day window: today plus the previous six calendar days (inclusive).
-        // This replaces the former fixed calendar week so the "weekly" gram total and
-        // drink-day count never reset on a weekday boundary. The field names below
-        // keep the historical "weekly*" spelling to avoid churn; they now denote the
-        // trailing-7-day figures.
+        // The "weekly" gram total and drink-day count never reset on a weekday
+        // boundary. The field names below say "weekly*" and denote the trailing-7-day
+        // figures.
         val windowEnd = DayResolver.parseDate(today)
         val windowStart = windowEnd.minusDays(6)
         // First day of the calendar month that contains "today"; used for the
@@ -265,16 +263,15 @@ class TodayViewModel(
         // A baseline only exists when the statistics start lies before this month.
         val hasBaseline = statsFloor.isNotEmpty() && statsFloor < monthStr
         // Lower bound of the CURRENT month's figures. Normally the 1st of the
-        // month — but a statistics start date INSIDE the running month clips it
-        // (v0.81.0 QA fix): before this, a mid-month floor was silently ignored
-        // here, so the card's monthly average included entries and days the user
-        // had excluded, contradicting the setting's documented contract
-        // ("Entries before this date are ignored in all statistics", see
+        // month — but a statistics start date INSIDE the running month clips it.
+        // Ignoring a mid-month floor here would include entries and days the user
+        // has excluded, contradicting the setting's documented contract ("Entries
+        // before this date are ignored in all statistics", see
         // R.string.stats_from_desc) and disagreeing with the Statistics screen's
-        // MONTH view, which clips correctly. `monthFromStr` feeds the widened
-        // query's lower bound (when no earlier baseline exists), the curMonth
-        // filter and the effective-day divisor below, so sum, filter and divisor
-        // always cover the identical span.
+        // MONTH view. `monthFromStr` feeds the widened query's lower bound (when
+        // no earlier baseline exists), the curMonth filter and the effective-day
+        // divisor below, so sum, filter and divisor always cover the identical
+        // span.
         val monthFromStr = if (statsFloor.isNotEmpty() && statsFloor > monthStr) statsFloor else monthStr
         val historyFrom = if (hasBaseline) statsFloor else monthFromStr
         val baselineDays = if (hasBaseline) {
@@ -322,8 +319,7 @@ class TodayViewModel(
         // Weekly range label ("28.6–4.7" / "6/28–7/4"): the day/month ORDER and
         // SEPARATOR follow the same per-app locale as the month name above.
         // shortDayMonthPattern derives them from the locale's SHORT date pattern
-        // (see l10n/DatePatterns.kt) — the previously hard-coded "d.M." showed
-        // the European order for every language, including en-US/ja/zh.
+        // (see l10n/DatePatterns.kt).
         val fmt = DateTimeFormatter.ofPattern(shortDayMonthPattern(formattingLocale), formattingLocale)
         val weekLabel = "${windowStart.format(fmt)}–${windowEnd.format(fmt)}"
 
@@ -359,11 +355,11 @@ class TodayViewModel(
             // also drops doses that lie in the future, which a retroactively
             // entered drink can be.
             // THE SAME CLOCK THE PIPELINE READS ITS DAY FROM. In production this is
-            // `System.currentTimeMillis()` and nothing changes. Under a pinned
-            // clock — the screenshot suite, a test that needs a reproducible hour
-            // — reading the real one instead measured the elapsed time between a
-            // dated entry and the actual present, and the estimate came out at
-            // zero however the capture was staged.
+            // `System.currentTimeMillis()`. Under a pinned clock — the screenshot
+            // suite, a test that needs a reproducible hour — reading the real one
+            // instead would measure the elapsed time between a dated entry and the
+            // actual present, and the estimate would come out at zero however the
+            // capture was staged.
             val nowMillis = DayResolver.clock().millis()
             val bac: Double? = if (settings.weightKg > 0) {
                 AlcoholCalculator.calculateBAC(
@@ -436,13 +432,13 @@ class TodayViewModel(
     /**
      * Logs a new consumption entry as the sheet composed it.
      *
-     * THE DAY FOLLOWS FROM THE READING, NOT FROM THE SCREEN (v0.86.0). The sheet
-     * carries a date beside its time and hands over the whole instant; the
-     * repository derives the logical day from it. An entry logged here can
-     * therefore count toward a day other than the one this screen shows —
-     * "02:00" typed at 06:00 is four hours ago, on yesterday's logical day —
-     * and the sheet says so before the save ([R.string.entry_counts_toward]).
-     * Nothing here moves the instant to keep the entry on today.
+     * THE DAY FOLLOWS FROM THE READING, NOT FROM THE SCREEN. The sheet carries a
+     * date beside its time and hands over the whole instant; the repository
+     * derives the logical day from it. An entry logged here can therefore count
+     * toward a day other than the one this screen shows — "02:00" typed at 06:00
+     * is four hours ago, on yesterday's logical day — and the sheet says so
+     * before the save ([R.string.entry_counts_toward]). Nothing here moves the
+     * instant to keep the entry on today.
      *
      * Invalid input (non-positive volume or timestamp) is rejected as a
      * belt-and-suspenders guard even though the UI validates first.
@@ -474,9 +470,7 @@ class TodayViewModel(
             val settings = prefs.settingsFlow.first()
             // THE INSTANT IS PASSED THROUGH, NOT PLACED. The sheet composes it
             // from its own date and time fields, and the repository derives the
-            // day from it. This method used to move the timestamp onto whatever
-            // calendar day kept the entry on today, because the sheet offered
-            // hours and minutes alone and someone had to decide the date.
+            // day from it.
             entryRepo.addFromDrink(drink, volumeMl, timestampMillis, note, settings)
         }
     }
@@ -484,12 +478,11 @@ class TodayViewModel(
     /**
      * Persists edits to an existing [entry], as the sheet composed them.
      *
-     * NOTHING IS PLACED HERE ANY MORE. The sheet carries a date beside its time,
-     * so a correction that crosses the day-change boundary moves the entry to
-     * another day — in the user's sight, with the sheet naming the day it is
-     * going to. Until the sheet had a date, this method moved the timestamp onto
-     * whatever calendar day kept the entry where it was, which is why editing a
-     * time could silently change the calendar day the row sat on.
+     * NOTHING IS PLACED HERE. The sheet carries a date beside its time, so a
+     * correction that crosses the day-change boundary moves the entry to another
+     * day — in the user's sight, with the sheet naming the day it is going to.
+     * Moving the timestamp to keep the entry on its day would silently change
+     * the calendar day the row sits on.
      */
     fun updateEntry(entry: ConsumptionEntry) {
         // Same rationale as addEntry – read the authoritative settings snapshot.

@@ -33,13 +33,12 @@ import java.time.LocalDate
 // =============================================================================
 //
 // WHY THIS FILE EXISTS
-//   The Statistics screen and the PDF report draw the same seven bars, and each
-//   used to build them itself — the same loop over daily summaries, written out
-//   twice. That is how the two came to divide by different things without anyone
-//   noticing, and why a correction had to be made in two places. iOS keeps the
-//   calculation in `StatsAggregator.weekdayAverages`; this is its Kotlin twin,
-//   and `test-vectors/weekday-profile.json` holds the two to one answer sheet
-//   (`WeekdayProfileVectorTest` on each side).
+//   The Statistics screen and the PDF report draw the same seven bars. Built in
+//   each of them, the two could come to divide by different things without
+//   anyone noticing, and a correction would have to be made in two places. iOS
+//   keeps the calculation in `StatsAggregator.weekdayAverages`; this is its
+//   Kotlin twin, and `test-vectors/weekday-profile.json` holds the two to one
+//   answer sheet (`WeekdayProfileVectorTest` on each side).
 //
 // WHAT A BAR MEANS
 //   EVERY MONDAY IN THE PERIOD IS A MONDAY, including the dry ones. The divisor
@@ -51,17 +50,14 @@ import java.time.LocalDate
 //   The report states the two forms separately elsewhere — average per day
 //   beside average per drink day — and the neighbouring hour chart divides by
 //   the period's length for the same reason: only then do the bars sum to
-//   something, seven weekday averages to a week's consumption. Dividing one
-//   chart by a different denominator than the other, with nothing in the caption
-//   to say so, was the earlier behaviour.
+//   something, seven weekday averages to a week's consumption.
 //
 // THE RUNNING DAY
 //   A day is only a dry day once it is over. The running day therefore counts
 //   towards its weekday's divisor only if it has already seen alcohol — the same
 //   superposition rule `DayResolver.windowDays` and `ChartBucketing.bucketize`
-//   apply. Before v0.86.0 the running day always counted, so Monday morning showed
-//   a 0 g Monday bar that the rest of the screen still called undecided, and
-//   the sum relation to the hour chart was off by a day.
+//   apply. Counting it always would show a 0 g Monday bar on Monday morning that
+//   the rest of the screen still calls undecided.
 // =============================================================================
 
 /** The weekday chart's seven columns. */

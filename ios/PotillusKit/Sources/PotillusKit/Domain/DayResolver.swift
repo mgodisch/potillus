@@ -40,9 +40,9 @@ import Foundation
 //   iOS disagreed by one day, a backup exported on one platform would produce
 //   different statistics on the other, silently.
 //
-//   Two traps used to make that easy to get wrong. `resolve` now takes the
-//   offset the reading was recorded in, so neither reaches it any more; both
-//   still apply to `today`, which asks the device zone where the user is now:
+//   Two traps make that easy to get wrong. `resolve` takes the offset the
+//   reading was recorded in, so neither reaches it; both apply to `today`,
+//   which asks the device zone where the user is now:
 //
 //   1. TIME ZONES. The same instant is a different logical day in different
 //      frames — 23:00 at -04:00 is already 05:00 the next day at +02:00. For a
@@ -295,20 +295,20 @@ public enum DayResolver {
     // ── The recorded local frame ─────────────────────────────────────────────
     //
     // WHY AN ENTRY CARRIES ITS OWN UTC OFFSET
-    //   `logicalDate` is frozen at write time; the clock time was not. It used to
-    //   be recomputed from `timestampMillis` and whatever zone the device was in
-    //   at READ time, so date and time came from two different frames as soon as
-    //   the frame moved. Fly from Berlin to New York and a 23:30 drink still sat
-    //   under the 1st but read 17:30. Twice a year the same thing happened
-    //   without travelling: after a daylight-saving switch every historical time
-    //   shifted by an hour, and with a 04:00 day boundary an entry could end up
-    //   displaying a time on the far side of the boundary its own logicalDate
-    //   says it is on.
+    //   `logicalDate` says which day a reading counts toward; the offset says
+    //   what the clock read. Recomputed from `timestampMillis` and whatever zone
+    //   the device is in at READ time, date and time would come from two
+    //   different frames as soon as the frame moves. Fly from Berlin to New York
+    //   and a 23:30 drink would sit under the 1st but read 17:30. Twice a year
+    //   the same would happen without travelling: after a daylight-saving switch
+    //   every historical time would shift by an hour, and with a 04:00 day
+    //   boundary an entry could end up displaying a time on the far side of the
+    //   boundary its own logicalDate says it is on.
     //
     //   Storing the offset the drink was logged at makes the local frame part of
-    //   the record, next to the date that already was. `timestampMillis` stays
-    //   the single instant: it is what elapsed-time arithmetic, ordering and
-    //   duplicate detection use, and the offset never enters them.
+    //   the record, next to the date. `timestampMillis` stays the single
+    //   instant: it is what elapsed-time arithmetic, ordering and duplicate
+    //   detection use, and the offset never enters them.
     //
     //   The Kotlin twins are `DayResolver.utcOffsetSeconds` and
     //   `DayResolver.localDateTime`; the shared vectors pin both sides.
@@ -340,11 +340,8 @@ public enum DayResolver {
 
     /// The `TimeZone` an entry's clock time should be read in.
     ///
-    /// NO FALLBACK, AND NO DEVICE ZONE. Until schema 4 the offset could be nil —
-    /// "written before the column existed" — and this derived a replacement from
-    /// the device zone on every read. The v4 migration wrote that same
-    /// replacement into the rows once and made the column NOT NULL, so the second
-    /// code path had nothing left to answer for and is gone. What remains is the
+    /// NO FALLBACK, AND NO DEVICE ZONE. The column is NOT NULL from schema 4 on,
+    /// so there is no entry without a recorded offset. What this returns is the
     /// reading the entry recorded, read back as it was taken.
     ///
     /// Returned as a `TimeZone` rather than a `Date`, because every caller on
@@ -366,8 +363,7 @@ public enum DayResolver {
     /// day from slipping across a daylight-saving boundary. Adding 86400 seconds
     /// would not: some days are 23 or 25 hours long.
     ///
-    /// Public because the report walks months and clips them to a period. It was
-    /// private until then, which is why a second copy of it briefly existed here.
+    /// Public because the report walks months and clips them to a period.
     public static func addingDays(_ days: Int, to date: Date) -> Date {
         utcCalendar.date(byAdding: .day, value: days, to: date) ?? date
     }
@@ -448,12 +444,12 @@ public enum DayResolver {
     /// - The window ends in the PAST (any offset > 0): every day in it is
     ///   finished, the last one included, so all of them count.
     ///
-    /// Passing the window's end as if it were today conflated the two and cost the
-    /// last day of every past period: July was 30 days long, its average divided
-    /// by 30, its abstinent-day count one short, and its final bar drew no
-    /// abstinence tick because the bucket believed the day might still become a
-    /// drink day (0.85.0 QA round). Callers therefore hand in BOTH the window end
-    /// and the real logical day and let this function decide.
+    /// Passing the window's end as if it were today would conflate the two and
+    /// cost the last day of every past period: July would be 30 days long, its
+    /// average divided by 30, its abstinent-day count one short, and its final bar
+    /// would draw no abstinence tick because the bucket believes the day might
+    /// still become a drink day. Callers therefore hand in BOTH the window end and
+    /// the real logical day and let this function decide.
     ///
     /// - Parameters:
     ///   - from: Inclusive window start ("yyyy-MM-dd").
@@ -501,8 +497,6 @@ extension DayResolver {
     ///   - sortedDates: Ascending, distinct logical dates that have ≥ 1 drink.
     ///     May include dates before `statsFrom`; they are dropped HERE, so a
     ///     caller cannot forget to, and a streak never runs across the floor.
-    ///     (Until the v0.86.0 review both callers filtered and the vector pinned
-    ///     "with entries, statsFrom is ignored".)
     ///   - today: Logical today.
     ///   - statsFrom: Optional recording-start date: the floor for the dates,
     ///     and the streak origin when no drink day remains. It represents the

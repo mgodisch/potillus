@@ -46,7 +46,7 @@ import java.util.Locale
 // PdfReportData – the report's numbers, computed with NO Android dependencies
 // =============================================================================
 //
-// SEPARATION OF CONCERNS (the whole point of the v0.61.0 PDF redesign):
+// SEPARATION OF CONCERNS:
 //   • PdfReportData (this file) computes WHAT the report says — every KPI,
 //     monthly aggregate, category share, time-of-day figure and streak. It is a
 //     plain Kotlin object with no Context, no Canvas, no WebView, and no string
@@ -98,11 +98,11 @@ data class MonthStat(
  *
  * WHY A CAP AT ALL
  *   Sheet one holds the header, the key figures, the trend chart and this table,
- *   and the table was the only part with no upper bound: one row per calendar
- *   month, for however long the period ran. Sheet one has room for roughly eight
- *   more rows than the six a half-year report shows, so a two-year report ran off
- *   the page — and on iOS a report that outgrew its sheets lost the last one
- *   entirely (see ReportPdfPrinter's completeness check).
+ *   and the table is the only part that would have no upper bound: one row per
+ *   calendar month, for however long the period runs. Sheet one has room for
+ *   roughly eight more rows than the six a half-year report shows, so a two-year
+ *   report would run off the page — and on iOS a report that outgrows its sheets
+ *   loses the last one entirely (see ReportPdfPrinter's completeness check).
  *
  * WHAT IT DOES
  *   Keeps the most recent [keeping] months in full and folds everything older
@@ -235,8 +235,7 @@ data class PdfReportData(
     /**
      * Pure-alcohol grams consumed in each hour-of-day bucket, indexed 0..23
      * (the list always has exactly 24 entries). This drives the report's 24-bar
-     * time-of-day chart, which replaced the former "share before / after 17:00"
-     * two-number split. Hours with no consumption are 0.0.
+     * time-of-day chart. Hours with no consumption are 0.0.
      */
     val hourlyGrams: List<Double>,
 
@@ -278,11 +277,11 @@ data class PdfReportData(
          *                    below.
          * @param periodEnd   The user-chosen INCLUSIVE end of the export range
          *                    ("YYYY-MM-DD"), or `null` when the caller has no explicit
-         *                    range (legacy behaviour: the streaks anchor at the real
-         *                    logical today). Anchors the abstinence streaks — see the
-         *                    streak block below for why a HISTORICAL range must not
-         *                    anchor at today (v0.81.0 QA fix) — and, with
-         *                    [periodStart], bounds the reporting window.
+         *                    range (the streaks then anchor at the real logical
+         *                    today). Anchors the abstinence streaks — see the streak
+         *                    block below for why a HISTORICAL range must not anchor at
+         *                    today — and, with [periodStart], bounds the reporting
+         *                    window.
          * @return A fully computed [PdfReportData].
          */
         fun from(
@@ -309,16 +308,15 @@ data class PdfReportData(
             //   per-day series behind the medians and the rolling peak, the clipped
             //   first/last month, the chart's time axis — is derived from these two
             //   dates, and the report prints them as its period. Deriving them from
-            //   the entries answered a question nobody asked: someone who exports
-            //   July and drank from the 10th to the 20th got a report over 11 days,
-            //   with no abstinent days and a g/day figure divided by 11, while the
-            //   Statistics screen divided the same July by 31. The export dialog
-            //   knows the window; it just never reached the arithmetic.
+            //   the entries would answer a question nobody asked: someone who
+            //   exports July and drank from the 10th to the 20th would get a report
+            //   over 11 days, with no abstinent days and a g/day figure divided by
+            //   11, while the Statistics screen divides the same July by 31.
             //
             //   The window therefore applies when the caller passes BOTH bounds.
-            //   A caller that passes neither (or only periodEnd, as the historical
-            //   streak anchor did before this) keeps the entry span, so the shared
-            //   vectors and every legacy call read exactly as they did.
+            //   A caller that passes neither (or only periodEnd, as a historical
+            //   streak anchor) gets the entry span, which is what the shared
+            //   vectors pin.
             //
             // THE LAST DAY. A window ending today ends on a day that is still
             //   running, and an unfinished day must not be divided by: it would
@@ -382,18 +380,18 @@ data class PdfReportData(
             val binge = AlcoholCalculator.BINGE_THRESHOLD
             val bingeDays = byDate.count { (_, es) -> AlcoholCalculator.isOverLimit(es.sumOf { it.gramsAlcohol }, binge) }
 
-            // ── Monthly aggregates (ascending). Unlike the old canvas exporter we do
-            //    NOT truncate to a row budget here: the HTML report paginates
-            //    automatically, so all months are emitted and flow across pages.
+            // ── Monthly aggregates (ascending). There is no row budget here: the HTML
+            //    report paginates automatically, so all months are emitted and flow across
+            //    pages.
             //
             //    EVERY month the period touches gets a row, including the ones that
-            //    saw no drinking. Listing only the months with entries left a table
-            //    whose rows did not add up to the period above it — a reader of a
-            //    January-to-June report that skips April cannot tell an abstinent
-            //    month from a missing one, and the abstinent days in the KPIs
-            //    counted April all along. A dry month is a statement in its own
-            //    right, and in a report meant for a conversation it is often the
-            //    statement that matters.
+            //    saw no drinking. Listing only the months with entries would leave a
+            //    table whose rows do not add up to the period above it — a reader of a
+            //    January-to-June report that skips April cannot tell an abstinent month
+            //    from a missing one, while the abstinent days in the KPIs count April
+            //    all along. A dry month is a statement in its own right, and in a
+            //    report meant for a conversation it is often the statement that
+            //    matters.
             //
             //    Period bounds as LocalDate, reused to clip partial first/last months.
             val periodStartDate = LocalDate.parse(firstDate)
@@ -413,7 +411,7 @@ data class PdfReportData(
                     // fully contained month it equals lengthOfMonth(). Dividing by this —
                     // rather than by the full calendar-month length — stops the not-yet-
                     // recorded tail of a started month from being silently treated as
-                    // abstinent, which previously deflated the g/day figure.
+                    // abstinent, which would deflate the g/day figure.
                     val effStart = maxOf(monthStart, periodStartDate)
                     val effEndExclusive = minOf(monthEndExclusive, periodEndExclusive)
                     val effDays = ChronoUnit.DAYS.between(effStart, effEndExclusive)
@@ -499,14 +497,12 @@ data class PdfReportData(
             //    The app has no configurable week start, so the column order follows
             //    the REPORT's locale (Mon-first in most of Europe, Sun-first in the
             //    US) — the same locale PdfReportBuilder uses for the column NAMES.
-            //    Reading the device default here instead put Sunday-first columns
-            //    under Greek and Russian headings in the 0.84.0 store assets, and
-            //    would do the same for anyone whose device language differs from the
-            //    language they picked in the app. iOS passes its report locale the
-            //    same way since the v0.86.0 review (StatsScreenExport.swift hands
-            //    `ReportData.make` the locale it also gives the renderer); before
-            //    it, that side left the device locale in place while this comment
-            //    said otherwise. The SCREENS keep the device locale on both sides.
+            //    Reading the device default here instead would put Sunday-first
+            //    columns under, say, Greek headings for anyone whose device language
+            //    differs from the language they picked in the app. iOS passes its
+            //    report locale the same way (StatsScreenExport.swift hands
+            //    `ReportData.make` the locale it also gives the renderer). The
+            //    SCREENS keep the device locale on both sides.
             val ws = DayResolver.firstDayOfWeekIso(locale)
             val weekdayOrder = WeekdayProfile.order(ws)
             val weekdayAverages = WeekdayProfile.averages(daySummaries, firstDate, lastDate, ws)
@@ -514,14 +510,12 @@ data class PdfReportData(
             // ── Abstinence streaks (shared DayResolver logic).
             //    The anchor is passed to BOTH computations so the tail gap — the
             //    completed dry days since the last recorded drink — is included in
-            //    the longest streak exactly as it is in the current streak. The
-            //    parameterless legacy call (today = "", tail gap ignored) produced a
-            //    report in which "current abstinence" could EXCEED "longest
-            //    abstinence" (impossible by definition) whenever the ongoing run was
-            //    the longest one — precisely the improving-user case this report is
-            //    for — and disagreed with the Statistics screen, against this file's
-            //    "identical figures" contract (fixed in the v0.79.0 QA review; see
-            //    PdfReportDataTest for the pinning tests).
+            //    the longest streak exactly as it is in the current streak. Without
+            //    it "current abstinence" could EXCEED "longest abstinence"
+            //    (impossible by definition) whenever the ongoing run is the longest
+            //    one — precisely the improving-user case this report is for — and
+            //    the report would disagree with the Statistics screen, against this
+            //    file's "identical figures" contract (PdfReportDataTest pins it).
             //
             //    STREAK START. The start of the period the user picked is the floor
             //    for both computations, as "Statistics from" is on the Statistics
@@ -532,20 +526,20 @@ data class PdfReportData(
             //    [firstDate] is merely the first entry, and no run is measured
             //    from it.
             //
-            //    STREAK ANCHOR for historical ranges (v0.81.0 QA fix): the export
-            //    dialog lets the user pick a range that ended in the past. Anchoring
-            //    such a report's streaks at the REAL today counted every day from
-            //    the last in-range drink up to now as abstinent — including days
-            //    outside the report on which the user did drink — so "current
-            //    abstinence" was arbitrarily inflated and "longest abstinence"
-            //    could overrun the report period. The anchor is therefore clamped
-            //    to the report range: for a range ending before today it is
-            //    periodEnd + 1 day, which makes computeCurrentAbstinence count the
-            //    completed dry days up to AND INCLUDING the (finished) last report
-            //    day — i.e. "abstinence as of the period end". For a range ending
-            //    today (the default export) the anchor stays the real logical
-            //    today, preserving the in-progress-day semantics and the screen
-            //    parity. A null periodEnd keeps the legacy today anchor.
+            //    STREAK ANCHOR for historical ranges: the export dialog lets the
+            //    user pick a range that ended in the past. Anchoring such a report's
+            //    streaks at the REAL today would count every day from the last
+            //    in-range drink up to now as abstinent — including days outside the
+            //    report on which the user did drink — so "current abstinence" would
+            //    be arbitrarily inflated and "longest abstinence" could overrun the
+            //    report period. The anchor is therefore clamped to the report range:
+            //    for a range ending before today it is periodEnd + 1 day, which
+            //    makes computeCurrentAbstinence count the completed dry days up to
+            //    AND INCLUDING the (finished) last report day — i.e. "abstinence as
+            //    of the period end". For a range ending today (the default export)
+            //    the anchor stays the real logical today, preserving the
+            //    in-progress-day semantics and the screen parity. A null periodEnd
+            //    means the today anchor as well.
             //
             //    The anchor and the reporting window read the same periodEnd but
             //    ask different things of it. The window asks whether the last day

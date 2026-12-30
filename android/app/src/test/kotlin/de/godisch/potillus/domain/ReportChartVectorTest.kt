@@ -58,9 +58,8 @@ class ReportChartVectorTest {
 
     /**
      * A bucket with no value and a bucket with a zero value both draw nothing;
-     * anything above zero draws at least the two-percent floor. Until the 0.85.0
-     * QA round the rule was written out once per chart in the PDF builder and
-     * this side could not reach it, so these cases ran on the Swift port alone.
+     * anything above zero draws at least the two-percent floor. The Swift port
+     * runs the same cases.
      */
     @Test
     fun `barHeight matches the shared vectors`() {

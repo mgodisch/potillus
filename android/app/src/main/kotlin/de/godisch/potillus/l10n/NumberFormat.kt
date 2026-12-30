@@ -37,14 +37,11 @@ import java.util.Locale
 //   the *per-app* locale chosen in Settings via
 //   AppCompatDelegate.setApplicationLocales.
 //
-//   Dates and month/weekday names in this app already follow the per-app locale
-//   (see [formattingLocale]). Numbers, however, were formatted with the system
-//   default, so on a device whose system language differs from the in-app
-//   language the decimal separator disagreed with the surrounding text: a user
-//   who picks "Deutsch" in-app on an English-system phone saw "Juni 2026"
-//   (per-app locale) next to "19.6 g" (system locale) — a point where a comma
-//   was expected. The same mismatch appeared on the Statistics, Today, Calendar
-//   and Drinks screens and inside the PDF report.
+//   Dates and month/weekday names in this app follow the per-app locale (see
+//   [formattingLocale]), and numbers have to follow it too. With the system
+//   default, a user who picks "Deutsch" in-app on an English-system phone would
+//   see "Juni 2026" (per-app locale) next to "19.6 g" (system locale) — a point
+//   where a comma is expected.
 //
 // THE FIX
 //   These helpers take the [Locale] explicitly, so the caller can pass the same

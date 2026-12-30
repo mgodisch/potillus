@@ -65,6 +65,8 @@ scope and the cases that were deliberately left out.
   instants.
 - `db-schema.json` — the SQLite schema contract, generated from Android's Room
   export, which is authoritative. iOS introspects what GRDB builds.
+- `drink-merge.json` — which local drink a drink of the backup stands for when an
+  import adds to the data: by name, volume and alcohol content, then by name.
 - `drink-validation.json` — the rules a drink definition must satisfy. The
   `bounds` block is generated from `DrinkValidator.kt`.
 - `limit-gauge.json` — the Today screen's two progress bars: fill (clamped) and

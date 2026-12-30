@@ -80,12 +80,11 @@ class LimitBarUiTest {
      *
      * Crucially, `formattingLocale()` reads the **Context configuration** locale,
      * which `Locale.setDefault()` does NOT affect — so pinning the JVM default
-     * alone (as this test did before the per-app-locale change) is no longer
-     * sufficient and the test failed on a comma-decimal device. The decisive pin
-     * is therefore in [setThemedContent], which provides a US-configured Context
-     * through `LocalContext`. The `Locale.setDefault(US)` below is kept as a
-     * belt-and-suspenders measure for any remaining `getDefault()`-based
-     * formatting in the rendered tree.
+     * alone is not sufficient, and the test would fail on a comma-decimal device.
+     * The decisive pin is therefore in [setThemedContent], which provides a
+     * US-configured Context through `LocalContext`. The `Locale.setDefault(US)`
+     * below is kept as a belt-and-suspenders measure for any remaining
+     * `getDefault()`-based formatting in the rendered tree.
      */
     @Before fun setUp() {
         originalLocale = Locale.getDefault()

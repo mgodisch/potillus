@@ -66,22 +66,21 @@ import androidx.room.PrimaryKey
 //   The column is a derivation (see the invariant at the field), and the
 //   obvious simplification is to drop it: derive the day in code whenever a
 //   row is read, and the realignment that keeps it in step with the day-change
-//   setting disappears. That was the design of this feature for most of its
-//   drafting, and it was given up on a measurement, not on taste. Without the
-//   column every date-scoped query becomes a range over `timestampMillis`
-//   with a two-day margin and a grouping in code, and the query behind the
-//   calendar's drink-day dots becomes a projection over the whole table.
-//   Measured with SQLite 3.45 on a desktop, ten thousand rows: the indexed
-//   query on this column, about a thousand rows delivered, 2.0 ms; the
-//   projection, ten thousand rows, 5.5 ms; with the grouping, 8.2 ms. At fifty
-//   thousand rows 7.6 against 41.2 ms, linear. The index covers the projection,
-//   as expected; what the expectation missed is the transport across the
-//   driver boundary, paid per row, and Room and GRDB with their object mapping
-//   do not make it cheaper than the bare `sqlite3` of the measurement. Grouping
-//   in SQL instead would cost 2.9 ms and is ruled out for a different reason —
-//   see `EntryDao`, "the logical day is never expressed in SQL". So the column
-//   stays, the reads keep their index, and the writes pay for it once, in the
-//   realignment.
+//   setting disappears. What decides against it is a measurement, not taste.
+//   Without the column every date-scoped query becomes a range over
+//   `timestampMillis` with a two-day margin and a grouping in code, and the
+//   query behind the calendar's drink-day dots becomes a projection over the
+//   whole table. Measured with SQLite 3.45 on a desktop, ten thousand rows:
+//   the indexed query on this column, about a thousand rows delivered, 2.0 ms;
+//   the projection, ten thousand rows, 5.5 ms; with the grouping, 8.2 ms. At
+//   fifty thousand rows 7.6 against 41.2 ms, linear. The index covers the
+//   projection, as expected; what the expectation missed is the transport
+//   across the driver boundary, paid per row, and Room and GRDB with their
+//   object mapping do not make it cheaper than the bare `sqlite3` of the
+//   measurement. Grouping in SQL instead would cost 2.9 ms and is ruled out
+//   for a different reason — see `EntryDao`, "the logical day is never
+//   expressed in SQL". So the column stays, the reads keep their index, and
+//   the writes pay for it once, in the realignment.
 // =============================================================================
 
 /**
@@ -100,9 +99,8 @@ import androidx.room.PrimaryKey
  *                        in SQL aggregate queries like SUM).
  * @param timestampMillis Unix epoch milliseconds (UTC) of the consumption.
  * @param utcOffsetSeconds UTC offset the entry was logged at. NOT NULL since
- *                        schema 4: `MIGRATION_3_4` backfilled every row that
- *                        predated the column and rebuilt the table with the
- *                        constraint, so no reader needs a fallback any more.
+ *                        schema 4: `MIGRATION_3_4` backfills every row that
+ *                        predates the column, so no reader needs a fallback.
  * @param logicalDate     ISO-8601 "YYYY-MM-DD", DERIVED from the two columns
  *                        above. See the invariant below.
  * @param note            Optional free-text annotation.
@@ -143,11 +141,9 @@ data class EntryEntity(
     //   [de.godisch.potillus.data.repository.EntryRepository.realignDays].
     val logicalDate: String,
     val note: String = "",
-    // LAST, still, but no longer for the original reason: that one appealed to
-    // `ALTER TABLE … ADD COLUMN` appending, which made a migrated table differ
-    // from a freshly created one unless the declaration matched. `MIGRATION_3_4`
-    // rebuilds the table, so both are now created the same way and the order is
-    // free. It is left untouched because moving it would churn the schema export
-    // and the shared contract for nothing.
+    // LAST: the order is free, because `MIGRATION_3_4` rebuilds the table and
+    // both a migrated and a freshly created one come out the same way. Moving
+    // the column would churn the schema export and the shared contract for
+    // nothing.
     val utcOffsetSeconds: Int,
 )

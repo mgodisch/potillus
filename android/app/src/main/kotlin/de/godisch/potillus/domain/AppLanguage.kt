@@ -100,7 +100,7 @@ object AppLanguage {
      *  2. No language is chosen, and the platform either has no per-app locale or
      *     has the one the phone's own language maps to. The app follows the
      *     system; the per-app locale is brought to [appLocaleForSystem]. This also
-     *     removes the detected tag that version 0.86.0 applied at every launch.
+     *     removes a detected tag that version 0.86.0 applied at every launch.
      *     Someone who picks the phone's own language in the system settings ends
      *     up here too and gets "(System)", which is the same language.
      *  3. A language is stored, and the platform has no per-app locale: the user

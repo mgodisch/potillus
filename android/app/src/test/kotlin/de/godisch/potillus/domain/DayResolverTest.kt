@@ -40,7 +40,7 @@ class DayResolverTest {
     private fun toMillis(ldt: LocalDateTime): Long = ldt.atZone(zone).toInstant().toEpochMilli()
 
     // The offset the zone was at that instant — the reading an entry would
-    // record with it. `resolve` looks nothing up on its own any more.
+    // record with it. `resolve` looks nothing up on its own.
     private fun offsetAt(millis: Long): Int = DayResolver.utcOffsetSeconds(millis, zone)
 
     // ── Base case: after the day change ─────────────────────────────────────
@@ -179,8 +179,8 @@ class DayResolverTest {
     }
 
     @Test fun `computeCurrentAbstinence last drink two days ago counts 1`() {
-        // Regression for the reported bug: drink on T-2, none since, today T → exactly
-        // one completed dry day (T-1). Previously this returned 2.
+        // Drink on T-2, none since, today T → exactly one completed dry day (T-1), not
+        // two.
         assertEquals(1, DayResolver.computeCurrentAbstinence(listOf("2026-01-10"), "2026-01-12"))
     }
 
@@ -328,7 +328,7 @@ class DayResolverTest {
     @Test fun `localDateTime reads the entry in its recorded frame`() {
         // 22:30 in Berlin in January, read from a device that has since moved to
         // New York. The recorded frame still says 22:30 — and there is no zone to
-        // pass in any more, which is what makes that unconditional.
+        // pass in, which is what makes that unconditional.
         val instant = Instant.parse("2026-01-15T21:30:00Z").toEpochMilli()
         val local = DayResolver.localDateTime(instant, 3600)
         assertEquals(22, local.hour)
@@ -337,10 +337,9 @@ class DayResolverTest {
     }
 
     @Test fun `localDateTime reads a frame of UTC as UTC`() {
-        // Zero is an offset like any other, not "nothing recorded". The nullable
-        // column that made the distinction is gone: schema 4 gave every row a
-        // frame, and with it went the fallback that read an unset one in the
-        // device zone.
+        // Zero is an offset like any other, not "nothing recorded". The column
+        // is NOT NULL, so there is no fallback that could read it in the device
+        // zone.
         val instant = Instant.parse("2026-01-15T21:30:00Z").toEpochMilli()
         val local = DayResolver.localDateTime(instant, 0)
         assertEquals(21, local.hour)
@@ -363,8 +362,8 @@ class DayResolverTest {
         // 2026-06-10T01:00Z is 10:00 on the 10th in Tokyo and 21:00 on the 9th
         // in New York. With a 04:00 boundary the logical day is the 10th in the
         // one zone and the 9th in the other, whatever zone this JVM runs in —
-        // which is the point: until the v0.86.0 QA round the offset came from
-        // the process default while the instant came from the pinned clock.
+        // which is the point: the offset has to come from the pinned clock, as
+        // the instant does, and not from the process default.
         val instant = Instant.parse("2026-06-10T01:00:00Z")
         try {
             DayResolver.clockOverride = java.time.Clock.fixed(instant, ZoneId.of("Asia/Tokyo"))

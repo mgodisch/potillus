@@ -6,6 +6,6 @@ Rettet: det sprog, der er valgt i appen, gælder for alle tekster og datovælger
 
 Et tryk på en favorit åbner det udfyldte registreringsvindue; „Gem“ registrerer drikken.
 
-Importen „Erstat“ gendanner sproget „(System)“ og statistik over hele historikken, holder drikke med samme navn adskilt og afviser filer, der ikke er en backup.
+Import holder drikke med samme navn adskilt; „Erstat“ gendanner sproget „(System)“ og statistik over hele historikken og afviser filer, der ikke er en backup. Poster kan ikke ligge i fremtiden.
 
 Skærme og dialoger tilpasser sig stor tekst. Store tal har tusindtalsseparator, også i PDF-rapporten. Perioden på syv dage i statistikken hedder nu „7 dage“. Den længste afholdenhed i PDF-rapporten medregner dagene før den første drik.

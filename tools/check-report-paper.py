@@ -40,7 +40,7 @@
 #   time someone widens a margin to fit a table.
 #
 #   Drift here does not crash and does not warn. It silently prints a two-page
-#   report on four pages, which is how patch -59 shipped.
+#   report on four pages.
 #
 #   This script has no opinion about which value is right. It only insists that
 #   the template's `@page` margins are the printer's `pageMarginsMm`, and that
@@ -141,11 +141,8 @@ def main():
     if in_css and sheet is not None:
         available = A4_HEIGHT_MM - in_css[0] - in_css[2]
 
-        # AN INEQUALITY, NOT AN EQUATION. The first version of this check demanded
-        # equality and then described the failure as "a sheet taller than its page",
-        # which was true of only one side of it. It rejected a 240mm sheet — shorter
-        # than its page, and therefore harmless — and in doing so blocked the very
-        # experiment that was meant to diagnose the four-page report.
+        # AN INEQUALITY, NOT AN EQUATION. Demanding equality would reject a 240mm
+        # sheet as well, which is shorter than its page and therefore harmless.
         #
         # A shorter sheet only lifts the pinned footer off the bottom edge. A taller
         # one prints on two pages. Only the second is a fault.

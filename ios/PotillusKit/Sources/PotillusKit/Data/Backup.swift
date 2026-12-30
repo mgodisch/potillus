@@ -60,13 +60,11 @@ import Foundation
 //
 // SCOPE NOTE — SETTINGS
 //   On Android the settings live in an encrypted DataStore, separate from the
-//   database. iOS now has its own encrypted `PreferencesStore`, so the settings
-//   block is no longer merely carried through: on import, `BackupImporter`
-//   sanitises it with `SettingsSanitizer` (which performs the same value
-//   clamping the Kotlin parser does) and writes it into that store, and the
-//   writer emits the `settings` key whenever the export includes it. A backup
-//   that omits settings still restores exactly like a format 1/2 file, leaving
-//   the local settings untouched.
+//   database. iOS has its own encrypted `PreferencesStore`: on import,
+//   `BackupImporter` sanitises the settings block with `SettingsSanitizer`
+//   (which performs the same value clamping the Kotlin parser does) and writes
+//   it into that store, and the that omits settings still restores exactly like
+//   a format 1/2 file, leaving the local settings untouched.
 //
 // SCOPE NOTE — VALUE RANGES
 //   Required fields are also range-checked here, at parse time, before anything
@@ -305,8 +303,8 @@ public enum BackupReader {
         // new translated string in every shipped language to say the same thing.
         // Drink ids must be unique: the importer maps entries through them, and a
         // duplicate would send every entry of the first drink to the second one
-        // without any check noticing (v0.86.0 review). Own exports always write
-        // distinct ids; this catches a hand-edited file.
+        // without any check noticing. Own exports always write distinct ids; this
+        // catches a hand-edited file.
         var definedDrinkIds = Set<Int64>()
         for drink in drinks where !definedDrinkIds.insert(drink.id).inserted {
             throw BackupError.valueOutOfRange(
@@ -476,10 +474,10 @@ public enum BackupReader {
         // exactly, which rejects any clamped or non-canonical date — mirroring
         // Android's BackupManager Guard 4.
         //
-        // `DayResolver.parseDate` performs the same round trip since the 0.84.0
-        // review, so this one is now belt over braces. It stays because it is what
-        // turns a rejected date into `malformedDate(logicalDate)` — the reader
-        // learns WHICH date the file was wrong about, which a bare nil cannot say.
+        // `DayResolver.parseDate` performs the same round trip, so this one is
+        // belt over braces. It stays because it is what turns a rejected date into
+        // `malformedDate(logicalDate)` — the reader learns WHICH date the file was
+        // wrong about, which a bare nil cannot say.
         guard let parsedDate = DayResolver.parseDate(logicalDate),
               DayResolver.formatDate(parsedDate) == logicalDate else {
             throw BackupError.malformedDate(logicalDate)
@@ -507,9 +505,7 @@ public enum BackupReader {
     private static func parseSettings(_ object: [String: Any]) -> BackupSettings {
         // The limit defaults mirror AppSettings() -- the single source Android's
         // parser and SettingsSanitizer also use -- so lowering a default in one place
-        // can never leave this reader handing back the old value. (It did: when the
-        // weekly and drink-day defaults dropped to 80/4, these literals still read
-        // 100/5, and a backup with those fields absent restored the old limits.)
+        // can never leave this reader handing back the old value.
         let defaults = AppSettings()
         return BackupSettings(
             themeMode: object["themeMode"] as? String ?? "SYSTEM",
@@ -553,11 +549,10 @@ public enum BackupReader {
 
 public enum BackupWriter {
 
-    /// The GPL notice carried in the file's `_comment` array, matching the one
-    /// Android writes. A backup is a document the user may publish; it says what
-    /// it is and under what terms.
-    /// The `_comment` array: the full notice, the same lines Android writes
-    /// (`GplNotice`, pinned by `test-vectors/gpl-notice.json`).
+    /// The GPL notice carried in the file's `_comment` array: the full notice,
+    /// the same lines Android writes (`GplNotice`, pinned by
+    /// `test-vectors/gpl-notice.json`). A backup is a document the user may
+    /// publish; it says what it is and under what terms.
     public static let commentLines = GplNotice.headerLines
 
     /// Serialises `backup` to pretty-printed JSON with sorted keys.
@@ -611,9 +606,9 @@ public enum BackupWriter {
             "note": entry.note,
         ]
         // Written for every entry from schema 4 on: the column is NOT NULL there,
-        // so there is no such thing as an entry without a frame any more. The key
-        // stays optional ON THE WIRE, because files written before it exist and
-        // must stay readable.
+        // so there is no such thing as an entry without a frame. The key stays
+        // optional ON THE WIRE, because files written before it exist and must
+        // stay readable.
         object["utcOffsetSeconds"] = entry.utcOffsetSeconds
         return object
     }

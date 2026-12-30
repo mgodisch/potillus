@@ -32,8 +32,7 @@ import Foundation
 // The twin of Android's `util/GplNotice.kt`: one place for the wording, so a
 // backup written on either platform opens with the same lines. Kept in English
 // on purpose — it is a legal notice, not UI chrome — and pinned to Android by
-// `test-vectors/gpl-notice.json`. Until the v0.86.0 review `BackupWriter` carried
-// a four-line summary of its own.
+// `test-vectors/gpl-notice.json`.
 // =============================================================================
 
 public enum GplNotice {

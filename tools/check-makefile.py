@@ -32,18 +32,16 @@
 #    `set -euo pipefail` across a whole recipe -- the entire recipe is one shell,
 #    and a `cd` on line one changes the working directory of every line after it.
 #
-#    The `ios` target read:
+#    The `ios` target would read:
 #
 #        cd ios/PotillusKit && swift test
 #        xcodebuild -project ios/Potillus.xcodeproj ...
 #
-#    The tests passed. Then xcodebuild looked for the project underneath
-#    ios/PotillusKit/ and reported that it does not exist -- a path error
+#    The tests pass. Then xcodebuild looks for the project underneath
+#    ios/PotillusKit/ and reports that it does not exist -- a path error
 #    disguised as a missing file, after a green test run.
 #
-#    The fix is a subshell: `( cd ios/PotillusKit && swift test )`. The
-#    `screenshots` target already knew this and says so in a comment. The
-#    knowledge was in the file; only the discipline was missing. Hence a check.
+#    The answer is a subshell: `( cd ios/PotillusKit && swift test )`.
 #
 #  THE RULE
 #    A `cd` is a problem only if a later line in the SAME recipe depends on the

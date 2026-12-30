@@ -39,21 +39,17 @@ import SwiftUI
 //   changes its meaning, and a translated license is not the license. Once the
 //   license prose is fixed English, translating the labels AROUND it would give a
 //   screen that switches language halfway down. So the whole body is fixed
-//   English literals, with no `Loc.string` — until 0.83.0 this screen localised
-//   its headings while Android hard-coded the same words, which meant the two
-//   platforms answered the same question differently. Only the OVERFLOW-MENU
+//   English literals, with no `Loc.string`, as on Android. Only the OVERFLOW-MENU
 //   entry stays localised ("Über" in German): that label is navigation, not
 //   license text, and a user has to recognise it to get here.
 //
 // WHY THE LICENSE CHAPTER IS NOT THE FILE HEADER VERBATIM
 //   The first three paragraphs are exactly the GPL notice every source file
 //   carries. The fourth is not: the file headers end with a POINTER — "any such
-//   permissions ... are stated in the accompanying COPYING.md file" — which made
-//   sense while the app bundled COPYING.md inside a combined copyright document.
-//   It no longer does (0.83.0), so that sentence would send a reader to a file
-//   that is not on their phone. The actual App Store Distribution Exception text
-//   from COPYING.md stands here instead: the permission is stated where it is
-//   read, which is what GPL section 7 asks for.
+//   permissions ... are stated in the accompanying COPYING.md file" — which
+//   would send a reader to a file that is not on their phone. The actual App
+//   Store Distribution Exception text from COPYING.md stands here instead: the
+//   permission is stated where it is read, which is what GPL section 7 asks for.
 //
 // WHY MIT IS INLINE AND GPLv3 IS A LINK
 //   The MIT text is nine sentences and docs/NOTICES.md reproduces it whole (the
@@ -99,15 +95,15 @@ struct AboutScreen: View {
             Section("License") {
                 // The four paragraphs are ONE row, not four.
                 //
-                // They were four, and a List rules a line between rows, so the
-                // notice arrived chopped into quarters; hiding each separator fixed
-                // the look but left the structure lying. Worse, a row carries its
-                // own vertical insets, so the gap between paragraphs was about 26pt
-                // -- wider than the blank line it was standing in for, and not
-                // reachable from here. One row with an explicit VStack spacing says
-                // what this is (a single legal text) and sets the gap exactly:
-                // wider than the ~5pt leading inside a paragraph, narrower than the
-                // ~21pt of a blank line.
+                // As four rows the notice would arrive chopped into quarters,
+                // because a List rules a line between rows; hiding each separator
+                // would fix the look only. Worse, a row carries its own vertical
+                // insets, so the gap between paragraphs would be about 26pt --
+                // wider than the blank line it stands in for, and not reachable
+                // from here. One row with an explicit VStack spacing says what this
+                // is (a single legal text) and sets the gap exactly: wider than the
+                // ~5pt leading inside a paragraph, narrower than the ~21pt of a
+                // blank line.
                 //
                 // The rule above the NavigationLink is then the List's own, drawn
                 // between this row and that one -- which is where it belongs.
@@ -189,8 +185,8 @@ struct AboutScreen: View {
                 //
                 // Laid out from its paragraphs rather than as one string, spaced by
                 // the 10pt this screen uses everywhere else. As a single Text its
-                // blank lines were a full line high and it sat visibly looser than
-                // the prose above it. The words are untouched: see
+                // blank lines would be a full line high and it would sit visibly
+                // looser than the prose above it. The words are untouched: see
                 // AppInfo.grdbLicenseParagraphs.
                 VStack(alignment: .leading, spacing: 10) {
                     // `id: \.self` — the paragraphs are distinct text and a test
@@ -214,9 +210,9 @@ struct AboutScreen: View {
         //
         // Every word on this screen is English — the licence prose has to be, and
         // the labels around it follow so the page does not switch language halfway
-        // down. VoiceOver did not know that: it read the whole thing with a German
-        // voice for a German user, which turns "General Public License" into
-        // something between languages.
+        // down. VoiceOver has to be told: left alone it reads the whole thing with
+        // a German voice for a German user, which turns "General Public License"
+        // into something between languages.
         //
         // SwiftUI has no accessibility-language modifier. It derives the speech
         // language from the view's locale, so setting the locale here states in one
@@ -243,8 +239,8 @@ private struct AboutParagraph: View {
         // .callout: one step below .body, which is what a List row -- and so the
         // "Version" row above -- renders at. The prose is long and there is a lot
         // of it, so it reads better a notch down from the label it sits under;
-        // .footnote, where it started, was two steps further and shrank the screen
-        // below its own first line.
+        // .footnote would be two steps further and shrink the screen below its own
+        // first line.
         //
         // No padding of its own: the enclosing VStack owns the gap between
         // paragraphs, so there is one number to change and not two to keep in step.

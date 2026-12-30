@@ -127,9 +127,8 @@ final class BackupExclusionTests: XCTestCase {
     // ── Preference against attribute ─────────────────────────────────────────
     //
     // `matchesPreference` is what lets the settings screen say that the switch's
-    // promise does not currently hold for the file. Before the 0.85.0 QA round
-    // both write paths used `try?`, so a failed attribute write left the two
-    // disagreeing with nothing to notice it.
+    // promise does not currently hold for the file. A failed attribute write
+    // leaves the two disagreeing, and something has to notice it.
 
     /// The ordinary case: preference applied, attribute agrees.
     func testMatchesPreferenceAfterApplying() throws {

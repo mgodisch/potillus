@@ -30,13 +30,12 @@ package de.godisch.potillus.l10n
 // =============================================================================
 //
 // `test-vectors/plural-days.json` carries the report's day counts in every
-// shipping language. The iOS suite has always asserted its catalogue against
-// it (`DayPluralVectorTest.swift`); this side did not, so the vector was a copy
-// of `strings.xml` taken on one day, and an edited Android plural would have
-// left iOS on the old wording with nothing to say so. `check-l10n-parity.py`
-// skips plurals on purpose. This test makes the vector the bridge: each
-// `<item quantity="…">` of every locale, with the count filled in, must equal
-// the vector's text for that category.
+// shipping language. The iOS suite asserts its catalogue against it
+// (`DayPluralVectorTest.swift`). Without this test the vector would be a copy
+// of `strings.xml` taken on one day, and an edited Android plural would leave
+// iOS on the old wording with nothing to say so. `check-l10n-parity.py` skips
+// plurals on purpose. This test makes the vector the bridge: each the vector's
+// text for that category.
 //
 // What is NOT tested here is which CLDR category Android picks for a count —
 // that is the platform's, and the vector's `category` field is iOS's business.

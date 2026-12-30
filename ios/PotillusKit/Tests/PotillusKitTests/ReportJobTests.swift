@@ -30,8 +30,7 @@ import XCTest
 final class ReportJobTests: XCTestCase {
 
     /// 2026-06-03T14:30:00Z, the instant Android's own doc comment uses as its
-    /// example. Checked against the epoch rather than trusted: the first draft of
-    /// this file was off by ten minutes.
+    /// example. Checked against the epoch rather than trusted.
     private let moment = Date(timeIntervalSince1970: 1_780_497_000)
 
     func testTheNameCarriesTheDateAndTheSuffix() {
@@ -51,7 +50,7 @@ final class ReportJobTests: XCTestCase {
 
     // ── Structure ────────────────────────────────────────────────────────────
 
-    /// The shape of the bug that shipped in patch -59: a header, pages, no ending.
+    /// The shape to refuse: a header, pages, no ending.
     func testABufferReadBeforeTheContextWasClosedIsRejected() {
         let truncated = Data("%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n".utf8)
         XCTAssertFalse(ReportJob.isWellFormed(truncated), "no %%EOF means no document")

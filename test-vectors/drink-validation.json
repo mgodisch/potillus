@@ -3,7 +3,7 @@
     "Shared golden vectors for the drink-definition validator. Loaded by BOTH suites.",
     "The bounds are GENERATED from android/.../domain/DrinkValidator.kt: a bound",
     "changed on one platform and not the other turns a test red rather than letting",
-    "the two drift, which is how the rules came to disagree before v0.81.0.",
+    "the two drift.",
     "`expected` is null when acceptable, else the FIRST violation in field order.",
     "JSON cannot express NaN or the infinities, so those cases carry",
     "`alcoholPercentSpecial` instead of `alcoholPercent`.",

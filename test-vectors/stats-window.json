@@ -11,10 +11,8 @@
     "two could drift apart: the day a month begins, the day the previous period",
     "ends, the leap day, and the user's statistics-start floor.",
     "",
-    "Until the 0.84.0 review these cases existed only as Swift unit tests, and",
-    "the Kotlin derivation sat inline in StatsViewModel where a JVM test could",
-    "not reach it. The expected values were computed independently of both",
-    "implementations, not read back from either.",
+    "The expected values were computed independently of both implementations, not",
+    "read back from either.",
     "",
     "hasBaseline is previousFrom <= previousTo. False means there is no",
     "comparable history, NOT that the baseline was zero grams - a distinction",
@@ -31,7 +29,7 @@
     "demand the original string.",
     "earliestOffset pins offsetOf(): how many steps of a period lie between a",
     "  day and today. It decides whether the statistics screen's paging arrows",
-    "  are live, and it had no shared coverage until the 0.85.0 arrow report."
+    "  are live."
   ],
   "window": [
     {

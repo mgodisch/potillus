@@ -201,8 +201,7 @@ class DayResolverVectorTest {
     // `WeekFields.of(locale).firstDayOfWeek.value` counts Monday as 1, while
     // Foundation's `Calendar.firstWeekday` counts Sunday as 1 and the Swift side
     // converts. A conversion nobody asserts is a week rotated by one day on one
-    // platform, which is why the vectors reached this function in the 0.85.0 QA
-    // round: until then neither suite pinned it.
+    // platform, which is why the vectors reach this function.
 
     @Test
     fun `firstDayOfWeekIso matches the shared vectors`() {

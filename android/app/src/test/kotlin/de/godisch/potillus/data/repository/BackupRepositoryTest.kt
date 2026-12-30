@@ -182,7 +182,7 @@ class BackupRepositoryTest {
      * An entry with a volumeMl of 0 fails the Guard-3 range check.
      *
      * The ViewModel maps this to ImportError.ReadError and shows an error
-     * banner rather than inserting a corrupt row.
+     * message rather than inserting a corrupt row.
      */
     @Test fun `entry with volumeMl=0 returns ReadError`() {
         val json = """
@@ -201,11 +201,11 @@ class BackupRepositoryTest {
     }
 
     /**
-     * An entry with an impossible calendar date ("2024-02-31") is now
-     * rejected by the full LocalDate.parse() guard introduced in this release.
+     * An entry with an impossible calendar date ("2024-02-31") is rejected by
+     * the full LocalDate.parse() guard.
      *
-     * Previously the shape-only regex \d{4}-\d{2}-\d{2} would have accepted
-     * this value, silently creating an orphaned database row.
+     * A shape-only regex \d{4}-\d{2}-\d{2} would accept this value, silently
+     * creating an orphaned database row.
      */
     @Test fun `entry with impossible logicalDate returns ReadError`() {
         val json = """
@@ -227,8 +227,8 @@ class BackupRepositoryTest {
     }
 
     /**
-     * An entry with a well-formed but far-future date ("9999-99-99")
-     * is also rejected now (previously passed the regex guard).
+     * An entry with a well-formed but far-future date ("9999-99-99") is
+     * rejected too; it would pass a regex guard.
      */
     @Test fun `entry with out-of-range logicalDate returns ReadError`() {
         val json = """

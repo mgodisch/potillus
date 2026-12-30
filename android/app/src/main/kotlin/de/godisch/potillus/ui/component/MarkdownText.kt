@@ -148,18 +148,14 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                     // block whose whole content is the break marker becomes a
                     // divider rather than the literal characters "---".
                     //
-                    // No document this app currently bundles contains one. The
-                    // branch was written for res/raw/copyright.md, which separated
-                    // its three concatenated parts — COPYING.md, the GPL text and
-                    // the Apache-2.0 text — with a `---` between blank lines; 0.83.0
-                    // replaced that combined document with one verbatim license per
-                    // file, and the generator that did the joining is gone too.
+                    // No document this app bundles contains one. The branch serves a
+                    // document that separates its parts with a `---` between blank
+                    // lines.
                     //
-                    // It stays for the reason it should have had all along: the
-                    // guides under docs/guide/*.md.in are HAND-WRITTEN Markdown, and
-                    // a thematic break is ordinary Markdown a guide author may reach
-                    // for at any time. A renderer that handles a construct only
-                    // while some document happens to contain one is a trap for
+                    // The guides under docs/guide/*.md.in are HAND-WRITTEN Markdown,
+                    // and a thematic break is ordinary Markdown a guide author may
+                    // reach for at any time. A renderer that handles a construct
+                    // only while some document happens to contain one is a trap for
                     // whoever writes the next document, not an economy.
                     modifier = Modifier.padding(vertical = 12.dp),
                     color = MaterialTheme.colorScheme.outlineVariant,
@@ -171,8 +167,8 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                     text = renderInline(block.replace(Regex("\\s*\\R\\s*"), " ").trim()),
                     style = MaterialTheme.typography.bodyMedium,
                     // 12.dp leaves a clear blank-line gap between paragraphs (the
-                    // source separates them with a blank line); a touch more than
-                    // the previous 8.dp without being a full empty text line.
+                    // source separates them with a blank line) without being a
+                    // full empty text line.
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
             }

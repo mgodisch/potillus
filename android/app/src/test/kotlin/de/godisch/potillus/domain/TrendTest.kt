@@ -57,7 +57,7 @@ class TrendTest {
         assertEquals(Trend.FLAT, Trend.of(currentAvg = 18.8, prevAvg = 0.0, hasBaseline = false))
         assertEquals(Trend.FLAT, Trend.of(currentAvg = 18.8, prevAvg = 20.0, hasBaseline = false))
         // A previous period that exists but was dry IS a baseline: a rise from it
-        // is UP, dry against dry is FLAT. (Until v0.86.0 both read FLAT.)
+        // is UP, dry against dry is FLAT.
         assertEquals(Trend.UP, Trend.of(currentAvg = 18.8, prevAvg = 0.0, hasBaseline = true))
         assertEquals(Trend.FLAT, Trend.of(currentAvg = 0.0, prevAvg = 0.0, hasBaseline = true))
     }

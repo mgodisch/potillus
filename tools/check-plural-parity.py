@@ -32,9 +32,9 @@ WHY THIS EXISTS
     Swift test reads the vectors directly. Android has no such code: the count is
     spelled by an Android `<plurals>` resource, which the framework resolves and
     a JVM unit test cannot reach without an emulator. So the file has an iOS test
-    and no Android twin, and the wording on the two platforms could drift apart
-    with every gate still green -- "3 dni" here, "3 dnia" there, for the same
-    Polish user (0.85.0 QA round).
+    and no Android twin, and the wording on the two platforms could drift
+    apart with every other gate green -- "3 dni" here, "3 dnia" there, for
+    the same Polish user.
 
     The comparison itself needs neither platform: the vectors hold the expected
     string per language and count, and the resources hold the string per language

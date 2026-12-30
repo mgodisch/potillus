@@ -67,9 +67,7 @@ final class StatsModelTests: XCTestCase {
     ///
     /// `DayResolver.parseDate` anchors a day at NOON, not midnight — deliberately,
     /// so that adding whole days cannot be derailed by a DST transition. Adding
-    /// `hour` to that would place a "20:00" entry at 08:00 the next morning, which
-    /// is exactly the mistake this helper made until the time-of-day histogram
-    /// caught it.
+    /// `hour` to that would place a "20:00" entry at 08:00 the next morning.
     private func log(_ date: String, grams: Double, hour: Int = 12) throws -> Int64 {
         let noon = try XCTUnwrap(DayResolver.parseDate(date))
         let midnight = noon.addingTimeInterval(-12 * 3_600)
@@ -86,9 +84,10 @@ final class StatsModelTests: XCTestCase {
 
     // ── The screen is live ───────────────────────────────────────────────────
     //
-    // Android's statistics screen hangs off Room flows. This one used to be a
-    // snapshot: it loaded on appear and on pull-to-refresh, so a backup imported in
-    // another tab left it showing yesterday's numbers with no hint that it had.
+    // Android's statistics screen hangs off Room flows, and this one observes as
+    // well. A snapshot loaded on appear and on pull-to-refresh would keep showing
+    // yesterday's numbers after a backup was imported in another tab, with no hint
+    // that it does.
 
     /// `start()` is enough; the first emission of the stream loads the screen.
     func testStartLoadsWithoutAnExplicitLoad() async throws {
@@ -324,7 +323,7 @@ final class StatsModelTests: XCTestCase {
 
     /// A day of alcohol-free drinks is not a drink day and leaves a streak
     /// running. The database returns a summary row for it — an entry was logged —
-    /// so everything here used to read it as drinking (v0.85.0).
+    /// so counting rows would read it as drinking.
     ///
     /// Today is 15 January. Alcohol on the 10th, a 0.0 g drink on the 12th: the
     /// completed dry days since the last DRINK day are the 11th to the 14th.
@@ -395,12 +394,11 @@ final class StatsModelTests: XCTestCase {
 // An extension because SwiftLint caps a type body at 250 lines and does not
 // count extensions.
 //
-// These cover the seam between the arithmetic and the published state, which
-// is where the paging arrows were lost: `offsetOf` had shared vectors and was
-// right, the window was right, the figures were right, and the two flags the
-// arrows read were computed and then dropped by the single `state = next` that
-// publishes everything else. The bug was invisible to every test there was,
-// because each one asked about a figure.
+// These cover the seam between the arithmetic and the published state:
+// `offsetOf`, the window and the figures can all be right while the two flags
+// the paging arrows read are computed and then dropped by the single `state =
+// next` that publishes everything else. A test that asks about a figure does
+// not see that.
 
 extension StatsModelTests {
 

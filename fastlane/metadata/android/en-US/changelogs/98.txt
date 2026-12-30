@@ -1,5 +1,5 @@
 Fixed: “Lock app” holds until the app is unlocked, even if it is closed in between. With the biometric lock on, your entries no longer show for a moment before the lock appears.
 
-The “Replace” import restores the language “(System)”, keeps drinks with the same name apart and refuses files that are not a backup.
+Imports keep drinks with the same name apart; “Replace” restores the language “(System)” and refuses files that are not a backup. Entries cannot be dated in the future.
 
 Times can also be typed in. The body weight can be removed. The longest abstinence in the PDF report includes the days before the first drink.

@@ -30,11 +30,8 @@ package de.godisch.potillus.domain
 // =============================================================================
 //
 // Asserts the JVM implementation against `test-vectors/stats-window.json`, the
-// same file the iOS Swift suite loads. Until the 0.84.0 review this arithmetic
-// existed twice with no shared pin: iOS had thirteen boundary tests around an
-// extracted `StatsWindow.swift`, this side had the derivation inline in
-// `StatsViewModel` and one clipping test in `StatsViewModelTest`. The two agreed;
-// nothing held them to it.
+// same file the iOS Swift suite loads, so both derivations are held to one set of
+// boundaries.
 //
 // `StatsViewModelTest` keeps its own clipping test. That one asserts that the
 // ViewModel USES the floor — it goes through the database and the flow — while
@@ -111,8 +108,8 @@ class StatsWindowVectorTest {
      * `offsetOf` answers how many steps of a period lie between a day and today,
      * and the statistics screen turns that answer into `canGoEarlier`. A wrong
      * ceiling does not misdraw anything — it disables a button, which looks like
-     * a broken control rather than like a boundary. It reached 0.85.0 without
-     * shared coverage; these cases give both platforms the same ceiling.
+     * a broken control rather than like a boundary. These cases give both
+     * platforms the same ceiling.
      */
     @Test
     fun `offsetOf matches the shared vectors`() {

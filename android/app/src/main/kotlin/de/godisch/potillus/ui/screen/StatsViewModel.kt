@@ -78,9 +78,9 @@ import java.time.Instant
 // STATS
 // ════════════════════════════════════════════════════════════════════════════
 
-// StatsPeriod moved to de.godisch.potillus.domain in the 0.84.0 QA round: the
-// window arithmetic in StatsWindows is what gives the three values meaning, and a
-// domain object may not depend on the UI layer. Imported above.
+// StatsPeriod is in de.godisch.potillus.domain: the window arithmetic in
+// StatsWindows is what gives the three values meaning, and a domain object may
+// not depend on the UI layer. Imported above.
 
 @Immutable
 data class StatsUiState(
@@ -124,8 +124,8 @@ data class StatsUiState(
      */
     val trend: Trend = Trend.FLAT,
     // Derived from AppSettings, not restated: this seed is what the screen shows
-    // for the instant before the first real emission, and a literal here drifted
-    // from the shipped defaults once already (0.84.0 QA round).
+    // for the instant before the first real emission, and a literal here would
+    // drift from the shipped defaults unnoticed.
     val limitInfo: LimitInfo = AlcoholCalculator.getLimitInfo(AppSettings()),
     /** Grams of alcohol consumed per category in the selected period. */
     val categoryBreakdown: Map<DrinkCategory, Double> = emptyMap(),
@@ -220,7 +220,7 @@ class StatsViewModel(
     private val _shareTarget = MutableStateFlow<ExportResult?>(null)
     val shareTarget: StateFlow<ExportResult?> = _shareTarget.asStateFlow()
 
-    /** Clears the transient status banner (called after its auto-dismiss delay). */
+    /** Clears the outcome of an export after the screen has dealt with it. */
     fun clearExportStatus() {
         _exportStatus.value = null
     }
@@ -232,9 +232,9 @@ class StatsViewModel(
 
     // ── PDF print request (one-shot) ──────────────────────────────────────
     // The PDF report is rendered to HTML here and then handed to the screen,
-    // which loads it into a WebView and opens the system print dialog (Weg 2 /
-    // v0.61.0). Unlike CSV/JSON, the PDF path does NOT write a file itself and
-    // therefore sets no [shareTarget]: the system print UI owns saving/sharing.
+    // which loads it into a WebView and opens the system print dialog. Unlike CSV/JSON,
+    // the PDF path does NOT write a file itself and therefore sets no [shareTarget]:
+    // the system print UI owns saving/sharing.
     private val _printRequest = MutableStateFlow<PdfPrintRequest?>(null)
     val printRequest: StateFlow<PdfPrintRequest?> = _printRequest.asStateFlow()
 
@@ -279,10 +279,10 @@ class StatsViewModel(
                 _shareTarget.value = written
                 ExportStatus.Done(written.fileName)
             } else {
-                // The reason, not just the fact: `export` now carries WHY it failed
-                // (0.84.0 QA round). The detail stays technical and English by
-                // design — it exists to be quoted into a bug report — while the
-                // sentence around it follows the in-app language.
+                // The reason, not just the fact: `export` carries WHY it failed.
+                // The detail stays technical and English by design — it exists to
+                // be quoted into a bug report — while the sentence around it
+                // follows the in-app language.
                 ExportStatus.Err(str(R.string.export_error, "${outcome.exceptionOrNull()}"))
             }
         }
@@ -312,11 +312,10 @@ class StatsViewModel(
             val reportContext = appContext.perAppLocalizedContext()
             // HTML assembly (template fill) is CPU work, not UI work → off the main thread.
             // BOTH range bounds are forwarded. `to` anchors the abstinence streaks
-            // of a HISTORICAL report at the period end instead of the real today
-            // (v0.81.0 QA fix), and the pair makes the report's denominators the
-            // window the user picked here rather than the span of the entries the
-            // query happened to return (see the reporting-window block in
-            // PdfReportData). `from` used to stop at getInRange above.
+            // of a HISTORICAL report at the period end instead of the real today, and
+            // the pair makes the report's denominators the window the user picked here
+            // rather than the span of the entries the query happened to return (see the
+            // reporting-window block in PdfReportData).
             val rendered = withContext(Dispatchers.Default) {
                 runCatching {
                     PdfReportBuilder.buildHtml(
@@ -333,10 +332,9 @@ class StatsViewModel(
             if (html != null) {
                 _printRequest.value = PdfPrintRequest(html, jobName)
             } else {
-                // The throwable used to be discarded by `.getOrNull()` on the
-                // runCatching itself, so the screen could only say THAT the report
-                // failed (0.84.0 QA round). It is kept now and shown inside the
-                // localized `export_error` frame, technical detail and all.
+                // The throwable is kept and shown inside the localized
+                // `export_error` frame, technical detail and all: without it the
+                // screen could only say THAT the report failed.
                 _exportStatus.value =
                     ExportStatus.Err(str(R.string.export_error, "${rendered.exceptionOrNull()}"))
             }
@@ -351,11 +349,10 @@ class StatsViewModel(
      * in [uiState].
      *
      * WHY a named data class instead of [Triple]?
-     *   [Triple] was used here previously because only three values needed to cross the
-     *   combine → flatMapLatest boundary. Named properties are more readable and
-     *   refactoring-safe: positional `.first`/`.second`/`.third` give no hint about which
-     *   value is which, and adding a fourth parameter would require restructuring the whole
-     *   pipeline. The same rationale that motivated [CalendarParams] applies here.
+     *   Named properties are more readable and refactoring-safe: positional
+     *   `.first`/`.second`/`.third` give no hint about which value is which, and
+     *   a fourth value would not fit. The same rationale that motivated
+     *   [CalendarParams] applies here.
      *
      * WHY a private nested class (not file-level)?
      *   [StatsParams] is an implementation detail of [StatsViewModel] and has no meaning
@@ -384,10 +381,10 @@ class StatsViewModel(
          * restarts when the day rolls over while the screen stays subscribed:
          * the [ticker] below re-emits the params once per minute and
          * `distinctUntilChanged` drops every tick on which nothing (including
-         * this day string) actually changed (v0.79.0 QA fix; before it, the
-         * WEEK/MONTH/YEAR windows stayed pinned to the previous day across the
-         * configured day-change time until a new entry or settings edit
-         * happened to restart the chain).
+         * this day string) actually changed. Without it, the WEEK/MONTH/YEAR
+         * windows would stay pinned to the previous day across the configured
+         * day-change time until a new entry or settings edit happens to restart
+         * the chain.
          */
         val today: String,
     )
@@ -463,13 +460,13 @@ class StatsViewModel(
         // applied by DayResolver itself (it takes `statsFloor`), not here.
         val streakDates = drinkDates
 
-        // The clipped baseline start (v0.81.0 QA fix): before it, only the current
-        // period was clipped, so the trend compared against days the user had
-        // excluded — contradicting the setting's documented contract ("Entries
-        // before this date are ignored in all statistics", R.string.stats_from_desc).
-        // When the floor lies past prevTo the range is inverted, Room returns no
-        // rows, prevDays computes ≤ 0, and the trend degrades to FLAT / 0 % exactly
-        // like the no-history case. `window.hasBaseline` names that condition.
+        // The clipped baseline start. With only the current period clipped, the trend
+        // would compare against days the user has excluded — contradicting the
+        // setting's documented contract ("Entries before this date are ignored in all
+        // statistics", R.string.stats_from_desc). When the floor lies past prevTo the
+        // range is inverted, Room returns no rows, prevDays computes ≤ 0, and the
+        // trend degrades to FLAT / 0 % exactly like the no-history case.
+        // `window.hasBaseline` names that condition.
         val effectivePrevFrom = window.previousFrom
 
         combine(
@@ -507,9 +504,7 @@ class StatsViewModel(
             val effectivePeriodDays = DayResolver.windowDays(effectiveFrom, to, today, todayIsDrinkDay)
 
             // Both aggregations below come from the domain (StatsAggregator, the
-            // twin of the iOS kit's, pinned by test-vectors/stats-aggregator.json);
-            // until v0.86.0 they were written out here, and the histogram a second
-            // time in PdfReportData.
+            // twin of the iOS kit's, pinned by test-vectors/stats-aggregator.json).
             val categoryBreakdown = StatsAggregator.categoryBreakdown(periodEntries, drinks)
 
             // Eight 3-hour buckets as average grams per day, so the bars sum to the
@@ -518,8 +513,9 @@ class StatsViewModel(
             val hourBucketAverages = StatsAggregator.hourBucketAverages(periodEntries, effectivePeriodDays)
 
             // Weekday profile: average grams on each weekday, rotated so the first
-            // column is the locale's first weekday. Computed from the daily summaries
-            // (one total per day), mirroring PdfReportData so screen and PDF agree.
+            // column is the DEVICE locale's first weekday; the PDF report orders its
+            // columns by the report's locale instead (see PdfReportData). Computed
+            // from the daily summaries (one total per day).
             val weekStartIso = DayResolver.firstDayOfWeekIso()
             val weekdayOrder = WeekdayProfile.order(weekStartIso)
             val weekdayAverages = WeekdayProfile.averages(
@@ -571,9 +567,9 @@ class StatsViewModel(
             // start clipping its query uses above, so sum and divisor always cover
             // the identical span. When the floor lies after prevTo the range is
             // inverted, prevDays comes out ≤ 0, and the trend degrades to FLAT
-            // (v0.81.0 QA fix; see the effectivePrevFrom derivation above). That
-            // is the ONLY way to FLAT besides equality: a previous period that
-            // exists but was dry is a baseline, and a rise from it is UP.
+            // (see the effectivePrevFrom derivation above). That is the ONLY way
+            // to FLAT besides equality: a previous period that exists but was dry
+            // is a baseline, and a rise from it is UP.
             val avgPerDay = if (effectivePeriodDays > 0) totalGrams / effectivePeriodDays else 0.0
             val prevSum = previous.sumOf { it.totalGrams }
             val prevDays = (

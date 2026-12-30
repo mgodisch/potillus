@@ -53,6 +53,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="time">Время</string>
     <string name="date">Дата</string>
     <string name="entry_counts_toward">Засчитывается в %1$s</string>
+    <string name="entry_in_future">Это время ещё не наступило.</string>
     <string name="pure_alcohol">г чистого алкоголя</string>
     <string name="note">Заметка (необязательно)</string>
     <string name="add_drink">Добавить напиток</string>
@@ -97,6 +98,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_current_abstinence">Текущее воздержание</string>
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
+    <string name="ok">OK</string>
     <string name="something_went_wrong">Что-то пошло не так</string>
     <string name="back">Назад</string>
     <!-- Calendar month/year navigation: accessible names (contentDescription) for the
@@ -184,6 +186,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="import_error_file_too_large">Файл резервной копии слишком большой (макс. %1$d МБ).</string>
     <string name="import_error_read">Ошибка чтения: %1$s</string>
     <string name="import_lock_not_restored">Биометрическая блокировка не восстановлена: на этом устройстве нет блокировки экрана.</string>
+    <string name="import_finished">Импорт завершён</string>
     <string name="drink_delete_blocked">\u00ab{name}\u00bb имеет {count} записей и не может быть удалён.</string>
     <!-- Validation error messages for the Add/Edit Drink form -->
     <string name="drink_validation_name_blank">Название напитка не может быть пустым.</string>
@@ -266,7 +269,7 @@ apply to it are stated in the accompanying COPYING.md file.
         <item quantity="other">%1$s дня</item>
     </plurals>
 
-    <!-- v0.81.0: capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
+    <!-- Capacity-indicator status descriptions, alternative-symbols toggle, and chart text alternatives (WCAG 1.1.1). -->
     <string name="capacity_status_ok">В пределах ваших лимитов</string>
     <string name="capacity_status_low">Почти достигнут лимит</string>
     <string name="capacity_status_reached">Лимит достигнут</string>

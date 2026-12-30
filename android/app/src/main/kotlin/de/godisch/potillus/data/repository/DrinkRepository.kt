@@ -118,7 +118,4 @@ class DrinkRepository(private val dao: DrinkDao) : IDrinkRepository {
 //
 // The conversion helpers (toDomain / toEntity) for both DrinkEntity and
 // EntryEntity are defined once in EntityMapping.kt as `internal` extension
-// functions, accessible to all files within this Gradle module. They were
-// previously declared as `private` here and duplicated in BackupRepository;
-// centralising them in one file removes that DRY violation. No callers in this
-// file need to change — Kotlin resolves the `internal` extensions in scope.
+// functions, accessible to all files within this Gradle module.

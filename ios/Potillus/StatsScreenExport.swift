@@ -31,9 +31,8 @@ import UIKit
 // StatsScreen – exporting
 // =============================================================================
 //
-// Split from StatsScreen.swift because the view outgrew SwiftLint's body limit,
-// and the seam it offered was the right one: that file shows the statistics, this
-// one carries them out of the app.
+// Split from StatsScreen.swift for SwiftLint's body limit, and the seam fits: that
+// file shows the statistics, this one carries them out of the app.
 //
 // Both exporters refuse an empty period rather than writing an empty file. Android
 // does the same, and for the same reason: a file with no rows looks like a broken
@@ -44,10 +43,10 @@ extension StatsScreen {
 
     /// The range sheet, built from the pre-fill `beginExport` resolved.
     ///
-    /// It lives here rather than inline in `body` because the view had outgrown
-    /// SwiftLint's limit, and because a sheet about exporting belongs beside the
-    /// exporters. A missing pre-fill renders nothing: `beginExport` sets it before
-    /// it sets `pendingExport`, so the sheet cannot appear without one.
+    /// It lives here rather than inline in `body` because of SwiftLint's limit,
+    /// and because a sheet about exporting belongs beside the exporters. A missing
+    /// pre-fill renders nothing: `beginExport` sets it before it sets
+    /// `pendingExport`, so the sheet cannot appear without one.
     @ViewBuilder
     func exportRangeSheet(for kind: ExportRangeSheet.Kind) -> some View {
         if let defaults = exportDefaults {
@@ -190,9 +189,7 @@ extension StatsScreen {
             // whatever region the phone is set to. An empty tag ("System")
             // yields English labels and the current locale. `timeZone` stays
             // the device's: it decides the hour-of-day bucket for entries
-            // without a stored offset. (Until v0.86.0 `locale` was left at its
-            // default here, so a German report on a US phone printed Sunday
-            // first — the drift Android had fixed in 0.84.0.)
+            // without a stored offset.
             let reportLocale = Loc.locale(for: settings.language)
             guard let data = ReportData.make(
                 entries: entries,
@@ -228,12 +225,11 @@ extension StatsScreen {
 
     /// The user-facing text for an export that could not be completed.
     ///
-    /// The alert's TITLE is localized ("Export failed"); before the 0.84.0 QA round
-    /// its BODY was the bare `String(describing: error)`, so every one of the twenty
-    /// non-English languages showed an English Swift error dump under a translated
-    /// heading. `SettingsScreen.describeBackupFailure` already solved the same
-    /// problem for the backup pickers, and Android answers the same event with the
-    /// localized `export_failed`; this is that shape, for the export side.
+    /// The alert's TITLE and its BODY are localized: the bare `String(describing:
+    /// error)` alone would show an English Swift error dump under a translated
+    /// heading. `SettingsScreen.describeBackupFailure` does the same for the backup
+    /// pickers, and Android answers the same event with the localized
+    /// `export_failed`.
     ///
     /// The technical detail is KEPT, not dropped: it rides inside the localized
     /// frame exactly as `describeBackupFailure`'s `default` case does with

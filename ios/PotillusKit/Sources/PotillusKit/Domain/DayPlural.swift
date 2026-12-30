@@ -30,11 +30,10 @@ import Foundation
 // =============================================================================
 //
 // WHAT THIS IS FOR
-//   The report prints two day counts, the longest and the current abstinence.
-//   Until the 0.84.0 review it printed them in English in every language: a
-//   German report read "Längste Abstinenzphase 8 days". `ReportLabels.days` was
-//   an English closure and no language replaced it, while Android had carried
-//   translated forms in `<plurals name="days">` all along.
+//   The report prints two day counts, the longest and the current abstinence. In
+//   a German report "Längste Abstinenzphase 8 days" would be half translated, so
+//   the count needs its unit in every language, as Android has it in `<plurals
+//   name="days">`.
 //
 // WHY THE RULE LIVES HERE AND THE WORDS LIVE IN THE CATALOGUE
 //   The words are translations and belong beside the other translations, one set
@@ -119,9 +118,8 @@ public enum DayPlural {
 
         case "fr", "pt", "pt-BR":
             // Zero is singular here: "0 jour", "0 dia". CLDR writes it as
-            // `one: i = 0..1`, and Android's own resolution said so before this
-            // code did — PluralDaysInstrumentedTest read "0 dia" out of
-            // values-pt while the vectors still expected "0 dias".
+            // `one: i = 0..1`, and Android resolves values-pt the same way
+            // (PluralDaysInstrumentedTest).
             return days <= 1 ? .one : .other
 
         case "ro":

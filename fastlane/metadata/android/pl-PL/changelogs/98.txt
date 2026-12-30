@@ -1,5 +1,5 @@
 Poprawki: „Zablokuj aplikację” działa aż do odblokowania, nawet jeśli w międzyczasie zamkniesz aplikację. Przy włączonej blokadzie biometrycznej wpisy nie są już przez chwilę widoczne, zanim pojawi się blokada.
 
-Import „Zastąp” przywraca język „(Systemowy)”, nie łączy napojów o tej samej nazwie i odrzuca pliki, które nie są kopią zapasową.
+Import nie łączy napojów o tej samej nazwie; „Zastąp” przywraca język „(Systemowy)” i przyjmuje tylko kopie. Bez wpisów z przyszłą datą.
 
 Godzinę można też wpisać z klawiatury. Masę ciała można usunąć. Najdłuższa abstynencja w raporcie PDF obejmuje dni przed pierwszym napojem.

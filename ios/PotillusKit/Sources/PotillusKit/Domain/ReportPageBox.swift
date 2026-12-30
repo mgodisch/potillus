@@ -49,10 +49,10 @@ import Foundation
 //   1.2018 × 44. Two different length resolutions in one document. Whatever WebKit
 //   is doing here, this is not the file in which to reverse-engineer it.
 //
-// WHY `100vh` DID NOT WORK EITHER
+// WHY `100vh` DOES NOT WORK EITHER
 //
-//   It was the obvious answer: one page box, by definition, in paged media. It
-//   printed a sheet 1691 pt tall — 2.23 pages — and the report came out on six.
+//   It is the obvious answer: one page box, by definition, in paged media. It
+//   prints a sheet 1691 pt tall — 2.23 pages — and the report comes out on six.
 //   WebKit's print layout gives the page box no height that CSS can ask for, in
 //   millimetres or in viewport units.
 //

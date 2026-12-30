@@ -38,9 +38,9 @@ WHY THIS EXISTS
     support concurrency".  The fix is always the same: bind the awaited value to
     a `let` first, which also makes the failure message name the value.
 
-    This mistake was made, fixed, and then made again two patches later.  A grep
-    is cheaper than a memory, and cheaper than a five-minute compile on a Mac
-    when the author is working without one.
+    The mistake is easy to repeat.  A grep is cheaper than a memory, and
+    cheaper than a five-minute compile on a Mac when the author is working
+    without one.
 
 WHAT IT CHECKS
     Any line where an `XCTAssert*` or `XCTUnwrap` call contains `await`.
@@ -78,11 +78,11 @@ SKIPPED_DIRECTORIES = {".build", ".swiftpm", "build", "DerivedData", "Potillus.x
 def default_paths(root):
     """Every Swift file under ios/, tracked or not.
 
-    This used to ask `git ls-files`, and therefore skipped files that had been
-    written but not yet added to the index -- which is precisely the state a file
-    is in while it is being reviewed. A linter that silently passes over the file
-    under scrutiny is worse than no linter: it reports green for work it never
-    looked at. Patch -39 shipped uncompilable tests through exactly that gap.
+    `git ls-files` would skip files that have been written but not yet added
+    to the index -- which is precisely the state a file is in while it is
+    being reviewed. A linter that silently passes over the file under
+    scrutiny is worse than no linter: it reports green for work it never
+    looked at.
     """
     paths = []
     for directory, subdirectories, names in os.walk(os.path.join(root, "ios")):
