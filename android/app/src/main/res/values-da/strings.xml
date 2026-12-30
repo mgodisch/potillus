@@ -136,6 +136,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weekly_limit_grams">7-dages grænse i gram</string>
     <string name="biometric_lock">Biometrisk lås</string>
     <string name="biometric_desc">Lås appen med fingeraftryk eller ansigtsgenkendelse</string>
+    <string name="biometric_needs_screen_lock">Den biometriske lås kræver en skærmlås på denne enhed.</string>
     <string name="allow_screenshots">Tillad skærmbilleder</string>
     <string name="allow_screenshots_desc">Tillad skærmbilleder og skærmoptagelser af appvinduet</string>
     <string name="language">Sprog</string>

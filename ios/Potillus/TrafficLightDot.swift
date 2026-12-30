@@ -42,8 +42,9 @@ import SwiftUI
 // SYMBOLS (opt-in, Settings → Appearance → alternative status symbols): the dot
 //   adds a glyph that encodes the state by SHAPE as well as hue, for red–green
 //   colour-vision deficiency (WCAG 1.4.1): a cross for red, an up-arrow for
-//   green, a "1" for yellow. The specular highlight of the plain style is dropped
-//   so it does not compete with the glyph.
+//   green, a "1" for yellow. The glyph is black on green and amber and white on
+//   red, as on Android; see `glyphColor`. The specular highlight of the plain
+//   style is dropped so it does not compete with the glyph.
 //
 // ACCESSIBILITY (either style): the dot is one element carrying a localised
 //   description of the capacity state, so VoiceOver speaks what sighted users
@@ -80,6 +81,21 @@ struct TrafficLightDot: View {
         case .red: return "xmark"
         case .green: return "arrow.up"
         case .yellow: return nil
+        }
+    }
+
+    /// The glyph's colour, chosen for contrast with the dot beneath it.
+    ///
+    /// Black on green and amber, white on red, in both appearances: the choice
+    /// Android's TrafficLightDot makes. Dark mode decides it. There white reaches
+    /// 2.78 : 1 on the green and 2.22 : 1 on the amber, below the 3 : 1 a graphic
+    /// needs (WCAG 1.4.11), and black 7.56 and 9.48. In light mode black still has
+    /// 4.10 on the green and 5.50 on the amber, so the glyph need not change with
+    /// the appearance.
+    private var glyphColor: Color {
+        switch light {
+        case .green, .yellow: return .black
+        case .red: return .white
         }
     }
 
@@ -124,16 +140,15 @@ struct TrafficLightDot: View {
 
     @ViewBuilder
     private var glyph: some View {
-        // White reads on all three tints; the glyph is decorative (the dot's
-        // accessibility label already carries the meaning).
+        // Decorative: the dot's accessibility label already carries the meaning.
         if let symbol {
             Image(systemName: symbol)
                 .font(.system(size: Self.size * 0.66, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(glyphColor)
         } else {
             Text(verbatim: "1")
                 .font(.system(size: Self.size * 0.66, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(glyphColor)
         }
     }
 }

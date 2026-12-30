@@ -56,6 +56,24 @@ object AppLock {
     const val REAUTH_THRESHOLD_MS = 30_000L
 
     /**
+     * What came of asking the user to authorise a change of the lock setting.
+     *
+     * Three outcomes, because the switch in Settings has to answer two of them
+     * differently: a cancelled prompt needs no explanation, a device on which no
+     * prompt can appear does.
+     */
+    enum class ToggleResult {
+        /** The user authenticated; the setting may change. */
+        AUTHORISED,
+
+        /** The prompt was cancelled or ended with an error; the setting stays. */
+        DECLINED,
+
+        /** No screen lock is set up, so there is nothing to authenticate with. */
+        UNAVAILABLE,
+    }
+
+    /**
      * Whether returning to the foreground now requires another prompt.
      *
      * Two monotonic readings ([android.os.SystemClock.elapsedRealtime] in

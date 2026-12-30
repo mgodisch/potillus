@@ -52,8 +52,8 @@ public enum Trend: String, Sendable, Equatable, Codable {
     /// Current average is lower (less alcohol, the "better" direction): green ↓.
     case down = "DOWN"
 
-    /// Equal at 0.1 g precision, or no comparable previous value exists
-    /// (previous average ≤ 0): no arrow is shown.
+    /// Equal at 0.1 g precision, or there is nothing to compare: no previous
+    /// period exists, or the current one has no day that counts yet.
     case flat = "FLAT"
 
     /// Rounds grams to 0.1 g, commercially.
@@ -67,15 +67,23 @@ public enum Trend: String, Sendable, Equatable, Codable {
 
     /// Classifies `currentAvg` grams/day against `prevAvg` grams/day.
     ///
-    /// Returns `.flat` when there is no baseline or the two are equal once rounded
-    /// to 0.1 g.
-    /// - Parameter hasBaseline: Whether the previous period exists at all, i.e.
-    ///   lies on or after the statistics floor (`StatsWindow.hasBaseline`, or the
-    ///   Today card's own check). A previous period that exists but was abstinent
-    ///   is a real baseline, and rising from it is `.up`; the time before the
-    ///   floor is not, and reads `.flat`.
-    public static func of(currentAvg: Double, prevAvg: Double, hasBaseline: Bool) -> Trend {
-        guard hasBaseline, prevAvg >= 0.0 else { return .flat }
+    /// Returns `.flat` when there is no baseline, when the current period has no day
+    /// that counts, or when the two are equal once rounded to 0.1 g.
+    /// - Parameters:
+    ///   - currentDays: The divisor behind `currentAvg`: the effective days of the
+    ///     current period. It is 0 on the first day of a month or year until
+    ///     something with alcohol is logged (`DayResolver.effectivePeriodDays`). An
+    ///     average over no days is 0.0 in the state, and read as a figure it would
+    ///     announce a fall to zero.
+    ///   - hasBaseline: Whether the previous period exists at all, i.e. lies on or
+    ///     after the statistics floor (`StatsWindow.hasBaseline`, or the Today
+    ///     card's own check). A previous period that exists but was abstinent is a
+    ///     real baseline, and rising from it is `.up`; the time before the floor is
+    ///     not, and reads `.flat`.
+    public static func of(
+        currentAvg: Double, currentDays: Int, prevAvg: Double, hasBaseline: Bool
+    ) -> Trend {
+        guard hasBaseline, currentDays > 0, prevAvg >= 0.0 else { return .flat }
         let current = round1(currentAvg)
         let previous = round1(prevAvg)
         if current > previous { return .up }

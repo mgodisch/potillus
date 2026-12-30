@@ -49,7 +49,7 @@ import Foundation
 public struct MonthStat: Sendable, Equatable {
     /// `"YYYY-MM"`.
     public let monthKey: String
-    /// Days in this month on which anything was logged.
+    /// Days in this month on which alcohol was logged.
     public let drinkDays: Int
     public let totalGrams: Double
     /// Grams divided by the month's days INSIDE the period — see `make`.
@@ -187,14 +187,19 @@ public struct ReportData: Sendable, Equatable {
     // ── Medians and peaks ────────────────────────────────────────────────────
     public let medianPerDay: Double
     public let medianPerDrinkDay: Double
+    /// Over every single calendar month the period touches, not over the rows of
+    /// `months`: the leading row there can stand for several months at once (see
+    /// `MonthRollup`).
     public let avgDrinkDaysPerMonth: Double
+    /// Over the same months as the mean.
     public let medianDrinkDaysPerMonth: Double
     public let maxPerDay: Double
     /// The worst rolling window of seven consecutive calendar days.
     public let maxPer7Days: Double
 
     // ── Breakdowns ───────────────────────────────────────────────────────────
-    /// Ascending by `monthKey`.
+    /// The rows of the monthly table, ascending by `monthKey` and capped by
+    /// `MonthRollup`. A figure about single months must not be derived from it.
     public let months: [MonthStat]
     public let chartBuckets: [ChartBucket]
     public let chartGranularity: ChartGranularity
@@ -309,13 +314,11 @@ public struct ReportData: Sendable, Equatable {
             )
         }.count
 
-        let months = MonthRollup.capped(
-            monthStats(
-                daySummaries: daySummaries,
-                firstDate: firstDate,
-                lastDate: lastDate,
-                dailyLimitGrams: limitInfo.limitGrams
-            )
+        let singleMonths = monthStats(
+            daySummaries: daySummaries,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            dailyLimitGrams: limitInfo.limitGrams
         )
 
         // The two per-day series the medians and the rolling peak rest on; see
@@ -323,7 +326,9 @@ public struct ReportData: Sendable, Equatable {
         let perDayTotals = perDayTotals(daySummaries: daySummaries, allDays: allDays)
         let perDrinkDayTotals = perDrinkDayTotals(daySummaries: daySummaries)
 
-        let drinkDaysPerMonth = months.map { Double($0.drinkDays) }
+        // From `singleMonths`: the capped table's first row sums up all older months,
+        // and counting it as one month would inflate both figures.
+        let drinkDaysPerMonth = singleMonths.map { Double($0.drinkDays) }
         let avgDrinkDaysPerMonth = drinkDaysPerMonth.isEmpty
             ? 0.0
             : drinkDaysPerMonth.reduce(0.0, +) / Double(drinkDaysPerMonth.count)
@@ -349,7 +354,7 @@ public struct ReportData: Sendable, Equatable {
             medianDrinkDaysPerMonth: median(drinkDaysPerMonth),
             maxPerDay: perDayTotals.max() ?? 0.0,
             maxPer7Days: maxRollingSevenDays(perDayTotals),
-            months: months,
+            months: MonthRollup.capped(singleMonths),
             chartBuckets: ChartBucketing.bucketize(
                 summaries: daySummaries, from: firstDate, to: lastDate, granularity: granularity
             ),

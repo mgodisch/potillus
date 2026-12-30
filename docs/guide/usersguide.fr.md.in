@@ -171,7 +171,8 @@ gauche{{/android}}{{#ios}}l’un au-dessus de l’autre :{{/ios}} la durée de
 l’abstinence en cours en jours, ou l’alcool pur enregistré aujourd’hui en
 grammes, {{#android}}à droite{{/android}}{{#ios}}en dessous{{/ios}}, sous
 « Ø », la moyenne du mois en cours en grammes par jour. Une flèche de
-tendance verte ou rouge à côté compare ce chiffre à celui du mois précédent.
+tendance verte ou rouge à côté compare ce chiffre à la moyenne calculée de la
+date _{{stats_from_label}}_ à la fin du mois précédent.
 
 Trois barres de quantité : la première montre la consommation du jour face à
 la limite journalière que vous avez réglée, la deuxième la somme
@@ -344,7 +345,7 @@ donc avec février.
   au-dessus de la limite de jours de consommation à l’intérieur de leur
   fenêtre de sept jours, par exemple le cinquième jour de consommation sur
   sept quand quatre seulement sont permis.
-- _{{abstinent_days}}_ : les jours de la période sans entrée.
+- _{{abstinent_days}}_ : les jours de la période sans alcool.
 - _{{current_streak}}_ : compte les jours depuis la dernière boisson.
 - _{{longest_streak}}_ : la plus longue durée sans alcool depuis la date
   _{{stats_from_label}}_, quelle que soit la période choisie.

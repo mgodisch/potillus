@@ -165,7 +165,8 @@ sinistra{{/android}}{{#ios}}uno sotto l’altro:{{/ios}} la durata
 dell’astinenza in corso in giorni, oppure l’alcol puro registrato oggi in
 grammi, {{#android}}a destra{{/android}}{{#ios}}sotto{{/ios}}, sotto «Ø», la
 media del mese in corso in grammi al giorno. Una freccia di tendenza verde o
-rossa accanto confronta quel numero con quello del mese precedente.
+rossa accanto confronta quel numero con la media dalla data
+_{{stats_from_label}}_ alla fine del mese precedente.
 
 Tre barre di quantità: la prima mostra il consumo di oggi rispetto al limite
 giornaliero che hai impostato, la seconda la somma di oggi e dei sei giorni
@@ -327,7 +328,7 @@ immediatamente precedente, marzo quindi con febbraio.
   limite di giorni di consumo all’interno della propria finestra di sette
   giorni, per esempio il quinto giorno di consumo su sette quando ne sono
   ammessi solo quattro.
-- _{{abstinent_days}}_: giorni del periodo senza registrazioni.
+- _{{abstinent_days}}_: giorni del periodo senza alcol.
 - _{{current_streak}}_: conta i giorni dall’ultima bevanda.
 - _{{longest_streak}}_: il tratto più lungo senza alcol a partire dalla data
   _{{stats_from_label}}_, qualunque sia il periodo scelto.

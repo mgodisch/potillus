@@ -167,7 +167,8 @@ Links{{/android}}{{#ios}}untereinander:{{/ios}} die Dauer der aktuellen
 Abstinenzphase in Tagen oder die Summe des heute gebuchten reinen Alkohols in
 Gramm, {{#android}}rechts{{/android}}{{#ios}}darunter{{/ios}} unter „Ø“ der
 Durchschnitt des laufenden Monats in Gramm pro Tag. Steht ein grüner oder
-roter Trendpfeil daneben, vergleicht dieser den Wert mit dem des Vormonats.
+roter Trendpfeil daneben, vergleicht dieser den Wert mit dem Durchschnitt vom
+unter _{{stats_from_label}}_ eingestellten Datum bis zum Ende des Vormonats.
 
 Drei Mengenbalken: Der erste zeigt den heutigen Alkoholkonsum gegen das
 konfigurierte Tageslimit, der zweite die Summe des aktuellen und der letzten
@@ -335,7 +336,7 @@ Februar.
 - _{{days_over_drink_day_limit}}_: Trinktage, die im jeweiligen
   7-Tage-Fenster oberhalb des Trinktage-Limits lagen, etwa der fünfte
   Trinktag in sieben Tagen, wenn nur vier erlaubt sind.
-- _{{abstinent_days}}_: Tage ohne Einträge im Zeitraum.
+- _{{abstinent_days}}_: Tage ohne Alkohol im Zeitraum.
 - _{{current_streak}}_: zählt die Tage seit dem letzten Getränk.
 - _{{longest_streak}}_: die längste Phase ohne Alkohol ab dem unter
   _{{stats_from_label}}_ eingestellten Datum, unabhängig vom gewählten

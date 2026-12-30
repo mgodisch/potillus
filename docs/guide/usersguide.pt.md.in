@@ -164,7 +164,8 @@ esquerda{{/android}}{{#ios}}um por baixo do outro:{{/ios}} a duração da
 abstinência atual em dias, ou o álcool puro registado hoje em gramas,
 {{#android}}à direita{{/android}}{{#ios}}por baixo{{/ios}}, sob «Ø», a média
 do mês em curso em gramas por dia. Uma seta de tendência verde ou vermelha ao
-lado compara esse número com o do mês anterior.
+lado compara esse número com a média a partir da data de
+_{{stats_from_label}}_ até ao fim do mês anterior.
 
 Três barras de quantidade: a primeira mostra o consumo de hoje face ao limite
 diário que definiu, a segunda a soma de hoje e dos seis dias anteriores face
@@ -324,7 +325,7 @@ março portanto com fevereiro.
 - _{{days_over_drink_day_limit}}_: dias de consumo que ficaram acima do
   limite de dias de consumo dentro da sua própria janela de sete dias, por
   exemplo o quinto dia de consumo em sete quando só quatro são permitidos.
-- _{{abstinent_days}}_: dias do período sem registos.
+- _{{abstinent_days}}_: dias do período sem álcool.
 - _{{current_streak}}_: conta os dias desde a última bebida.
 - _{{longest_streak}}_: o troço mais longo sem álcool a partir da data de
   _{{stats_from_label}}_, seja qual for o período escolhido.

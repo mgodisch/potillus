@@ -194,10 +194,10 @@ android {
         // versionName: human-readable MAJOR.MINOR.PATCH string.
         // Keep both in lock-step with the CHANGELOG and the README title —
         // release-check.sh §1 enforces this.
-        versionCode = 98
+        versionCode = 99
 
         // User-visible version number (String). Keep in sync with CHANGELOG.md.
-        versionName = "0.87.0"
+        versionName = "0.88.0"
 
         // ─────────────────────────────────────────────────────────────────────
         // LOCALISATION — how to add a new language (all steps are required)

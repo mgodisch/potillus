@@ -40,6 +40,29 @@ apply to it are stated in the accompanying COPYING.md file.
 
 ---
 
+## v0.88.0
+
+Fix report figures, trend and CSV headers
+
+### Added
+
+- Android states that the biometric lock needs a screen lock.
+
+### Changed
+
+- Symbols label the buttons of the entry, drink and export sheets on iOS.
+
+### Fixed
+
+- The titles of the entry, drink and export sheets on iOS are shown in full.
+- Drinking days per month in long PDF reports.
+- CSV column headers on iOS in the system language.
+- The status dot while editing an entry on Android.
+- The trend on the first day of a month or year.
+- The trend arrow and abstinent days in the user’s guide.
+- `push-appstore-production` replaces the store screenshots.
+- Contrast of the status symbols on iOS.
+
 ## v0.87.0
 
 Fix language, app lock and restore

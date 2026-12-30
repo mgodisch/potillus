@@ -66,8 +66,8 @@ import java.util.Locale
  * @param monthKey  "YYYY-MM" sort key (e.g. "2026-01").
  * @param drinkDays Number of distinct drink days in the month (within the period).
  * @param totalGrams Sum of pure-alcohol grams for the month.
- * @param avgPerCalendarDay Total grams divided by the month's full length in days
- *                  (NOT by drink days), matching the on-screen monthly average.
+ * @param avgPerCalendarDay Total grams divided by [effectiveDays] (NOT by drink
+ *                  days), matching the on-screen monthly average.
  * @param daysOverDailyLimit Count of drink days whose own total exceeds the daily limit.
  */
 data class MonthStat(
@@ -204,9 +204,13 @@ data class PdfReportData(
     val medianPerDay: Double,
     /** Median of the per-drink-day grams over the drink days only. */
     val medianPerDrinkDay: Double,
-    /** Mean number of drink days per calendar month across [months]. */
+    /**
+     * Mean number of drink days per calendar month the period touches. Taken over
+     * every single month, not over the rows of [months]: the leading row there can
+     * stand for several months at once (see [MonthRollup]).
+     */
     val avgDrinkDaysPerMonth: Double,
-    /** Median number of drink days per calendar month across [months]. */
+    /** Median number of drink days per calendar month, over the same months as the mean. */
     val medianDrinkDaysPerMonth: Double,
     /** Highest single-day pure-alcohol total (g) over the period. */
     val maxPerDay: Double,
@@ -214,7 +218,11 @@ data class PdfReportData(
     val maxPer7Days: Double,
 
     // ── Monthly breakdown & trend ──────────────────────────────────────────────
-    /** Ascending by [MonthStat.monthKey]. The trend chart is shown only when ≥ 2. */
+    /**
+     * The rows of the monthly table, ascending by [MonthStat.monthKey] and capped by
+     * [MonthRollup]. A figure about single months must not be derived from it. The
+     * trend chart is shown only when ≥ 2.
+     */
     val months: List<MonthStat>,
 
     /**
@@ -380,9 +388,9 @@ data class PdfReportData(
             val binge = AlcoholCalculator.BINGE_THRESHOLD
             val bingeDays = byDate.count { (_, es) -> AlcoholCalculator.isOverLimit(es.sumOf { it.gramsAlcohol }, binge) }
 
-            // ── Monthly aggregates (ascending). There is no row budget here: the HTML
-            //    report paginates automatically, so all months are emitted and flow across
-            //    pages.
+            // ── Monthly aggregates (ascending), one per calendar month. The figures per
+            //    month further down read this list; the table prints the capped one, and
+            //    MonthRollup explains the cap.
             //
             //    EVERY month the period touches gets a row, including the ones that
             //    saw no drinking. Listing only the months with entries would leave a
@@ -400,7 +408,7 @@ data class PdfReportData(
             val monthKeys = generateSequence(periodStartDate.withDayOfMonth(1)) { month ->
                 month.plusMonths(1).takeIf { it.isBefore(periodEndExclusive) }
             }.map { it.toString().substring(0, 7) }.toList()
-            val months = monthKeys
+            val singleMonths = monthKeys
                 .map { monthKey ->
                     val days = byMonth[monthKey].orEmpty()
                     val monthStart = LocalDate.parse("$monthKey-01")
@@ -429,7 +437,7 @@ data class PdfReportData(
                         effectiveDays = effDays,
                     )
                 }
-                .let { MonthRollup.capped(it) }
+            val months = MonthRollup.capped(singleMonths)
 
             // ── Category breakdown (descending by grams). Grouped by enum name; an
             //    unknown / missing drink falls back to OTHER, as before.
@@ -473,7 +481,9 @@ data class PdfReportData(
             val medianPerDay = median(perDayTotals)
             val medianPerDrinkDay = median(perDrinkDayTotals)
             // Drink-days-per-month distribution across the calendar months in the period.
-            val drinkDaysPerMonth = months.map { it.drinkDays.toDouble() }
+            // From `singleMonths`: the capped table's first row sums up all older months,
+            // and counting it as one month would inflate both figures.
+            val drinkDaysPerMonth = singleMonths.map { it.drinkDays.toDouble() }
             val avgDrinkDaysPerMonth = if (drinkDaysPerMonth.isNotEmpty()) drinkDaysPerMonth.average() else 0.0
             val medianDrinkDaysPerMonth = median(drinkDaysPerMonth)
 

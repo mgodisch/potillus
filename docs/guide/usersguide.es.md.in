@@ -165,7 +165,8 @@ izquierda{{/android}}{{#ios}}una debajo de la otra:{{/ios}} la duración de la
 abstinencia actual en días, o el alcohol puro registrado hoy en gramos,
 {{#android}}a la derecha{{/android}}{{#ios}}debajo{{/ios}}, bajo «Ø», el
 promedio del mes en curso en gramos por día. Una flecha de tendencia verde o
-roja al lado compara esa cifra con la del mes anterior.
+roja al lado compara esa cifra con el promedio desde la fecha de
+_{{stats_from_label}}_ hasta el final del mes anterior.
 
 Tres barras de cantidad: la primera muestra el consumo de hoy frente al
 límite diario que has configurado, la segunda la suma de hoy y los seis días
@@ -330,7 +331,7 @@ inmediatamente anterior, marzo por tanto con febrero.
   del límite de días de consumo dentro de su propia ventana de siete días,
   por ejemplo el quinto día de consumo de siete cuando solo se permiten
   cuatro.
-- _{{abstinent_days}}_: días del período sin entradas.
+- _{{abstinent_days}}_: días del período sin alcohol.
 - _{{current_streak}}_: cuenta los días desde la última bebida.
 - _{{longest_streak}}_: el tramo más largo sin alcohol a partir de la fecha
   de _{{stats_from_label}}_, sea cual sea el período elegido.

@@ -306,9 +306,10 @@ fun TodayScreen(
                                         modifier = Modifier.padding(bottom = 4.dp)
                                             .semantics { hideFromAccessibility() },
                                     )
-                                    // Trend vs. last month: ↓ green = fewer grams/day,
+                                    // Trend vs. the average from the statistics start to
+                                    // the end of last month: ↓ green = fewer grams/day,
                                     // ↑ red = more. Nothing when equal (at 0.1 g) or when
-                                    // there is no previous-month value (Trend.FLAT). Same
+                                    // there is nothing to compare (Trend.FLAT). Same
                                     // convention as the Statistics screen's month trend.
                                     if (state.monthTrend != Trend.FLAT) {
                                         Spacer(Modifier.width(4.dp))
@@ -485,10 +486,11 @@ fun TodayScreen(
         )
     }
     editEntry?.let { entry ->
+        // No `capacity`, as in the calendar's edit dialog: today's figures already
+        // contain this entry, and the dot would count it a second time.
         AddEditEntryDialog(
             entry = entry,
             drinks = drinks,
-            capacity = capacity,
             logicalDay = entry.logicalDate,
             origin = EntryDayOrigin.EDIT,
             dayChangeHour = state.settings.dayChangeHour,

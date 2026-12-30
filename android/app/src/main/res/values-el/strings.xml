@@ -136,6 +136,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weekly_limit_grams">Όριο 7 ημερών σε γραμμάρια</string>
     <string name="biometric_lock">Βιομετρικό κλείδωμα</string>
     <string name="biometric_desc">Κλείδωμα εφαρμογής με δακτυλικό αποτύπωμα ή αναγνώριση προσώπου</string>
+    <string name="biometric_needs_screen_lock">Το βιομετρικό κλείδωμα απαιτεί κλείδωμα οθόνης σε αυτή τη συσκευή.</string>
     <string name="allow_screenshots">Επιτροπή στιγμιότυπων</string>
     <string name="allow_screenshots_desc">Να επιτρέπονται στιγμιότυπα και εγγραφές οθόνης του παραθύρου της εφαρμογής</string>
     <string name="language">Γλώσσα</string>

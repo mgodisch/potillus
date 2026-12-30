@@ -493,19 +493,19 @@ class MainActivity : AppCompatActivity() {
      *   Activity; it only reports the result.
      *
      * If neither a biometric nor a device credential is enrolled, authentication is
-     * impossible, so [onResult] is invoked with `false` immediately and the caller
-     * leaves the toggle unchanged. (Without an authenticator the lock could not be
-     * satisfied at app start anyway, so refusing to arm it is the correct outcome.)
+     * impossible, so [onResult] is invoked with [AppLock.ToggleResult.UNAVAILABLE]
+     * immediately; the caller leaves the toggle unchanged and says why. (Without an
+     * authenticator the lock could not be satisfied at app start anyway, so refusing
+     * to arm it is the correct outcome.)
      *
      * A successful authentication also marks the session authenticated, mirroring
      * the unlock path, so the inactivity gate does not immediately re-prompt.
      *
-     * @param onResult Invoked on the main thread with `true` on success, or `false`
-     *                 on cancel / error / no authenticator available.
+     * @param onResult Invoked on the main thread with the outcome.
      */
-    fun authenticateForToggle(onResult: (Boolean) -> Unit) {
+    fun authenticateForToggle(onResult: (AppLock.ToggleResult) -> Unit) {
         if (!isBiometricAvailable()) {
-            onResult(false)
+            onResult(AppLock.ToggleResult.UNAVAILABLE)
             return
         }
 
@@ -522,13 +522,13 @@ class MainActivity : AppCompatActivity() {
                 /** Authorised → mark the session authenticated and report success. */
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     isAuthenticatedThisSession = true
-                    onResult(true)
+                    onResult(AppLock.ToggleResult.AUTHORISED)
                 }
 
                 /** Terminal error or user cancellation → report failure, but stay in the app. */
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     if (BuildConfig.DEBUG) Log.w(TAG, "Toggle auth error $errorCode: $errString")
-                    onResult(false)
+                    onResult(AppLock.ToggleResult.DECLINED)
                 }
 
                 /** A single non-terminal mismatch; the prompt stays open for a retry. */
@@ -728,7 +728,7 @@ private fun MainContent(
      * the result. Supplied by [MainActivity] (which owns the [BiometricPrompt]) and
      * forwarded down to [SettingsScreen] for the biometric-lock switch.
      */
-    onAuthenticate: (onResult: (Boolean) -> Unit) -> Unit,
+    onAuthenticate: (onResult: (AppLock.ToggleResult) -> Unit) -> Unit,
     /**
      * Locks the app immediately (the overflow-menu "Lock app" action). Supplied by
      * [MainActivity.lockNow] and forwarded to the four main screens' overflow menu.

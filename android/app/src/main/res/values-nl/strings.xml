@@ -136,6 +136,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weekly_limit_grams">Limiet voor 7 dagen in gram</string>
     <string name="biometric_lock">Biometrisch slot</string>
     <string name="biometric_desc">App vergrendelen met vingerafdruk of gezichtsherkenning</string>
+    <string name="biometric_needs_screen_lock">Het biometrische slot vereist een schermvergrendeling op dit apparaat.</string>
     <string name="allow_screenshots">Schermafbeeldingen toestaan</string>
     <string name="allow_screenshots_desc">Schermafbeeldingen en schermopnamen van het app-venster toestaan</string>
     <string name="language">Taal</string>

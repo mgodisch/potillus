@@ -61,6 +61,7 @@ class ChartBucketingVectorTest {
         VECTORS.getJSONArray("trend").objects().forEach { case ->
             val actual = Trend.of(
                 currentAvg = case.getDouble("currentAvg"),
+                currentDays = case.getInt("currentDays"),
                 prevAvg = case.getDouble("prevAvg"),
                 hasBaseline = case.getBoolean("hasBaseline"),
             )

@@ -374,7 +374,7 @@ struct EntrySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(Loc.string("Cancel", locale: locale)) { dismiss() }
+                    SheetButton(role: .cancel, title: Loc.string("Cancel", locale: locale)) { dismiss() }
                         // The screenshot run waits for this before it shoots, so the
                         // frame is never of the presenting screen mid-animation. On
                         // the button rather than on the Form: an identifier on the
@@ -385,7 +385,7 @@ struct EntrySheet: View {
                         .accessibilityIdentifier("sheet.entryCancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(Loc.string("Save", locale: locale)) { save() }
+                    SheetButton(role: .confirm, title: Loc.string("Save", locale: locale)) { save() }
                         .disabled(!canSave || isSaving)
                 }
             }

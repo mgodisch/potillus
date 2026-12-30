@@ -379,8 +379,8 @@ public final class TodayModel {
     /// the running month, which then clips both the summed grams and the effective-
     /// day divisor to the identical span. The baseline is the per-day average over
     /// `[statsFromDate, last day before this month]`, and exists only when the
-    /// statistics start lies before this month; without it `Trend.of` returns
-    /// `.flat`.
+    /// statistics start lies before this month; without it, or while no day of this
+    /// month counts yet, `Trend.of` returns `.flat`.
     private func monthlyAverage(
         today: String, statsFloor: String
     ) throws -> (average: Double, trend: Trend) {
@@ -406,7 +406,10 @@ public final class TodayModel {
             let baselineSum = history.filter { $0.date < monthStr }.reduce(0.0) { $0 + $1.totalGrams }
             baselineAvg = baselineDays > 0 ? baselineSum / Double(baselineDays) : 0.0
         }
-        return (average, Trend.of(currentAvg: average, prevAvg: baselineAvg, hasBaseline: hasBaseline))
+        let trend = Trend.of(
+            currentAvg: average, currentDays: days, prevAvg: baselineAvg, hasBaseline: hasBaseline
+        )
+        return (average, trend)
     }
 
     // ── Actions ──────────────────────────────────────────────────────────────

@@ -46,6 +46,7 @@ package de.godisch.potillus.ui.screen
 import app.cash.turbine.test
 import de.godisch.potillus.domain.AlcoholCalculator
 import de.godisch.potillus.domain.DayResolver
+import de.godisch.potillus.domain.Trend
 import de.godisch.potillus.domain.model.AppSettings
 import de.godisch.potillus.domain.model.ConsumptionEntry
 import de.godisch.potillus.domain.model.DrinkDefinition
@@ -366,6 +367,41 @@ class TodayViewModelTest {
         } finally {
             DayResolver.clockOverride = null // never leak the pin to other tests
         }
+    }
+
+    /** The trend arrow at noon on 1 June, on whatever machine the suite runs. */
+    private suspend fun firstOfJuneTrend(): Trend {
+        val zone = java.time.ZoneId.systemDefault()
+        DayResolver.clockOverride = java.time.Clock.fixed(
+            java.time.LocalDate.of(2026, 6, 1).atTime(12, 0).atZone(zone).toInstant(),
+            zone,
+        )
+        try {
+            prefs = FakeAppPreferences(
+                AppSettings(dayChangeHour = 4, dayChangeMinute = 0, statsFromDate = "2026-05-01"),
+            )
+            var state = TodayUiState()
+            TodayViewModel(entryRepo, drinkRepo, prefs).uiState.test {
+                // The seed state carries an empty label, the computed one never does.
+                while (state.currentMonthLabel.isEmpty()) state = awaitItem()
+                cancelAndIgnoreRemainingEvents()
+            }
+            return state.monthTrend
+        } finally {
+            DayResolver.clockOverride = null // never leak the pin to other tests
+        }
+    }
+
+    /**
+     * On the first of the month no day counts until a drink is logged, so there is no
+     * average to compare and no arrow. The drink makes the running day count.
+     */
+    @Test fun `the month trend starts with the first day that counts`() = runTest(dispatcher) {
+        entryRepo.add(monthEntry(id = 1, date = "2026-05-10", grams = 31.0), AppSettings())
+        assertEquals(Trend.FLAT, firstOfJuneTrend())
+
+        entryRepo.add(monthEntry(id = 2, date = "2026-06-01", grams = 20.0), AppSettings())
+        assertEquals(Trend.UP, firstOfJuneTrend())
     }
 
     // ── Month label while following the system ───────────────────────────────

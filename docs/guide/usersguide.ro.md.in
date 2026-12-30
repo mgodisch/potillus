@@ -162,7 +162,8 @@ stânga{{/android}}{{#ios}}una sub alta:{{/ios}} durata abstinenței curente în
 zile, sau alcoolul pur înregistrat azi în grame, {{#android}}în
 dreapta{{/android}}{{#ios}}dedesubt{{/ios}}, sub „Ø”, media lunii în curs în
 grame pe zi. O săgeată de tendință verde sau roșie alături compară acea cifră
-cu cea a lunii dinainte.
+cu media de la data _{{stats_from_label}}_ până la sfârșitul lunii
+precedente.
 
 Trei bare de cantitate: prima arată consumul de azi față de limita zilnică pe
 care ai pus-o, a doua suma dintre azi și cele șase zile dinainte față de
@@ -321,7 +322,7 @@ aceeași lungime imediat dinainte, martie așadar cu februarie.
 - _{{days_over_drink_day_limit}}_: zile de consum care au stat peste limita
   zilelor de consum în propria fereastră de șapte zile, de pildă a cincea zi
   de consum din șapte când sunt îngăduite doar patru.
-- _{{abstinent_days}}_: zile din perioadă fără înregistrări.
+- _{{abstinent_days}}_: zile din perioadă fără alcool.
 - _{{current_streak}}_: numără zilele de la ultima băutură.
 - _{{longest_streak}}_: cel mai lung răstimp fără alcool începând cu data
   _{{stats_from_label}}_, indiferent de perioada aleasă.

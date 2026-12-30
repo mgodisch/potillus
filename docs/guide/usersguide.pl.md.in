@@ -160,7 +160,8 @@ lewej{{/android}}{{#ios}}jedna pod drugą:{{/ios}} długość bieżącej
 abstynencji w dniach albo czysty alkohol zapisany dzisiaj w gramach,
 {{#android}}po prawej{{/android}}{{#ios}}poniżej{{/ios}}, pod „Ø”, średnia
 bieżącego miesiąca w gramach na dzień. Zielona lub czerwona strzałka trendu
-obok porównuje tę liczbę z miesiącem poprzednim.
+obok porównuje tę liczbę ze średnią od daty _{{stats_from_label}}_ do końca
+poprzedniego miesiąca.
 
 Trzy paski ilości: pierwszy pokazuje dzisiejsze spożycie wobec ustawionego
 limitu dziennego, drugi sumę dzisiaj i sześciu poprzednich dni wobec
@@ -314,7 +315,7 @@ bezpośrednio wcześniejszym, marzec zatem z lutym.
 - _{{days_over_drink_day_limit}}_: dni picia, które we własnym oknie siedmiu
   dni leżały powyżej limitu dni picia, na przykład piąty dzień picia na
   siedem, gdy dopuszczone są tylko cztery.
-- _{{abstinent_days}}_: dni okresu bez wpisów.
+- _{{abstinent_days}}_: dni okresu bez alkoholu.
 - _{{current_streak}}_: liczy dni od ostatniego napoju.
 - _{{longest_streak}}_: najdłuższy odcinek bez alkoholu od daty
   _{{stats_from_label}}_, niezależnie od wybranego okresu.

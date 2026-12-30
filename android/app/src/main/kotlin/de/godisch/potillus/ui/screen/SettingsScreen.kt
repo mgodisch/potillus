@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.godisch.potillus.PotillusApp
 import de.godisch.potillus.R
+import de.godisch.potillus.domain.AppLock
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.SupportedLocales
@@ -64,6 +65,7 @@ import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.l10n.localizedContextFor
 import de.godisch.potillus.ui.component.*
 import de.godisch.potillus.ui.theme.errorColor
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -93,11 +95,11 @@ fun SettingsScreen(
     onBack: () -> Unit = {},
     /**
      * Runs a biometric prompt to authorise toggling the biometric lock and calls
-     * back with the result (`true` = authorised). Supplied by [MainActivity] via
-     * the navigation graph. The default `{ it(true) }` auto-authorises so that
-     * `@Preview` and other default callers render without a real prompt.
+     * back with the result. Supplied by [MainActivity] via the navigation graph.
+     * The default auto-authorises so that `@Preview` and other default callers
+     * render without a real prompt.
      */
-    onAuthenticate: (onResult: (Boolean) -> Unit) -> Unit = { it(true) },
+    onAuthenticate: (onResult: (AppLock.ToggleResult) -> Unit) -> Unit = { it(AppLock.ToggleResult.AUTHORISED) },
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -164,6 +166,11 @@ fun SettingsScreen(
     // A failed preference write is reported here rather than ending the app.
     val snackbarHost = remember { SnackbarHostState() }
     WriteFailureSnackbars(vm.writeFailures, snackbarHost)
+
+    // For the message the biometric-lock switch shows on a device without a screen
+    // lock. The switch's callback is no composable, so the text is resolved here.
+    val messageScope = rememberCoroutineScope()
+    val lockNeedsScreenLock = stringResource(R.string.biometric_needs_screen_lock)
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -493,9 +500,26 @@ fun SettingsScreen(
                             // switch snaps back to its previous state on the next
                             // recompose; no manual revert is needed. The new value is
                             // only written via vm.setBiometric on a successful prompt.
+                            //
+                            // Without a screen lock there is no prompt to cancel: the
+                            // switch would just not move, so a message gives the
+                            // reason. One already on screen is dismissed first, or
+                            // repeated taps would queue the same message.
                             onCheckedChange = { desired ->
-                                onAuthenticate { authorised ->
-                                    if (authorised) vm.setBiometric(desired)
+                                onAuthenticate { result ->
+                                    when (result) {
+                                        AppLock.ToggleResult.AUTHORISED -> vm.setBiometric(desired)
+
+                                        AppLock.ToggleResult.DECLINED -> Unit
+
+                                        AppLock.ToggleResult.UNAVAILABLE -> messageScope.launch {
+                                            snackbarHost.currentSnackbarData?.dismiss()
+                                            snackbarHost.showSnackbar(
+                                                message = lockNeedsScreenLock,
+                                                duration = SnackbarDuration.Long,
+                                            )
+                                        }
+                                    }
                                 }
                             },
                         )

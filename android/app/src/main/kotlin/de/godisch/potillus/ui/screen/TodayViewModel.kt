@@ -92,7 +92,8 @@ data class TodayUiState(
     /**
      * Trend of [monthlyAvgPerDay] vs. the per-day average over the whole period
      * from the configured statistics start date up to the day before this month
-     * (FLAT when there is no such baseline or the two are equal at 0.1 g).
+     * (FLAT when there is no such baseline, when no day of this month counts yet,
+     * or when the two are equal at 0.1 g).
      */
     val monthTrend: Trend = Trend.FLAT,
     /**
@@ -378,7 +379,8 @@ class TodayViewModel(
             // (within the baseline window). The current month uses the superposition
             // rule; the baseline is its summed grams over the full day count from the
             // statistics start to the day before this month. Trend.of yields FLAT
-            // when there is no baseline or the two are equal at 0.1 g.
+            // when there is no baseline, when no day of this month counts yet, or
+            // when the two are equal at 0.1 g.
             //
             // The current month's slice starts at monthFromStr — the 1st of the
             // month, or the statistics start date when that lies inside the
@@ -387,16 +389,14 @@ class TodayViewModel(
             // mid-month there IS no baseline (hasBaseline is false, the query
             // starts at monthFromStr), so the `< monthStr` branch is empty anyway.
             val curMonth = historySummaries.filter { it.date >= monthFromStr }
-            val curMonthAvg = run {
-                val days = DayResolver.effectivePeriodDays(
-                    from = monthFromStr,
-                    today = today,
-                    todayIsDrinkDay = curMonth.any {
-                        it.date == today && AlcoholCalculator.isDrinkDay(it.totalGrams)
-                    },
-                )
-                if (days > 0) curMonth.sumOf { it.totalGrams } / days else 0.0
-            }
+            val curMonthDays = DayResolver.effectivePeriodDays(
+                from = monthFromStr,
+                today = today,
+                todayIsDrinkDay = curMonth.any {
+                    it.date == today && AlcoholCalculator.isDrinkDay(it.totalGrams)
+                },
+            )
+            val curMonthAvg = if (curMonthDays > 0) curMonth.sumOf { it.totalGrams } / curMonthDays else 0.0
             val baselineSum = historySummaries.filter { it.date < monthStr }.sumOf { it.totalGrams }
             val baselineAvg = if (baselineDays > 0) baselineSum / baselineDays else 0.0
 
@@ -410,7 +410,12 @@ class TodayViewModel(
                 // Per-day average for the current month (app-wide superposition rule),
                 // plus its trend versus the all-time-before-this-month baseline.
                 monthlyAvgPerDay = curMonthAvg,
-                monthTrend = Trend.of(curMonthAvg, baselineAvg, hasBaseline = hasBaseline),
+                monthTrend = Trend.of(
+                    currentAvg = curMonthAvg,
+                    currentDays = curMonthDays,
+                    prevAvg = baselineAvg,
+                    hasBaseline = hasBaseline,
+                ),
                 currentMonthLabel = monthLabel,
                 // Same call and same arguments as the Statistics screen's current
                 // streak, so the two screens can only ever show one number. The

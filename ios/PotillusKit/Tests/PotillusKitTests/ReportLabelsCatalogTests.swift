@@ -47,8 +47,7 @@ import XCTest
 
 final class ReportLabelsCatalogTests: XCTestCase {
 
-    /// Every language the report can render, plus the two inputs `reportTag(for:)`
-    /// treats specially: the empty "System" choice and an unmapped tag.
+    /// Every language the report can render, plus two tags that name none of them.
     private var languages: [String] {
         ReportLabels.supportedLanguages + ["", "xx-unmapped"]
     }
@@ -123,19 +122,12 @@ final class ReportLabelsCatalogTests: XCTestCase {
         XCTAssertTrue(footer.contains("17.4"), "footer2 dropped the system version")
     }
 
-    /// An unmapped, non-empty tag keeps the English defaults (the switch's
-    /// `default` branch), so its title equals the default initializer's; the empty
-    /// "System" choice resolves through `reportTag(for:)` to a complete, non-empty
-    /// title.
-    func testReportTagFallbacks() {
-        XCTAssertEqual(
-            ReportLabels(language: "xx-unmapped").title,
-            ReportLabels().title,
-            "an unmapped tag should keep the English default title"
-        )
-        XCTAssertFalse(
-            ReportLabels(language: "").title.isEmpty,
-            "the System choice should still yield a title"
-        )
+    /// A tag without a builder keeps the English defaults (the switch's `default`
+    /// branch), so its title equals the default initializer's. The empty tag is one
+    /// of them: the app resolves "(System)" to a language before it asks.
+    func testATagWithoutABuilderKeepsEnglish() {
+        for tag in ["xx-unmapped", ""] {
+            XCTAssertEqual(ReportLabels(language: tag).title, ReportLabels().title, "tag '\(tag)'")
+        }
     }
 }

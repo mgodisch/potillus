@@ -136,6 +136,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weekly_limit_grams">Лимит за 7 дней в граммах</string>
     <string name="biometric_lock">Биометрическая блокировка</string>
     <string name="biometric_desc">Блокировать приложение отпечатком пальца или лицом</string>
+    <string name="biometric_needs_screen_lock">Для биометрической блокировки на этом устройстве нужна блокировка экрана.</string>
     <string name="allow_screenshots">Разрешить скриншоты</string>
     <string name="allow_screenshots_desc">Разрешить снимки экрана и запись окна приложения</string>
     <string name="language">Язык</string>

@@ -114,7 +114,8 @@ Two large figures stand one above the other: the length of the
 current abstinence in days, or the pure alcohol logged today in grams,
 below, as “Ø”, the
 average for the current month in grams per day. A green or red trend arrow
-beside it compares that figure with the month before.
+beside it compares that figure with the average from the
+_Statistics From_ date to the end of the previous month.
 
 Three quantity bars: the first shows today’s consumption against the daily
 limit you configured, the second the sum of today and the past six days
@@ -260,7 +261,7 @@ directly before it, so March against February.
 - _Days Over Drinking Days Limit_: drinking days that sat above the
   drinking-day limit within their seven-day window, the fifth drinking day in
   seven, say, when only four are allowed.
-- _Abstinent Days_: days in the period without entries.
+- _Abstinent Days_: days in the period without alcohol.
 - _Current Abstinence_: counts the days since the last drink.
 - _Longest Abstinence_: the longest stretch without alcohol from the
   _Statistics From_ date onward, whichever period is chosen.

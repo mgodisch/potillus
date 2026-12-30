@@ -41,8 +41,14 @@ package de.godisch.potillus.domain
  *          "worse" direction): rendered as a red ↑.
  * - [DOWN] current average is lower (less alcohol, the "better" direction):
  *          rendered as a green ↓.
- * - [FLAT] equal at 0.1 g precision, OR no comparable previous period exists
- *          (`hasBaseline` false): no arrow is shown.
+ * - [FLAT] equal at 0.1 g precision, OR there is nothing to compare: no
+ *          previous period exists (`hasBaseline` false), or the current one has
+ *          no day that counts yet (`currentDays` 0). No arrow is shown.
+ *
+ * The second case is the first day of a month or year until something with
+ * alcohol is logged: the running day counts only once it is a drink day (see
+ * [DayResolver.effectivePeriodDays]). An average over no days is 0.0 in the
+ * state, and read as a figure it would announce a fall to zero.
  *
  * A previous period that EXISTS but was abstinent is a real baseline: rising
  * from it is [UP]. What is not a baseline is the time before the statistics
@@ -67,17 +73,20 @@ enum class Trend {
 
         /**
          * Classifies [currentAvg] grams/day against [prevAvg] grams/day. Returns
-         * [FLAT] when no previous period exists ([hasBaseline] false), when
-         * [prevAvg] is negative (nonsense input), or when the two are equal once
-         * rounded to 0.1 g. A zero [prevAvg] with a baseline is a dry period, and
-         * a positive current average is [UP] against it.
+         * [FLAT] when no previous period exists ([hasBaseline] false), when the
+         * current one has no day that counts ([currentDays] 0), when [prevAvg] is
+         * negative (nonsense input), or when the two are equal once rounded to
+         * 0.1 g. A zero [prevAvg] with a baseline is a dry period, and a positive
+         * current average is [UP] against it.
          *
+         * @param currentDays The divisor behind [currentAvg]: the effective days of
+         *        the current period.
          * @param hasBaseline Whether the previous period exists at all, i.e. lies
          *        on or after the statistics floor (`StatsWindow.hasBaseline`, or
          *        the Today card's own check).
          */
-        fun of(currentAvg: Double, prevAvg: Double, hasBaseline: Boolean): Trend {
-            if (!hasBaseline || prevAvg < 0.0) return FLAT
+        fun of(currentAvg: Double, currentDays: Int, prevAvg: Double, hasBaseline: Boolean): Trend {
+            if (!hasBaseline || currentDays <= 0 || prevAvg < 0.0) return FLAT
             val c = round1(currentAvg)
             val p = round1(prevAvg)
             return when {

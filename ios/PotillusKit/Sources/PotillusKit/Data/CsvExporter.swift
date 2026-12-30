@@ -276,12 +276,11 @@ public enum CsvExporter {
         return "libellus_potionis_export_\(formatter.string(from: now)).csv"
     }
 
-    /// The English column captions, in column order — the source language and
-    /// the fallback for the "System" language setting.
+    /// The English column captions, in column order — the source language.
     ///
-    /// iOS DOES localize these now: the captions for every UI language live in
-    /// `CsvHeaderLabels`, copied verbatim from Android's `csv_col_*` resources.
-    /// The caller resolves them from the in-app language and passes them to
+    /// The captions for every UI language live in `CsvHeaderLabels`, copied
+    /// verbatim from Android's `csv_col_*` resources. The caller resolves them
+    /// from the language the screens show, "(System)" included, and passes them to
     /// `buildCsv`, exactly as Android resolves its string resources at the call
     /// site — so a German user gets a German-headed file, not an English one.
     ///

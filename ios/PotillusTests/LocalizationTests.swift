@@ -63,6 +63,19 @@ final class LocalizationTests: XCTestCase {
         }
     }
 
+    /// The CSV captions and the report labels are looked up by the name of the
+    /// translation the screens read. "(System)" must yield such a name as well, and
+    /// both tables must have a row for each of them.
+    func testTheExportsFindEveryTranslationTheScreensRead() {
+        for tag in SupportedLocales.tags + [""] {
+            let shown = Loc.localization(for: Loc.locale(for: tag))
+            XCTAssertTrue(SupportedLocales.tags.contains(shown), "\(tag) gave \(shown)")
+            guard shown != "en" else { continue }
+            XCTAssertNotEqual(CsvHeaderLabels.cells(language: shown), CsvHeaderLabels.englishCells, shown)
+            XCTAssertNotEqual(ReportLabels(language: shown).title, ReportLabels(language: "en").title, shown)
+        }
+    }
+
     /// A system locale names more than the language.
     func testASystemLocaleFindsItsTranslation() {
         XCTAssertEqual(Loc.localization(for: Locale(identifier: "de_AT")), "de")

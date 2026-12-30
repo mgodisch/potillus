@@ -311,6 +311,8 @@ final class StatsAggregatorTests: XCTestCase {
             currentAveragePerDay: 10.04, previousAveragePerDay: 10.00
         )
         XCTAssertEqual(try XCTUnwrap(percent), 0.4, accuracy: 1e-9)
-        XCTAssertEqual(Trend.of(currentAvg: 10.04, prevAvg: 10.00, hasBaseline: true), .flat)
+        XCTAssertEqual(
+            Trend.of(currentAvg: 10.04, currentDays: 10, prevAvg: 10.00, hasBaseline: true), .flat
+        )
     }
 }

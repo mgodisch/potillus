@@ -84,6 +84,7 @@ public struct StatsState: Sendable, Equatable {
 
     /// Change against the previous period, in percent, or `nil` when that period
     /// was dry and there is no percentage to state (`StatsAggregator.trendPercent`).
+    /// Also `nil` while `hasCountedDays` is false.
     /// Without a baseline it means nothing at all; ask `hasBaseline` first.
     public var trendPercent: Double? = 0.0
     public var trend: Trend = .flat
@@ -91,6 +92,12 @@ public struct StatsState: Sendable, Equatable {
     /// Whether a comparable previous period exists at all. False when the user's
     /// `statsFromDate` cuts into the current period.
     public var hasBaseline: Bool = true
+
+    /// Whether the period on screen holds a day that counts. False on the first day
+    /// of a month or year until something with alcohol is logged; the trend row then
+    /// shows a dash, because there is no average to compare yet. Android's
+    /// `StatsUiState` carries the same flag.
+    public var hasCountedDays: Bool = true
 
     public var categoryBreakdown: [DrinkCategory: Double] = [:]
 
@@ -106,6 +113,26 @@ public struct StatsState: Sendable, Equatable {
     public var today: String = ""
 
     public init() {}
+
+    /// Fills the three trend fields from the averages, once `averagePerDay` and
+    /// `hasBaseline` are set.
+    ///
+    /// - Parameters:
+    ///   - currentDays: The effective days behind `averagePerDay`. With none there is
+    ///     no average to compare, hence no percentage either.
+    ///   - previousAverage: The previous period's grams per day.
+    fileprivate mutating func setTrend(currentDays: Int, previousAverage: Double) {
+        hasCountedDays = currentDays > 0
+        trendPercent = hasCountedDays
+            ? StatsAggregator.trendPercent(
+                currentAveragePerDay: averagePerDay, previousAveragePerDay: previousAverage
+            )
+            : nil
+        trend = Trend.of(
+            currentAvg: averagePerDay, currentDays: currentDays,
+            prevAvg: previousAverage, hasBaseline: hasBaseline
+        )
+    }
 }
 
 @MainActor
@@ -418,12 +445,7 @@ public final class StatsModel {
             sortedDates: streakDates, today: today, statsFrom: floor
         )
         next.hasBaseline = window.hasBaseline
-        next.trendPercent = StatsAggregator.trendPercent(
-            currentAveragePerDay: averagePerDay, previousAveragePerDay: previousAverage
-        )
-        next.trend = Trend.of(
-            currentAvg: averagePerDay, prevAvg: previousAverage, hasBaseline: window.hasBaseline
-        )
+        next.setTrend(currentDays: periodDays, previousAverage: previousAverage)
         next.categoryBreakdown = StatsAggregator.categoryBreakdown(
             entries: periodEntries, drinks: catalogue
         )

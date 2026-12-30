@@ -108,7 +108,8 @@ data class StatsUiState(
     val longestStreak: Int = 0,
     /**
      * Change of [avgPerDay] against the previous period in percent, or `null` when
-     * that period was dry: a rise from zero has a direction but no percentage.
+     * that period was dry: a rise from zero has a direction but no percentage. Also
+     * `null` while [hasCountedDays] is false.
      */
     val trendPercent: Double? = 0.0,
     /**
@@ -118,8 +119,15 @@ data class StatsUiState(
      */
     val hasBaseline: Boolean = true,
     /**
+     * Whether the period on screen holds a day that counts. `false` on the first day
+     * of a month or year until something with alcohol is logged; the trend row then
+     * shows a dash, because there is no average to compare yet. iOS decides the same
+     * way.
+     */
+    val hasCountedDays: Boolean = true,
+    /**
      * Direction of [avgPerDay] versus the previous period's per-day average
-     * (FLAT when equal at 0.1 g or there is no previous value). Drives the trend
+     * (FLAT when equal at 0.1 g or there is nothing to compare). Drives the trend
      * arrow/colour; see [Trend].
      */
     val trend: Trend = Trend.FLAT,
@@ -567,9 +575,10 @@ class StatsViewModel(
             // start clipping its query uses above, so sum and divisor always cover
             // the identical span. When the floor lies after prevTo the range is
             // inverted, prevDays comes out ≤ 0, and the trend degrades to FLAT
-            // (see the effectivePrevFrom derivation above). That is the ONLY way
-            // to FLAT besides equality: a previous period that exists but was dry
-            // is a baseline, and a rise from it is UP.
+            // (see the effectivePrevFrom derivation above). The other way to FLAT
+            // besides equality is a current period without a day that counts. A
+            // previous period that exists but was dry is a baseline, and a rise
+            // from it is UP.
             val avgPerDay = if (effectivePeriodDays > 0) totalGrams / effectivePeriodDays else 0.0
             val prevSum = previous.sumOf { it.totalGrams }
             val prevDays = (
@@ -578,7 +587,13 @@ class StatsViewModel(
                 ).toInt()
             val prevAvgPerDay = if (prevDays > 0) prevSum / prevDays else 0.0
             val hasBaseline = prevDays > 0
-            val trend = Trend.of(avgPerDay, prevAvgPerDay, hasBaseline)
+            val hasCountedDays = effectivePeriodDays > 0
+            val trend = Trend.of(
+                currentAvg = avgPerDay,
+                currentDays = effectivePeriodDays,
+                prevAvg = prevAvgPerDay,
+                hasBaseline = hasBaseline,
+            )
 
             StatsUiState(
                 period = period,
@@ -595,8 +610,9 @@ class StatsViewModel(
                 // when there are no drink entries yet (implicit abstinence assumption).
                 currentStreak = DayResolver.computeCurrentAbstinence(streakDates, today, statsFloor),
                 longestStreak = DayResolver.computeLongestAbstinence(streakDates, today, statsFloor),
-                trendPercent = computeTrend(avgPerDay, prevAvgPerDay),
+                trendPercent = if (hasCountedDays) computeTrend(avgPerDay, prevAvgPerDay) else null,
                 hasBaseline = hasBaseline,
+                hasCountedDays = hasCountedDays,
                 trend = trend,
                 limitInfo = limitInfo,
                 categoryBreakdown = categoryBreakdown,

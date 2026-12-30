@@ -43,6 +43,8 @@ final class StatsModelTests: XCTestCase {
 
     /// 2026-01-15, 12:00 UTC.
     private let midJanuary: Int64 = 1_768_478_400_000
+    /// 2026-01-01, 12:00 UTC.
+    private let newYear: Int64 = 1_767_268_800_000
     private let utc = TimeZone(identifier: "UTC")!
 
     override func setUpWithError() throws {
@@ -53,11 +55,11 @@ final class StatsModelTests: XCTestCase {
         )
     }
 
-    private func makeModel() -> StatsModel {
+    private func makeModel(at millis: Int64? = nil) -> StatsModel {
         StatsModel(
             entries: environment.entries, drinks: environment.drinks,
             preferences: environment.preferences,
-            clock: FixedClock(millis: midJanuary), timeZone: utc, firstDayOfWeekIso: 1
+            clock: FixedClock(millis: millis ?? midJanuary), timeZone: utc, firstDayOfWeekIso: 1
         )
     }
 
@@ -262,6 +264,34 @@ final class StatsModelTests: XCTestCase {
         XCTAssertTrue(model.state.hasBaseline)
         XCTAssertEqual(model.state.trend, .up)
         XCTAssertNil(model.state.trendPercent)
+    }
+
+    /// On the first of the month nothing can be compared until a drink is logged: the
+    /// running day does not count yet, and the average of 0.0 is no fall to zero.
+    func testTheFirstDayOfAMonthShowsNoTrendWhileItIsDry() async throws {
+        try log("2025-12-10", grams: 31.0)
+
+        let model = makeModel(at: newYear)
+        await model.setPeriod(.month)
+
+        XCTAssertEqual(model.state.today, "2026-01-01")
+        XCTAssertTrue(model.state.hasBaseline)
+        XCTAssertFalse(model.state.hasCountedDays)
+        XCTAssertEqual(model.state.trend, .flat)
+        XCTAssertNil(model.state.trendPercent)
+    }
+
+    /// A drink makes the running day count: 20 g/day against December's 1 g/day.
+    func testADrinkOnTheFirstDayOfAMonthStartsTheTrend() async throws {
+        try log("2025-12-10", grams: 31.0)
+        try log("2026-01-01", grams: 20.0)
+
+        let model = makeModel(at: newYear)
+        await model.setPeriod(.month)
+
+        XCTAssertTrue(model.state.hasCountedDays)
+        XCTAssertEqual(model.state.trend, .up)
+        XCTAssertEqual(try XCTUnwrap(model.state.trendPercent), 1900.0, accuracy: 1e-9)
     }
 
     /// A floor inside the current period removes the baseline entirely: there is

@@ -401,7 +401,8 @@ extension SettingsScreen {
             } else {
                 // No biometrics enrolled and no passcode set. Offering the toggle
                 // would arm a lock the device cannot open, locking the diary away
-                // for good. Android runs the same check before showing its switch.
+                // for good. Android runs the same check when its switch is tapped, and
+                // answers with a message.
                 Text(Loc.string("App lock needs Face ID, Touch ID, or a device passcode.", locale: locale))
                     .font(.footnote)
                     .foregroundStyle(.secondary)

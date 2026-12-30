@@ -148,6 +148,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weekly_limit_grams">Limite sur 7 jours en grammes</string>
     <string name="biometric_lock">Verrouillage biométrique</string>
     <string name="biometric_desc">Verrouiller l’application à l’ouverture</string>
+    <string name="biometric_needs_screen_lock">Le verrouillage biométrique nécessite un verrouillage d’écran sur cet appareil.</string>
     <string name="allow_screenshots">Autoriser les captures d’écran</string>
     <string name="allow_screenshots_desc">Autoriser les captures et enregistrements d’écran de la fenêtre de l’application</string>
     <string name="language">Langue</string>

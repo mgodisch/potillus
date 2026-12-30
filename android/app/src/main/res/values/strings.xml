@@ -238,7 +238,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="change">Change</string>
     <!-- Delete-confirmation dialog body. %1$s = name of the drink/entry being deleted. -->
     <string name="delete_confirm">Really delete \u201c%1$s\u201d?</string>
-    <!-- Chart empty state when a period has no data (Statistics). -->
+    <!-- Chart empty state when a period has no data (Statistics). Also read aloud for the trend while no day of the period counts yet. -->
     <string name="no_data">No data for this period.</string>
 
     <!-- Stats -->
@@ -288,6 +288,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="biometric_lock">Biometric Lock</string>
     <!-- Settings > Security: description under the biometric-lock toggle. -->
     <string name="biometric_desc">Lock the app upon opening via fingerprint or facial recognition</string>
+    <!-- Settings > Security: shown when the biometric-lock toggle is tapped on a device without a screen lock (PIN, pattern or password). -->
+    <string name="biometric_needs_screen_lock">The biometric lock needs a screen lock on this device.</string>
     <!-- Settings > Security: allow-screenshots toggle label. -->
     <string name="allow_screenshots">Allow Screenshots</string>
     <!-- Settings > Security: description under allow-screenshots. -->

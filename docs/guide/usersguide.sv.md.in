@@ -162,7 +162,8 @@ vänster{{/android}}{{#ios}}under varandra:{{/ios}} längden på den aktuella
 nykterheten i dagar, eller den rena alkoholen som registrerats idag, i gram,
 {{#android}}till höger{{/android}}{{#ios}}nedanför{{/ios}}, under ”Ø”,
 genomsnittet för den löpande månaden i gram per dag. En grön eller röd
-trendpil bredvid jämför det talet med månaden före.
+trendpil bredvid jämför det talet med genomsnittet från datumet
+_{{stats_from_label}}_ till slutet av månaden före.
 
 Tre mängdstaplar: den första visar dagens förbrukning mot den dagliga gräns
 du ställt in, den andra summan av idag och de sex föregående dagarna mot den
@@ -316,7 +317,7 @@ februari.
 - _{{days_over_drink_day_limit}}_: dryckesdagar som låg över gränsen för
   dryckesdagar inom sitt eget sjudagarsfönster, till exempel den femte
   dryckesdagen på sju när bara fyra är tillåtna.
-- _{{abstinent_days}}_: dagar under perioden utan poster.
+- _{{abstinent_days}}_: dagar under perioden utan alkohol.
 - _{{current_streak}}_: räknar dagarna sedan den senaste drycken.
 - _{{longest_streak}}_: den längsta sträckan utan alkohol från datumet
   _{{stats_from_label}}_ och framåt, oavsett vald period.

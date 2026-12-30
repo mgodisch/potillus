@@ -55,8 +55,8 @@ public enum CsvHeaderLabels {
     /// counts toward therefore has a column of its own, the ninth; the export is
     /// the only place a user takes that attribution out of the app.
     ///
-    /// English is the source language and the fallback for the "System" setting
-    /// (an empty tag) and for any language without its own row.
+    /// English is the source language and the fallback for any language without its
+    /// own row.
     public static let englishCells = [
         "Date", "Time", "Drink", "Category",
         "Amount_ml", "Alcohol_Percent", "Grams_Alcohol", "Note", "Logical_Day",
@@ -64,6 +64,11 @@ public enum CsvHeaderLabels {
 
     /// The localized captions for `language` (an app language tag such as `"de"`
     /// or `"zh-Hant"`), in column order. Falls back to `englishCells`.
+    ///
+    /// The table does not resolve the "System" setting. Its empty tag names no
+    /// language, and which one the device means is known to the app target, whose
+    /// bundle holds the translations: the caller passes the tag the screens read
+    /// (`Loc.localization(for:)`).
     ///
     /// A keyed table rather than a `switch`: one language per row, and a lookup
     /// that stays flat as locales are added. (A switch would have one branch per

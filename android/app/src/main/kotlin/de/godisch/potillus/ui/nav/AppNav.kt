@@ -84,6 +84,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.compose.*
 import de.godisch.potillus.R
+import de.godisch.potillus.domain.AppLock
 import de.godisch.potillus.ui.screen.*
 import kotlinx.serialization.Serializable
 
@@ -203,7 +204,7 @@ fun AppNavigation(
      * the result. Threaded through from [MainActivity] to [SettingsScreen], where
      * it guards the biometric-lock switch.
      */
-    onAuthenticate: (onResult: (Boolean) -> Unit) -> Unit,
+    onAuthenticate: (onResult: (AppLock.ToggleResult) -> Unit) -> Unit,
     /**
      * Locks the app immediately (overflow-menu "Lock app"). Forwarded to the four
      * main screens, which pass it to their shared [AppOverflowMenu].

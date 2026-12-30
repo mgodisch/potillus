@@ -155,7 +155,8 @@ Dvě velká čísla stojí {{#android}}vedle sebe: vlevo{{/android}}{{#ios}}pod
 sebou:{{/ios}} délka současné abstinence ve dnech, nebo čistý alkohol
 zaznamenaný dnes v gramech, {{#android}}vpravo{{/android}}{{#ios}}pod
 tím{{/ios}}, pod „Ø“, průměr běžícího měsíce v gramech za den. Zelená nebo
-červená šipka trendu vedle porovnává toto číslo s předchozím měsícem.
+červená šipka trendu vedle porovnává toto číslo s průměrem od data
+_{{stats_from_label}}_ do konce předchozího měsíce.
 
 Tři sloupce množství: první ukazuje dnešní spotřebu proti dennímu limitu,
 který jste nastavili, druhý součet dneška a šesti předchozích dnů proti
@@ -304,7 +305,7 @@ porovnává vždy s obdobím téže délky bezprostředně před ním, březen t
 - _{{days_over_drink_day_limit}}_: dny pití, které ve vlastním okně sedmi dní
   ležely nad limitem dnů pití, například pátý den pití ze sedmi, když jsou
   povoleny jen čtyři.
-- _{{abstinent_days}}_: dny období bez záznamů.
+- _{{abstinent_days}}_: dny období bez alkoholu.
 - _{{current_streak}}_: počítá dny od posledního nápoje.
 - _{{longest_streak}}_: nejdelší úsek bez alkoholu od data
   _{{stats_from_label}}_, bez ohledu na zvolené období.

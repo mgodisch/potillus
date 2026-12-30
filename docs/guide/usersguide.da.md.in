@@ -162,7 +162,8 @@ venstre{{/android}}{{#ios}}over hinanden:{{/ios}} længden af den aktuelle
 afholdenhed i dage, eller den rene alkohol, der er registreret i dag, i gram,
 {{#android}}til højre{{/android}}{{#ios}}nedenunder{{/ios}}, under „Ø“,
 gennemsnittet for den løbende måned i gram pr. dag. En grøn eller rød
-tendenspil ved siden af sammenligner tallet med måneden før.
+tendenspil ved siden af sammenligner tallet med gennemsnittet fra datoen
+_{{stats_from_label}}_ til udgangen af måneden før.
 
 Tre mængdelinjer: den første viser dagens forbrug mod den daglige grænse, du
 har sat, den anden summen af i dag og de seks foregående dage mod
@@ -322,7 +323,7 @@ med februar.
 - _{{days_over_drink_day_limit}}_: drikkedage, der lå over grænsen for
   drikkedage inden for deres eget syvdagesvindue, for eksempel den femte
   drikkedag på syv, når kun fire er tilladt.
-- _{{abstinent_days}}_: dage i perioden uden poster.
+- _{{abstinent_days}}_: dage i perioden uden alkohol.
 - _{{current_streak}}_: tæller dagene siden den seneste drik.
 - _{{longest_streak}}_: den længste strækning uden alkohol fra datoen
   _{{stats_from_label}}_ og frem, uanset den valgte periode.

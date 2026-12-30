@@ -56,6 +56,9 @@ final class TodayModelTests: XCTestCase {
     /// 2026-01-15, 12:00:00 UTC — a mid-month "today" for the monthly-average tests.
     private let midJanuary: Int64 = 1_768_478_400_000
 
+    /// 2026-01-01, 12:00:00 UTC.
+    private let newYear: Int64 = 1_767_268_800_000
+
     override func setUpWithError() throws {
         try super.setUpWithError()
         environment = try AppEnvironment.makeEphemeral()
@@ -350,6 +353,23 @@ final class TodayModelTests: XCTestCase {
 
         XCTAssertEqual(model.state.monthlyAvgPerDay, 2.0, accuracy: 1e-9)
         XCTAssertEqual(model.state.monthTrend, .up, "2.0 g/day against the 1.0 December baseline")
+    }
+
+    /// On the first of the month no day counts until a drink is logged, so there is no
+    /// average to compare and no arrow. The drink makes the running day count.
+    func testTheMonthTrendStartsWithTheFirstDayThatCounts() async throws {
+        let pils = try addDrink("Pils")
+        try logDay(pils, "2025-12-10", grams: 31.0)
+        try await environment.preferences.update { $0.statsFromDate = "2025-12-01" }
+
+        let model = makeModel(at: newYear)
+        await model.load()
+        XCTAssertEqual(model.state.logicalDate, "2026-01-01")
+        XCTAssertEqual(model.state.monthTrend, .flat, "the dry running day is no average of zero")
+
+        try logDay(pils, "2026-01-01", grams: 20.0)
+        await model.load()
+        XCTAssertEqual(model.state.monthTrend, .up)
     }
 
     /// A statistics start date inside the running month clips the average to the

@@ -49,27 +49,15 @@ extension ReportLabels {
         "ro", "cs", "pl", "ru", "uk", "el", "ja", "ko", "zh-Hans", "zh-Hant",
     ]
 
-    /// The report-label tag for a UI language setting. A concrete supported tag is
-    /// returned unchanged. The empty string is the app's "System" choice: like the
-    /// screens (localized through the system locale, see `Loc.locale(for:)`), the
-    /// report then follows the device's preferred languages instead of defaulting to
-    /// English — otherwise a System user, or a per-locale screenshot run, gets
-    /// localized screens but an English report. `preferredLocalizations` returns a
-    /// member of `supportedLanguages`, so the result always hits a case or English.
-    static func reportTag(for language: String) -> String {
-        guard language.isEmpty else { return language }
-        return Bundle.preferredLocalizations(
-            from: supportedLanguages, forPreferences: Locale.preferredLanguages
-        ).first ?? "en"
-    }
-
-    /// Returns the report labels for a UI language setting. A concrete supported tag
-    /// (e.g. `de`, `zh-Hans`) is used directly; the empty "System" choice resolves via
-    /// `reportTag(for:)` to the device's language, so the report follows the system
-    /// language like the screens do. An unsupported non-empty tag keeps English.
+    /// Returns the report labels for a language tag (e.g. `de`, `zh-Hans`). A tag
+    /// without a case below keeps the English defaults.
+    ///
+    /// The empty tag of the "System" setting names no language either. The caller
+    /// passes the one the screens show (`Loc.localization(for:)` in the app target),
+    /// so the report cannot be in another. `CsvHeaderLabels` is used the same way.
     public init(language: String) {
         self.init()   // English defaults; a known tag overwrites them
-        switch Self.reportTag(for: language) {
+        switch language {
         case "de": applyde()
         case "da": applyda()
         case "nl": applynl()

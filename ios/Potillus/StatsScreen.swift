@@ -36,10 +36,12 @@ import UniformTypeIdentifiers
 // Layout only. Every number arrives from `StatsModel`, and every aggregation from
 // `StatsAggregator`, both under test. Nothing is computed here.
 //
-// THREE ABSENCES THE VIEW MUST RESPECT
+// FOUR ABSENCES THE VIEW MUST RESPECT
 //   - `hasBaseline == false`: the user's stats floor cuts into the current period,
 //     so there is nothing to compare against. The trend row is hidden, not shown
 //     as 0 %.
+//   - `hasCountedDays == false`: the period has begun, but none of its days counts
+//     yet. The trend row shows a dash.
 //   - A weekday average of `nil`: no such weekday fell in the period. Its bar is
 //     omitted, which is different from a bar of height zero (a dry Tuesday).
 //   - An empty `categoryBreakdown`: nothing was drunk. No empty pie.
@@ -282,11 +284,16 @@ struct StatsScreen: View {
                     // Arrow and percentage are one value: they travel together
                     // into whichever arrangement MetricRow picks. After a dry
                     // period the arrow stands alone; a rise from zero has no
-                    // percentage.
-                    HStack(spacing: 4) {
-                        Image(systemName: trendSymbol)
-                            .foregroundStyle(trendColor)
-                        if let percent = shownTrendPercent { trend(percent) }
+                    // percentage. While no day of the period counts yet there is
+                    // no average to compare, and a dash stands in for both.
+                    if model.state.hasCountedDays {
+                        HStack(spacing: 4) {
+                            Image(systemName: trendSymbol)
+                                .foregroundStyle(trendColor)
+                            if let percent = shownTrendPercent { trend(percent) }
+                        }
+                    } else {
+                        Text(verbatim: "–").foregroundStyle(.secondary)
                     }
                 }
             }
@@ -455,8 +462,12 @@ extension StatsScreen {
         model.state.trend == .flat ? model.state.trendPercent ?? 0.0 : model.state.trendPercent
     }
 
-    /// The trend for VoiceOver: the figure, or in words that it rose from zero.
+    /// The trend for VoiceOver: the figure, or in words that it rose from zero or
+    /// that there is nothing to compare yet.
     fileprivate var trendSpoken: String {
+        guard model.state.hasCountedDays else {
+            return Loc.string("No data for this period.", locale: locale)
+        }
         guard let percent = shownTrendPercent else { return Loc.string("up from zero", locale: locale) }
         return Loc.string(
             "%1$@ percent",

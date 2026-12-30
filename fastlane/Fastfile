@@ -353,6 +353,13 @@ platform :ios do
       metadata_path: 'fastlane/metadata/ios',
       screenshots_path: 'fastlane/screenshots/ios',
 
+      # REPLACE the screenshots rather than add to them. deliver's default is
+      # false: it keeps what App Store Connect already holds, uploads new images
+      # beside it, and skips whatever would exceed ten per device size. Screenshots
+      # of an earlier version would then stay in the listing. With true, deliver
+      # deletes the existing ones first (docs.fastlane.tools/actions/deliver).
+      overwrite_screenshots: true,
+
       # Push them on every upload so the listing matches the repository -- every
       # skip_* below is false.
       skip_metadata: false,

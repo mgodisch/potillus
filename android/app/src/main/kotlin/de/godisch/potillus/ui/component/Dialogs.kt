@@ -128,7 +128,9 @@ import java.time.format.FormatStyle
  * @param preSelectedDrink Drink pre-selected when the dialog opens (e.g. from
  *                         the quick-bar tap or the DrinksScreen card tap).
  * @param capacity         Today's consumption context for the traffic-light dot.
- *                         Pass null (default) to suppress the indicator.
+ *                         Pass null (default) to suppress the indicator, and
+ *                         always for an existing entry of today: the figures
+ *                         contain it already.
  * @param useStatusSymbols When true, the traffic-light dot draws its accessible
  *                         glyph variant (cross / "1" / up-arrow) in addition to
  *                         the colour; forwarded to [TrafficLightDot.useSymbols].

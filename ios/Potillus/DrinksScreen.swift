@@ -507,10 +507,10 @@ private struct DrinkEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(Loc.string("Cancel", locale: locale)) { dismiss() }
+                    SheetButton(role: .cancel, title: Loc.string("Cancel", locale: locale)) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(Loc.string("Save", locale: locale)) {
+                    SheetButton(role: .confirm, title: Loc.string("Save", locale: locale)) {
                         guard let volume, let percent else { return }
                         if onSave(name, volume, percent, category) { dismiss() }
                     }

@@ -472,11 +472,13 @@ fun StatsScreen(
                         // form writes the label out, says the word for percent, and
                         // drops the arrow — the same three decisions iOS makes here.
                         // FLAT draws a dash and speaks its nought, because "no change"
-                        // is a figure, not an absence.
+                        // is a figure, not an absence. The absence is a period without
+                        // a day that counts yet: same dash, and the spoken form says so.
                         val trendSpoken = stringResource(
                             R.string.a11y_caption_value,
                             stringResource(R.string.a11y_trend_vs_prev),
                             when {
+                                !state.hasCountedDays -> stringResource(R.string.no_data)
                                 state.trend == Trend.FLAT -> stringResource(R.string.a11y_percent, 0.0.fmt0(locale))
                                 percent == null -> stringResource(R.string.a11y_trend_from_zero)
                                 state.trend == Trend.UP -> stringResource(R.string.a11y_percent, "+$percent")

@@ -176,6 +176,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weekly_limit_grams">7天限制（公克）</string>
     <string name="biometric_lock">生物辨識鎖定</string>
     <string name="biometric_desc">以指紋或臉部辨識鎖定應用程式</string>
+    <string name="biometric_needs_screen_lock">使用生物辨識鎖定需要先在此裝置上設定螢幕鎖定。</string>
     <string name="allow_screenshots">允許截圖</string>
     <string name="allow_screenshots_desc">允許對應用程式視窗進行截圖和螢幕錄製</string>
     <string name="language">語言</string>

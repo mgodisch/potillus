@@ -136,6 +136,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weekly_limit_grams">Limite de 7 dias em gramas</string>
     <string name="biometric_lock">Bloqueio biométrico</string>
     <string name="biometric_desc">Bloquear a app com impressão digital ou reconhecimento facial</string>
+    <string name="biometric_needs_screen_lock">O bloqueio biométrico requer um bloqueio de ecrã neste dispositivo.</string>
     <string name="allow_screenshots">Permitir capturas de ecrã</string>
     <string name="allow_screenshots_desc">Permitir capturas e gravações de ecrã da janela da app</string>
     <string name="language">Idioma</string>

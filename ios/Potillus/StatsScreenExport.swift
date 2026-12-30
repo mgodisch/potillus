@@ -136,12 +136,13 @@ extension StatsScreen {
                 return
             }
 
-            // The export follows the UI language, as Android's does: an empty tag
-            // ("System") falls back to the English captions. The header cells come
-            // from `CsvHeaderLabels`, the drink names from the user's own data.
-            let language = await environment.preferences.load().language
+            // The export follows the UI language, as Android's does, and "(System)"
+            // is one: `Loc` names the translation the screens read, so the captions
+            // match them. The header cells come from `CsvHeaderLabels`, the drink
+            // names from the user's own data.
+            let uiLocale = Loc.locale(for: await environment.preferences.load().language)
             let csv = CsvExporter.buildCsv(
-                headerCells: CsvHeaderLabels.cells(language: language),
+                headerCells: CsvHeaderLabels.cells(language: Loc.localization(for: uiLocale)),
                 entries: entries,
                 drinks: try environment.drinks.allOnce()
             )
@@ -186,10 +187,10 @@ extension StatsScreen {
             // come from that language, and the same locale drives numbers,
             // dates, the CJK glyph orthography (REPORT_LANG) AND the weekday
             // column order, so Monday-first columns stand under German headings
-            // whatever region the phone is set to. An empty tag ("System")
-            // yields English labels and the current locale. `timeZone` stays
-            // the device's: it decides the hour-of-day bucket for entries
-            // without a stored offset.
+            // whatever region the phone is set to. "(System)" goes through `Loc`
+            // as well, so the labels are in the language the screens show.
+            // `timeZone` stays the device's: it decides the hour-of-day bucket for
+            // entries without a stored offset.
             let reportLocale = Loc.locale(for: settings.language)
             guard let data = ReportData.make(
                 entries: entries,
@@ -212,7 +213,7 @@ extension StatsScreen {
                     systemVersion: UIDevice.current.systemVersion,
                     exportDate: environment.clock.now(),
                     locale: reportLocale,
-                    labels: ReportLabels(language: settings.language)
+                    labels: ReportLabels(language: Loc.localization(for: reportLocale))
                 )
             )
 

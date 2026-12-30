@@ -441,6 +441,50 @@ class StatsViewModelTest {
         }
     }
 
+    /** The month's figures at noon on 1 June, on whatever machine the suite runs. */
+    private suspend fun firstOfJuneState(): StatsUiState {
+        DayResolver.clockOverride = java.time.Clock.fixed(
+            java.time.Instant.ofEpochMilli(dateToMillis("2026-06-01")),
+            ZoneId.systemDefault(),
+        )
+        try {
+            var state = StatsUiState()
+            makeVm().uiState.test {
+                state = awaitComputed()
+                cancelAndIgnoreRemainingEvents()
+            }
+            return state
+        } finally {
+            DayResolver.clockOverride = null // never leak the pin to other tests
+        }
+    }
+
+    /**
+     * On the first of the month nothing can be compared until a drink is logged: the
+     * running day does not count yet, and the average of 0.0 is no fall to zero.
+     */
+    @Test fun `the first day of a month shows no trend while it is dry`() = runTest {
+        entryRepo.add(entry(id = 1, date = "2026-05-10", grams = 31.0), AppSettings())
+
+        val state = firstOfJuneState()
+        assertEquals("2026-06-01", state.today)
+        assertTrue(state.hasBaseline)
+        assertFalse(state.hasCountedDays)
+        assertEquals(Trend.FLAT, state.trend)
+        assertNull(state.trendPercent)
+    }
+
+    /** A drink makes the running day count: 20 g/day against May's 1 g/day. */
+    @Test fun `a drink on the first day of a month starts the trend`() = runTest {
+        entryRepo.add(entry(id = 1, date = "2026-05-10", grams = 31.0), AppSettings())
+        entryRepo.add(entry(id = 2, date = "2026-06-01", grams = 20.0), AppSettings())
+
+        val state = firstOfJuneState()
+        assertTrue(state.hasCountedDays)
+        assertEquals(Trend.UP, state.trend)
+        assertEquals(1900.0, checkNotNull(state.trendPercent), 0.001)
+    }
+
     // ── Alcohol-free days ────────────────────────────────────────────────────
 
     /**

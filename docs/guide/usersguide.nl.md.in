@@ -162,7 +162,8 @@ links{{/android}}{{#ios}}onder elkaar:{{/ios}} de duur van de huidige
 onthouding in dagen, of de pure alcohol die vandaag is genoteerd in gram,
 {{#android}}rechts{{/android}}{{#ios}}daaronder{{/ios}}, onder “Ø”, het
 gemiddelde van de lopende maand in gram per dag. Een groene of rode trendpijl
-ernaast vergelijkt dat getal met de maand ervoor.
+ernaast vergelijkt dat getal met het gemiddelde vanaf de datum bij
+_{{stats_from_label}}_ tot het einde van de maand ervoor.
 
 Drie hoeveelheidsbalken: de eerste toont wat je vandaag hebt gedronken tegen
 de daglimiet die je hebt ingesteld, de tweede de som van vandaag en de zes
@@ -326,7 +327,7 @@ direct voor, maart dus met februari.
 - _{{days_over_drink_day_limit}}_: drinkdagen die binnen hun venster van
   zeven dagen boven de limiet aan drinkdagen lagen, bijvoorbeeld de vijfde
   drinkdag in zeven wanneer er maar vier zijn toegestaan.
-- _{{abstinent_days}}_: dagen in de periode zonder invoer.
+- _{{abstinent_days}}_: dagen in de periode zonder alcohol.
 - _{{current_streak}}_: telt de dagen sinds het laatste drankje.
 - _{{longest_streak}}_: de langste aaneengesloten tijd zonder alcohol vanaf
   de datum bij _{{stats_from_label}}_, ongeacht de gekozen periode.

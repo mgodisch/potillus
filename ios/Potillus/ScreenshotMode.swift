@@ -161,7 +161,10 @@ enum ScreenshotMode {
             let settings = await environment.preferences.load()
             // The report locale, as in StatsScreenExport: it orders the weekday
             // columns too, so the store screenshots show Monday-first under
-            // German headings whatever the capture host is set to.
+            // German headings whatever the capture host is set to. The labels take
+            // their language from it too: a capture run sets the language from
+            // outside the app, so the setting reads "(System)".
+            let reportLocale = Loc.locale(for: settings.language)
             guard let data = ReportData.make(
                 entries: entries,
                 drinks: try environment.drinks.allOnce(),
@@ -169,7 +172,7 @@ enum ScreenshotMode {
                 periodStart: periodStart,
                 periodEnd: pinnedDay,
                 today: pinnedDay,
-                locale: Loc.locale(for: settings.language)
+                locale: reportLocale
             ) else {
                 return
             }
@@ -181,8 +184,8 @@ enum ScreenshotMode {
                     appVersion: AppInfo.version,
                     systemVersion: UIDevice.current.systemVersion,
                     exportDate: pinnedDate,
-                    locale: Loc.locale(for: settings.language),
-                    labels: ReportLabels(language: settings.language)
+                    locale: reportLocale,
+                    labels: ReportLabels(language: Loc.localization(for: reportLocale))
                 )
             )
 

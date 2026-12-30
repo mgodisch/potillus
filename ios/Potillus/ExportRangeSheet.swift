@@ -129,10 +129,10 @@ struct ExportRangeSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(Loc.string("Cancel", locale: locale), action: onCancel)
+                    SheetButton(role: .cancel, title: Loc.string("Cancel", locale: locale), action: onCancel)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(Loc.string("Export", locale: locale)) {
+                    SheetButton(role: .confirm, title: Loc.string("Export", locale: locale)) {
                         onConfirm(PickerDay.isoDay(from: from), PickerDay.isoDay(from: to))
                     }
                 }
