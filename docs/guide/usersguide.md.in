@@ -51,12 +51,14 @@ device’s own encryption. You can lock access to the app in the settings using
 only permission the app ever requests.
 
 What Libellus Potionis is _not:_ the app is neither a measuring instrument
-nor a medical device. The blood alcohol figure is an estimate from a
-statistical model (see “How the figures are worked out”). Nothing the app
+nor a medical device.{{#android}} The blood alcohol figure is an estimate from a
+statistical model (see “How the figures are worked out”).{{/android}} Nothing the app
 says can tell you whether you are fit to drive, and nothing it says is a
-diagnosis. What Libellus Potionis can do is give you a picture of your own
-drinking over weeks and months, and, if you want, print that picture as a
-two-page PDF on a sheet of paper you can take to a counseling appointment.
+diagnosis. For medical advice, a diagnosis or treatment, see a doctor or
+another healthcare professional. What Libellus Potionis can do is give you a
+picture of your own drinking over weeks and months, and, if you want, print
+that picture as a two-page PDF on a sheet of paper you can take to a
+counseling appointment.
 
 Libellus Potionis needs {{#android}}Android 11 or later, which covers phones
 from roughly 2020 onwards. It is tested regularly on a Google Pixel 10 Pro
@@ -116,15 +118,18 @@ authorities of various countries recommend. They differ widely, and
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 collects them.
 
+{{#android}}
 ### Your body weight
 
 The _{{personal_data}}_ section holds the _{{body_weight}}_, and it is
-optional. Until a value is entered, all that stands there is the button that
-adds it; after that you can step it up or down, and a second button removes
-it again. The app works fully without a body weight, only the estimated blood
-alcohol figure on the _{{today}}_ screen is _not_ shown then, because the
-basis for working it out is missing.
+optional.
+Until a value is entered, “{{not_set}}” stands there. The pencil icon opens
+the input, and a button removes a saved value again.
+The app works fully without a body weight, only the estimated blood alcohol
+figure on the _{{today}}_ screen is _not_ shown then, because the basis for
+working it out is missing.
 
+{{/android}}
 ### When your day begins
 
 _{{statistics}}_ holds _{{day_starts_at}}_, set to four in the morning. This
@@ -162,10 +167,12 @@ against the seven-day limit you configured, the third the number of drinking
 days among today and the past six days against the limit you configured. All
 three show a figure and a bar.
 
+{{#android}}
 The estimated blood alcohol figure appears only if a body weight is entered,
 and only while the arithmetic still puts alcohol in your blood. It is an
 estimate, and it cannot tell you whether you are fit to drive.
 
+{{/android}}
 Below that stands the list of drinks logged for the current day.
 
 ## Logging a drink
@@ -289,7 +296,8 @@ there is precisely what the figures below cover. An arrow sits either side of
 it. The left one steps a period back, the right one back toward the present.
 
 Everything on this screen follows the chosen period, figures and charts
-alike. _{{trend_vs_prev}}_ always compares with the period of the same length
+alike, apart from _{{current_streak}}_ and _{{longest_streak}}_.
+_{{trend_vs_prev}}_ always compares with the period of the same length
 directly before it, so March against February.
 
 ### The figures
@@ -307,7 +315,8 @@ directly before it, so March against February.
   seven, say, when only four are allowed.
 - _{{abstinent_days}}_: days in the period without entries.
 - _{{current_streak}}_: counts the days since the last drink.
-- _{{longest_streak}}_: the longest stretch without alcohol in the period.
+- _{{longest_streak}}_: the longest stretch without alcohol from the
+  _{{stats_from_label}}_ date onward, whichever period is chosen.
 - _{{trend_vs_prev}}_: shows the trend against the period before.
 
 ### The charts
@@ -499,6 +508,7 @@ limit, every statistic and every export works with that number, never with
 milliliters. It is the only thing that makes a beer and a glass of wine
 comparable at all.
 
+{{#android}}
 ### The blood alcohol estimate
 
 Given a body weight, Libellus Potionis estimates blood alcohol concentration
@@ -522,6 +532,7 @@ you clear alcohol slowly, you are above the figure shown.
 What comes out is a model, not a measurement. It replaces no breathalyser,
 and it cannot tell you whether you are fit to drive.
 
+{{/android}}
 ### The logical day
 
 A drink belongs to the day that began at _{{day_starts_at}}_, not to the day

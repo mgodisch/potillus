@@ -183,7 +183,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_import">Importer</string>
 
     <!-- Import mode -->
-    <string name="import_mode_question">Hvordan skal dataene importeres?</string>
+    <string name="import_mode_desc">Erstatt sletter loggen din og alle drikker, også malene; innholdet i filen tar plassen deres. Slå sammen beholder det som finnes, og legger til det som mangler.</string>
     <string name="import_replace">Erstatt</string>
     <string name="import_merge">Slå sammen</string>
 
@@ -265,6 +265,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">En drink registrert før dette tidspunktet teller til dagen før.</string>
     <string name="weight_desc">Brukes bare til å anslå promillen.</string>
     <string name="weight_desc_unset">Uten en kroppsvekt vises det ikke noe promilleanslag.</string>
+    <string name="weight_clear">Fjern kroppsvekt</string>
     <string name="a11y_drink_days_setting">Maksimale drikkedager per sju dager</string>
     <string name="delete_drink">Slett drink</string>
     <string name="drink_days_setting">Maks. drikkedager/7 dager</string>

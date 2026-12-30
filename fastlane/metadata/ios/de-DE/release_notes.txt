@@ -1,9 +1,11 @@
+Entfernt: die Schätzung des Blutalkohols und die Einstellung für das Körpergewicht. Ein gespeichertes Körpergewicht wird gelöscht.
+
 Korrigiert: Die in der App gewählte Sprache gilt für alle Texte und Datumsfelder.
 
 „App sperren“ gilt, bis die App entsperrt wird, auch wenn sie zwischendurch geschlossen wird. Bei aktiver biometrischer Sperre sind die Einträge nicht mehr kurz zu sehen, bevor die Sperre erscheint. Der Sperrbildschirm verdeckt auch geöffnete Blätter und Dialoge.
 
 Ein Tippen auf einen Favoriten öffnet den ausgefüllten Buchungsdialog; gebucht wird mit „Speichern“.
 
-Der Import „Ersetzen“ übernimmt die Sprache „(System)“ und die Statistik über den gesamten Verlauf und hält gleichnamige Getränke auseinander.
+Der Import „Ersetzen“ übernimmt die Sprache „(System)“ und die Statistik über den gesamten Verlauf, hält gleichnamige Getränke auseinander und lehnt Dateien ab, die kein Backup sind.
 
-Ansichten und Dialoge passen sich großer Schrift an. Große Zahlen haben Tausendertrennzeichen, auch im PDF-Bericht. Der Zeitraum von sieben Tagen in der Statistik heißt jetzt „7 Tage“.
+Ansichten und Dialoge passen sich großer Schrift an. Große Zahlen haben Tausendertrennzeichen, auch im PDF-Bericht. Der Zeitraum von sieben Tagen in der Statistik heißt jetzt „7 Tage“. Die längste Abstinenz im PDF-Bericht umfasst auch die Tage vor dem ersten Getränk.

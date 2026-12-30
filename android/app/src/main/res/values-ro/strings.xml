@@ -190,7 +190,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_import">Importă</string>
 
     <!-- Import mode -->
-    <string name="import_mode_question">Cum să fie importate datele?</string>
+    <string name="import_mode_desc">Înlocuirea șterge jurnalul și toate băuturile, inclusiv cele predefinite; locul lor este luat de conținutul fișierului. Îmbinarea păstrează ce există și adaugă ce lipsește.</string>
     <string name="import_replace">Înlocuiește</string>
     <string name="import_merge">Combină</string>
 
@@ -276,6 +276,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">O băutură înregistrată înainte de această oră se contorizează pentru ziua precedentă.</string>
     <string name="weight_desc">Folosit doar pentru estimarea alcoolemiei.</string>
     <string name="weight_desc_unset">Fără o greutate corporală nu se afișează nicio estimare a alcoolemiei.</string>
+    <string name="weight_clear">Șterge greutatea corporală</string>
     <string name="a11y_drink_days_setting">Numărul maxim de zile de consum la șapte zile</string>
     <string name="delete_drink">Șterge băutura</string>
     <string name="drink_days_setting">Max. zile de consum/7 zile</string>

@@ -299,18 +299,6 @@
       },
       "shouldTranslate" : false
     },
-    "%@ ‰" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ‰"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "%@ g" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2177,137 +2165,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@：%2$@ 克，上限 %3$@ 克酒精"
-          }
-        }
-      }
-    },
-    "%1$@: %2$@ per mille" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ promile"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ promille"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ Promille"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ τοις χιλίοις"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ per mille"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ por mil"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ : %2$@ pour mille"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ per mille"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@：%2$@ パーミル"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ 퍼밀"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ promille"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ promille"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ promila"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ por mil"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ por mil"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ la mie"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ промилле"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ promille"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ проміле"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@：%2$@ 千分之一"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@：%2$@ 千分之一"
           }
         }
       }
@@ -4637,264 +4494,264 @@
         }
       }
     },
-    "A JSON file containing your drinks and your log. Your settings, including your body weight, are left out." : {
+    "A JSON file containing your drinks and your log. Your settings are left out." : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soubor JSON s vašimi nápoji a deníkem. Vaše nastavení, včetně tělesné hmotnosti, zůstává stranou."
+            "value" : "Soubor JSON s vašimi nápoji a deníkem. Vaše nastavení zůstává stranou."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En JSON-fil med dine drikke og din log. Dine indstillinger, inklusive din kropsvægt, udelades."
+            "value" : "En JSON-fil med dine drikke og din log. Dine indstillinger udelades."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine JSON-Datei mit deinen Getränken und deinem Logbuch. Deine Einstellungen, einschließlich deines Körpergewichts, bleiben außen vor."
+            "value" : "Eine JSON-Datei mit deinen Getränken und deinem Logbuch. Deine Einstellungen bleiben außen vor."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ένα αρχείο JSON με τα ποτά σας και το ημερολόγιό σας. Οι ρυθμίσεις σας, συμπεριλαμβανομένου του σωματικού σας βάρους, δεν περιλαμβάνονται."
+            "value" : "Ένα αρχείο JSON με τα ποτά σας και το ημερολόγιό σας. Οι ρυθμίσεις σας δεν περιλαμβάνονται."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A JSON file containing your drinks and your log. Your settings, including your body weight, are left out."
+            "value" : "A JSON file containing your drinks and your log. Your settings are left out."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un archivo JSON con tus bebidas y tu registro. Tus ajustes, incluido tu peso corporal, quedan fuera."
+            "value" : "Un archivo JSON con tus bebidas y tu registro. Tus ajustes quedan fuera."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fichier JSON contenant vos boissons et votre journal. Vos réglages, y compris votre poids corporel, ne sont pas inclus."
+            "value" : "Un fichier JSON contenant vos boissons et votre journal. Vos réglages ne sont pas inclus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un file JSON con le tue bevande e il tuo registro. Le tue impostazioni, incluso il tuo peso corporeo, restano escluse."
+            "value" : "Un file JSON con le tue bevande e il tuo registro. Le tue impostazioni restano escluse."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "飲み物と記録を含む JSON ファイルです。体重を含む設定は含まれません。"
+            "value" : "飲み物と記録を含む JSON ファイルです。設定は含まれません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "음료와 기록이 담긴 JSON 파일입니다. 체중을 포함한 설정은 제외됩니다."
+            "value" : "음료와 기록이 담긴 JSON 파일입니다. 설정은 제외됩니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En JSON-fil med drinkene dine og loggen din. Innstillingene dine, inkludert kroppsvekten din, utelates."
+            "value" : "En JSON-fil med drinkene dine og loggen din. Innstillingene dine utelates."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een JSON-bestand met je drankjes en je logboek. Je instellingen, inclusief je lichaamsgewicht, blijven erbuiten."
+            "value" : "Een JSON-bestand met je drankjes en je logboek. Je instellingen blijven erbuiten."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plik JSON zawierający Twoje napoje i dziennik. Twoje ustawienia, łącznie z masą ciała, są pomijane."
+            "value" : "Plik JSON zawierający Twoje napoje i dziennik. Twoje ustawienia są pomijane."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um ficheiro JSON com as suas bebidas e o seu registo. As suas definições, incluindo o seu peso corporal, ficam de fora."
+            "value" : "Um ficheiro JSON com as suas bebidas e o seu registo. As suas definições ficam de fora."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um arquivo JSON com suas bebidas e seu registro. Suas configurações, incluindo seu peso corporal, ficam de fora."
+            "value" : "Um arquivo JSON com suas bebidas e seu registro. Suas configurações ficam de fora."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fișier JSON cu băuturile tale și jurnalul tău. Setările tale, inclusiv greutatea corporală, rămân excluse."
+            "value" : "Un fișier JSON cu băuturile tale și jurnalul tău. Setările tale rămân excluse."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл JSON с вашими напитками и журналом. Ваши настройки, включая массу тела, не включаются."
+            "value" : "Файл JSON с вашими напитками и журналом. Ваши настройки не включаются."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En JSON-fil med dina drycker och din logg. Dina inställningar, inklusive din kroppsvikt, utelämnas."
+            "value" : "En JSON-fil med dina drycker och din logg. Dina inställningar utelämnas."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл JSON з вашими напоями та журналом. Ваші налаштування, включно з масою тіла, не включаються."
+            "value" : "Файл JSON з вашими напоями та журналом. Ваші налаштування не включаються."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一个包含你的饮品和记录的 JSON 文件。你的设置（含体重）不包含在内。"
+            "value" : "一个包含你的饮品和记录的 JSON 文件。你的设置不包含在内。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一個包含你的飲品和記錄的 JSON 檔案。你的設定（含體重）不包含在內。"
+            "value" : "一個包含你的飲品和記錄的 JSON 檔案。你的設定不包含在內。"
           }
         }
       }
     },
-    "A JSON file containing your drinks, your log, and your settings — including your body weight. It never leaves this device unless you send it somewhere." : {
+    "A JSON file containing your drinks, your log, and your settings. It never leaves this device unless you send it somewhere." : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soubor JSON s vašimi nápoji, deníkem a nastavením — včetně vaší tělesné hmotnosti. Nikdy neopustí toto zařízení, pokud jej sami neodešlete."
+            "value" : "Soubor JSON s vašimi nápoji, deníkem a nastavením. Nikdy neopustí toto zařízení, pokud jej sami neodešlete."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En JSON-fil med dine drikke, din log og dine indstillinger — inklusive din kropsvægt. Den forlader aldrig denne enhed, medmindre du selv sender den."
+            "value" : "En JSON-fil med dine drikke, din log og dine indstillinger. Den forlader aldrig denne enhed, medmindre du selv sender den."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine JSON-Datei mit deinen Getränken, deinem Logbuch und deinen Einstellungen — einschließlich deines Körpergewichts. Sie verlässt dieses Gerät nie, es sei denn, du verschickst sie."
+            "value" : "Eine JSON-Datei mit deinen Getränken, deinem Logbuch und deinen Einstellungen. Sie verlässt dieses Gerät nie, es sei denn, du verschickst sie."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ένα αρχείο JSON με τα ποτά σας, το ημερολόγιό σας και τις ρυθμίσεις σας — συμπεριλαμβανομένου του σωματικού σας βάρους. Δεν φεύγει ποτέ από αυτήν τη συσκευή, εκτός αν το στείλετε εσείς."
+            "value" : "Ένα αρχείο JSON με τα ποτά σας, το ημερολόγιό σας και τις ρυθμίσεις σας. Δεν φεύγει ποτέ από αυτήν τη συσκευή, εκτός αν το στείλετε εσείς."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A JSON file containing your drinks, your log, and your settings — including your body weight. It never leaves this device unless you send it somewhere."
+            "value" : "A JSON file containing your drinks, your log, and your settings. It never leaves this device unless you send it somewhere."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un archivo JSON con tus bebidas, tu registro y tus ajustes — incluido tu peso corporal. Nunca sale de este dispositivo, a menos que tú lo envíes."
+            "value" : "Un archivo JSON con tus bebidas, tu registro y tus ajustes. Nunca sale de este dispositivo, a menos que tú lo envíes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fichier JSON contenant vos boissons, votre journal et vos réglages — y compris votre poids corporel. Il ne quitte jamais cet appareil, sauf si vous l’envoyez quelque part."
+            "value" : "Un fichier JSON contenant vos boissons, votre journal et vos réglages. Il ne quitte jamais cet appareil, sauf si vous l’envoyez quelque part."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un file JSON con le tue bevande, il tuo registro e le tue impostazioni — incluso il tuo peso corporeo. Non lascia mai questo dispositivo, a meno che non sia tu a inviarlo."
+            "value" : "Un file JSON con le tue bevande, il tuo registro e le tue impostazioni. Non lascia mai questo dispositivo, a meno che non sia tu a inviarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "飲み物、記録、設定（体重を含む）を含む JSON ファイルです。自分で送信しない限り、この端末から外に出ることはありません。"
+            "value" : "飲み物、記録、設定を含む JSON ファイルです。自分で送信しない限り、この端末から外に出ることはありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "음료, 기록, 설정(체중 포함)이 담긴 JSON 파일입니다. 직접 보내지 않는 한 이 기기 밖으로 나가지 않습니다."
+            "value" : "음료, 기록, 설정이 담긴 JSON 파일입니다. 직접 보내지 않는 한 이 기기 밖으로 나가지 않습니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En JSON-fil med drinkene dine, loggen din og innstillingene dine — inkludert kroppsvekten din. Den forlater aldri denne enheten, med mindre du selv sender den."
+            "value" : "En JSON-fil med drinkene dine, loggen din og innstillingene dine. Den forlater aldri denne enheten, med mindre du selv sender den."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een JSON-bestand met je drankjes, je logboek en je instellingen — inclusief je lichaamsgewicht. Het verlaat dit apparaat nooit, tenzij je het zelf verstuurt."
+            "value" : "Een JSON-bestand met je drankjes, je logboek en je instellingen. Het verlaat dit apparaat nooit, tenzij je het zelf verstuurt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plik JSON zawierający Twoje napoje, dziennik i ustawienia — łącznie z masą ciała. Nigdy nie opuszcza tego urządzenia, chyba że sam go wyślesz."
+            "value" : "Plik JSON zawierający Twoje napoje, dziennik i ustawienia. Nigdy nie opuszcza tego urządzenia, chyba że sam go wyślesz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um ficheiro JSON com as suas bebidas, o seu registo e as suas definições — incluindo o seu peso corporal. Nunca sai deste dispositivo, a menos que o envie."
+            "value" : "Um ficheiro JSON com as suas bebidas, o seu registo e as suas definições. Nunca sai deste dispositivo, a menos que o envie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um arquivo JSON com suas bebidas, seu registro e suas configurações — incluindo seu peso corporal. Ele nunca sai deste dispositivo, a menos que você o envie."
+            "value" : "Um arquivo JSON com suas bebidas, seu registro e suas configurações. Ele nunca sai deste dispositivo, a menos que você o envie."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fișier JSON cu băuturile tale, jurnalul tău și setările tale — inclusiv greutatea ta corporală. Nu părăsește niciodată acest dispozitiv decât dacă îl trimiți tu."
+            "value" : "Un fișier JSON cu băuturile tale, jurnalul tău și setările tale. Nu părăsește niciodată acest dispozitiv decât dacă îl trimiți tu."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл JSON с вашими напитками, журналом и настройками — включая массу тела. Он никогда не покидает это устройство, если вы сами его не отправите."
+            "value" : "Файл JSON с вашими напитками, журналом и настройками. Он никогда не покидает это устройство, если вы сами его не отправите."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En JSON-fil med dina drycker, din logg och dina inställningar — inklusive din kroppsvikt. Den lämnar aldrig den här enheten om du inte själv skickar den."
+            "value" : "En JSON-fil med dina drycker, din logg och dina inställningar. Den lämnar aldrig den här enheten om du inte själv skickar den."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл JSON з вашими напоями, журналом і налаштуваннями — включно з масою тіла. Він ніколи не залишає цей пристрій, якщо ви самі його не надішлете."
+            "value" : "Файл JSON з вашими напоями, журналом і налаштуваннями. Він ніколи не залишає цей пристрій, якщо ви самі його не надішлете."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一个包含你的饮品、记录和设置（含体重）的 JSON 文件。除非你自己发送，否则绝不会离开此设备。"
+            "value" : "一个包含你的饮品、记录和设置的 JSON 文件。除非你自己发送，否则绝不会离开此设备。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一個包含你的飲品、記錄和設定（含體重）的 JSON 檔案。除非你自行傳送，否則絕不會離開此裝置。"
+            "value" : "一個包含你的飲品、記錄和設定的 JSON 檔案。除非你自行傳送，否則絕不會離開此裝置。"
           }
         }
       }
@@ -8043,137 +7900,6 @@
         }
       }
     },
-    "BAC Estimate" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odhad promile"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Promille-estimat"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Promille-Schätzung"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Εκτίμηση αλκοολαιμίας"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BAC Estimate"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimación de alcoholemia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimation d’alcoolémie"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stima tasso alcolemico"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "血中アルコール濃度の推定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "혈중 알코올 농도 추정"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BAC-estimat"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Promille-schatting"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szacunek promili"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimativa de teor alcoólico"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimativa de teor alcoólico"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimare BAC"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оценка промилле"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Promilleuppskattning"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оцінка рівня алкоголю в крові"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "血液酒精浓度估算"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BAC 估算"
-          }
-        }
-      }
-    },
     "Backup" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9222,268 +8948,6 @@
         }
       }
     },
-    "Body weight" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tělesná hmotnost"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legemsvægt"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Körpergewicht"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Σωματικό βάρος"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Body weight"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poids corporel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporeo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体重"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "체중"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kroppsvekt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lichaamsgewicht"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masa ciała"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporal"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporal"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Greutate corporală"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Масса тела"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kroppsvikt"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вага тіла"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体重"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "體重"
-          }
-        }
-      }
-    },
-    "Body Weight" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tělesná hmotnost"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legemsvægt"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Körpergewicht"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Σωματικό βάρος"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Body Weight"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poids corporel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporeo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体重"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "체중"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kroppsvekt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lichaamsgewicht"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masa ciała"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporal"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporal"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Greutate corporală"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Масса тела"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kroppsvikt"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вага тіла"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体重"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "體重"
-          }
-        }
-      }
-    },
     "By category" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10397,137 +9861,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "類別"
-          }
-        }
-      }
-    },
-    "Clear body weight" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vymazat tělesnou hmotnost"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ryd legemsvægt"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Körpergewicht löschen"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Εκκαθάριση σωματικού βάρους"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear body weight"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borrar peso corporal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Effacer le poids corporel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancella peso corporeo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体重を消去"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "체중 지우기"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fjern kroppsvekt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lichaamsgewicht wissen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyczyść masę ciała"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limpar peso corporal"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limpar peso corporal"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Șterge greutatea corporală"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Очистить вес тела"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rensa kroppsvikt"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Очистити вагу тіла"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清除体重"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清除體重"
           }
         }
       }
@@ -15768,137 +15101,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期之前的記錄將從所有統計中排除。"
-          }
-        }
-      }
-    },
-    "Estimated BAC" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odhadovaná hladina alkoholu"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anslået promille"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geschätzter BAK"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Εκτιμώμενη αλκοόλη αίματος"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated BAC"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcoholemia estimada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcoolémie estimée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tasso alcolemico stimato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推定血中アルコール濃度"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예상 혈중 알코올 농도"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anslått promille"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geschat promillage"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szacowane stężenie alkoholu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcoolemia estimada"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcoolemia estimada"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcoolemie estimată"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оценка промилле"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uppskattad promille"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оцінка проміле"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "估计血液酒精浓度"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "估計血液酒精濃度"
           }
         }
       }
@@ -24168,137 +23370,6 @@
         }
       }
     },
-    "Personal Data" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Osobní údaje"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personlige data"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Persönliche Daten"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Προσωπικά δεδομένα"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personal Data"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datos personales"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Données personnelles"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dati personali"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "個人データ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "개인 데이터"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personlige data"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Persoonlijke gegevens"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dane osobowe"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dados pessoais"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dados pessoais"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date personale"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Личные данные"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personliga uppgifter"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Особисті дані"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "个人数据"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "個人資料"
-          }
-        }
-      }
-    },
     "Please authenticate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25746,7 +24817,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nahrazení smaže tvůj záznam a všechny nápoje včetně předloh; na jejich místo přijde obsah souboru. Sloučení ponechá, co je, a doplní, co chybí."
+            "value" : "Nahrazení smaže váš deník a všechny nápoje včetně předloh; na jejich místo přijde obsah souboru. Sloučení ponechá, co je, a doplní, co chybí."
           }
         },
         "da" : {
@@ -25764,7 +24835,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η αντικατάσταση διαγράφει το αρχείο σου και όλα τα ποτά, μαζί με τα προεπιλεγμένα· τη θέση τους παίρνει το περιεχόμενο του αρχείου. Η συγχώνευση κρατά ό,τι υπάρχει και προσθέτει ό,τι λείπει."
+            "value" : "Η αντικατάσταση διαγράφει το ημερολόγιό σας και όλα τα ποτά, μαζί με τα προεπιλεγμένα· τη θέση τους παίρνει το περιεχόμενο του αρχείου. Η συγχώνευση κρατά ό,τι υπάρχει και προσθέτει ό,τι λείπει."
           }
         },
         "en" : {
@@ -26129,137 +25200,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安全性"
-          }
-        }
-      }
-    },
-    "Set body weight" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nastavit tělesnou hmotnost"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angiv legemsvægt"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Körpergewicht festlegen"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ορισμός σωματικού βάρους"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set body weight"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Establecer peso corporal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Définir le poids corporel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imposta peso corporeo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体重を設定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "체중 설정"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angi kroppsvekt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lichaamsgewicht instellen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ustaw masę ciała"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Definir peso corporal"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Definir peso corporal"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setează greutatea corporală"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Указать вес тела"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ange kroppsvikt"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вказати вагу тіла"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置体重"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定體重"
           }
         }
       }
@@ -30980,137 +29920,6 @@
         }
       }
     },
-    "Used only to estimate blood alcohol." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Používá se pouze k odhadu alkoholu v krvi."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bruges kun til at estimere promillen."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird nur zur Schätzung des Blutalkohols verwendet."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Χρησιμοποιείται μόνο για την εκτίμηση του αλκοόλ στο αίμα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Used only to estimate blood alcohol."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se usa solo para estimar el alcohol en sangre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisé uniquement pour estimer l’alcoolémie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usato solo per stimare il tasso alcolemico."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "血中アルコール濃度の推定にのみ使用されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "혈중 알코올 농도 추정에만 사용됩니다."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brukes bare til å anslå promillen."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wordt alleen gebruikt om het bloedalcoholgehalte te schatten."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Używane wyłącznie do szacowania alkoholu we krwi."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usado apenas para estimar a alcoolemia."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usado apenas para estimar o álcool no sangue."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folosit doar pentru estimarea alcoolemiei."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Используется только для оценки содержания алкоголя в крови."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Används endast för att uppskatta promillehalten."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Використовується лише для оцінки вмісту алкоголю в крові."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅用于估算血液酒精浓度。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅用於估算血液酒精濃度。"
-          }
-        }
-      }
-    },
     "Volume (ml)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31893,137 +30702,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在您的限額之內"
-          }
-        }
-      }
-    },
-    "Without a body weight, no blood-alcohol estimate is shown." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bez tělesné hmotnosti se odhad alkoholu v krvi nezobrazuje."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uden en kropsvægt vises der intet promilleestimat."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Körpergewicht wird keine Blutalkohol-Schätzung angezeigt."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Χωρίς σωματικό βάρος δεν εμφανίζεται εκτίμηση του αλκοόλ στο αίμα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without a body weight, no blood-alcohol estimate is shown."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin un peso corporal no se muestra ninguna estimación del alcohol en sangre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans poids corporel, aucune estimation de l’alcoolémie n’est affichée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senza un peso corporeo non viene mostrata alcuna stima del tasso alcolemico."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "体重が未設定の場合、血中アルコール濃度の推定は表示されません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "체중이 없으면 혈중 알코올 추정치가 표시되지 않습니다."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uten en kroppsvekt vises det ikke noe promilleanslag."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zonder lichaamsgewicht wordt er geen schatting van het bloedalcoholgehalte getoond."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bez masy ciała szacunek alkoholu we krwi nie jest wyświetlany."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem um peso corporal, não é apresentada nenhuma estimativa de alcoolemia."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem um peso corporal, nenhuma estimativa de álcool no sangue é exibida."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fără o greutate corporală nu se afișează nicio estimare a alcoolemiei."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без массы тела оценка содержания алкоголя в крови не отображается."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utan en kroppsvikt visas ingen promilleuppskattning."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без маси тіла оцінка вмісту алкоголю в крові не відображається."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未设置体重时，不会显示血液酒精浓度估算。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未設定體重時，不會顯示血液酒精濃度估算。"
           }
         }
       }

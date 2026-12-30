@@ -25,12 +25,13 @@ Face ID; that is the
 only permission the app ever requests.
 
 What Libellus Potionis is _not:_ the app is neither a measuring instrument
-nor a medical device. The blood alcohol figure is an estimate from a
-statistical model (see “How the figures are worked out”). Nothing the app
+nor a medical device. Nothing the app
 says can tell you whether you are fit to drive, and nothing it says is a
-diagnosis. What Libellus Potionis can do is give you a picture of your own
-drinking over weeks and months, and, if you want, print that picture as a
-two-page PDF on a sheet of paper you can take to a counseling appointment.
+diagnosis. For medical advice, a diagnosis or treatment, see a doctor or
+another healthcare professional. What Libellus Potionis can do is give you a
+picture of your own drinking over weeks and months, and, if you want, print
+that picture as a two-page PDF on a sheet of paper you can take to a
+counseling appointment.
 
 Libellus Potionis needs iOS 17 or later, which covers iPhones from roughly
 2018 onwards. It is tested regularly on an iPhone 16e and an iPhone SE 3rd
@@ -85,15 +86,6 @@ authorities of various countries recommend. They differ widely, and
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 collects them.
 
-### Your body weight
-
-The _Personal Data_ section holds the _Body Weight_, and it is
-optional. Until a value is entered, all that stands there is the button that
-adds it; after that you can step it up or down, and a second button removes
-it again. The app works fully without a body weight, only the estimated blood
-alcohol figure on the _Today_ screen is _not_ shown then, because the
-basis for working it out is missing.
-
 ### When your day begins
 
 _Statistics_ holds _New Day Starts At_, set to four in the morning. This
@@ -129,10 +121,6 @@ limit you configured, the second the sum of today and the past six days
 against the seven-day limit you configured, the third the number of drinking
 days among today and the past six days against the limit you configured. All
 three show a figure and a bar.
-
-The estimated blood alcohol figure appears only if a body weight is entered,
-and only while the arithmetic still puts alcohol in your blood. It is an
-estimate, and it cannot tell you whether you are fit to drive.
 
 Below that stands the list of drinks logged for the current day.
 
@@ -255,7 +243,8 @@ there is precisely what the figures below cover. An arrow sits either side of
 it. The left one steps a period back, the right one back toward the present.
 
 Everything on this screen follows the chosen period, figures and charts
-alike. _Trend vs. Previous Period_ always compares with the period of the same length
+alike, apart from _Current Abstinence_ and _Longest Abstinence_.
+_Trend vs. Previous Period_ always compares with the period of the same length
 directly before it, so March against February.
 
 ### The figures
@@ -273,7 +262,8 @@ directly before it, so March against February.
   seven, say, when only four are allowed.
 - _Abstinent Days_: days in the period without entries.
 - _Current Abstinence_: counts the days since the last drink.
-- _Longest Abstinence_: the longest stretch without alcohol in the period.
+- _Longest Abstinence_: the longest stretch without alcohol from the
+  _Statistics From_ date onward, whichever period is chosen.
 - _Trend vs. Previous Period_: shows the trend against the period before.
 
 ### The charts
@@ -450,29 +440,6 @@ at 5 % therefore comes to 500 ml × 0.05 × 0.789 g/ml, or about 19.7 g. Every
 limit, every statistic and every export works with that number, never with
 milliliters. It is the only thing that makes a beer and a glass of wine
 comparable at all.
-
-### The blood alcohol estimate
-
-Given a body weight, Libellus Potionis estimates blood alcohol concentration
-with the [Widmark
-formula](https://en.wikipedia.org/wiki/Blood_alcohol_content):
-
-**BAC [per mille] = A / (P × r) − β × t**
-
-A is the pure alcohol in grams, P the body weight in kilograms, r the
-distribution coefficient, β the elimination rate of about 0.15 per mille per
-hour, and t the hours since the first drink.
-
-The app does not record your sex and therefore works deliberately on the
-cautious side: r is fixed at 0.6, the lower of the two classical
-coefficients. A smaller r spreads the same alcohol through a smaller volume
-and so returns the higher of the two figures: the estimate is meant to run
-high rather than low. The elimination rate, by contrast, is an average;
-individually it runs somewhere between 0.10 and 0.20 per mille per hour. If
-you clear alcohol slowly, you are above the figure shown.
-
-What comes out is a model, not a measurement. It replaces no breathalyser,
-and it cannot tell you whether you are fit to drive.
 
 ### The logical day
 

@@ -55,14 +55,15 @@ digitale{{/android}}{{#ios}}Face ID{{/ios}} ; c’est la seule autorisation que
 l’application demande jamais.
 
 Ce que Libellus Potionis n’est _pas_ : l’application n’est ni un instrument
-de mesure ni un dispositif médical. L’alcoolémie est une estimation issue
-d’un modèle statistique (voir « Comment les chiffres sont calculés »). Rien
+de mesure ni un dispositif médical.{{#android}} L’alcoolémie est une estimation issue
+d’un modèle statistique (voir « Comment les chiffres sont calculés »).{{/android}} Rien
 de ce que dit l’application ne vous indique si vous êtes en état de conduire,
-et rien n’y constitue un diagnostic. Ce que Libellus Potionis peut faire :
-vous donner une image de votre propre consommation sur des semaines et des
-mois, et, si vous le souhaitez, imprimer cette image sous forme d’un PDF de
-deux pages, sur une feuille que vous emporterez à un rendez-vous en
-addictologie.
+et rien n’y constitue un diagnostic. Pour un avis médical, un diagnostic ou
+un traitement, consultez un médecin ou un autre professionnel de santé. Ce
+que Libellus Potionis peut faire : vous donner une image de votre propre
+consommation sur des semaines et des mois, et, si vous le souhaitez, imprimer
+cette image sous forme d’un PDF de deux pages, sur une feuille que vous
+emporterez à un rendez-vous en addictologie.
 
 Libellus Potionis exige {{#android}}Android 11 ou une version ultérieure, ce
 qui couvre les téléphones à partir de 2020 environ. L’application est testée
@@ -128,15 +129,18 @@ beaucoup, et
 [Wikipédia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 les rassemble.
 
+{{#android}}
 ### Votre poids corporel
 
 Sous _{{personal_data}}_ figure le _{{body_weight}}_, et il est facultatif.
-Tant qu’aucune valeur n’est saisie, seul figure le bouton qui la crée ;
-ensuite vous pouvez l’augmenter ou la diminuer pas à pas, et un second bouton
-la supprime de nouveau. L’application fonctionne pleinement sans poids
-corporel, seule l’alcoolémie estimée sur l’écran _{{today}}_ n’est alors
-_pas_ affichée, faute de base de calcul.
+Tant qu’aucune valeur n’est saisie, il est indiqué « {{not_set}} ». L’icône
+crayon ouvre la saisie, et un bouton supprime de nouveau la valeur
+enregistrée.
+L’application fonctionne pleinement sans poids corporel, seule l’alcoolémie
+estimée sur l’écran _{{today}}_ n’est alors _pas_ affichée, faute de base de
+calcul.
 
+{{/android}}
 ### Quand votre journée commence
 
 Sous _{{statistics}}_ figure _{{day_starts_at}}_, réglé sur quatre heures du
@@ -176,11 +180,13 @@ vous avez réglée, la troisième le nombre de jours de consommation parmi
 aujourd’hui et les six jours précédents face à la limite que vous avez
 réglée. Toutes trois affichent un chiffre et une barre.
 
+{{#android}}
 L’alcoolémie estimée n’apparaît que si un poids corporel est saisi, et
 seulement tant que le calcul place encore de l’alcool dans votre sang. C’est
 une estimation, et elle ne peut pas vous dire si vous êtes en état de
 conduire.
 
+{{/android}}
 En dessous figure la liste des boissons enregistrées pour la journée en
 cours.
 
@@ -318,9 +324,10 @@ plage commence là. Ce qui y figure est donc exactement ce que couvrent les
 chiffres en dessous. Une flèche se trouve de chaque côté. Celle de gauche
 recule d’une période, celle de droite revient vers le présent.
 
-Tout sur cet écran suit la période choisie, chiffres comme graphiques.
-_{{trend_vs_prev}}_ compare toujours avec la période de même longueur qui la
-précède immédiatement, mars donc avec février.
+Tout sur cet écran suit la période choisie, chiffres comme graphiques, sauf
+_{{current_streak}}_ et _{{longest_streak}}_. _{{trend_vs_prev}}_ compare
+toujours avec la période de même longueur qui la précède immédiatement, mars
+donc avec février.
 
 ### Les chiffres
 
@@ -339,7 +346,8 @@ précède immédiatement, mars donc avec février.
   sept quand quatre seulement sont permis.
 - _{{abstinent_days}}_ : les jours de la période sans entrée.
 - _{{current_streak}}_ : compte les jours depuis la dernière boisson.
-- _{{longest_streak}}_ : la plus longue durée sans alcool dans la période.
+- _{{longest_streak}}_ : la plus longue durée sans alcool depuis la date
+  _{{stats_from_label}}_, quelle que soit la période choisie.
 - _{{trend_vs_prev}}_ : montre la tendance par rapport à la période
   précédente.
 
@@ -551,6 +559,7 @@ demi-litre de bière à 5 % donne donc 500 ml × 0,05 × 0,789 g/ml, soit envir
 nombre, jamais avec les millilitres. C’est la seule chose qui rende une bière
 et un verre de vin comparables.
 
+{{#android}}
 ### L’estimation de l’alcoolémie
 
 Si un poids corporel est saisi, Libellus Potionis estime l’alcoolémie par la
@@ -573,6 +582,7 @@ l’alcool lentement, vous êtes au-dessus de la valeur affichée.
 Ce qui en sort est un modèle, pas une mesure. Il ne remplace pas un
 éthylotest, et il ne peut pas vous dire si vous êtes en état de conduire.
 
+{{/android}}
 ### Le jour logique
 
 Une boisson appartient au jour qui a commencé à l’heure indiquée par

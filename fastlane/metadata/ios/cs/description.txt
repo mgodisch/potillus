@@ -4,12 +4,15 @@ HLAVNÍ FUNKCE
 
 • Zaznamenávání: Vytvořte si vlastní nápoje nebo vyberte z mezinárodně běžných šablon. Zaznamenávejte nápoje ihned nebo zpětně s korekcí času.
 • Více limitů najednou: Nastavte tři limity souběžně – denní limit (gramy čistého alkoholu), klouzavý týdenní limit za 7 dní (gramy) a maximální počet dní pití za týden. Každý limit má vlastní ukazatel průběhu.
-• Odhad hladiny alkoholu v krvi (BAC): Zadejte svou tělesnou hmotnost a získejte průběžný odhad podle Widmarkova vzorce.
 • Reporty pro poradenství: Vygenerujte dvoustránkový PDF report o své spotřebě pro konzultace a poradenské schůzky.
 • Přenositelnost dat: Exportujte svá data jako soubor CSV pro externí zpracování (například v LibreOffice Calc) nebo vytvořte zálohy JSON pro přesun dat mezi zařízeními.
 • Nastavení: Přizpůsobte si čas „začátku dne“, aby se nápoje pozdě v noci počítaly do předchozího večera, a zadejte datum začátku vyhodnocení, když chcete začít znovu, například na Silvestra.
 
 V aplikaci je k dispozici uživatelská příručka.
+
+ZDRAVOTNÍ UPOZORNĚNÍ
+
+Libellus Potionis není zdravotnický prostředek a žádné onemocnění nediagnostikuje, neléčí, nevyléčí ani mu nepředchází. S žádostí o lékařskou radu, diagnózu nebo léčbu se obraťte na lékaře nebo jiného zdravotníka.
 
 SOUKROMÍ A ZABEZPEČENÍ
 
@@ -17,7 +20,7 @@ Aplikace ukládá jen to, co sami zadáte. Neobsahuje vůbec žádný síťový 
 
 KOMPATIBILITA
 
-Aplikace běží na iOS 17 a novějším a je k dispozici také pro Android 11 (API 30) a novější.
+Aplikace běží na iOS 17 a novějším.
 
 OTEVŘENÝ ZDROJOVÝ KÓD
 

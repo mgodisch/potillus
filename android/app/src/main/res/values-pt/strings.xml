@@ -148,7 +148,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">Um ficheiro JSON com as suas bebidas e o seu registo. As suas definições, incluindo o seu peso corporal, ficam de fora.</string>
     <string name="backup_export">Exportar</string>
     <string name="backup_import">Importar</string>
-    <string name="import_mode_question">Como importar os dados?</string>
+    <string name="import_mode_desc">Substituir elimina o seu registo e todas as bebidas, incluindo as predefinidas; o conteúdo do ficheiro ocupa o seu lugar. Combinar mantém o que existe e acrescenta o que falta.</string>
     <string name="import_replace">Substituir</string>
     <string name="import_merge">Combinar</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -225,6 +225,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Uma bebida registada antes desta hora conta para o dia anterior.</string>
     <string name="weight_desc">Usado apenas para estimar a alcoolemia.</string>
     <string name="weight_desc_unset">Sem um peso corporal, não é apresentada nenhuma estimativa de alcoolemia.</string>
+    <string name="weight_clear">Limpar peso corporal</string>
     <string name="a11y_drink_days_setting">Máximo de dias de consumo por sete dias</string>
     <string name="delete_drink">Eliminar bebida</string>
     <string name="drink_days_setting">Dias máx./7 dias</string>

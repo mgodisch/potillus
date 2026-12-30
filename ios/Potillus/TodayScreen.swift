@@ -413,25 +413,6 @@ extension TodayScreen {
                     locale: locale
                 )
             )
-
-            // Absent rather than zero: without a body weight, or with nothing
-            // alcoholic logged, the app does not know — and must not imply 0.0.
-            if let bac = model.state.bacPermille {
-                LabeledContent(Loc.string("BAC Estimate", locale: locale)) {
-                    Text("\(Loc.number(bac, fractionDigits: 1, locale: locale)) ‰").monospacedDigit()
-                }
-                // The only row of this block that was left unspoken: caption and
-                // figure arrived as two stops, and the per-mille sign as its own
-                // characters. Android states the pair as one sentence through
-                // `a11y_caption_permille`; this is that sentence.
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Loc.string(
-                    "%1$@: %2$@ per mille",
-                    Loc.string("BAC Estimate", locale: locale),
-                    Loc.number(bac, fractionDigits: 1, locale: locale),
-                    locale: locale
-                ))
-            }
         }
     }
 

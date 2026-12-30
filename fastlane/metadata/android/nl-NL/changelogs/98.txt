@@ -1,5 +1,5 @@
 Opgelost: “App vergrendelen” geldt tot je de app ontgrendelt, ook als je die tussendoor sluit. Met het biometrische slot aan is je invoer niet meer even te zien voordat het slot verschijnt.
 
-De import “Vervangen” herstelt de taal “(Systeem)” en houdt dranken met dezelfde naam uit elkaar. Een taal die in de Android-instellingen is gekozen, blijft behouden.
+De import “Vervangen” herstelt de taal “(Systeem)”, houdt dranken met dezelfde naam uit elkaar en weigert bestanden die geen back-up zijn.
 
-Tijden kun je ook intypen. Grote getallen hebben scheidingstekens voor duizendtallen, ook in het PDF-rapport.
+Tijden kun je ook intypen. Het lichaamsgewicht kun je wissen. De langste onthouding in het PDF-rapport telt ook de dagen vóór het eerste drankje.

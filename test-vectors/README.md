@@ -45,16 +45,16 @@ Android fixes a bug, regenerate the affected vectors and re-check the Swift port
 One line each; every file carries its own `_comment` with the reasoning, the
 scope and the cases that were deliberately left out.
 
-- `alcohol-calculator.json` — the Widmark estimate, gram conversion, limit
-  fractions, the traffic-light status, the drink-day gate and the rolling
-  seven-day counts.
+- `alcohol-calculator.json` — the Widmark estimate (`calculateBAC`, Android only),
+  gram conversion, limit fractions, the traffic-light status, the drink-day gate
+  and the rolling seven-day counts.
 - `app-lock.json` — the biometric lock's re-auth threshold, including the
   boundary itself and the refusal to trust a backwards clock reading.
 - `backup-settings.json` — the clamping every value from a backup's `settings`
   block passes through, and (`apply`) what a REPLACE then does with it against
   the local settings: a stated empty value replaces the local one, a missing or
   unusable one leaves it standing, and the biometric lock is armed only on a
-  device that can authenticate.
+  device that can authenticate. The `weightKg` in its cases concerns Android only.
   `localeTags` is generated from `SupportedLocales.kt`.
 - `chart-bucketing.json` — `Trend` classification, granularity selection and the
   bucketing rules, including the two consequences of the in-progress day.
@@ -79,7 +79,8 @@ scope and the cases that were deliberately left out.
 - `report-chart.json` — the report chart's label picking and bar scaling,
   computed in 32-bit float to match the Kotlin original.
 - `report-data.json` — the report's computed dataset, for the slice of
-  `PdfReportData` that reads no zone, locale or clock.
+  `PdfReportData` that reads no zone or locale; the abstinence streaks are pinned
+  in the cases that name a period and a `today`.
 - `report-format.json` — the report's number formatting. Every expected string
   was produced by the JVM, not written by hand.
 - `sealed-blob.json` — the `nonce || ciphertext || tag` layout of the sealed

@@ -1,1 +1,1 @@
-contor,băut,băuturi,alcoolemie,limită,bere,vin,raport,gratis,confidențialitate,sănătate,offline
+contor,băut,băuturi,limită,bere,vin,raport,gratis,confidențialitate,sănătate,offline

@@ -172,7 +172,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_import">Importieren</string>
 
     <!-- Import-Modus -->
-    <string name="import_mode_question">Wie sollen die Daten importiert werden?</string>
+    <string name="import_mode_desc">Ersetzen löscht dein Protokoll und alle Getränke einschließlich der Vorlagen; an ihre Stelle tritt der Inhalt der Datei. Zusammenführen behält, was da ist, und ergänzt, was fehlt.</string>
     <string name="import_replace">Ersetzen</string>
     <string name="import_merge">Zusammenführen</string>
 
@@ -254,6 +254,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Ein Getränk vor dieser Uhrzeit zählt zum Vortag.</string>
     <string name="weight_desc">Wird nur zur Schätzung des Blutalkohols verwendet.</string>
     <string name="weight_desc_unset">Ohne Körpergewicht wird keine Blutalkohol-Schätzung angezeigt.</string>
+    <string name="weight_clear">Körpergewicht löschen</string>
     <string name="a11y_drink_days_setting">Maximale Trinktage pro sieben Tage</string>
     <string name="delete_drink">Getränk löschen</string>
     <string name="drink_days_setting">Max. Trinktage/7 Tage</string>

@@ -254,6 +254,9 @@ struct ReportDataVectors: Decodable {
         let totalDays: Int
         let drinkDays: Int
         let abstinentDays: Int
+        /// The two streaks, present in the cases that carry a `today`.
+        let longestAbstinence: Int?
+        let currentAbstinence: Int?
         let totalGrams: Double
         let avgPerDay: Double
         let avgPerDrinkDay: Double
@@ -299,10 +302,12 @@ struct TemplateVectors: Decodable {
 }
 
 /// Root of `test-vectors/alcohol-calculator.json`.
+///
+/// Not the whole file: the cases that need a body weight, and their two constants,
+/// belong to a function only Android has. `Decodable` passes over them.
 struct AlcoholCalculatorVectors: Decodable {
     let constants: Constants
     let calculateGrams: [GramsCase]
-    let calculateBAC: [BacCase]
     let limitPercent: [LimitPercentCase]
     let isOverLimit: [IsOverLimitCase]
     let isDrinkDay: [IsDrinkDayCase]
@@ -313,8 +318,6 @@ struct AlcoholCalculatorVectors: Decodable {
     struct Constants: Decodable {
         let ethanolDensity: Double
         let bingeThreshold: Double
-        let widmarkR: Double
-        let beta: Double
         let windowDays: Int
         let limitEpsilon: Double
     }
@@ -337,19 +340,6 @@ struct AlcoholCalculatorVectors: Decodable {
         let volumeMl: Int
         let alcoholPercent: Double
         let expected: Double
-    }
-
-    struct BacCase: Decodable {
-        let description: String
-        let doses: [DoseCase]
-        let weightKg: Double
-        let nowMillis: Int64
-        let expected: Double
-    }
-
-    struct DoseCase: Decodable {
-        let timestampMillis: Int64
-        let gramsAlcohol: Double
     }
 
     struct LimitPercentCase: Decodable {

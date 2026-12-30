@@ -53,12 +53,14 @@ fingeraftryk{{/android}}{{#ios}}Face ID{{/ios}}; det er den eneste
 tilladelse, appen nogensinde beder om.
 
 Hvad Libellus Potionis _ikke_ er: appen er hverken et måleinstrument eller
-medicinsk udstyr. Promillen er et skøn ud fra en statistisk model (se „Sådan
-regnes der“). Intet af det, appen siger, fortæller dig, om du er egnet til at
-køre, og intet af det er en diagnose. Hvad Libellus Potionis kan: give dig et
-billede af dine egne drikkevaner over uger og måneder, og om du vil, trykke
-det billede som en tosidet PDF på et ark papir, du kan tage med til en
-samtale i misbrugsbehandlingen.
+medicinsk udstyr.{{#android}} Promillen er et skøn ud fra en statistisk model (se „Sådan
+regnes der“).{{/android}} Intet af det, appen siger, fortæller dig, om du er egnet til at
+køre, og intet af det er en diagnose. Kontakt en læge eller andet
+sundhedspersonale, hvis du har brug for medicinsk rådgivning, en diagnose
+eller behandling. Hvad Libellus Potionis kan: give dig et billede af dine
+egne drikkevaner over uger og måneder, og om du vil, trykke det billede som
+en tosidet PDF på et ark papir, du kan tage med til en samtale i
+misbrugsbehandlingen.
 
 Libellus Potionis kræver {{#android}}Android 11 eller nyere, hvilket dækker
 telefoner fra omkring 2020 og frem. Appen testes jævnligt på en Google Pixel
@@ -120,15 +122,17 @@ hinanden, og
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 samler dem.
 
+{{#android}}
 ### Din kropsvægt
 
-Under _{{personal_data}}_ står _{{body_weight}}_, og den er valgfri. Så længe
-der ikke er indtastet en værdi, står der kun den knap, der opretter den;
-derefter kan du sætte den trinvis op eller ned, og en anden knap fjerner den
-igen. Appen virker fuldt ud uden kropsvægt, kun den anslåede promille på
-skærmen _{{today}}_ vises så _ikke_, fordi grundlaget for at regne den ud
-mangler.
+Under _{{personal_data}}_ står _{{body_weight}}_, og den er valgfri.
+Så længe der ikke er indtastet en værdi, står der „{{not_set}}“.
+Blyantsikonet åbner indtastningen, og en gemt værdi kan fjernes igen med en
+knap.
+Appen virker fuldt ud uden kropsvægt, kun den anslåede promille på skærmen
+_{{today}}_ vises så _ikke_, fordi grundlaget for at regne den ud mangler.
 
+{{/android}}
 ### Hvornår din dag begynder
 
 Under _{{statistics}}_ står _{{day_starts_at}}_, sat til klokken fire om
@@ -166,10 +170,12 @@ syvdagesgrænsen, du har sat, den tredje antallet af drikkedage blandt i dag
 og de seks foregående dage mod den grænse, du har sat. Alle tre viser et tal
 og en linje.
 
+{{#android}}
 Den anslåede promille vises kun, hvis der er indtastet en kropsvægt, og kun
 så længe der regnemæssigt stadig er alkohol i blodet. Det er et skøn, og det
 kan ikke fortælle dig, om du er egnet til at køre.
 
+{{/android}}
 Nedenunder står listen over de drikke, der er registreret på den aktuelle
 dag.
 
@@ -297,9 +303,10 @@ er der sat en _{{stats_from_label}}_, begynder intervallet der. Der står
 altså præcis det, tallene nedenunder dækker. Der sidder en pil på hver side.
 Den venstre går en periode tilbage, den højre igen mod nutiden.
 
-Alt på denne skærm følger den valgte periode, både tal og diagrammer.
-_{{trend_vs_prev}}_ sammenligner altid med perioden af samme længde
-umiddelbart før, marts altså med februar.
+Alt på denne skærm følger den valgte periode, både tal og diagrammer, bortset
+fra _{{current_streak}}_ og _{{longest_streak}}_. _{{trend_vs_prev}}_
+sammenligner altid med perioden af samme længde umiddelbart før, marts altså
+med februar.
 
 ### Tallene
 
@@ -317,7 +324,8 @@ umiddelbart før, marts altså med februar.
   drikkedag på syv, når kun fire er tilladt.
 - _{{abstinent_days}}_: dage i perioden uden poster.
 - _{{current_streak}}_: tæller dagene siden den seneste drik.
-- _{{longest_streak}}_: den længste strækning uden alkohol i perioden.
+- _{{longest_streak}}_: den længste strækning uden alkohol fra datoen
+  _{{stats_from_label}}_ og frem, uanset den valgte periode.
 - _{{trend_vs_prev}}_: viser tendensen i forhold til perioden før.
 
 ### Diagrammerne
@@ -512,6 +520,7 @@ giver altså 500 ml × 0,05 × 0,789 g/ml, omkring 19,7 g. Hver grænse, hver
 statistik og hver eksport arbejder med det tal, aldrig med milliliter. Det er
 det eneste, der overhovedet gør en øl og et glas vin sammenlignelige.
 
+{{#android}}
 ### Skønnet over promillen
 
 Er der indtastet en kropsvægt, skønner Libellus Potionis blodets
@@ -535,6 +544,7 @@ over det viste tal.
 Det, der kommer ud, er en model, ikke en måling. Den erstatter ikke et
 alkometer, og den kan ikke fortælle dig, om du er egnet til at køre.
 
+{{/android}}
 ### Den logiske dag
 
 En drik hører til den dag, der begyndte på det tidspunkt, _{{day_starts_at}}_

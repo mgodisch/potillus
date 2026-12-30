@@ -274,17 +274,17 @@ final class PreferencesStoreTests: XCTestCase {
 
     func testSettingsSurviveAReopen() async throws {
         let store = makeStore()
-        try await store.update { $0.weightKg = 82.5; $0.themeMode = .night }
+        try await store.update { $0.dailyLimitGrams = 42.5; $0.themeMode = .night }
 
         // A second store over the same file and key: the app after a restart.
         let reopened = await makeStore().load()
-        XCTAssertEqual(reopened.weightKg, 82.5, accuracy: 1e-9)
+        XCTAssertEqual(reopened.dailyLimitGrams, 42.5, accuracy: 1e-9)
         XCTAssertEqual(reopened.themeMode, .night)
     }
 
     func testReplaceOverwritesEveryField() async throws {
         let store = makeStore()
-        try await store.update { $0.weightKg = 70.0 }
+        try await store.update { $0.dailyLimitGrams = 42.5 }
 
         var wanted = AppSettings()
         wanted.language = "de"
@@ -292,7 +292,10 @@ final class PreferencesStoreTests: XCTestCase {
 
         let reopened = await makeStore().load()
         XCTAssertEqual(reopened, wanted)
-        XCTAssertEqual(reopened.weightKg, 0.0, "replace must not merge with the old value")
+        XCTAssertEqual(
+            reopened.dailyLimitGrams, AppSettings().dailyLimitGrams,
+            "replace must not merge with the old value"
+        )
     }
 
     // ── The file is genuinely encrypted ──────────────────────────────────────
@@ -301,13 +304,13 @@ final class PreferencesStoreTests: XCTestCase {
     /// be findable in the bytes on disk.
     func testTheFileOnDiskRevealsNothing() async throws {
         try await makeStore().update {
-            $0.weightKg = 82.5
+            $0.dailyLimitGrams = 42.5
             $0.language = "de"
             $0.statsFromDate = "2026-01-01"
         }
 
         let blob = try Data(contentsOf: fileURL)
-        for secret in ["weightKg", "82.5", "2026-01-01", "themeMode", "SYSTEM"] {
+        for secret in ["dailyLimitGrams", "42.5", "2026-01-01", "themeMode", "SYSTEM"] {
             XCTAssertNil(
                 blob.range(of: Data(secret.utf8)),
                 "plaintext '\(secret)' found in the encrypted file"
@@ -347,7 +350,7 @@ final class PreferencesStoreTests: XCTestCase {
     /// without the key. That is a normal event: fall back to defaults, do not
     /// crash. The user's real settings travel in the JSON backup.
     func testAWrongKeyFallsBackToDefaultsInsteadOfThrowing() async throws {
-        try await makeStore().update { $0.weightKg = 82.5 }
+        try await makeStore().update { $0.dailyLimitGrams = 42.5 }
 
         let otherDevice = makeStore(key: SymmetricKey(size: .bits256))
         let settings = await otherDevice.load()
@@ -374,10 +377,10 @@ final class PreferencesStoreTests: XCTestCase {
         try Data([0xDE, 0xAD, 0xBE, 0xEF]).write(to: fileURL)
 
         let store = makeStore()
-        try await store.update { $0.weightKg = 64.0 }
+        try await store.update { $0.dailyLimitGrams = 42.5 }
 
         let reopened = await makeStore().load()
-        XCTAssertEqual(reopened.weightKg, 64.0, accuracy: 1e-9)
+        XCTAssertEqual(reopened.dailyLimitGrams, 42.5, accuracy: 1e-9)
     }
 
     // ── Observation ──────────────────────────────────────────────────────────
@@ -408,7 +411,7 @@ final class PreferencesStoreTests: XCTestCase {
     /// The write goes through a temp file and a rename, so no stray file may be
     /// left behind. A half-written blob is indistinguishable from tampering.
     func testWritingLeavesNoTemporaryFilesBehind() async throws {
-        try await makeStore().update { $0.weightKg = 70.0 }
+        try await makeStore().update { $0.dailyLimitGrams = 42.5 }
 
         let contents = try FileManager.default.contentsOfDirectory(atPath: directory.path)
         XCTAssertEqual(contents, ["prefs.bin"])
@@ -454,5 +457,62 @@ extension PreferencesStoreTests {
 
         let settings = try await store.loadIfReadable()
         XCTAssertEqual(settings, AppSettings())
+    }
+}
+
+// =============================================================================
+// A setting the app has given up
+// =============================================================================
+
+extension PreferencesStoreTests {
+
+    /// 0.86.0 stored a body weight; this app has no such setting. The first read
+    /// must take it out of the file rather than skip over it, and must leave the
+    /// other settings as they were.
+    func testAValueOfARemovedSettingIsErasedOnTheFirstRead() async throws {
+        var wanted = AppSettings()
+        wanted.dailyLimitGrams = 42.5
+        wanted.language = "de"
+        var object = try jsonObject(try JSONEncoder().encode(wanted))
+        object["weightKg"] = 82.5
+        try seal(object)
+
+        let loaded = await makeStore().load()
+
+        XCTAssertEqual(loaded, wanted)
+        let onDisk = try storedObject()
+        XCTAssertNil(onDisk["weightKg"], "the value must be gone from the file")
+        XCTAssertEqual(onDisk["dailyLimitGrams"] as? Double, 42.5)
+        XCTAssertEqual(onDisk["language"] as? String, "de")
+    }
+
+    /// A file without such a value is not written again: every write uses a fresh
+    /// nonce, so identical bytes prove that none took place.
+    func testReadingACurrentFileDoesNotRewriteIt() async throws {
+        try await makeStore().update { $0.dailyLimitGrams = 42.5 }
+        let before = try Data(contentsOf: fileURL)
+
+        _ = await makeStore().load()
+
+        XCTAssertEqual(try Data(contentsOf: fileURL), before)
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    private func jsonObject(_ data: Data) throws -> [String: Any] {
+        try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    /// Writes `object` the way the store does: AES-GCM, nonce and tag included.
+    private func seal(_ object: [String: Any]) throws {
+        let plaintext = try JSONSerialization.data(withJSONObject: object)
+        let sealed = try AES.GCM.seal(plaintext, using: key)
+        try XCTUnwrap(sealed.combined).write(to: fileURL)
+    }
+
+    /// What the file holds, decrypted but not decoded into `AppSettings`.
+    private func storedObject() throws -> [String: Any] {
+        let box = try AES.GCM.SealedBox(combined: try Data(contentsOf: fileURL))
+        return try jsonObject(try AES.GCM.open(box, using: key))
     }
 }

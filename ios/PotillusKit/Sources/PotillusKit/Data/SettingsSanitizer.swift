@@ -40,17 +40,18 @@ import Foundation
 //   date that does not exist. Validating at the boundary means every screen
 //   downstream can treat `AppSettings` as sound.
 //
-// TWO RULES THAT LOOK LIKE BUGS AND ARE NOT
+// A RULE THAT LOOKS LIKE A BUG AND IS NOT
 //
-//   1. `weightKg == 0` is a SENTINEL for "the user has not told us their
-//      weight", not a measurement. It must NOT be clamped up to the 1 kg floor;
-//      an unset weight would become a one-kilogram body and the Widmark estimate
-//      would be absurd. Only a POSITIVE weight is clamped into 1...500.
+//   `statsFromDate` is kept only when it round-trips through the canonical
+//   `yyyy-MM-dd` formatter. "2026-1-1" parses in some formatters but is not
+//   canonical, and "2026-02-30" does not exist at all. Either would silently
+//   mis-bucket every statistic, so both become "" — "from the first entry".
 //
-//   2. `statsFromDate` is kept only when it round-trips through the canonical
-//      `yyyy-MM-dd` formatter. "2026-1-1" parses in some formatters but is not
-//      canonical, and "2026-02-30" does not exist at all. Either would silently
-//      mis-bucket every statistic, so both become "" — "from the first entry".
+// ONE KEY IS NOT READ
+//   Android's settings block carries a `weightKg`. This app has no use for a body
+//   weight, so the reader passes over it like any key it does not know, and the
+//   writer does not emit it. Android's importer reads its absence as "not set"
+//   and leaves the weight on that device alone.
 // =============================================================================
 
 public enum SettingsSanitizer {
@@ -61,8 +62,8 @@ public enum SettingsSanitizer {
     // will accept. A view that carried its own copy of "1...500" would eventually
     // offer a value the sanitizer then silently clamps — the same divergence that
     // let Android's drink dialog and view model disagree until v0.81.0.
-    // That reasoning covers `drinkDaysRange`, `dailyLimitRange`, `weeklyLimitRange`
-    // and `weightRange`, which `SettingsScreen` reads. It does NOT cover
+    // That reasoning covers `drinkDaysRange`, `dailyLimitRange` and
+    // `weeklyLimitRange`, which `SettingsScreen` reads. It does NOT cover
     // `hourRange` and `minuteRange`: the day-change time comes from a
     // `DatePicker(displayedComponents: .hourAndMinute)`, which cannot produce an
     // hour outside 0…23 or a minute outside 0…59 in the first place. Those two are
@@ -82,10 +83,6 @@ public enum SettingsSanitizer {
 
     /// Grams of pure alcohol per week.
     public static let weeklyLimitRange = 1.0...3500.0
-
-    /// Body weight in kilograms. Note that `0` is the sentinel for "not set" and
-    /// is NOT clamped up to this floor; only a positive weight is clamped.
-    public static let weightRange = 1.0...500.0
 
     /// Converts the raw `settings` block of a backup into `AppSettings`, forcing
     /// every value into a range the rest of the app can rely on.
@@ -111,8 +108,7 @@ public enum SettingsSanitizer {
             biometricEnabled: raw.biometricEnabled,
             allowScreenshots: raw.allowScreenshots,
             alternativeStatusSymbols: raw.alternativeStatusSymbols,
-            language: SupportedLocales.canonicalTag(raw.language ?? defaults.language),
-            weightKg: sanitizedWeight(raw.weightKg, default: defaults.weightKg)
+            language: SupportedLocales.canonicalTag(raw.language ?? defaults.language)
         )
     }
 
@@ -143,8 +139,7 @@ public enum SettingsSanitizer {
             biometricEnabled: raw.biometricEnabled,
             allowScreenshots: raw.allowScreenshots,
             alternativeStatusSymbols: raw.alternativeStatusSymbols,
-            language: SupportedLocales.canonicalTag(raw.language),
-            weightKg: sanitizedWeight(raw.weightKg, default: defaults.weightKg)
+            language: SupportedLocales.canonicalTag(raw.language)
         )
     }
 
@@ -166,14 +161,8 @@ public enum SettingsSanitizer {
         return min(max(value, range.lowerBound), range.upperBound)
     }
 
-    /// See rule 1 in the file header: zero and below mean "unset".
-    private static func sanitizedWeight(_ value: Double, default fallback: Double) -> Double {
-        guard value.isFinite else { return fallback }
-        guard value > 0.0 else { return 0.0 }
-        return min(max(value, weightRange.lowerBound), weightRange.upperBound)
-    }
-
-    /// See rule 2: kept only when it is exactly what the formatter would write.
+    /// See the rule in the file header: kept only when it is exactly what the
+    /// formatter would write.
     private static func canonicalDate(_ raw: String) -> String {
         // No trimming: Android (`BackupManager.parseSettings`) accepts the exact
         // canonical string or nothing, and a padded date is not canonical. An

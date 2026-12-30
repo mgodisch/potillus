@@ -83,6 +83,29 @@ the software.
 
 Forward-looking directions, roughly in priority order:
 
+- **Offer the blood alcohol estimate on F-Droid only, in 0.88.0.** Apple accepts
+  such an estimate only from apps paired with measuring hardware; the iOS app
+  has had neither the estimate nor the body weight since 0.87.0. Google Play has
+  no such rule, but the same two functions are to leave the Play edition as well
+  and stay on F-Droid. The way there is two product flavors, `fdroid` and
+  `play`, with the same `applicationId` and `versionCode`. The calculation, the
+  weight setting, their strings and their tests move from `src/main` to
+  `src/fdroid`; `src/play` holds empty counterparts and erases a stored weight,
+  so the Play build fails if shared code reaches for the function.
+  Five things have to move along:
+  - The F-Droid recipe names the flavor (`gradle: [fdroid]`) from the first tag on
+    that has one, or F-Droid finds no APK. The APK on GitLab is the `fdroid` one,
+    because F-Droid compares its rebuild with it.
+  - Gradle tasks and output paths carry the flavor in their names. That touches the
+    Makefiles, the GitHub workflows, `fastlane/`, the SBOM configurations and the
+    `mergeDebugAndroidTestAssets` lookup in `app/build.gradle.kts`, which would stop
+    matching without an error.
+  - The Play listing loses the estimate in 21 languages while F-Droid keeps it.
+    `fdroidserver` reads flavor texts from
+    `src/fdroid/fastlane/metadata/android/`, although its documentation calls flavors
+    unsupported there.
+  - The user's guide gets a block for one flavor, as it has for one platform.
+  - Screenshots 06 and 07 are taken again, without the body weight.
 - **Split the CHANGELOG archive** (repository hygiene). `CHANGELOG.md` has grown
   past 3,400 lines, and every review diff and several release gates read it
   whole. Moving the released entries into a `docs/CHANGELOG-archive.md` is a

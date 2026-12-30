@@ -1,9 +1,11 @@
+Supprimé : l’estimation de l’alcoolémie et le réglage du poids corporel. Un poids enregistré est effacé.
+
 Corrections : la langue choisie dans l’app s’applique à tous les textes et sélecteurs de date.
 
 « Verrouiller l’appli » reste actif jusqu’au déverrouillage, même si l’appli est fermée entre-temps. Avec le verrouillage biométrique, les entrées ne s’affichent plus un instant avant l’écran de verrouillage. L’écran de verrouillage couvre aussi les feuilles et les dialogues ouverts.
 
 Toucher une boisson favorite ouvre la fenêtre de saisie déjà remplie ; « Enregistrer » l’ajoute.
 
-L’import « Remplacer » rétablit la langue « (Système) » et les statistiques sur tout l’historique, et ne fusionne pas les boissons de même nom.
+L’import « Remplacer » rétablit la langue « (Système) » et les statistiques sur tout l’historique, ne fusionne pas les boissons de même nom et refuse un fichier qui n’est pas une sauvegarde.
 
-L’affichage s’adapte aux grands caractères. Les grands nombres ont un séparateur de milliers, aussi dans le PDF. La période de sept jours des statistiques s’appelle désormais « 7 jours ».
+L’affichage s’adapte aux grands caractères. Les grands nombres ont un séparateur de milliers, aussi dans le PDF. La période de sept jours des statistiques s’appelle désormais « 7 jours ». La plus longue abstinence du PDF inclut les jours avant la première boisson.

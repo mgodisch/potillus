@@ -1,5 +1,5 @@
-Corrections : « Verrouiller l’appli » reste actif jusqu’au déverrouillage, même si l’appli est fermée entre-temps. Avec le verrouillage biométrique, les entrées ne s’affichent plus un instant avant l’écran de verrouillage.
+Corrections : « Verrouiller l’appli » reste actif jusqu’au déverrouillage, même si l’appli est fermée. Avec le verrouillage biométrique, les entrées ne s’affichent plus avant l’écran de verrouillage.
 
-L’import « Remplacer » rétablit la langue « (Système) » et ne fusionne pas les boissons de même nom. La langue choisie dans les réglages Android est conservée.
+L’import « Remplacer » rétablit la langue « (Système) », ne fusionne pas les boissons de même nom et refuse un fichier qui n’est pas une sauvegarde.
 
-L’heure peut aussi être saisie au clavier. Les grands nombres ont un séparateur de milliers, aussi dans le PDF.
+L’heure peut se saisir au clavier. Le poids corporel peut être effacé. La plus longue abstinence du PDF inclut les jours avant la première boisson.

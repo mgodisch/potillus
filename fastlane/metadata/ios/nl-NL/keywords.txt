@@ -1,1 +1,1 @@
-alcohol,tracker,teller,drinken,promille,limiet,dagboek,bier,wijn,rapport,gratis,privacy,offline
+alcohol,tracker,teller,drinken,limiet,dagboek,bier,wijn,rapport,gratis,privacy,offline

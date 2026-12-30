@@ -62,6 +62,14 @@ enum AppInfo {
     /// a crash on a screen whose whole job is to be readable.
     static let sourceRepository = URL(string: "https://gitlab.com/godisch/potillus")
 
+    /// The privacy policy, the same document the store listing names in
+    /// `fastlane/metadata/ios/<locale>/privacy_url.txt`. App Review Guideline 5.1.1
+    /// asks for a link inside the app beside the one in the listing. `URL?` for the
+    /// reason given above. Android holds it as `PRIVACY_POLICY` in AboutScreen.kt.
+    static let privacyPolicy = URL(
+        string: "https://gitlab.com/godisch/potillus/-/blob/main/PRIVACY.md"
+    )
+
     /// GRDB's license, reproduced verbatim from the project's LICENSE file
     /// (github.com/groue/GRDB.swift). docs/NOTICES.md records that the iOS about
     /// screen reproduces this inline (and pins it with the testGrdbLicense smoke

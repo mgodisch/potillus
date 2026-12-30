@@ -1,5 +1,5 @@
-Correcciones: «Bloquear la aplicación» se mantiene hasta desbloquearla, aunque se cierre entretanto. Con el bloqueo biométrico activado, las entradas ya no se ven un instante antes de que aparezca el bloqueo.
+Correcciones: «Bloquear la aplicación» se mantiene hasta desbloquearla, aunque se cierre. Con el bloqueo biométrico activado, las entradas ya no se ven un instante antes de que aparezca el bloqueo.
 
-La importación «Reemplazar» restaura el idioma «(Sistema)» y no junta bebidas con el mismo nombre. Se mantiene el idioma elegido en los ajustes de Android.
+La importación «Reemplazar» restaura el idioma «(Sistema)», no junta bebidas con el mismo nombre y rechaza archivos que no son una copia de seguridad.
 
-La hora también se puede teclear. Los números grandes llevan separador de miles, también en el informe PDF.
+La hora también se puede teclear. El peso corporal se puede borrar. La abstinencia más larga del PDF incluye los días antes de la primera bebida.

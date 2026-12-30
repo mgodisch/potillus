@@ -148,7 +148,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">Soubor JSON s vašimi nápoji a deníkem. Vaše nastavení, včetně tělesné hmotnosti, zůstává stranou.</string>
     <string name="backup_export">Exportovat</string>
     <string name="backup_import">Importovat</string>
-    <string name="import_mode_question">Jak importovat data?</string>
+    <string name="import_mode_desc">Nahrazení smaže váš deník a všechny nápoje včetně předloh; na jejich místo přijde obsah souboru. Sloučení ponechá, co je, a doplní, co chybí.</string>
     <string name="import_replace">Nahradit</string>
     <string name="import_merge">Sloučit</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -227,6 +227,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Nápoj zaznamenaný před tímto časem se počítá do předchozího dne.</string>
     <string name="weight_desc">Používá se pouze k odhadu alkoholu v krvi.</string>
     <string name="weight_desc_unset">Bez tělesné hmotnosti se odhad alkoholu v krvi nezobrazuje.</string>
+    <string name="weight_clear">Vymazat tělesnou hmotnost</string>
     <string name="a11y_drink_days_setting">Maximální počet dnů pití za sedm dní</string>
     <string name="delete_drink">Smazat nápoj</string>
     <string name="drink_days_setting">Max. dní/7 dní</string>

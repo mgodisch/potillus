@@ -175,6 +175,30 @@ final class BackupTests: XCTestCase {
 
     // ── Required fields are strict ───────────────────────────────────────────
 
+    /// A JSON file that lacks one of the two lists is not a backup. Accepting it as
+    /// an empty one would let "Replace" delete everything on the device. The last
+    /// two cases name the key but hold no list.
+    func testAFileWithoutBothListsIsRejected() {
+        let cases: [(json: String, missing: String)] = [
+            (#"{}"#, "drinks"),
+            (#"{"version":1}"#, "drinks"),
+            (#"{"version":3,"entries":[]}"#, "drinks"),
+            (#"{"version":3,"drinks":[]}"#, "entries"),
+            (#"{"version":3,"drinks":null,"entries":[]}"#, "drinks"),
+            (#"{"version":3,"drinks":[],"entries":{}}"#, "entries"),
+        ]
+        for testCase in cases {
+            XCTAssertThrowsError(
+                try BackupReader.parse(Data(testCase.json.utf8)), testCase.json
+            ) { error in
+                XCTAssertEqual(
+                    error as? BackupError,
+                    .missingField(object: "backup", key: testCase.missing), testCase.json
+                )
+            }
+        }
+    }
+
     func testAMissingRequiredDrinkFieldIsAnError() throws {
         let data = try json([
             "version": 2,
@@ -242,7 +266,7 @@ final class BackupTests: XCTestCase {
             themeMode: "DARK", dayChangeHour: 5, dayChangeMinute: 30,
             dailyLimitGrams: 24.0, weeklyLimitGrams: 120.0, maxDrinkDaysPerWeek: 4,
             statsFromDate: "2026-01-01", biometricEnabled: true, allowScreenshots: false,
-            alternativeStatusSymbols: true, language: "de", weightKg: 82.5
+            alternativeStatusSymbols: true, language: "de"
         )
         let backup = BackupFile(
             version: 3, exportedAt: "2026-07-09T12:00:00Z",
@@ -258,7 +282,7 @@ final class BackupTests: XCTestCase {
     func testAMissingLanguageAndFloorAreNotReadAsEmpty() throws {
         let data = try json([
             "version": 3, "exportedAt": "2026-07-09T12:00:00Z",
-            "drinks": [Any](), "entries": [Any](), "settings": ["weightKg": 82.5],
+            "drinks": [Any](), "entries": [Any](), "settings": ["dailyLimitGrams": 24.0],
         ])
         let backup = try BackupReader.parse(data)
         let settings = try XCTUnwrap(backup.settings)
@@ -267,6 +291,25 @@ final class BackupTests: XCTestCase {
 
         let reparsed = try BackupReader.parse(try BackupWriter.makeJSON(backup))
         XCTAssertEqual(reparsed.settings, settings)
+    }
+
+    /// An Android backup may state a body weight. This app has no such setting: the
+    /// file reads like any other, and a copy written from it does not pass the
+    /// value on.
+    func testABodyWeightInTheFileIsNeitherReadNorWritten() throws {
+        let data = try json([
+            "version": 3, "exportedAt": "2026-07-09T12:00:00Z",
+            "drinks": [Any](), "entries": [Any](),
+            "settings": ["dailyLimitGrams": 24.0, "weightKg": 82.5],
+        ])
+        let backup = try BackupReader.parse(data)
+        XCTAssertEqual(try XCTUnwrap(backup.settings).dailyLimitGrams, 24.0, accuracy: 1e-9)
+
+        let written = try JSONSerialization.jsonObject(with: try BackupWriter.makeJSON(backup))
+        let root = try XCTUnwrap(written as? [String: Any])
+        let settings = try XCTUnwrap(root["settings"] as? [String: Any])
+        XCTAssertNil(settings["weightKg"])
+        XCTAssertEqual(settings["dailyLimitGrams"] as? Double, 24.0)
     }
 
     /// An iOS export currently omits the settings key, exactly as a format 1 or 2

@@ -31,28 +31,25 @@ import SwiftUI
 // =============================================================================
 //
 // Split from SettingsScreen.swift the way the Statistics section was: the file
-// outgrew SwiftLint's `file_length`, and the four numeric rows - the two gram
-// limits, the drinking-day count and the body weight - are a seam that stands on
-// its own. They share one enum, one row builder and one field, because they
-// differ only in title, range and decimal count.
+// outgrew SwiftLint's `file_length`, and the three numeric rows - the two gram
+// limits and the drinking-day count - are a seam that stands on its own. They
+// share one enum, one row builder and one field, because they differ only in
+// title, range and unit.
 // =============================================================================
 
 extension SettingsScreen {
 
-    /// The four numeric settings a user can type instead of stepping to.
+    /// The three numeric settings a user can type instead of stepping to.
     ///
     /// Internal rather than private, as are `numberRow` and `commitNumber`: the
     /// rows and the field that use them sit in `SettingsScreen.swift`, and
     /// Swift's `private` reaches only the same file. `value(of:)` stays private
     /// — it is called from this file alone.
     ///
-    /// One enum rather than four flags and four drafts: the alert takes a title,
-    /// a range and a decimal count, and those are all this differs in. `weightKg`
-    /// is the only one with a fractional part, and the only one whose zero means
-    /// "not set" — but the field is offered only while a weight EXISTS, so the
-    /// sentinel never reaches this code.
+    /// One enum rather than three flags and three drafts: the alert takes a title
+    /// and a range, and those are all this differs in.
     enum NumericSetting: String, Identifiable {
-        case dailyLimit, weeklyLimit, drinkDays, bodyWeight
+        case dailyLimit, weeklyLimit, drinkDays
 
         var id: String { rawValue }
 
@@ -61,7 +58,6 @@ extension SettingsScreen {
             case .dailyLimit: return "Daily Limit in Grams"
             case .weeklyLimit: return "7-Day Limit in Grams"
             case .drinkDays: return "Max. Drinking Days/7 Days"
-            case .bodyWeight: return "Body Weight"
             }
         }
 
@@ -79,11 +75,8 @@ extension SettingsScreen {
             switch self {
             case .dailyLimit, .weeklyLimit: return "g"
             case .drinkDays: return ""
-            case .bodyWeight: return "kg"
             }
         }
-
-        var fractionDigits: Int { self == .bodyWeight ? 1 : 0 }
 
         /// The same bounds the sanitiser applies to an imported file, so typing a
         /// value and importing one cannot disagree about what is allowed.
@@ -97,7 +90,6 @@ extension SettingsScreen {
                 // expression of its own and the range never formed.
                 let days = SettingsSanitizer.drinkDaysRange
                 return Double(days.lowerBound)...Double(days.upperBound)
-            case .bodyWeight: return SettingsSanitizer.weightRange
             }
         }
     }
@@ -110,14 +102,12 @@ extension SettingsScreen {
         LabeledContent(Loc.string(setting.titleKey, locale: locale)) {
             Button {
                 numberDraft = Loc.number(
-                    value(of: setting), fractionDigits: setting.fractionDigits, locale: locale
+                    value(of: setting), fractionDigits: 0, locale: locale
                 )
                 editingNumber = setting
             } label: {
-                Text(measure(
-                    value(of: setting), fractionDigits: setting.fractionDigits, unit: setting.unit
-                ))
-                .monospacedDigit()
+                Text(measure(value(of: setting), unit: setting.unit))
+                    .monospacedDigit()
             }
             .buttonStyle(.plain)
         }
@@ -132,7 +122,6 @@ extension SettingsScreen {
         case .dailyLimit: return model.settings.dailyLimitGrams
         case .weeklyLimit: return model.settings.weeklyLimitGrams
         case .drinkDays: return Double(model.settings.maxDrinkDaysPerWeek)
-        case .bodyWeight: return model.settings.weightKg
         }
     }
 
@@ -141,8 +130,8 @@ extension SettingsScreen {
     /// A draft that is not a number leaves the setting alone — the keypad offers
     /// digits, but a paste can still put anything in the field. Parsing goes
     /// through the in-app locale, so a comma-decimal language reads "1.500" as
-    /// fifteen hundred rather than as one and a half. The day count rounds to a
-    /// whole number; the others keep what the range allows.
+    /// fifteen hundred rather than as one and a half. All three settings round to a
+    /// whole number.
     func commitNumber(_ setting: NumericSetting) {
         let formatter = NumberFormatter()
         formatter.locale = locale
@@ -156,7 +145,6 @@ extension SettingsScreen {
                 case .dailyLimit: settings.dailyLimitGrams = clamped.rounded()
                 case .weeklyLimit: settings.weeklyLimitGrams = clamped.rounded()
                 case .drinkDays: settings.maxDrinkDaysPerWeek = Int(clamped.rounded())
-                case .bodyWeight: settings.weightKg = clamped
                 }
             }
         }

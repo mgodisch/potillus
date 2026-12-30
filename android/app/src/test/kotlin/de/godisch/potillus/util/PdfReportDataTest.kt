@@ -340,6 +340,41 @@ class PdfReportDataTest {
         }
     }
 
+    /**
+     * The dry days between the start of the period and the first drink belong to
+     * the period, so they compete for the longest run. January opens with nine of
+     * them (Jan 1 … Jan 9), fewer than the 15 between Jan 20 and Feb 5; started
+     * on December 1, the run before the first drink holds 40 days and wins.
+     *
+     * Without a period there is no start to measure from, and the figure keeps
+     * resting on the gaps between drinks and the tail.
+     */
+    @Test fun `longest abstinence counts the days before the first drink`() {
+        withToday("2026-06-30") {
+            fun longest(start: String?) =
+                PdfReportData.from(entries, drinks, settings, start, "2026-02-06").longestAbstinence
+            assertEquals(40, longest("2025-12-01"))
+            assertEquals(15, longest("2026-01-01"))
+            assertEquals(15, longest(null))
+        }
+    }
+
+    /** A period whose entries carry no alcohol is one dry run from end to end. */
+    @Test fun `a period of alcohol-free entries is one abstinence run`() {
+        withToday("2026-06-30") {
+            val d = PdfReportData.from(
+                listOf(entry("2026-01-10", 1, 0.0)),
+                drinks,
+                settings,
+                periodStart = "2026-01-01",
+                periodEnd = "2026-01-31",
+            )
+            assertEquals(31, d.abstinentDays)
+            assertEquals(31, d.longestAbstinence)
+            assertEquals(31, d.currentAbstinence)
+        }
+    }
+
     // ── The reporting window ──────────────────────────────────────────────────
     //
     // The shared vectors pin the arithmetic of a window; these cover what a file

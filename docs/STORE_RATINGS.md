@@ -104,8 +104,8 @@ Ratings / Edit → Step 2: Mature Themes
 The question asks one thing, and it is measurable: how often does a user
 encounter the content? Alcohol is on every screen of this app, from the first
 launch, before the user has entered anything — the Drinks screen ships a
-catalogue of alcoholic beverages, Today shows grams of alcohol, the BAC
-estimate updates every minute, Statistics counts drinking days and binge days.
+catalogue of alcoholic beverages, Today shows grams of alcohol, Statistics
+counts drinking days and binge days.
 "Users will rarely encounter this content" is not an interpretation of that; it
 is a false statement.
 

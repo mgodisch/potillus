@@ -26,51 +26,20 @@
 import Foundation
 
 // =============================================================================
-// AlcoholCalculator.swift – Pharmacokinetic helper functions
+// AlcoholCalculator.swift – Grams, limits and drink days
 // =============================================================================
 //
-// A faithful Swift port of the Android `domain/AlcoholCalculator.kt`. Every
-// formula, constant, guard, and rounding rule matches the Kotlin original, and
-// the shared golden vectors in `test-vectors/alcohol-calculator.json` are
-// asserted against BOTH implementations so they cannot drift apart.
+// A Swift port of the Android `domain/AlcoholCalculator.kt`. Every formula,
+// constant, guard, and rounding rule here matches the Kotlin original, and the
+// shared golden vectors in `test-vectors/alcohol-calculator.json` are asserted
+// against BOTH implementations so they cannot drift apart.
 //
-// WIDMARK FORMULA (Erik Widmark, 1932):
-//   One dose raises the blood alcohol concentration by
-//
-//       ΔBAC [‰] = A / (P × r)
-//
-//   and elimination removes β ‰ per hour while alcohol is present.
-//
-//   A = grams of pure alcohol in the dose
-//   P = body weight in kilograms
-//   r = distribution coefficient (fixed at 0.6; see `widmarkR`)
-//   β = elimination rate ≈ 0.15 ‰ per hour (population average)
-//
-// WHY DOSE BY DOSE AND NOT ONE LUMPED SUBTRACTION
-//   The textbook shorthand sums every dose of a session and subtracts
-//   β × (now − first dose). That form holds only while the concentration stays
-//   above zero for the whole span. Across a dry afternoon between two rounds it
-//   keeps subtracting from a level that is already zero and carries the deficit
-//   into the evening: 40 g at noon and 40 g at ten, asked at eleven, came out at
-//   0.25 ‰ where the second round alone stands at 0.80 ‰. The error pointed the
-//   unsafe way and grew with the length of the gap.
-//
-//   `calculateBAC` therefore walks the doses in time order, eliminates over each
-//   interval, clamps the level at zero before adding the next dose, and
-//   eliminates once more up to the moment asked about. An unbroken session
-//   yields exactly the lumped figure; a split one yields the higher, correct one.
-//
-// WHY A FIXED r = 0.6 (NOT PER-SEX)?
-//   The app does not store the user's sex. To keep the readout honest as a
-//   *worst-case* estimate, r is fixed at the smaller of the two classic Widmark
-//   coefficients (0.6, historically used for women). A smaller r divides the
-//   dose by a smaller distribution volume and therefore yields the HIGHER BAC —
-//   the conservative choice for a safety-oriented display.
-//
-// LIMITATIONS:
-//   The formula is a statistical model. Real BAC varies with food intake, liver
-//   enzyme activity, age, and other individual factors. The app shows a
-//   disclaimer and never implies the estimate is exact.
+// WHAT THE KOTLIN FILE HAS AND THIS ONE DOES NOT
+//   Android also derives a figure for the user's body from the logged grams and
+//   a body weight. App Review, citing Guideline 1.4, accepts that only from apps
+//   paired with measuring hardware, so this port carries neither the calculation
+//   nor the weight. The vectors of that function are read by the Android suite
+//   alone.
 //
 // SWIFT `enum` AS A NAMESPACE:
 //   Kotlin's `object AlcoholCalculator` is a singleton. Swift has no direct
@@ -169,19 +138,6 @@ public enum AlcoholCalculator {
         summaries.filter { isDrinkDay(totalGrams: $0.totalGrams) }.map(\.date).sorted()
     }
 
-    // ── Widmark parameters ───────────────────────────────────────────────────
-
-    /// Widmark distribution coefficient *r*, fixed at the conservative 0.6.
-    private static let widmarkR = 0.6
-
-    /// Standard ethanol elimination rate: 0.15 ‰ per hour. Individual values
-    /// range from roughly 0.10 to 0.20 ‰/h depending on liver enzyme activity.
-    private static let beta = 0.15
-
-    /// Milliseconds per hour, as a `Double` so elapsed-time arithmetic reads
-    /// naturally without casts at every call site.
-    public static let millisPerHour = 3_600_000.0
-
     // ── Private rounding utilities ───────────────────────────────────────────
     //
     // ROUNDING SEMANTICS — the subtlest part of this port.
@@ -191,21 +147,16 @@ public enum AlcoholCalculator {
     // `.toNearestOrAwayFromZero` (`0.5 -> 1`, `-0.5 -> -1`). The two disagree
     // only for negative halves.
     //
-    // Both call sites here operate on values that are guaranteed non-negative
-    // — `calculateGrams` takes a non-negative volume and ABV, and
-    // `calculateBAC` clamps to `>= 0` *before* rounding — so the behaviours
+    // The call site here operates on a value that is guaranteed non-negative —
+    // `calculateGrams` takes a non-negative volume and ABV — so the behaviours
     // coincide and `.rounded()` is safe. `.toNearestOrAwayFromZero` is spelled
     // out explicitly rather than relying on the default, to make the choice
-    // visible to a future reader who might extend these to negative inputs.
+    // visible to a future reader who might extend this to negative inputs.
 
     /// Rounds to one decimal place.
     ///
-    /// Two callers, one precision. For alcohol GRAM values one decimal is what
-    /// the UI displays ("20.0 g") and what every limit comparison uses, so the
-    /// number a user sees is the number that is compared. For the BLOOD-ALCOHOL
-    /// estimate it is the precision the model supports: β varies between roughly
-    /// 0.10 and 0.20 ‰/h across people and r is a population average, so a
-    /// second decimal would claim an accuracy Widmark does not have.
+    /// One decimal is what the UI displays ("20.0 g") and what every limit
+    /// comparison uses, so the number a user sees is the number that is compared.
     private static func roundTo1Decimal(_ value: Double) -> Double {
         (value * 10.0).rounded(.toNearestOrAwayFromZero) / 10.0
     }
@@ -236,69 +187,6 @@ public enum AlcoholCalculator {
         // Kotlin `assert` enabled under -ea during the JVM test suite.
         assert(grams >= 0.0, "calculateGrams: negative grams \(grams)")
         return grams
-    }
-
-    /// Estimates the blood alcohol concentration at `nowMillis`.
-    ///
-    /// The doses are walked in time order. Between two of them the level falls
-    /// by `beta` per hour and is clamped at zero, so a gap long enough to sober
-    /// up cannot be subtracted a second time from the round that follows it; see
-    /// the file header for what the lumped form got wrong. After the last dose
-    /// the same elimination runs up to `nowMillis`.
-    ///
-    /// The coefficient *r* is fixed at the conservative 0.6, so the value is a
-    /// worst-case rather than sex-specific estimate.
-    ///
-    /// NOT BOUND TO THE LOGICAL DAY. The caller passes the doses of a span of
-    /// hours, not of a calendar or logical day. Someone who drank until three in
-    /// the morning is not sober at four because the day-change time passed, and
-    /// this function has no notion of a day that could make them look sober.
-    ///
-    /// Doses of zero grams are dropped: an alcohol-free drink neither raises the
-    /// level nor anchors the elimination. Doses timestamped after `nowMillis` are
-    /// dropped too — a drink entered for later in the evening has not been drunk.
-    ///
-    /// - Parameters:
-    ///   - doses: The doses to consider, in any order.
-    ///   - weightKg: Body weight in kilograms; must be positive.
-    ///   - nowMillis: The instant the estimate is asked about, Unix epoch ms.
-    /// - Returns: Estimated BAC in ‰, rounded to one decimal and never negative.
-    ///   Zero when no weight is on record or no dose applies.
-    public static func calculateBAC(
-        doses: [AlcoholDose],
-        weightKg: Double,
-        nowMillis: Int64
-    ) -> Double {
-        guard weightKg > 0 else { return 0.0 }
-        let relevant = doses
-            .filter { $0.gramsAlcohol > 0.0 && $0.timestampMillis <= nowMillis }
-            .sorted { $0.timestampMillis < $1.timestampMillis }
-        guard let first = relevant.first else { return 0.0 }
-
-        // `level` is the concentration reached just after the dose at `last`.
-        var level = 0.0
-        var last = first.timestampMillis
-        for dose in relevant {
-            level = eliminated(level, from: last, to: dose.timestampMillis)
-            level += dose.gramsAlcohol / (weightKg * widmarkR)
-            last = dose.timestampMillis
-        }
-        let bac = roundTo1Decimal(eliminated(level, from: last, to: nowMillis))
-        // Postcondition: every step clamps at zero, so the estimate is never
-        // reported as negative.
-        assert(bac >= 0.0, "calculateBAC: negative BAC \(bac)")
-        return bac
-    }
-
-    /// `level` after eliminating from `fromMillis` to `toMillis`, clamped at zero.
-    ///
-    /// The clamp is the whole point: elimination is a zero-order process that
-    /// only runs while there is alcohol to eliminate. Letting the level go
-    /// negative and carrying that deficit forward is exactly the error the
-    /// lumped formula made.
-    private static func eliminated(_ level: Double, from fromMillis: Int64, to toMillis: Int64) -> Double {
-        let hours = max(Double(toMillis - fromMillis) / millisPerHour, 0.0)
-        return max(level - beta * hours, 0.0)
     }
 
     /// Translates user settings into the active limit thresholds.

@@ -1,1 +1,1 @@
-alkohol,tracker,tæller,drikke,promille,grænse,dagbog,øl,vin,rapport,gratis,privatliv,offline,sundhed
+alkohol,tracker,tæller,drikke,grænse,dagbog,øl,vin,rapport,gratis,privatliv,offline,sundhed

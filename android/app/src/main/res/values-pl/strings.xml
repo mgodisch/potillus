@@ -148,7 +148,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">Plik JSON zawierający Twoje napoje i dziennik. Twoje ustawienia, łącznie z masą ciała, są pomijane.</string>
     <string name="backup_export">Eksportuj</string>
     <string name="backup_import">Importuj</string>
-    <string name="import_mode_question">Jak zaimportować dane?</string>
+    <string name="import_mode_desc">Zastąpienie usuwa Twój dziennik i wszystkie napoje, także wzorcowe; ich miejsce zajmuje zawartość pliku. Scalenie zachowuje to, co jest, i dodaje to, czego brakuje.</string>
     <string name="import_replace">Zastąp</string>
     <string name="import_merge">Scal</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -227,6 +227,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Napój zarejestrowany przed tą godziną liczy się do poprzedniego dnia.</string>
     <string name="weight_desc">Używane wyłącznie do szacowania alkoholu we krwi.</string>
     <string name="weight_desc_unset">Bez masy ciała szacunek alkoholu we krwi nie jest wyświetlany.</string>
+    <string name="weight_clear">Wyczyść masę ciała</string>
     <string name="a11y_drink_days_setting">Maksymalna liczba dni picia na siedem dni</string>
     <string name="delete_drink">Usuń napój</string>
     <string name="drink_days_setting">Maks. dni/7 dni</string>

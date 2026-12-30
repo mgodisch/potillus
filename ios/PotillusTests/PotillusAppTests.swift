@@ -76,6 +76,17 @@ final class PotillusAppTests: XCTestCase {
         XCTAssertEqual(url.host(), "gitlab.com")
     }
 
+    /// The link both stores require. A typo would drop the row or lead to a missing
+    /// page; Android's `AboutScreenLinksTest` compares the same address with the
+    /// store listing.
+    func testPrivacyPolicyResolves() throws {
+        let url = try XCTUnwrap(AppInfo.privacyPolicy)
+        XCTAssertEqual(
+            url.absoluteString,
+            "https://gitlab.com/godisch/potillus/-/blob/main/PRIVACY.md"
+        )
+    }
+
     func testGrdbLicenseCarriesTheCopyrightLine() {
         XCTAssertTrue(AppInfo.grdbLicense.hasPrefix("Copyright (C) 2015-2025 Gwendal Roué"))
     }

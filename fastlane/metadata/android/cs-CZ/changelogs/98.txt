@@ -1,5 +1,5 @@
 Opravy: „Zamknout aplikaci“ platí, dokud aplikaci neodemknete, i když ji mezitím zavřete. Se zapnutým biometrickým zámkem už záznamy nejsou na okamžik vidět, než se zámek objeví.
 
-Import „Nahradit“ obnoví jazyk „(Systémové)“ a nesloučí nápoje se stejným názvem. Jazyk zvolený v nastavení Androidu zůstává v platnosti.
+Import „Nahradit“ obnoví jazyk „(Systémové)“, nesloučí nápoje se stejným názvem a odmítne soubor, který není zálohou.
 
-Čas lze zadat i z klávesnice. Velká čísla mají oddělené tisíce, i v PDF zprávě.
+Čas lze zadat i z klávesnice. Tělesnou hmotnost lze odstranit. Nejdelší abstinence v PDF zprávě zahrnuje i dny před prvním nápojem.

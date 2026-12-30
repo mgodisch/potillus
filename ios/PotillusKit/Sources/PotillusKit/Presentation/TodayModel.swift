@@ -36,9 +36,9 @@ import Observation
 // view above it should contain layout and nothing else.
 //
 // TIME IS INJECTED
-//   Two things here depend on "now": which logical day is being shown, and how
-//   far the blood-alcohol estimate has decayed. Both take it from a `Clock`. A
-//   test can therefore assert that the day flips at 04:00 without waiting for it.
+//   Which logical day is being shown depends on "now", and the model takes it from
+//   a `Clock`. A test can therefore assert that the day flips at 04:00 without
+//   waiting for it.
 //
 // THE MONTHLY FIGURES, AND WHAT STAYS IN THE VIEW
 //   `monthlyAvgPerDay` and `monthTrend` are computed here, exactly as Android's
@@ -91,13 +91,6 @@ public struct TodayState: Sendable, Equatable {
     /// least one full dry day lies behind it. The Statistics screen shows the
     /// same figure as the current abstinence.
     public var currentAbstinence: Int = 0
-
-    /// The Widmark estimate in per mille, or nil when it cannot be computed.
-    ///
-    /// Nil is not zero. Nil means "we do not know" — the user has not entered a
-    /// body weight, or nothing alcoholic was logged today. Showing 0.0‰ in that
-    /// case would assert sobriety the app cannot vouch for.
-    public var bacPermille: Double?
 
     /// The drinks the user starred, for one-tap logging.
     public var favorites: [DrinkDefinition] = []
@@ -163,12 +156,10 @@ public final class TodayModel {
 
     /// How long the ticker in `start()` sleeps between reloads.
     ///
-    /// 60 seconds, Android's `TICK_INTERVAL_MS`, and for the same two reasons
-    /// spelled out in its KDoc: BAC changes about 0.0025 ‰ per minute, so a
-    /// finer resolution buys nothing the eye can see, and one wakeup per minute
-    /// also bounds the day-rollover latency to the resolution of the
-    /// day-change setting itself. Injectable so a test can tick in
-    /// milliseconds instead of sleeping a minute.
+    /// 60 seconds, Android's `TICK_INTERVAL_MS`: one wakeup per minute bounds the
+    /// day-rollover latency to the resolution of the day-change setting itself.
+    /// Injectable so a test can tick in milliseconds instead of sleeping a
+    /// minute.
     private let tickInterval: Duration
 
     /// The live subscriptions, torn down by `stop()`.
@@ -249,16 +240,12 @@ public final class TodayModel {
                 }
             },
             // The ticker. The three streams above fire on DATA events; nothing
-            // fires on the passage of time — yet two of this screen's numbers
-            // are functions of "now". Without the ticker the BAC estimate stays
-            // frozen at the value of the last load (it is advertised as live,
-            // and it decays ~0.15 ‰/h), and the logical day never rolls over
-            // while the screen stays open: every window stays pinned to
-            // yesterday past the day-change time. Android runs the same
-            // 60-second ticker for the same two jobs (TodayViewModel's KDoc).
-            // The reload is unconditional here — unlike Stats and Calendar,
-            // which tick day-keyed — because the BAC needs every minute, not
-            // just the boundary one.
+            // fires on the passage of time. Without the ticker the logical day
+            // never rolls over while the screen stays open: every window stays
+            // pinned to yesterday past the day-change time. DAY-KEYED, as in
+            // StatsModel and CalendarModel: each tick re-derives the logical day
+            // and reloads only when it moved, so the database queries do not
+            // rerun once a minute for nothing.
             Task { [weak self] in
                 guard let self else { return }
                 while !Task.isCancelled {
@@ -268,7 +255,15 @@ public final class TodayModel {
                     // writes, since a tick cancelled after the sleep returned would
                     // otherwise run to completion and write after teardown.
                     do { try await Task.sleep(for: self.tickInterval) } catch { break }
-                    await self.load()
+                    let settings = await self.preferences.load()
+                    let nowMillis = Int64((self.clock.now().timeIntervalSince1970 * 1000).rounded())
+                    let today = DayResolver.today(
+                        now: nowMillis,
+                        changeHour: settings.dayChangeHour,
+                        changeMinute: settings.dayChangeMinute,
+                        timeZone: self.timeZone
+                    )
+                    if today != self.state.logicalDate { await self.load() }
                 }
             }
         ]
@@ -307,20 +302,7 @@ public final class TodayModel {
                 timeZone: timeZone
             )
 
-            // TWO logical days, not one. The screen shows today's rows, but the
-            // blood-alcohol estimate must not fall off a cliff at the day-change
-            // time: someone who drank until three in the morning is not sober at
-            // four. Yesterday plus today spans at least 24 and at most 48 hours,
-            // which covers any dose that can still be showing; beyond that even a
-            // heavy evening has been eliminated, and `calculateBAC` clamps such
-            // doses to nothing anyway.
-            let yesterday = DayResolver.parseDate(today)
-                .map { DayResolver.formatDate(DayResolver.addingDays(-1, to: $0)) } ?? today
-            let recentEntries = try entries.inRange(from: yesterday, to: today)
-            // The screen's own list and its gram total stay scoped to today: they
-            // answer "how much have I had today", which is what the limits are
-            // measured against. Only the estimate reaches back further.
-            let todaysEntries = recentEntries.filter { $0.logicalDate == today }
+            let todaysEntries = try entries.inRange(from: today, to: today)
             let totalGrams = todaysEntries.reduce(0.0) { $0 + $1.gramsAlcohol }
 
             var next = TodayState()
@@ -337,8 +319,6 @@ public final class TodayModel {
             if let last = try entries.lastEntry() {
                 next.lastUsedDrink = catalogue.first { $0.id == last.drinkId }
             }
-            next.bacPermille = Self.bac(for: recentEntries, settings: settings,
-                                        nowMillis: nowMillis)
 
             let window = try weeklyWindow(endingOn: today)
             next.drinkDaysThisWeek = AlcoholCalculator.drinkDates(summaries: window).count
@@ -427,28 +407,6 @@ public final class TodayModel {
             baselineAvg = baselineDays > 0 ? baselineSum / Double(baselineDays) : 0.0
         }
         return (average, Trend.of(currentAvg: average, prevAvg: baselineAvg, hasBaseline: hasBaseline))
-    }
-
-    /// The Widmark estimate, or nil when it would be a guess.
-    ///
-    /// Mirrors Android exactly. A weight is required; `calculateBAC` drops
-    /// alcohol-free doses and doses that lie in the future itself, so nothing
-    /// needs pre-filtering here.
-    ///
-    /// Absent rather than zero: a reading of 0.0 ‰ would be a claim about the
-    /// body, and the estimate is not one. The row goes away instead.
-    private static func bac(
-        for entries: [ConsumptionEntry], settings: AppSettings, nowMillis: Int64
-    ) -> Double? {
-        guard settings.weightKg > 0 else { return nil }
-        let value = AlcoholCalculator.calculateBAC(
-            doses: entries.map {
-                AlcoholDose(timestampMillis: $0.timestampMillis, gramsAlcohol: $0.gramsAlcohol)
-            },
-            weightKg: settings.weightKg,
-            nowMillis: nowMillis
-        )
-        return value > 0.0 ? value : nil
     }
 
     // ── Actions ──────────────────────────────────────────────────────────────

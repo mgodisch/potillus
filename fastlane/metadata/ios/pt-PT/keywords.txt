@@ -1,1 +1,1 @@
-registo,contador,beber,bebidas,alcoolemia,limite,cerveja,vinho,relatório,grátis,privacidade,saúde
+registo,contador,beber,bebidas,limite,cerveja,vinho,relatório,grátis,privacidade,saúde

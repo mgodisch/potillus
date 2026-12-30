@@ -28,9 +28,11 @@ What Libellus Potionis is _not:_ the app is neither a measuring instrument
 nor a medical device. The blood alcohol figure is an estimate from a
 statistical model (see “How the figures are worked out”). Nothing the app
 says can tell you whether you are fit to drive, and nothing it says is a
-diagnosis. What Libellus Potionis can do is give you a picture of your own
-drinking over weeks and months, and, if you want, print that picture as a
-two-page PDF on a sheet of paper you can take to a counseling appointment.
+diagnosis. For medical advice, a diagnosis or treatment, see a doctor or
+another healthcare professional. What Libellus Potionis can do is give you a
+picture of your own drinking over weeks and months, and, if you want, print
+that picture as a two-page PDF on a sheet of paper you can take to a
+counseling appointment.
 
 Libellus Potionis needs Android 11 or later, which covers phones
 from roughly 2020 onwards. It is tested regularly on a Google Pixel 10 Pro
@@ -89,11 +91,12 @@ collects them.
 ### Your body weight
 
 The _Personal Data_ section holds the _Body Weight_, and it is
-optional. Until a value is entered, all that stands there is the button that
-adds it; after that you can step it up or down, and a second button removes
-it again. The app works fully without a body weight, only the estimated blood
-alcohol figure on the _Today_ screen is _not_ shown then, because the
-basis for working it out is missing.
+optional.
+Until a value is entered, “Not Set” stands there. The pencil icon opens
+the input, and a button removes a saved value again.
+The app works fully without a body weight, only the estimated blood alcohol
+figure on the _Today_ screen is _not_ shown then, because the basis for
+working it out is missing.
 
 ### When your day begins
 
@@ -251,7 +254,8 @@ there is precisely what the figures below cover. An arrow sits either side of
 it. The left one steps a period back, the right one back toward the present.
 
 Everything on this screen follows the chosen period, figures and charts
-alike. _Trend vs. Previous Period_ always compares with the period of the same length
+alike, apart from _Current Abstinence_ and _Longest Abstinence_.
+_Trend vs. Previous Period_ always compares with the period of the same length
 directly before it, so March against February.
 
 ### The figures
@@ -269,7 +273,8 @@ directly before it, so March against February.
   seven, say, when only four are allowed.
 - _Abstinent Days_: days in the period without entries.
 - _Current Abstinence_: counts the days since the last drink.
-- _Longest Abstinence_: the longest stretch without alcohol in the period.
+- _Longest Abstinence_: the longest stretch without alcohol from the
+  _Statistics From_ date onward, whichever period is chosen.
 - _Trend vs. Previous Period_: shows the trend against the period before.
 
 ### The charts

@@ -80,6 +80,20 @@ WHAT IT CHECKS
        normal is a half-filled contact, so if any one of them exists, all four
        must, and all four must be valid.  push-appstore-* requires them outright,
        which is the moment they actually matter.
+    6. RELEASE-NOTES FRESHNESS, only under --release: every locale's
+       release_notes.txt is translated for the version being released.
+    7. NO OTHER PLATFORM: App Review Guideline 2.3.10 keeps the names of other
+       mobile platforms and app marketplaces out of the listing.  All 21
+       descriptions named Android until 0.87.0, which TestFlight never objected
+       to, because it does not read them.
+    8. NO BLOOD ALCOHOL FIGURE: App Review, citing Guideline 1.4, accepts a
+       blood alcohol calculation only in apps paired with measuring hardware.
+       The guideline itself does not spell that out.  The iOS app has none
+       since 0.87.0, but its texts are translated beside Android's, which
+       describe one.  The check covers the listing in every locale and
+       Localizable.xcstrings, which every text on screen passes through.
+       release_notes.txt is exempt: it may say that the function is gone.
+
 GRACEFUL SKIP
     A tree without fastlane/metadata/ios/ (an Android-only source drop) is not
     an error: the check prints an informational line and exits 0, following
@@ -91,6 +105,7 @@ USAGE
     Exit status: 0 = clean or skipped, 1 = problems found.
 """
 
+import json
 import os
 import re
 import sys
@@ -119,6 +134,28 @@ LIMITS = {
 
 # Files that must not be empty in any locale.
 REQUIRED_NON_EMPTY = ("name.txt", "description.txt")
+
+# Names of other mobile platforms and marketplaces, lower-case. The Latin spelling
+# suffices: every locale writes these names in Latin letters.
+OTHER_PLATFORMS = ("android", "google play", "f-droid")
+
+# How the listing's languages name a blood alcohol figure or its formula. Word
+# stems, so that inflected forms match; the abbreviations BAC (most languages), BAK
+# (German) and TAS (Spanish, Portuguese) count only as whole words in capitals,
+# since the letters occur inside ordinary words.
+BLOOD_ALCOHOL_RE = re.compile(
+    r"\b(?-i:BAC|BAK|TAS)\b|‰|per mille|promil|промил|проміл"
+    r"|widmark|видмарк|відмарк|ヴィトマルク|维德马克|維德馬克"
+    r"|blood.alcohol|blutalkohol|bloedalcohol"
+    r"|alcoholemi|alcoolemi|alcoolémi|alcolemi|alcohol en sangre|álcool no sangue"
+    r"|alkoholu v krvi|alkoholu we krwi|αλκοόλ\w* στο αίμα"
+    r"|алкоголя в крови|алкоголю в крові"
+    r"|血中|혈중|血液酒精|血醇",
+    re.IGNORECASE,
+)
+
+# The app's string catalogue, checked with the listing for the same terms.
+CATALOG = os.path.join(ROOT, "ios", "Potillus", "Localizable.xcstrings")
 
 # Directory entries under BASE that are not locales.
 NOT_A_LOCALE = {"review_information"}
@@ -264,6 +301,30 @@ def check_review_information():
     return problems
 
 
+def check_catalog_for_blood_alcohol():
+    """Texts of the app that name a blood alcohol figure, as a list of strings.
+
+    A key is checked together with its translations, because English texts live in
+    the key. An absent catalogue is not a problem here; the l10n checks own that.
+    """
+    if not os.path.isfile(CATALOG):
+        return []
+    with open(CATALOG, encoding="utf-8") as handle:
+        strings = json.load(handle)["strings"]
+    problems = []
+    for key, entry in strings.items():
+        # Serialised rather than walked: plural variations nest, and every value
+        # at any depth is to be looked at.
+        text = key + "\n" + json.dumps(entry, ensure_ascii=False)
+        match = BLOOD_ALCOHOL_RE.search(text)
+        if match:
+            problems.append(
+                f"Localizable.xcstrings: {key!r} names '{match.group(0)}', a blood "
+                f"alcohol figure, which App Review rejects, citing Guideline 1.4"
+            )
+    return problems
+
+
 def review_configured():
     """True when the reviewer contact exists on this machine at all."""
     directory = os.path.join(BASE, REVIEW_DIR)
@@ -366,6 +427,20 @@ def main():
                     f"{locale}/{name}: {len(text)} characters exceeds the "
                     f"App Store limit of {limit}"
                 )
+            # 7: the names of other platforms.
+            for platform in OTHER_PLATFORMS:
+                if platform in text.lower():
+                    problems.append(
+                        f"{locale}/{name}: names '{platform}', which App Review "
+                        f"Guideline 2.3.10 keeps out of the listing"
+                    )
+            # 8: a blood alcohol figure.
+            match = BLOOD_ALCOHOL_RE.search(text)
+            if match and name != "release_notes.txt":
+                problems.append(
+                    f"{locale}/{name}: names '{match.group(0)}', a blood alcohol "
+                    f"figure, which App Review rejects, citing Guideline 1.4"
+                )
         for name in REQUIRED_NON_EMPTY:
             path = os.path.join(directory, name)
             if name in files and not listing_text(path).strip():
@@ -419,6 +494,9 @@ def main():
                         f"{locale}: release_notes.txt is translated for {got}, not the "
                         f"{version} release -- update it and bump release_notes.versions"
                     )
+
+    # 8: the same for the texts of the app itself.
+    problems.extend(check_catalog_for_blood_alcohol())
 
     # 5: the reviewer contact.
     problems.extend(check_review_information())

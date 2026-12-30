@@ -160,7 +160,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">Un fichier JSON contenant vos boissons et votre journal. Vos réglages, y compris votre poids corporel, ne sont pas inclus.</string>
     <string name="backup_export">Exporter</string>
     <string name="backup_import">Importer</string>
-    <string name="import_mode_question">Comment importer les données ?</string>
+    <string name="import_mode_desc">Remplacer supprime votre journal et toutes les boissons, y compris les prédéfinies ; le contenu du fichier prend leur place. Fusionner conserve ce qui existe et ajoute ce qui manque.</string>
     <string name="import_replace">Remplacer</string>
     <string name="import_merge">Fusionner</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -241,6 +241,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Une boisson enregistrée avant cette heure compte pour la veille.</string>
     <string name="weight_desc">Utilisé uniquement pour estimer l’alcoolémie.</string>
     <string name="weight_desc_unset">Sans poids corporel, aucune estimation de l’alcoolémie n’est affichée.</string>
+    <string name="weight_clear">Effacer le poids corporel</string>
     <string name="a11y_drink_days_setting">Nombre maximal de jours de conso. sur sept jours</string>
     <string name="delete_drink">Supprimer la boisson</string>
     <string name="drink_days_setting">Jours conso. max./7 j</string>

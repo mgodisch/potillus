@@ -37,9 +37,9 @@ import Foundation
 //   UserDefaults writes a plist into the app container. iOS Data Protection
 //   encrypts that at rest, but the file is plain text whenever the device is
 //   unlocked, and it is copied into unencrypted Finder/iTunes backups. The app
-//   stores body weight and alcohol limits — health-adjacent data — and PRIVACY.md
-//   makes its promise without qualifying it by platform. Android encrypts these
-//   values on top of the OS's own file-based encryption; iOS does the same here.
+//   stores alcohol limits — health-adjacent data — and PRIVACY.md makes its
+//   promise without qualifying it by platform. Android encrypts these values on
+//   top of the OS's own file-based encryption; iOS does the same here.
 //
 // ON-DISK FORMAT, identical to Android's EncryptedPreferencesSerializer:
 //   [12-byte nonce] || [AES-256-GCM ciphertext] || [16-byte authentication tag]
@@ -72,6 +72,13 @@ import Foundation
 //   therefore asks `loadIfReadable()`, which throws in this case, and keeps the
 //   app closed until the settings can be read (`StartupState` in the app shell).
 //   Every later `load()` finds the settings in memory.
+//
+// A SETTING THE APP HAS GIVEN UP IS ERASED, NOT JUST IGNORED
+//   `JSONDecoder` skips keys that `AppSettings` does not have, so a value whose
+//   setting was removed would stay in the file until the user next changes some
+//   other setting — for good, if they never do. The first read therefore compares
+//   the keys and writes the file anew when it finds one too many. 0.87.0 removed
+//   the body weight, which is not a value to leave behind.
 //
 // CONCURRENCY
 //   An `actor`, so reads and writes serialise without a lock. Observers receive
@@ -176,8 +183,11 @@ public actor PreferencesStore: PreferencesStoring {
         // the database, for the same reason.
         let fileExisted = FileManager.default.fileExists(atPath: fileURL.path)
         switch readFromDisk() {
-        case .settings(let stored):
+        case .settings(let stored, let hasRetiredKeys):
             cached = stored
+            // A failed write costs nothing: the settings are read, the file is as
+            // it was, and the next launch finds the same key and tries again.
+            if hasRetiredKeys { try? persist(stored) }
             return stored
         case .unavailable:
             // Nothing is cached: the next call must look at the disk again.
@@ -263,7 +273,9 @@ public actor PreferencesStore: PreferencesStoring {
 
     /// The three things a read can come back with.
     private enum DiskRead {
-        case settings(AppSettings)
+        /// The settings, and whether the file holds a key `AppSettings` no longer
+        /// has; see A SETTING THE APP HAS GIVEN UP IS ERASED above.
+        case settings(AppSettings, hasRetiredKeys: Bool)
         /// No usable file: absent, empty, wrong key, tampered, or written by a
         /// version whose JSON we cannot decode. Every one of those means "start
         /// from defaults", and none of them is worth crashing over.
@@ -293,7 +305,25 @@ public actor PreferencesStore: PreferencesStoring {
               let plaintext = try? AES.GCM.open(box, using: key),
               let settings = try? JSONDecoder().decode(AppSettings.self, from: plaintext)
         else { return .unusable }
-        return .settings(settings)
+        return .settings(
+            settings, hasRetiredKeys: Self.hasRetiredKeys(plaintext, decodedAs: settings)
+        )
+    }
+
+    /// Whether `plaintext` holds a top-level key that `settings` would not write.
+    ///
+    /// The known keys come from encoding `settings` rather than from a list kept by
+    /// hand, so a setting removed later is covered without touching this. Anything
+    /// that cannot be compared counts as "no": the settings were decoded, and that
+    /// is no moment to write over them.
+    private static func hasRetiredKeys(
+        _ plaintext: Data, decodedAs settings: AppSettings
+    ) -> Bool {
+        guard let encoded = try? JSONEncoder().encode(settings),
+              let known = try? JSONSerialization.jsonObject(with: encoded) as? [String: Any],
+              let stored = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any]
+        else { return false }
+        return !Set(stored.keys).isSubset(of: known.keys)
     }
 
     // ── Writing ──────────────────────────────────────────────────────────────

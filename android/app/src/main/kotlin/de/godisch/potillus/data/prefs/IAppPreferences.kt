@@ -97,6 +97,14 @@ interface IAppPreferences {
     /** Persists the body weight [kg] (implementation clamps the range). */
     suspend fun setWeightKg(kg: Double)
 
+    /**
+     * Removes the body weight, so that [AppSettings.weightKg] reads 0.0, "not set".
+     *
+     * A function of its own because [setWeightKg] clamps into the valid range and
+     * would store 1 kg for a 0.
+     */
+    suspend fun clearWeight()
+
     /** Persists the day-change [hour]/[minute] atomically (single transaction). */
     suspend fun setDayChangeTime(hour: Int, minute: Int)
 

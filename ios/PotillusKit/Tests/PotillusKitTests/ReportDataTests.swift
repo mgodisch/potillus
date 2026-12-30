@@ -31,9 +31,9 @@ import XCTest
 // ReportDataTests
 // =============================================================================
 //
-// The shared vectors cover every figure that does not depend on a time zone, a
-// locale or a clock — Android reads all three from the device, so a file cannot
-// pin them there. The tests below cover the rest, which Swift can inject.
+// The shared vectors cover every figure that does not depend on a time zone or a
+// locale — Android reads both from the device, so a file cannot pin them there.
+// The tests below cover the rest, which Swift can inject.
 // =============================================================================
 
 final class ReportDataTests: XCTestCase {
@@ -56,13 +56,12 @@ final class ReportDataTests: XCTestCase {
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     private func settings(
-        daily: Double, weekly: Double, drinkDays: Int, weight: Double = 80
+        daily: Double, weekly: Double, drinkDays: Int
     ) -> AppSettings {
         var value = AppSettings()
         value.dailyLimitGrams = daily
         value.weeklyLimitGrams = weekly
         value.maxDrinkDaysPerWeek = drinkDays
-        value.weightKg = weight
         return value
     }
 
@@ -116,6 +115,10 @@ final class ReportDataTests: XCTestCase {
             XCTAssertEqual(data.totalDays, expected.totalDays, label)
             XCTAssertEqual(data.drinkDays, expected.drinkDays, label)
             XCTAssertEqual(data.abstinentDays, expected.abstinentDays, label)
+            if testCase.today != nil {
+                XCTAssertEqual(data.longestAbstinence, expected.longestAbstinence, label)
+                XCTAssertEqual(data.currentAbstinence, expected.currentAbstinence, label)
+            }
             XCTAssertEqual(data.bingeDays, expected.bingeDays, label)
             XCTAssertEqual(
                 data.violations.daysOverDailyLimit, expected.daysOverDailyLimit, label
@@ -165,7 +168,7 @@ final class ReportDataTests: XCTestCase {
     }
 
     func testTheVectorFileIsNotEmpty() {
-        XCTAssertGreaterThanOrEqual(vectors.cases.count, 8)
+        XCTAssertGreaterThanOrEqual(vectors.cases.count, 9)
     }
 
     // ── What the vectors cannot reach ────────────────────────────────────────
@@ -425,6 +428,27 @@ extension ReportDataTests {
         XCTAssertEqual(report.firstDate, "2026-02-05")
         XCTAssertEqual(report.lastDate, "2026-02-05")
         XCTAssertEqual(report.totalDays, 1)
+    }
+
+    /// A period whose entries carry no alcohol is one dry run from end to end.
+    func testAPeriodOfAlcoholFreeEntriesIsOneRun() throws {
+        let report = try windowed(
+            [entry(1, drink: 1, date: "2026-01-10", grams: 0)],
+            from: "2026-01-01", to: "2026-01-31", today: "2026-06-30"
+        )
+        XCTAssertEqual(report.abstinentDays, 31)
+        XCTAssertEqual(report.longestAbstinence, 31)
+        XCTAssertEqual(report.currentAbstinence, 31)
+    }
+
+    /// Without a picked period there is no start to measure a run from.
+    func testStreaksStartAtThePickedPeriodOnly() {
+        XCTAssertEqual(
+            ReportData.streakStart(periodStart: "2026-01-01", periodEnd: "2026-01-31"),
+            "2026-01-01"
+        )
+        XCTAssertEqual(ReportData.streakStart(periodStart: nil, periodEnd: "2026-01-31"), "")
+        XCTAssertEqual(ReportData.streakStart(periodStart: "2026-01-01", periodEnd: nil), "")
     }
 
     /// One bound is not a window: `periodEnd` alone, as the historical streak

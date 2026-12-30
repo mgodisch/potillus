@@ -271,28 +271,6 @@ public struct ConsumptionEntry: Sendable, Equatable, Identifiable {
     }
 }
 
-/// One dose of alcohol at one instant: everything the Widmark estimate needs.
-///
-/// Mirrors Android's `AlcoholDose`. `AlcoholCalculator.calculateBAC` reads two of
-/// `ConsumptionEntry`'s nine fields, and taking the narrow type keeps the
-/// pharmacokinetics free of the logging model — no drink name, no logical date,
-/// nothing that could tempt a later reader into resolving the estimate by day
-/// again. It also lets the shared golden vectors state a case as two numbers
-/// rather than a whole entry.
-public struct AlcoholDose: Sendable, Equatable {
-
-    /// Unix epoch milliseconds (UTC) at which it was drunk.
-    public var timestampMillis: Int64
-
-    /// Pure alcohol in grams; zero for an alcohol-free drink.
-    public var gramsAlcohol: Double
-
-    public init(timestampMillis: Int64, gramsAlcohol: Double) {
-        self.timestampMillis = timestampMillis
-        self.gramsAlcohol = gramsAlcohol
-    }
-}
-
 /// The subset of user preferences the calculator needs.
 ///
 /// The full Android `AppSettings` carries UI preferences too; only the limit
@@ -338,14 +316,10 @@ public struct AppSettings: Sendable, Equatable, Codable {
     /// A locale tag from `SupportedLocales.tags`, or empty for the system locale.
     public var language: String
 
-    /// Body weight in kilograms, feeding the Widmark estimate.
+    /// The canonical defaults, identical to those of Kotlin's `AppSettings()`.
     ///
-    /// `0.0` is the SENTINEL for "not set", not a real weight. It must never be
-    /// clamped up to the 1 kg floor, or an unset weight would silently become a
-    /// one-kilogram body and the BAC estimate would be nonsense.
-    public var weightKg: Double
-
-    /// The canonical defaults, identical to Kotlin's `AppSettings()`.
+    /// Kotlin's type has one field more, the body weight. It feeds a calculation
+    /// this app does not have; see the header of `AlcoholCalculator.swift`.
     public init(
         themeMode: ThemeMode = .system,
         dayChangeHour: Int = 4,
@@ -357,8 +331,7 @@ public struct AppSettings: Sendable, Equatable, Codable {
         biometricEnabled: Bool = false,
         allowScreenshots: Bool = false,
         alternativeStatusSymbols: Bool = false,
-        language: String = "",
-        weightKg: Double = 0.0
+        language: String = ""
     ) {
         self.themeMode = themeMode
         self.dayChangeHour = dayChangeHour
@@ -371,7 +344,6 @@ public struct AppSettings: Sendable, Equatable, Codable {
         self.allowScreenshots = allowScreenshots
         self.alternativeStatusSymbols = alternativeStatusSymbols
         self.language = language
-        self.weightKg = weightKg
     }
 }
 

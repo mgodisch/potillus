@@ -1,1 +1,1 @@
-tracker,counter,drink,drinking,sobriety,sober,BAC,limit,diary,report,free,privacy,health,beer,wine
+tracker,counter,drink,drinking,sobriety,sober,limit,diary,report,free,privacy,health,beer,wine

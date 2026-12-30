@@ -53,13 +53,15 @@ aplicación con {{#android}}tu huella dactilar{{/android}}{{#ios}}Face
 ID{{/ios}}; ese es el único permiso que la aplicación llega a pedir.
 
 Lo que Libellus Potionis _no_ es: la aplicación no es ni un instrumento de
-medida ni un producto sanitario. La alcoholemia es una estimación a partir de
-un modelo estadístico (véase «Cómo se calculan las cifras»). Nada de lo que
+medida ni un producto sanitario.{{#android}} La alcoholemia es una estimación a partir de
+un modelo estadístico (véase «Cómo se calculan las cifras»).{{/android}} Nada de lo que
 dice la aplicación te indica si estás en condiciones de conducir, y nada de
-ello es un diagnóstico. Lo que Libellus Potionis sí puede: darte una imagen
-de tu propio consumo a lo largo de semanas y meses y, si quieres, imprimir
-esa imagen como un PDF de dos páginas, en una hoja que puedes llevarte a una
-cita en un centro de tratamiento de adicciones.
+ello es un diagnóstico. Para obtener consejo médico, un diagnóstico o un
+tratamiento, consulta a un médico o a otro profesional sanitario. Lo que
+Libellus Potionis sí puede: darte una imagen de tu propio consumo a lo largo
+de semanas y meses y, si quieres, imprimir esa imagen como un PDF de dos
+páginas, en una hoja que puedes llevarte a una cita en un centro de
+tratamiento de adicciones.
 
 Libellus Potionis requiere {{#android}}Android 11 o posterior, lo que abarca
 los teléfonos desde 2020 aproximadamente. La aplicación se prueba con
@@ -123,15 +125,17 @@ las autoridades sanitarias de distintos países. Difieren mucho entre sí, y
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 las recoge.
 
+{{#android}}
 ### Tu peso corporal
 
-Bajo _{{personal_data}}_ está el _{{body_weight}}_, y es opcional. Mientras
-no haya un valor introducido, ahí solo está el botón que lo crea; después
-puedes subirlo o bajarlo paso a paso, y un segundo botón lo vuelve a quitar.
+Bajo _{{personal_data}}_ está el _{{body_weight}}_, y es opcional.
+Mientras no haya un valor introducido, ahí pone «{{not_set}}». El icono de
+lápiz abre la entrada, y un botón vuelve a quitar el valor guardado.
 La aplicación funciona por completo sin peso corporal, solo que entonces la
 alcoholemia estimada de la pantalla _{{today}}_ _no_ se muestra, porque falta
 la base para calcularla.
 
+{{/android}}
 ### Cuándo empieza tu día
 
 Bajo _{{statistics}}_ está _{{day_starts_at}}_, preajustado a las cuatro de
@@ -169,10 +173,12 @@ anteriores frente al límite de siete días que has configurado, la tercera el
 número de días de consumo entre hoy y los seis días anteriores frente al
 límite que has configurado. Las tres muestran una cifra y una barra.
 
+{{#android}}
 La alcoholemia estimada aparece solo si hay un peso corporal introducido, y
 solo mientras el cálculo siga poniendo alcohol en tu sangre. Es una
 estimación, y no puede decirte si estás en condiciones de conducir.
 
+{{/android}}
 Debajo está la lista de las bebidas registradas en el día en curso.
 
 ## Registrar una bebida
@@ -305,8 +311,9 @@ cada lado hay una flecha. La de la izquierda retrocede un período, la de la
 derecha vuelve hacia el presente.
 
 Todo en esta pantalla sigue el período elegido, tanto las cifras como los
-gráficos. _{{trend_vs_prev}}_ compara siempre con el período de la misma
-longitud inmediatamente anterior, marzo por tanto con febrero.
+gráficos, salvo _{{current_streak}}_ y _{{longest_streak}}_.
+_{{trend_vs_prev}}_ compara siempre con el período de la misma longitud
+inmediatamente anterior, marzo por tanto con febrero.
 
 ### Las cifras
 
@@ -325,7 +332,8 @@ longitud inmediatamente anterior, marzo por tanto con febrero.
   cuatro.
 - _{{abstinent_days}}_: días del período sin entradas.
 - _{{current_streak}}_: cuenta los días desde la última bebida.
-- _{{longest_streak}}_: el tramo más largo sin alcohol dentro del período.
+- _{{longest_streak}}_: el tramo más largo sin alcohol a partir de la fecha
+  de _{{stats_from_label}}_, sea cual sea el período elegido.
 - _{{trend_vs_prev}}_: muestra la tendencia frente al período anterior.
 
 ### Los gráficos
@@ -533,6 +541,7 @@ límite, cada estadística y cada exportación trabaja con esa cifra, nunca con
 los mililitros. Es lo único que hace comparables una cerveza y una copa de
 vino.
 
+{{#android}}
 ### La estimación de alcoholemia
 
 Si hay un peso corporal introducido, Libellus Potionis estima la
@@ -556,6 +565,7 @@ mostrado.
 Lo que sale es un modelo, no una medición. No sustituye a ningún etilómetro,
 y no puede decirte si estás en condiciones de conducir.
 
+{{/android}}
 ### El día lógico
 
 Una bebida pertenece al día que empezó a la hora que indica

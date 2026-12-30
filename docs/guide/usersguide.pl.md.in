@@ -54,13 +54,14 @@ palca{{/android}}{{#ios}}przez Face ID{{/ios}}; to jedyne uprawnienie, o
 jakie aplikacja kiedykolwiek prosi.
 
 Czym Libellus Potionis _nie_ jest: aplikacja nie jest ani przyrządem
-pomiarowym, ani wyrobem medycznym. Stężenie alkoholu to szacunek z modelu
-statystycznego (zobacz „Jak się to liczy”). Nic z tego, co mówi aplikacja,
+pomiarowym, ani wyrobem medycznym.{{#android}} Stężenie alkoholu to szacunek z modelu
+statystycznego (zobacz „Jak się to liczy”).{{/android}} Nic z tego, co mówi aplikacja,
 nie powie Ci, czy nadajesz się do prowadzenia pojazdu, i nic z tego nie jest
-diagnozą. Co Libellus Potionis potrafi: dać Ci obraz własnego picia na
-przestrzeni tygodni i miesięcy, a jeśli chcesz, wydrukować ten obraz jako
-dwustronicowy PDF na kartce, którą możesz zabrać na rozmowę w poradni
-leczenia uzależnień.
+diagnozą. W sprawie porady medycznej, diagnozy lub leczenia zwróć się do
+lekarza lub innego pracownika ochrony zdrowia. Co Libellus Potionis potrafi:
+dać Ci obraz własnego picia na przestrzeni tygodni i miesięcy, a jeśli
+chcesz, wydrukować ten obraz jako dwustronicowy PDF na kartce, którą możesz
+zabrać na rozmowę w poradni leczenia uzależnień.
 
 Libellus Potionis wymaga {{#android}}Androida 11 lub nowszego, co obejmuje
 telefony mniej więcej od 2020 roku. Aplikacja jest regularnie sprawdzana na
@@ -120,15 +121,17 @@ służby zdrowia różnych krajów. Zalecenia te mocno się rozchodzą, a
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 je zbiera.
 
+{{#android}}
 ### Twoja masa ciała
 
-W _{{personal_data}}_ stoi _{{body_weight}}_ i jest opcjonalna. Dopóki nie ma
-wpisanej wartości, stoi tam tylko przycisk, który ją zakłada; potem możesz ją
-podnosić i obniżać po kroku, a drugi przycisk usuwa ją z powrotem. Aplikacja
-działa w pełni i bez masy ciała, tyle że szacowane stężenie alkoholu na
-ekranie _{{today}}_ _nie_ jest wtedy pokazywane, bo brakuje podstawy do
-obliczeń.
+W _{{personal_data}}_ stoi _{{body_weight}}_ i jest opcjonalna.
+Dopóki nie ma wpisanej wartości, widnieje tam „{{not_set}}”. Ikona ołówka
+otwiera pole wpisu, a przycisk usuwa zapisaną wartość z powrotem.
+Aplikacja działa w pełni i bez masy ciała, tyle że szacowane stężenie
+alkoholu na ekranie _{{today}}_ _nie_ jest wtedy pokazywane, bo brakuje
+podstawy do obliczeń.
 
+{{/android}}
 ### Kiedy zaczyna się Twój dzień
 
 W _{{statistics}}_ stoi _{{day_starts_at}}_, ustawione domyślnie na czwartą
@@ -165,10 +168,12 @@ ustawionego limitu na siedem dni, trzeci liczbę dni picia wśród dzisiaj i
 sześciu poprzednich dni wobec ustawionego limitu. Wszystkie trzy pokazują
 liczbę i pasek.
 
+{{#android}}
 Szacowane stężenie alkoholu pojawia się tylko wtedy, gdy wpisana jest masa
 ciała, i tylko dopóki rachunek umieszcza jeszcze alkohol w Twojej krwi. To
 szacunek i nie powie Ci, czy nadajesz się do prowadzenia pojazdu.
 
+{{/android}}
 Poniżej stoi lista napojów zapisanych na bieżący dzień.
 
 ## Zapisanie napoju
@@ -292,7 +297,8 @@ dokładnie to, co pokrywają liczby poniżej. Po obu stronach siedzi po
 strzałce. Lewa cofa o jeden okres, prawa wraca w stronę teraźniejszości.
 
 Wszystko na tym ekranie idzie za wybranym okresem, zarówno liczby, jak i
-wykresy. _{{trend_vs_prev}}_ porównuje zawsze z okresem tej samej długości
+wykresy, z wyjątkiem pozycji _{{current_streak}}_ i _{{longest_streak}}_.
+_{{trend_vs_prev}}_ porównuje zawsze z okresem tej samej długości
 bezpośrednio wcześniejszym, marzec zatem z lutym.
 
 ### Liczby
@@ -310,7 +316,8 @@ bezpośrednio wcześniejszym, marzec zatem z lutym.
   siedem, gdy dopuszczone są tylko cztery.
 - _{{abstinent_days}}_: dni okresu bez wpisów.
 - _{{current_streak}}_: liczy dni od ostatniego napoju.
-- _{{longest_streak}}_: najdłuższy odcinek bez alkoholu w okresie.
+- _{{longest_streak}}_: najdłuższy odcinek bez alkoholu od daty
+  _{{stats_from_label}}_, niezależnie od wybranego okresu.
 - _{{trend_vs_prev}}_: pokazuje trend wobec okresu poprzedniego.
 
 ### Wykresy
@@ -504,6 +511,7 @@ więc 500 ml × 0,05 × 0,789 g/ml, około 19,7 g. Każdy limit, każda statysty
 i każdy eksport pracuje z tą liczbą, nigdy z mililitrami. To jedyna rzecz,
 która w ogóle czyni piwo i kieliszek wina porównywalnymi.
 
+{{#android}}
 ### Szacunek stężenia alkoholu
 
 Jeśli wpisana jest masa ciała, Libellus Potionis szacuje stężenie alkoholu we
@@ -526,6 +534,7 @@ jesteś powyżej pokazanej wartości.
 To, co z tego wychodzi, jest modelem, nie pomiarem. Nie zastępuje alkomatu i
 nie powie Ci, czy nadajesz się do prowadzenia pojazdu.
 
+{{/android}}
 ### Dzień logiczny
 
 Napój należy do dnia, który zaczął się o godzinie wskazanej przez

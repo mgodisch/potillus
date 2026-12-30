@@ -101,7 +101,7 @@ public final class SettingsModel {
     /// WHY READ BACK RATHER THAN TRUST THE WRITE
     ///   `settings` used to be refreshed only by the observation loop, so between
     ///   a write and the store's next emission the model reported the value the
-    ///   caller ASKED for rather than the one that was kept. A weight of 9999 kg
+    ///   caller ASKED for rather than the one that was kept. A limit of 9999 g
     ///   would read as set while the store held 500; a stepper could bounce back
     ///   under the user's thumb; and a model that has not called `start()` — a
     ///   test, or a screen not yet on screen — would never learn the truth at all.
@@ -121,18 +121,6 @@ public final class SettingsModel {
             failure = String(describing: error)
         }
     }
-
-    /// Clears the body weight, which disables the blood-alcohol estimate.
-    ///
-    /// Zero is the sentinel for "not set", and the sanitiser deliberately does not
-    /// clamp it up to the 1 kg floor. Exposed as its own operation so no view has
-    /// to know that a magic zero means absence.
-    public func clearWeight() async {
-        await update { $0.weightKg = 0.0 }
-    }
-
-    /// Whether a body weight has been entered at all.
-    public var hasWeight: Bool { settings.weightKg > 0 }
 
     /// Clears the statistics floor, so statistics cover the whole history again.
     public func clearStatsFromDate() async {

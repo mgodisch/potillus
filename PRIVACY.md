@@ -45,7 +45,7 @@ same change, and the Play Data safety form updated accordingly.
 
 # Privacy Policy — Libellus Potionis
 
-- **Last updated:** 2026-07-28
+- **Last updated:** 2026-12-30
 - **Application:** Libellus Potionis (package `de.godisch.potillus`)
 - **Developer:** Martin A. Godisch — <android@godisch.de> <ios@godisch.de>
 - **Source code:** <https://gitlab.com/godisch/potillus>
@@ -64,8 +64,9 @@ To do its job the app keeps the following **on your device only**:
 - Your drink log (beverages, amounts, timestamps).
 - Your configured limits (daily grams of pure alcohol, rolling 7-day weekly
   grams, and the maximum number of drinking days per week).
-- Your body weight, if you enter it, used solely for the on-device Blood Alcohol
-  Concentration (BAC) estimate (Widmark formula).
+- On Android, your body weight, if you enter it, used solely for the on-device
+  Blood Alcohol Concentration (BAC) estimate (Widmark formula). The iOS app has no
+  such estimate and does not ask for your body weight.
 - Your app preferences (for example the configured "day start" time and the
   selected in-app language).
 
@@ -80,9 +81,9 @@ database level; it relies on the platform's storage encryption and sandbox
 isolation.
 
 An optional biometric lock can guard the app against unauthorized physical
-access: a fingerprint on Android, Face ID or Touch ID on iOS. The biometric
-matching is performed entirely by the operating system; the app never sees,
-receives, or stores your biometric data.
+access: a fingerprint, a face or the device's screen lock on Android, Face ID,
+Touch ID or the device passcode on iOS. The check is performed entirely by the
+operating system; the app never sees, receives, or stores your biometric data.
 
 ## What the app does NOT do
 
@@ -130,7 +131,7 @@ the JSON backup you export yourself, described above.
 
 On Android the app requests a single, optional permission:
 
-- `USE_BIOMETRIC` — to offer the optional fingerprint app lock described above.
+- `USE_BIOMETRIC` — to offer the optional app lock described above.
 
 It requests no camera, microphone, location, telephony, contacts, or storage
 permissions. Writing CSV/PDF/JSON to the public Downloads folder uses the

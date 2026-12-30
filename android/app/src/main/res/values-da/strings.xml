@@ -148,7 +148,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">En JSON-fil med dine drikke og din log. Dine indstillinger, inklusive din kropsvægt, udelades.</string>
     <string name="backup_export">Eksporter</string>
     <string name="backup_import">Importer</string>
-    <string name="import_mode_question">Hvordan skal data importeres?</string>
+    <string name="import_mode_desc">Erstat sletter din log og alle drikkevarer, også skabelonerne; filens indhold træder i stedet. Flet bevarer det, der er, og tilføjer det, der mangler.</string>
     <string name="import_replace">Erstat</string>
     <string name="import_merge">Flet</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -223,6 +223,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">En drik registreret før dette tidspunkt tæller til den foregående dag.</string>
     <string name="weight_desc">Bruges kun til at estimere promillen.</string>
     <string name="weight_desc_unset">Uden en kropsvægt vises der intet promilleestimat.</string>
+    <string name="weight_clear">Ryd legemsvægt</string>
     <string name="a11y_drink_days_setting">Maksimale drikkedage per syv dage</string>
     <string name="delete_drink">Slet drink</string>
     <string name="drink_days_setting">Maks. drikkedage/7 dage</string>

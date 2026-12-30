@@ -66,7 +66,6 @@ public struct ReportLabels: Sendable {
     public var metaExportDate = "Export date"
     public var metaPeriod = "Period"
     public var metaLimit = "Limits"
-    public var metaWeight = "Body weight"
     public var metaLongestAbstinence = "Longest abstinence phase"
     public var metaCurrentAbstinence = "Current abstinence"
 

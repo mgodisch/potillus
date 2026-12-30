@@ -201,7 +201,7 @@ enum Loc {
 
     /// A decimal number in the CHOSEN locale: its decimal separator and grouping,
     /// so a comma-decimal language shows "20,0" where a dot language shows "20.0".
-    /// This is for on-SCREEN numbers (grams, BAC, percentages, body weight); it
+    /// This is for on-SCREEN numbers (grams, volumes, percentages); it
     /// follows the in-app language just like the surrounding text. Exports keep
     /// their own fixed POSIX format and must NOT use this. `signed` forces a
     /// leading plus on non-negative values, as the statistics trend readout wants.

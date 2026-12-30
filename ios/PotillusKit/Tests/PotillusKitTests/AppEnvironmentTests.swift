@@ -98,7 +98,7 @@ final class AppEnvironmentTests: XCTestCase {
             themeMode: "NIGHT", dayChangeHour: 4, dayChangeMinute: 0,
             dailyLimitGrams: 23.0, weeklyLimitGrams: 137.0, maxDrinkDaysPerWeek: 6,
             statsFromDate: "", biometricEnabled: false, allowScreenshots: false,
-            alternativeStatusSymbols: false, language: "", weightKg: 0.0
+            alternativeStatusSymbols: false, language: ""
         )
         let backup = BackupFile(
             version: 3, exportedAt: "2026-07-09T12:00:00Z",
@@ -118,10 +118,13 @@ final class AppEnvironmentTests: XCTestCase {
         let second = try AppEnvironment.makeEphemeral()
 
         _ = try first.drinks.add(DrinkDefinition(name: "Pils", volumeMl: 500, alcoholPercent: 4.9))
-        try await first.preferences.update { $0.weightKg = 82.5 }
+        try await first.preferences.update { $0.dailyLimitGrams = 42.5 }
 
         XCTAssertEqual(try second.entries.all().count, 0)
         let secondSettings = await second.preferences.load()
-        XCTAssertEqual(secondSettings.weightKg, 0.0, "preferences must not be shared")
+        XCTAssertEqual(
+            secondSettings.dailyLimitGrams, AppSettings().dailyLimitGrams,
+            "preferences must not be shared"
+        )
     }
 }

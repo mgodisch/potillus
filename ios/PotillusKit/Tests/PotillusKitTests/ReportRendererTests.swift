@@ -57,7 +57,6 @@ final class ReportRendererTests: XCTestCase {
         value.dailyLimitGrams = 24
         value.weeklyLimitGrams = 168
         value.maxDrinkDaysPerWeek = 5
-        value.weightKg = 80
         return value
     }
 

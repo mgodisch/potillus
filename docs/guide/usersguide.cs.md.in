@@ -53,12 +53,13 @@ prstu{{/android}}{{#ios}}pomocí Face ID{{/ios}}; to je jediné oprávnění, o
 které aplikace kdy požádá.
 
 Co Libellus Potionis _není_: aplikace není měřicí přístroj ani zdravotnický
-prostředek. Hladina alkoholu v krvi je odhad ze statistického modelu (viz
-„Jak se počítá“). Nic z toho, co aplikace říká, vám neřekne, jestli jste
-způsobilí řídit, a nic z toho není diagnóza. Co Libellus Potionis umí: dát
-vám obraz vlastního pití v průběhu týdnů a měsíců a, chcete-li, vytisknout
-ten obraz jako dvoustránkové PDF na list papíru, který si můžete vzít s sebou
-na sezení v adiktologické poradně.
+prostředek.{{#android}} Hladina alkoholu v krvi je odhad ze statistického modelu (viz
+„Jak se počítá“).{{/android}} Nic z toho, co aplikace říká, vám neřekne, jestli jste
+způsobilí řídit, a nic z toho není diagnóza. S žádostí o lékařskou radu,
+diagnózu nebo léčbu se obraťte na lékaře nebo jiného zdravotníka. Co Libellus
+Potionis umí: dát vám obraz vlastního pití v průběhu týdnů a měsíců a,
+chcete-li, vytisknout ten obraz jako dvoustránkové PDF na list papíru, který
+si můžete vzít s sebou na sezení v adiktologické poradně.
 
 Libellus Potionis vyžaduje {{#android}}Android 11 nebo novější, což pokrývá
 telefony zhruba od roku 2020. Aplikace se pravidelně zkouší na Google Pixel
@@ -117,15 +118,17 @@ doporučují zdravotnické úřady různých zemí. Doporučení se hodně rozch
 [Wikipedie](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 je shromažďuje.
 
+{{#android}}
 ### Vaše tělesná hmotnost
 
-V _{{personal_data}}_ stojí _{{body_weight}}_ a je nepovinná. Dokud není
-zadána hodnota, stojí tam jen tlačítko, které ji založí; potom ji můžete po
-krocích zvyšovat a snižovat a druhé tlačítko ji zase odstraní. Aplikace
-funguje beze zbytku i bez tělesné hmotnosti, jen se pak na obrazovce
+V _{{personal_data}}_ stojí _{{body_weight}}_ a je nepovinná.
+Dokud není zadána hodnota, stojí tam „{{not_set}}“. Ikona tužky otevře zadání
+a uloženou hodnotu lze tlačítkem zase odstranit.
+Aplikace funguje beze zbytku i bez tělesné hmotnosti, jen se pak na obrazovce
 _{{today}}_ odhad alkoholu v krvi _nezobrazuje_, protože chybí podklad pro
 výpočet.
 
+{{/android}}
 ### Kdy začíná váš den
 
 V _{{statistics}}_ stojí _{{day_starts_at}}_, přednastavené na čtvrtou hodinu
@@ -160,10 +163,12 @@ limitu na sedm dní, který jste nastavili, třetí počet dnů pití mezi dneš
 šesti předchozími dny proti limitu, který jste nastavili. Všechny tři ukazují
 číslo a sloupec.
 
+{{#android}}
 Odhad alkoholu v krvi se objeví jen tehdy, je-li zadána tělesná hmotnost, a
 jen dokud výpočet ještě klade alkohol do vaší krve. Je to odhad a nemůže vám
 říct, jestli jste způsobilí řídit.
 
+{{/android}}
 Pod tím stojí seznam nápojů zaznamenaných na dnešní den.
 
 ## Zaznamenání nápoje
@@ -281,9 +286,10 @@ _{{stats_from_label}}_, rozsah začíná tam. Stojí tam tedy přesně to, co č
 pod tím pokrývají. Po každé straně sedí jedna šipka. Levá jde o období zpět,
 pravá zase směrem k přítomnosti.
 
-Všechno na této obrazovce se řídí zvoleným obdobím, čísla i grafy.
-_{{trend_vs_prev}}_ porovnává vždy s obdobím téže délky bezprostředně před
-ním, březen tedy s únorem.
+Všechno na této obrazovce se řídí zvoleným obdobím, čísla i grafy, kromě
+údajů _{{current_streak}}_ a _{{longest_streak}}_. _{{trend_vs_prev}}_
+porovnává vždy s obdobím téže délky bezprostředně před ním, březen tedy s
+únorem.
 
 ### Čísla
 
@@ -300,7 +306,8 @@ ním, březen tedy s únorem.
   povoleny jen čtyři.
 - _{{abstinent_days}}_: dny období bez záznamů.
 - _{{current_streak}}_: počítá dny od posledního nápoje.
-- _{{longest_streak}}_: nejdelší úsek bez alkoholu v období.
+- _{{longest_streak}}_: nejdelší úsek bez alkoholu od data
+  _{{stats_from_label}}_, bez ohledu na zvolené období.
 - _{{trend_vs_prev}}_: ukazuje trend vůči předchozímu období.
 
 ### Grafy
@@ -488,6 +495,7 @@ tedy 500 ml × 0,05 × 0,789 g/ml, asi 19,7 g. Každý limit, každá statistika
 každý export pracuje s tímto číslem, nikdy s mililitry. Je to jediné, co
 vůbec činí pivo a sklenku vína srovnatelnými.
 
+{{#android}}
 ### Odhad alkoholu v krvi
 
 Je-li zadána tělesná hmotnost, odhaduje Libellus Potionis koncentraci
@@ -510,6 +518,7 @@ alkohol pomalu, jste nad zobrazenou hodnotou.
 Co z toho vychází, je model, ne měření. Nenahrazuje žádný dechový analyzátor
 a nemůže vám říct, jestli jste způsobilí řídit.
 
+{{/android}}
 ### Logický den
 
 Nápoj patří ke dni, který začal v hodinu udanou v _{{day_starts_at}}_, ne ke

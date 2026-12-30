@@ -5,11 +5,12 @@
     "",
     "SCOPE, AND WHY IT IS NOT THE WHOLE STRUCT.",
     "  Android's PdfReportData.from() reads the device time zone, the device locale",
-    "  and the real clock. Its hour-of-day profile, its weekday columns and its",
-    "  abstinence streaks therefore cannot be pinned from a file without rebuilding",
-    "  the Kotlin signature. What IS pinned here is everything independent of those",
-    "  three: the period, the totals, the medians, the monthly table, the category",
-    "  breakdown, the peaks, and the count of days over the daily limit.",
+    "  and the real clock. Its hour-of-day profile and its weekday columns therefore",
+    "  cannot be pinned from a file without rebuilding the Kotlin signature. What IS",
+    "  pinned here is everything independent of those three: the period, the totals,",
+    "  the medians, the monthly table, the category breakdown, the peaks, and the",
+    "  count of days over the daily limit. The abstinence streaks depend on today",
+    "  and are pinned in the cases that carry one.",
     "",
     "  The Swift side covers the remaining fields in ReportDataTests, where the zone,",
     "  the locale and today are injected. Where a figure can be shared, it is shared.",
@@ -450,6 +451,8 @@
         "totalDays": 31,
         "drinkDays": 3,
         "abstinentDays": 28,
+        "longestAbstinence": 19,
+        "currentAbstinence": 19,
         "totalGrams": 60.0,
         "avgPerDay": 1.935483870967742,
         "avgPerDrinkDay": 20.0,
@@ -522,6 +525,8 @@
         "totalDays": 60,
         "drinkDays": 2,
         "abstinentDays": 58,
+        "longestAbstinence": 40,
+        "currentAbstinence": 40,
         "totalGrams": 45.0,
         "avgPerDay": 0.75,
         "avgPerDrinkDay": 22.5,
@@ -608,6 +613,8 @@
         "totalDays": 3,
         "drinkDays": 2,
         "abstinentDays": 1,
+        "longestAbstinence": 1,
+        "currentAbstinence": 0,
         "totalGrams": 40.0,
         "avgPerDay": 13.333333333333334,
         "avgPerDrinkDay": 20.0,
@@ -632,6 +639,65 @@
           {
             "categoryName": "BEER",
             "grams": 40.0,
+            "percent": 100
+          }
+        ]
+      }
+    },
+    {
+      "description": "the dry days before the first drink are the longest run",
+      "dailyLimitGrams": 24.0,
+      "weeklyLimitGrams": 168.0,
+      "maxDrinkDaysPerWeek": 5,
+      "periodStart": "2026-07-01",
+      "periodEnd": "2026-07-31",
+      "today": "2026-12-31",
+      "drinks": [
+        {
+          "id": 1,
+          "category": "BEER"
+        }
+      ],
+      "entries": [
+        {
+          "id": 1,
+          "drinkId": 1,
+          "logicalDate": "2026-07-28",
+          "gramsAlcohol": 20.0
+        }
+      ],
+      "expected": {
+        "firstDate": "2026-07-01",
+        "lastDate": "2026-07-31",
+        "totalDays": 31,
+        "drinkDays": 1,
+        "abstinentDays": 30,
+        "longestAbstinence": 27,
+        "currentAbstinence": 3,
+        "totalGrams": 20.0,
+        "avgPerDay": 0.6451612903225806,
+        "avgPerDrinkDay": 20.0,
+        "bingeDays": 0,
+        "daysOverDailyLimit": 0,
+        "medianPerDay": 0.0,
+        "medianPerDrinkDay": 20.0,
+        "avgDrinkDaysPerMonth": 1.0,
+        "medianDrinkDaysPerMonth": 1.0,
+        "maxPerDay": 20.0,
+        "maxPer7Days": 20.0,
+        "months": [
+          {
+            "monthKey": "2026-07",
+            "drinkDays": 1,
+            "totalGrams": 20.0,
+            "avgPerCalendarDay": 0.6451612903225806,
+            "daysOverDailyLimit": 0
+          }
+        ],
+        "categories": [
+          {
+            "categoryName": "BEER",
+            "grams": 20.0,
             "percent": 100
           }
         ]

@@ -53,7 +53,7 @@ final class BackupValidationTests: XCTestCase {
     // ── Value ranges (Android BackupManager Guard 2/3/4 parity) ──────────────
     //
     // Physically impossible values must be refused at parse time, before they
-    // reach the database and corrupt the BAC / statistics maths. The GRDB schema
+    // reach the database and corrupt the statistics maths. The GRDB schema
     // only constrains nullability, so the reader is the last line of defence.
 
     func testAnOutOfRangeDrinkVolumeIsRejected() throws {
@@ -96,7 +96,7 @@ final class BackupValidationTests: XCTestCase {
 
     /// 500 ml at 4.9 % is 19.3 g. 999 g is not a rounding artefact, it is a
     /// different drink — the kind of value a hand-edited or corrupt file carries
-    /// into every statistic and into the blood-alcohol estimate.
+    /// into every statistic.
     func testEntryGramsAlcoholThatContradictsVolumeAndABVIsRejected() throws {
         let data = try json([
             "version": 2,
@@ -114,7 +114,6 @@ final class BackupValidationTests: XCTestCase {
         }
     }
 
-    /// Entries written with two decimals predate the 0.1 g grid: 150 ml at
     /// Two drinks with one id would send the first one's entries to the second
     /// (the id map is last-wins) without any check noticing; refused since the
     /// v0.86.0 review, on both platforms.
@@ -133,6 +132,7 @@ final class BackupValidationTests: XCTestCase {
         }
     }
 
+    /// Entries written with two decimals predate the 0.1 g grid: 150 ml at
     /// 13.5 % stood at 15.98 g where the recomputation now says 16.0 g. A user's
     /// own older backup must still import.
     func testEntryGramsAlcoholFromBeforeTheRoundingChangeIsAccepted() throws {

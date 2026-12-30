@@ -104,27 +104,6 @@ final class SettingsModelTests: XCTestCase {
         XCTAssertEqual(language, SupportedLocales.canonicalTag("DE-de"))
     }
 
-    // ── Weight: zero is absence, not a measurement ───────────────────────────
-
-    func testAPositiveWeightIsClampedButZeroIsPreserved() async {
-        await model.update { $0.weightKg = 9_999 }
-        let clamped = await stored().weightKg
-        XCTAssertEqual(clamped, SettingsSanitizer.weightRange.upperBound)
-        XCTAssertTrue(model.hasWeight)
-
-        await model.clearWeight()
-        let settings = await stored()
-        XCTAssertEqual(settings.weightKg, 0.0, "zero means 'not set', not 1 kg")
-        XCTAssertFalse(model.hasWeight)
-    }
-
-    /// A negative weight is nonsense, and nonsense means "unset" — not 1 kg.
-    func testANegativeWeightBecomesUnset() async {
-        await model.update { $0.weightKg = -80 }
-        let weight = await stored().weightKg
-        XCTAssertEqual(weight, 0.0)
-    }
-
     // ── The statistics floor ─────────────────────────────────────────────────
 
     func testOnlyACanonicalStatsDateSurvives() async {

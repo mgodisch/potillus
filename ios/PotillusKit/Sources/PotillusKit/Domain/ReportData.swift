@@ -170,7 +170,6 @@ public struct ReportData: Sendable, Equatable {
     /// Calendar days in `[firstDate, lastDate]`, inclusive. Abstinent days count.
     public let totalDays: Int
     public let limitInfo: LimitInfo
-    public let weightKg: Double
 
     // ── Totals and averages ──────────────────────────────────────────────────
     public let totalGrams: Double
@@ -223,7 +222,7 @@ public struct ReportData: Sendable, Equatable {
     ///   - entries: Entries of the range. MUST be non-empty; the caller checks,
     ///     because an empty report is refused rather than rendered blank.
     ///   - drinks: The catalogue, for mapping each entry to a category.
-    ///   - settings: Limits, weight, and the day-change hour.
+    ///   - settings: Limits and the day-change hour.
     ///   - periodStart: The user-chosen INCLUSIVE start of the export range, or
     ///     `nil`. With `periodEnd` it bounds the reporting window; see below.
     ///   - periodEnd: The user-chosen INCLUSIVE end of the export range, or `nil`.
@@ -339,7 +338,6 @@ public struct ReportData: Sendable, Equatable {
             lastDate: lastDate,
             totalDays: totalDays,
             limitInfo: limitInfo,
-            weightKg: settings.weightKg,
             totalGrams: totalGrams,
             avgPerDay: avgPerDay,
             avgPerDrinkDay: avgPerDrinkDay,
@@ -369,11 +367,13 @@ public struct ReportData: Sendable, Equatable {
             ),
             longestAbstinence: DayResolver.computeLongestAbstinence(
                 sortedDates: drinkDates,
-                today: streakAnchor(periodEnd: periodEnd, today: today)
+                today: streakAnchor(periodEnd: periodEnd, today: today),
+                statsFrom: streakStart(periodStart: periodStart, periodEnd: periodEnd)
             ),
             currentAbstinence: DayResolver.computeCurrentAbstinence(
                 sortedDates: drinkDates,
-                today: streakAnchor(periodEnd: periodEnd, today: today)
+                today: streakAnchor(periodEnd: periodEnd, today: today),
+                statsFrom: streakStart(periodStart: periodStart, periodEnd: periodEnd)
             )
         )
     }
@@ -466,7 +466,20 @@ extension ReportData {
             .map(\.totalGrams)
     }
 
-    /// Where the abstinence streaks are measured from.
+    /// The first day an abstinence streak may start on, `""` for no such day.
+    ///
+    /// The start of the period the user picked is the floor for both streaks, as
+    /// "Statistics from" is on the Statistics screen. The dry days before the first
+    /// drink are abstinent days of the report like any others, and a period without
+    /// a single drink is one run from end to end. A caller that names no period has
+    /// declared no start: the report then begins at the first entry, and no run is
+    /// measured from that.
+    static func streakStart(periodStart: String?, periodEnd: String?) -> String {
+        guard let periodStart, periodEnd != nil else { return "" }
+        return periodStart
+    }
+
+    /// The day up to which the abstinence streaks are counted.
     ///
     /// A report over a HISTORICAL range must not anchor at the real today: every
     /// day between the last in-range drink and now would count as abstinent —

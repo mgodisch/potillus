@@ -1,5 +1,5 @@
-Korrigiert: „App sperren“ gilt, bis die App entsperrt wird, auch wenn sie zwischendurch geschlossen wird. Bei aktiver biometrischer Sperre sind die Einträge nicht mehr kurz zu sehen, bevor die Sperre erscheint.
+Korrigiert: „App sperren“ gilt, bis die App entsperrt wird, auch nach dem Schließen. Bei aktiver biometrischer Sperre sind die Einträge nicht mehr kurz zu sehen, bevor die Sperre erscheint.
 
-Der Import „Ersetzen“ übernimmt die Sprache „(System)“ und hält gleichnamige Getränke auseinander. Eine in den Android-Einstellungen gewählte Sprache bleibt erhalten.
+Der Import „Ersetzen“ übernimmt die Sprache „(System)“, hält gleichnamige Getränke auseinander und lehnt Dateien ab, die kein Backup sind.
 
-Uhrzeiten lassen sich auch eintippen. Große Zahlen haben Tausendertrennzeichen, auch im PDF-Bericht.
+Uhrzeiten lassen sich auch eintippen. Das Körpergewicht lässt sich entfernen. Die längste Abstinenz im PDF-Bericht umfasst auch die Tage vor dem ersten Getränk.

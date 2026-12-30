@@ -124,11 +124,11 @@ public enum ReportRenderer {
             "\(one(limits.weeklyLimitGrams, locale)) \(labels.unitGramsPerWeek)"
         values["META_LIMIT_VALUE_DDAYS"] =
             "\(limits.maxDrinkDaysPerWeek) \(labels.unitDrinkDaysPerWeek)"
-        values["META_WEIGHT_LABEL"] = labels.metaWeight
-        // An en dash, not a hyphen: this is "no value", not "minus".
-        values["META_WEIGHT_VALUE"] = data.weightKg > 0
-            ? "\(Int(data.weightKg.rounded())) kg"
-            : "–"
+        // The template is shared with Android, whose report prints the body weight
+        // here. This app knows none, so both cells of the pair stay empty; the
+        // third limit shares their table row and keeps its place.
+        values["META_WEIGHT_LABEL"] = ""
+        values["META_WEIGHT_VALUE"] = ""
 
         // ── Table headings ──────────────────────────────────────────────────
         values["COL_MONTH"] = labels.columnMonth

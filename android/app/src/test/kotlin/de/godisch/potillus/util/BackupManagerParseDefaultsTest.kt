@@ -33,18 +33,29 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Branch tests for [BackupManager.parseBackupJson] covering the "absent optional
- * key" paths: a backup with no drinks/entries arrays, and a drink that omits its
- * optional fields (id, isPreset, isFavorite, category), which must fall back to
- * their defaults.
+ * Branch tests for [BackupManager.parseBackupJson] covering absent keys: the two
+ * lists, which are required, and a drink's optional fields (id, isPreset,
+ * isFavorite, category), which must fall back to their defaults.
  */
 class BackupManagerParseDefaultsTest {
 
-    @Test fun `backup without drinks or entries arrays parses to an empty result`() {
-        val result = BackupManager.parseBackupJson("""{"version":1}""")
-        assertNull(result.error)
-        assertTrue(result.drinks.isEmpty())
-        assertTrue(result.entries.isEmpty())
+    /**
+     * A JSON file that lacks one of the two lists is not a backup. Accepting it as
+     * an empty one would let "Replace" delete everything on the device. The first
+     * case is the smallest such file, the last two name the key but hold no list.
+     */
+    @Test fun `a file without both lists is rejected as ReadError`() {
+        listOf(
+            """{}""",
+            """{"version":1}""",
+            """{"version":3,"drinks":[]}""",
+            """{"version":3,"entries":[]}""",
+            """{"version":3,"drinks":null,"entries":[]}""",
+            """{"version":3,"drinks":[],"entries":{}}""",
+        ).forEach { json ->
+            val result = BackupManager.parseBackupJson(json)
+            assertTrue(json, result.error is BackupManager.ImportError.ReadError)
+        }
     }
 
     /**
@@ -62,7 +73,7 @@ class BackupManagerParseDefaultsTest {
     }
 
     @Test fun `a drink with only required fields uses defaults`() {
-        val json = """{"version":1,"drinks":[{"name":"Beer","volumeMl":500,"alcoholPercent":5.0}]}"""
+        val json = """{"version":1,"drinks":[{"name":"Beer","volumeMl":500,"alcoholPercent":5.0}],"entries":[]}"""
         val result = BackupManager.parseBackupJson(json)
         assertNull(result.error)
         assertEquals(1, result.drinks.size)

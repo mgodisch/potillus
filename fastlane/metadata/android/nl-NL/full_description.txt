@@ -11,6 +11,10 @@ BELANGRIJKSTE FUNCTIES
 
 Een handleiding is beschikbaar in de app.
 
+GEZONDHEIDSINFORMATIE
+
+Libellus Potionis is geen medisch hulpmiddel en diagnosticeert, behandelt, geneest of voorkomt geen aandoeningen. Het bloedalcoholgehalte is een schatting en vertelt je niet of je nog mag rijden. Raadpleeg voor medisch advies, een diagnose of een behandeling een arts of een andere zorgverlener.
+
 PRIVACY & BEVEILIGING
 
 De app slaat alleen op wat je zelf invoert. Ze heeft geen netwerkrecht en kan dus geen netwerk benaderen; je gegevens verlaten het apparaat niet uit zichzelf. Je gegevens blijven in de privéopslag van de app, in rust beschermd door de apparaatversleuteling van Android en de app-sandbox. Een optionele biometrische vingerafdrukvergrendeling beschermt tegen onbevoegde fysieke toegang. Er is geen tracking, geen analyse en geen cloudsynchronisatie.

@@ -148,7 +148,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">Ένα αρχείο JSON με τα ποτά σας και το ημερολόγιό σας. Οι ρυθμίσεις σας, συμπεριλαμβανομένου του σωματικού σας βάρους, δεν περιλαμβάνονται.</string>
     <string name="backup_export">Εξαγωγή</string>
     <string name="backup_import">Εισαγωγή</string>
-    <string name="import_mode_question">Πώς να εισαχθούν τα δεδομένα;</string>
+    <string name="import_mode_desc">Η αντικατάσταση διαγράφει το ημερολόγιό σας και όλα τα ποτά, μαζί με τα προεπιλεγμένα· τη θέση τους παίρνει το περιεχόμενο του αρχείου. Η συγχώνευση κρατά ό,τι υπάρχει και προσθέτει ό,τι λείπει.</string>
     <string name="import_replace">Αντικατάσταση</string>
     <string name="import_merge">Συγχώνευση</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -223,6 +223,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Ένα ποτό που καταγράφεται πριν από αυτήν την ώρα προσμετράται στην προηγούμενη ημέρα.</string>
     <string name="weight_desc">Χρησιμοποιείται μόνο για την εκτίμηση του αλκοόλ στο αίμα.</string>
     <string name="weight_desc_unset">Χωρίς σωματικό βάρος δεν εμφανίζεται εκτίμηση του αλκοόλ στο αίμα.</string>
+    <string name="weight_clear">Εκκαθάριση σωματικού βάρους</string>
     <string name="a11y_drink_days_setting">Μέγιστες μέρες κατανάλωσης ανά επτά ημέρες</string>
     <string name="delete_drink">Διαγραφή ποτού</string>
     <string name="drink_days_setting">Μέγ. μέρες/7 ημέρες</string>

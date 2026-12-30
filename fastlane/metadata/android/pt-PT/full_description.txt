@@ -11,6 +11,10 @@ PRINCIPAIS FUNCIONALIDADES
 
 Um guia do utilizador está disponível dentro da aplicação.
 
+AVISO DE SAÚDE
+
+Libellus Potionis não é um dispositivo médico e não diagnostica, trata, cura nem previne qualquer doença. A taxa de álcool no sangue é uma estimativa e não indica se está em condições de conduzir. Para aconselhamento médico, um diagnóstico ou um tratamento, consulte um médico ou outro profissional de saúde.
+
 PRIVACIDADE E SEGURANÇA
 
 A aplicação guarda apenas o que o utilizador introduz. Não tem permissão de rede, pelo que não consegue aceder à rede, e os seus dados não saem do dispositivo por si próprios. Os seus dados permanecem no armazenamento privado da aplicação, protegidos em repouso pela cifragem do dispositivo Android e pela sandbox da app. Um bloqueio biométrico por impressão digital, opcional, protege contra o acesso físico não autorizado. Não há rastreio, nem análise de utilização, nem sincronização na nuvem.

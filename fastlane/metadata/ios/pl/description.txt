@@ -4,12 +4,15 @@ NAJWAŻNIEJSZE FUNKCJE
 
 • Rejestrowanie: Zdefiniuj własne napoje lub wybierz spośród popularnych na świecie szablonów. Rejestruj spożycie od razu lub wstecznie z korektą czasu.
 • Kilka limitów jednocześnie: Ustaw trzy limity równolegle — limit dzienny (gramy czystego alkoholu), kroczący limit tygodniowy z 7 dni (gramy) oraz maksymalną liczbę dni picia w tygodniu. Każdy limit ma własny pasek postępu.
-• Szacowanie stężenia alkoholu we krwi (BAC): Podaj masę ciała, aby uzyskać bieżące oszacowanie według wzoru Widmarka.
 • Raporty na konsultacje: Wygeneruj dwustronicowy raport PDF o swoim spożyciu na konsultacje i spotkania doradcze.
 • Przenośność danych: Wyeksportuj swoje dane jako plik CSV do przetwarzania zewnętrznego (np. w LibreOffice Calc) lub utwórz kopie zapasowe JSON, aby przenosić dane między urządzeniami.
 • Ustawienia: Dostosuj godzinę „początku dnia”, aby napoje spożyte późno w nocy liczyły się do poprzedniego wieczoru, i ustaw datę początku oceny, gdy chcesz zacząć od nowa, na przykład w sylwestra.
 
 Przewodnik użytkownika jest dostępny w aplikacji.
+
+INFORMACJA ZDROWOTNA
+
+Libellus Potionis nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani wyleczenia żadnych chorób, ani do zapobiegania im. W sprawie porady medycznej, diagnozy lub leczenia zwróć się do lekarza lub innego pracownika ochrony zdrowia.
 
 PRYWATNOŚĆ I BEZPIECZEŃSTWO
 
@@ -17,7 +20,7 @@ Aplikacja zapisuje tylko to, co sam wprowadzisz. Nie zawiera żadnego kodu sieci
 
 ZGODNOŚĆ
 
-Aplikacja działa na iOS 17 i nowszym oraz jest dostępna także dla Androida 11 (API 30) i nowszego.
+Aplikacja działa na iOS 17 i nowszym.
 
 OTWARTE ŹRÓDŁO
 

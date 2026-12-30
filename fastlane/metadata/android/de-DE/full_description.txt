@@ -11,6 +11,10 @@ FUNKTIONEN
 
 Eine Bedienungsanleitung ist direkt in der App verfügbar.
 
+GESUNDHEITSHINWEIS
+
+Libellus Potionis ist kein Medizinprodukt und diagnostiziert, behandelt, heilt oder verhindert keine Erkrankungen. Der Promillewert ist eine Schätzung und sagt nicht, ob du fahrtüchtig bist. Wende dich für medizinischen Rat, eine Diagnose oder eine Behandlung an ärztliches oder anderes medizinisches Fachpersonal.
+
 DATENSCHUTZ & SICHERHEIT
 
 Die App speichert nur, was du einträgst. Sie besitzt keine Netzwerkberechtigung und kann daher nicht auf das Internet zugreifen; deine Daten verlassen das Gerät nicht von selbst. Sie bleiben im privaten App-Speicher und sind im Ruhezustand durch Androids Geräteverschlüsselung und die App-Sandbox geschützt. Eine optionale biometrische Fingerabdrucksperre schützt vor unbefugtem physischem Zugriff. Es gibt kein Tracking, keine Nutzungsanalyse und keine Cloud-Synchronisation.

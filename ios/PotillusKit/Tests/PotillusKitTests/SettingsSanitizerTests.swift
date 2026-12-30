@@ -41,6 +41,8 @@ import XCTest
 // otherwise go untested.
 // =============================================================================
 
+/// Not the whole file: the vectors also state a `weightKg`, which only Android's
+/// settings have. `Decodable` passes over it.
 struct SettingsVectors: Decodable {
     let localeTags: [String]
     let sanitize: [SanitizeCase]
@@ -58,14 +60,12 @@ struct SettingsVectors: Decodable {
 
     struct ApplyFields: Decodable {
         let language: String
-        let weightKg: Double
         let statsFromDate: String
         let biometricEnabled: Bool
     }
 
     struct ApplyExpected: Decodable {
         let language: String
-        let weightKg: Double
         let statsFromDate: String
         let biometricEnabled: Bool
         let lockNotRestored: Bool
@@ -91,7 +91,6 @@ struct SettingsVectors: Decodable {
         let allowScreenshots: Bool?
         let alternativeStatusSymbols: Bool?
         let language: String?
-        let weightKg: Double?
 
         /// Re-encodes to the JSON object the vector described, omitting absent
         /// keys, so the reader's defaulting is exercised rather than bypassed.
@@ -110,7 +109,6 @@ struct SettingsVectors: Decodable {
                 object["alternativeStatusSymbols"] = alternativeStatusSymbols
             }
             if let language { object["language"] = language }
-            if let weightKg { object["weightKg"] = weightKg }
             return object
         }
     }
@@ -127,7 +125,6 @@ struct SettingsVectors: Decodable {
         let allowScreenshots: Bool
         let alternativeStatusSymbols: Bool
         let language: String
-        let weightKg: Double
     }
 }
 
@@ -200,7 +197,6 @@ final class SettingsSanitizerTests: XCTestCase {
                 actual.language, SupportedLocales.canonicalTag(expected.language),
                 "language: \(label)"
             )
-            XCTAssertEqual(actual.weightKg, expected.weightKg, accuracy: 1e-9, "weightKg: \(label)")
         }
     }
 
@@ -238,16 +234,7 @@ final class SettingsSanitizerTests: XCTestCase {
         XCTAssertEqual(SupportedLocales.canonicalTag("zh-Hant"), "zh-Hant")
     }
 
-    // ── The two rules that look like bugs ────────────────────────────────────
-
-    /// An unset weight (0.0) must survive as 0.0, never be clamped to the 1 kg
-    /// floor. Otherwise a restore would invent a one-kilogram body.
-    func testUnsetWeightIsNotClampedUpToTheFloor() throws {
-        XCTAssertEqual(try sanitized(["weightKg": 0.0]).weightKg, 0.0)
-        XCTAssertEqual(try sanitized(["weightKg": -12.0]).weightKg, 0.0)
-        // But a real, too-small weight is clamped.
-        XCTAssertEqual(try sanitized(["weightKg": 0.4]).weightKg, 1.0, accuracy: 1e-9)
-    }
+    // ── The rule that looks like a bug ────────────────────────────────────
 
     /// A date that parses but is not canonical must be dropped, not kept.
     func testOnlyCanonicalStatsDatesSurvive() throws {
@@ -291,8 +278,7 @@ final class SettingsSanitizerTests: XCTestCase {
             biometricEnabled: true,
             allowScreenshots: true,
             alternativeStatusSymbols: true,
-            language: "DE-de",
-            weightKg: -80
+            language: "DE-de"
         )
 
         let fromBackup = SettingsSanitizer.sanitize(raw)
@@ -309,8 +295,7 @@ final class SettingsSanitizerTests: XCTestCase {
             biometricEnabled: true,
             allowScreenshots: true,
             alternativeStatusSymbols: true,
-            language: "DE-de",
-            weightKg: -80
+            language: "DE-de"
         )
 
         XCTAssertEqual(SettingsSanitizer.sanitize(asApp), fromBackup)
@@ -319,7 +304,7 @@ final class SettingsSanitizerTests: XCTestCase {
     /// Sanitising twice must change nothing the first pass did not.
     func testSanitisingIsIdempotent() {
         let once = SettingsSanitizer.sanitize(
-            AppSettings(dailyLimitGrams: 9_000, maxDrinkDaysPerWeek: 99, weightKg: -1)
+            AppSettings(dailyLimitGrams: 9_000, maxDrinkDaysPerWeek: 99)
         )
         XCTAssertEqual(SettingsSanitizer.sanitize(once), once)
     }

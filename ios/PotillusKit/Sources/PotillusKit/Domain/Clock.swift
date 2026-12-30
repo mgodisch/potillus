@@ -29,10 +29,10 @@ import Foundation
 // Clock.swift – "now", as an injected value
 // =============================================================================
 //
-// The Today screen needs the current instant twice: to decide which LOGICAL day
-// the user is looking at, and to age the blood-alcohol estimate. Both are
-// time-dependent behaviour, and time-dependent behaviour that reads a global is
-// untestable: a test for "the logical day flips at 04:00" cannot wait until 4am.
+// The screens need the current instant to decide which LOGICAL day the user is
+// looking at. That is time-dependent behaviour, and time-dependent behaviour that
+// reads a global is untestable: a test for "the logical day flips at 04:00"
+// cannot wait until 4am.
 //
 // So "now" arrives as a dependency. Production passes `SystemClock`; a test
 // passes `FixedClock`. Nothing in the domain calls `Date()` directly.

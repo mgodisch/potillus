@@ -11,6 +11,10 @@ HUVUDFUNKTIONER
 
 En användarguide finns inne i appen.
 
+HÄLSOINFORMATION
+
+Libellus Potionis är inte en medicinteknisk produkt och diagnostiserar, behandlar, botar eller förebygger inga sjukdomar. Promillehalten är en uppskattning och talar inte om för dig om du är körduglig. Vänd dig till läkare eller annan vårdpersonal för medicinsk rådgivning, diagnos eller behandling.
+
 INTEGRITET & SÄKERHET
 
 Appen sparar bara det du själv matar in. Den har ingen nätverksbehörighet och kan därför inte nå nätet; dina data lämnar inte enheten av sig själva. Dina data stannar i appens privata lagring, skyddade i vila av Androids enhetskryptering och appens sandlåda. Ett valfritt biometriskt fingeravtryckslås skyddar mot obehörig fysisk åtkomst. Det finns ingen spårning, ingen analys och ingen molnsynkronisering.

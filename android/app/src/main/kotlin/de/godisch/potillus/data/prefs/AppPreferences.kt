@@ -482,6 +482,7 @@ class AppPreferences(private val context: Context) : IAppPreferences {
     override suspend fun setAlternativeStatusSymbols(v: Boolean) = save { it[KEY_ALT_STATUS_SYMBOLS] = v }
     override suspend fun setLanguage(lang: String) = save { it[KEY_LANGUAGE] = lang }
     override suspend fun setWeightKg(kg: Double) = save { it[KEY_WEIGHT_KG] = kg.coerceIn(1.0, 500.0) }
+    override suspend fun clearWeight() = save { it.remove(KEY_WEIGHT_KG) }
     override suspend fun setMaxDrinkDaysPerWeek(days: Int) = save { it[KEY_MAX_DRINK_DAYS] = days.coerceIn(1, 7) }
 
     /**

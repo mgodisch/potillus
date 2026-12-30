@@ -73,7 +73,7 @@ final class BackupExporterTests: XCTestCase {
     /// The test that matters. Everything else here is a detail of this one.
     func testWhatWeExportTheImporterCanRead() async throws {
         try seed()
-        try await environment.preferences.update { $0.weightKg = 82.5 }
+        try await environment.preferences.update { $0.dailyLimitGrams = 42.5 }
 
         let data = try await exporter.makeBackup()
         let parsed = try BackupReader.parse(data)
@@ -90,8 +90,8 @@ final class BackupExporterTests: XCTestCase {
         XCTAssertEqual(restored.note, "on the terrace")
         XCTAssertEqual(restored.logicalDate, "2026-01-02")
         XCTAssertEqual(restored.gramsAlcohol, 19.3, accuracy: 1e-9)
-        let restoredWeight = await fresh.preferences.load().weightKg
-        XCTAssertEqual(restoredWeight, 82.5, accuracy: 1e-9)
+        let restoredLimit = await fresh.preferences.load().dailyLimitGrams
+        XCTAssertEqual(restoredLimit, 42.5, accuracy: 1e-9)
     }
 
     // ── What goes in ─────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ final class BackupExporterTests: XCTestCase {
     /// instead would overwrite the recipient's with someone else's.
     func testOmittingSettingsOmitsTheKeyRatherThanWritingDefaults() async throws {
         try seed()
-        try await environment.preferences.update { $0.weightKg = 82.5 }
+        try await environment.preferences.update { $0.dailyLimitGrams = 42.5 }
 
         let data = try await exporter.makeBackup(includeSettings: false)
         XCTAssertNil(try BackupReader.parse(data).settings)
@@ -125,17 +125,17 @@ final class BackupExporterTests: XCTestCase {
 
         // And the recipient keeps their own.
         let fresh = try AppEnvironment.makeEphemeral()
-        try await fresh.preferences.update { $0.weightKg = 70.0 }
+        try await fresh.preferences.update { $0.dailyLimitGrams = 33.0 }
         _ = try await fresh.importer.restore(try BackupReader.parse(data), mode: .replace)
-        let untouched = await fresh.preferences.load().weightKg
-        XCTAssertEqual(untouched, 70.0, accuracy: 1e-9)
+        let untouched = await fresh.preferences.load().dailyLimitGrams
+        XCTAssertEqual(untouched, 33.0, accuracy: 1e-9)
     }
 
-    /// A body weight is the one field nobody should share by accident.
-    func testSettingsCarryTheBodyWeightWhenIncluded() async throws {
-        try await environment.preferences.update { $0.weightKg = 82.5 }
+    /// The limits travel with the settings when the user asks for them.
+    func testSettingsCarryTheLimitsWhenIncluded() async throws {
+        try await environment.preferences.update { $0.dailyLimitGrams = 42.5 }
         let file = try BackupReader.parse(try await exporter.makeBackup(includeSettings: true))
-        XCTAssertEqual(try XCTUnwrap(file.settings).weightKg, 82.5, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(file.settings).dailyLimitGrams, 42.5, accuracy: 1e-9)
     }
 
     func testAnEmptyDatabaseExportsAValidEmptyBackup() async throws {
@@ -154,7 +154,7 @@ final class BackupExporterTests: XCTestCase {
             themeMode: .night, dayChangeHour: 3, dayChangeMinute: 15,
             dailyLimitGrams: 24, weeklyLimitGrams: 120, maxDrinkDaysPerWeek: 4,
             statsFromDate: "2026-01-01", biometricEnabled: true, allowScreenshots: true,
-            alternativeStatusSymbols: true, language: "de", weightKg: 82.5
+            alternativeStatusSymbols: true, language: "de"
         )
         let mapped = BackupExporter.backupSettings(from: settings)
 
@@ -169,7 +169,6 @@ final class BackupExporterTests: XCTestCase {
         XCTAssertTrue(mapped.allowScreenshots)
         XCTAssertTrue(mapped.alternativeStatusSymbols)
         XCTAssertEqual(mapped.language, "de")
-        XCTAssertEqual(mapped.weightKg, 82.5, accuracy: 1e-9)
     }
 
     /// Android writes `libellus_potionis_backup_20260102_201400.json`. Same convention, so a

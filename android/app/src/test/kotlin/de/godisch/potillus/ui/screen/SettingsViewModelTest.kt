@@ -70,6 +70,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
@@ -155,6 +156,13 @@ class SettingsViewModelTest {
         val vm = buildVm()
         vm.setWeightKg(72.5)
         assertEquals(72.5, prefs.currentSettings.weightKg, 0.001)
+    }
+
+    @Test fun `clearWeight leaves no weight behind`() = runTest(dispatcher) {
+        val vm = buildVm()
+        vm.setWeightKg(72.5)
+        vm.clearWeight()
+        assertEquals(0.0, prefs.currentSettings.weightKg, 0.0)
     }
 
     @Test fun `setDayChangeTime writes both hour and minute atomically`() = runTest(dispatcher) {
@@ -447,7 +455,12 @@ class SettingsViewModelTest {
             val description = case.getString("description")
             val local = case.getJSONObject("local")
             val parsed = BackupManager.parseBackupJson(
-                JSONObject().put("version", 3).put("settings", case.getJSONObject("backup")).toString(),
+                JSONObject()
+                    .put("version", 3)
+                    .put("drinks", JSONArray())
+                    .put("entries", JSONArray())
+                    .put("settings", case.getJSONObject("backup"))
+                    .toString(),
             )
             val expected = case.getJSONObject("expected")
             prefs = FakeAppPreferences(
@@ -539,6 +552,7 @@ class SettingsViewModelTest {
             "setAlternativeStatusSymbols" to { vm.setAlternativeStatusSymbols(true) },
             "setLanguage" to { vm.setLanguage("de") { fail("the locale must not follow a failed write") } },
             "setWeightKg" to { vm.setWeightKg(80.0) },
+            "clearWeight" to { vm.clearWeight() },
             "setStatsFromDate" to { vm.setStatsFromDate("2026-01-01") },
         )
 

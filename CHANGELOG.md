@@ -52,6 +52,11 @@ Fix language, app lock and restore
 - Tests cover the chart axis labels, the adaptive rows, the Tab key and typed times.
 - The time picker on Android offers number fields next to the clock face.
 - `make check-static` rejects version numbers and history in the badge answers.
+- The body weight on Android can be cleared.
+- The About screen links to the privacy policy.
+- The store texts and the user’s guide carry a health notice.
+- `make check-static` rejects other platforms and blood alcohol figures in the App
+  Store texts.
 
 ### Changed
 
@@ -65,6 +70,7 @@ Fix language, app lock and restore
 - A tap on a favorite on iOS opens the entry sheet with the drink filled in.
 - The store texts call the app a drink counter in all languages.
 - The iOS build guide covers Device Hub and Developer Mode for running on an iPhone.
+- The import question on Android states what “Replace” deletes.
 
 ### Fixed
 
@@ -72,6 +78,8 @@ Fix language, app lock and restore
 - “(System)” on Android formats dates and numbers by the region of the phone.
 - “Replace” restores “(System)” and the full statistics history from a backup.
 - “Replace” restores drinks that share a name as separate drinks.
+- “Replace” rejects a JSON file that is not a backup.
+- The longest abstinence in the report counts days before the first drink.
 - Picking an unreadable backup file on Android shows an error message.
 - Dialogs on Android scroll when their content outgrows the screen.
 - The alcohol content of drinks and entries follows the number format of the app language.
@@ -94,6 +102,10 @@ Fix language, app lock and restore
 - “Lock app” holds until the app is unlocked, even after closing it.
 - The content stays covered when returning to an app with the biometric lock on.
 - The lock screen on iOS lies above open sheets and dialogs.
+
+### Removed
+
+- The blood alcohol estimate and the body weight on iOS.
 
 ---
 

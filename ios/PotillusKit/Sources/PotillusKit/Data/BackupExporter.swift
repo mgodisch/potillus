@@ -42,7 +42,7 @@ import Foundation
 //   dropping it would silently discard that edit.
 //
 // SETTINGS ARE OPTIONAL, AND ASKED FOR
-//   A backup shared with someone else should not carry a body weight. The caller
+//   A backup shared with someone else should not carry personal limits. The caller
 //   decides; the default is to include them, because the common case is the user
 //   moving their own data to their own new phone.
 // =============================================================================
@@ -134,8 +134,7 @@ public struct BackupExporter: Sendable {
             biometricEnabled: settings.biometricEnabled,
             allowScreenshots: settings.allowScreenshots,
             alternativeStatusSymbols: settings.alternativeStatusSymbols,
-            language: settings.language,
-            weightKg: settings.weightKg
+            language: settings.language
         )
     }
 }

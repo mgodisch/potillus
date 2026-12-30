@@ -4,12 +4,15 @@ BELANGRIJKSTE FUNCTIES
 
 • Registreren: Maak je eigen dranken aan of kies uit internationaal gangbare sjablonen. Registreer dranken meteen of achteraf met tijdcorrecties.
 • Meerdere limieten tegelijk: Stel drie limieten parallel in — een daglimiet (gram pure alcohol), een voortschrijdende weeklimiet over 7 dagen (gram) en een maximaal aantal drinkdagen per week. Elke limiet heeft een eigen voortgangsbalk.
-• Promilleschatting (BAC): Voer je lichaamsgewicht in voor een live schatting volgens de Widmark-formule.
 • Rapporten voor begeleiding: Genereer een PDF-rapport van twee pagina’s over je gebruik, bedoeld voor consulten en begeleidingsgesprekken.
 • Gegevensportabiliteit: Exporteer je gegevens als CSV-bestand voor externe verwerking (bijvoorbeeld in LibreOffice Calc), of maak JSON-back-ups om gegevens tussen apparaten te verplaatsen.
 • Instellingen: Pas je “dagbegin” aan zodat drankjes laat in de nacht bij de voorgaande avond worden geteld, en stel een startdatum voor de evaluatie in voor een schone herstart, bijvoorbeeld op oudejaarsavond.
 
 Een handleiding is beschikbaar in de app.
+
+GEZONDHEIDSINFORMATIE
+
+Libellus Potionis is geen medisch hulpmiddel en diagnosticeert, behandelt, geneest of voorkomt geen aandoeningen. Raadpleeg voor medisch advies, een diagnose of een behandeling een arts of een andere zorgverlener.
 
 PRIVACY & BEVEILIGING
 
@@ -17,7 +20,7 @@ De app slaat alleen op wat je zelf invoert. Ze bevat helemaal geen netwerkcode, 
 
 COMPATIBILITEIT
 
-De app draait op iOS 17 en nieuwer en is ook beschikbaar voor Android 11 (API 30) en nieuwer.
+De app draait op iOS 17 en nieuwer.
 
 OPEN SOURCE
 

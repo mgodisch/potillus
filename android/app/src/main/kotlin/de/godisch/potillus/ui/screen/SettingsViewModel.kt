@@ -253,6 +253,9 @@ class SettingsViewModel(
     /** Persists the user's body weight in kilograms [kg] (clamped in AppPreferences). */
     fun setWeightKg(kg: Double) = writes.launch(viewModelScope) { prefs.setWeightKg(kg) }
 
+    /** Removes the body weight; the blood-alcohol estimate disappears with it. */
+    fun clearWeight() = writes.launch(viewModelScope) { prefs.clearWeight() }
+
     /** Persists the statistics start date [date] ("YYYY-MM-DD"). */
     fun setStatsFromDate(date: String) = writes.launch(viewModelScope) { prefs.setStatsFromDate(date) }
 

@@ -57,8 +57,10 @@ what was answered is in [`docs/STORE_RATINGS.md`](docs/STORE_RATINGS.md).
 * Set three boundaries at once: a daily limit in grams of pure alcohol, a
   rolling 7-day limit in grams, and a maximum number of drinking days per week.
   Each limit has its own progress bar.
-* Enter your body weight to get a live estimate of your blood alcohol
-  concentration (BAC): from the Widmark formula.
+* Only in the [app from
+  F-Droid](https://f-droid.org/packages/de.godisch.potillus): enter your body
+  weight to get a live estimate of your blood alcohol concentration (BAC) from
+  the Widmark formula.
 * Generate a two-page PDF report of your consumption for a counseling
   appointment.
 * Export the dataset as a CSV file for external processing (e.g. in
@@ -92,9 +94,12 @@ S21 and later — and on iOS 17 and newer, an iPhone XS (2018) and later. It
 consists of two separate native apps in this one repository — Kotlin/Jetpack
 Compose for Android, Swift/SwiftUI for iOS — that share the same design, the
 same feature set, and a common JSON backup format, so a backup exported on one
-platform imports on the other. Their behaviour is kept in lock-step by a shared
-set of test vectors. To build the app from source, follow the step-by-step
-guides [`docs/INSTALL-ANDROID.md`](docs/INSTALL-ANDROID.md) and
+platform imports on the other. The exception is the blood alcohol calculator with
+the body weight it needs: only the app from F-Droid has it, the apps on Google
+Play and in the App Store do not. Apple accepts such a calculator only from apps
+paired with measuring hardware. Everything else is kept in lock-step by a shared
+set of test vectors. To build the app from source, follow the step-by-step guides
+[`docs/INSTALL-ANDROID.md`](docs/INSTALL-ANDROID.md) and
 [`docs/INSTALL-IOS.md`](docs/INSTALL-IOS.md). Changes are documented in
 [`CHANGELOG.md`](CHANGELOG.md). The project's intended direction and its
 explicit non-goals are described in [`docs/ROADMAP.md`](docs/ROADMAP.md).

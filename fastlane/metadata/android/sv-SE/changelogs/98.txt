@@ -1,5 +1,5 @@
 Rättat: ”Lås appen” gäller tills appen låses upp, även om den stängs under tiden. Med biometriskt lås påslaget syns posterna inte längre ett ögonblick innan låset visas.
 
-Importen ”Ersätt” återställer språket ”(System)” och håller isär drycker med samma namn. Ett språk som valts i Android-inställningarna behålls.
+Importen ”Ersätt” återställer språket ”(System)”, håller isär drycker med samma namn och avvisar filer som inte är en säkerhetskopia.
 
-Klockslag kan också skrivas in. Stora tal har tusentalsavgränsare, även i PDF-rapporten.
+Klockslag kan också skrivas in. Kroppsvikten kan tas bort. Den längsta nykterheten i PDF-rapporten räknar med dagarna före den första drycken.

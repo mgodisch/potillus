@@ -160,7 +160,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">Un archivo JSON con tus bebidas y tu registro. Tus ajustes, incluido tu peso corporal, quedan fuera.</string>
     <string name="backup_export">Exportar</string>
     <string name="backup_import">Importar</string>
-    <string name="import_mode_question">¿Cómo importar los datos?</string>
+    <string name="import_mode_desc">Reemplazar borra tu registro y todas las bebidas, incluidas las predefinidas; el contenido del archivo ocupa su lugar. Combinar conserva lo que hay y añade lo que falta.</string>
     <string name="import_replace">Reemplazar</string>
     <string name="import_merge">Combinar</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -241,6 +241,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Una bebida registrada antes de esta hora cuenta para el día anterior.</string>
     <string name="weight_desc">Se usa solo para estimar el alcohol en sangre.</string>
     <string name="weight_desc_unset">Sin un peso corporal no se muestra ninguna estimación del alcohol en sangre.</string>
+    <string name="weight_clear">Borrar peso corporal</string>
     <string name="a11y_drink_days_setting">Máximo de días de consumo por siete días</string>
     <string name="delete_drink">Eliminar bebida</string>
     <string name="drink_days_setting">Días máx./7 días</string>

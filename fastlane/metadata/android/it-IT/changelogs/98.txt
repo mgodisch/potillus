@@ -1,5 +1,5 @@
 Correzioni: «Blocca l’app» resta attivo finché l’app non viene sbloccata, anche se nel frattempo viene chiusa. Con il blocco biometrico attivo, le registrazioni non si vedono più un attimo prima del blocco.
 
-L’importazione «Sostituisci» ripristina la lingua «(Sistema)» e tiene distinte le bevande con lo stesso nome. La lingua scelta nelle impostazioni di Android viene mantenuta.
+L’importazione «Sostituisci» ripristina la lingua «(Sistema)», tiene distinte le bevande con lo stesso nome e rifiuta i file che non sono un backup.
 
-L’ora si può anche digitare. I numeri grandi hanno il separatore delle migliaia, anche nel PDF.
+L’ora si può anche digitare. Il peso corporeo si può cancellare. L’astinenza più lunga nel PDF comprende i giorni prima della prima bevanda.

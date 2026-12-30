@@ -73,6 +73,7 @@ class FakeAppPreferences(
     override suspend fun setDailyLimit(g: Double) = write { it.copy(dailyLimitGrams = g.coerceIn(1.0, 500.0)) }
     override suspend fun setWeeklyLimit(g: Double) = write { it.copy(weeklyLimitGrams = g.coerceIn(1.0, 3500.0)) }
     override suspend fun setWeightKg(kg: Double) = write { it.copy(weightKg = kg.coerceIn(1.0, 500.0)) }
+    override suspend fun clearWeight() = write { it.copy(weightKg = 0.0) }
     override suspend fun setMaxDrinkDaysPerWeek(days: Int) = write { it.copy(maxDrinkDaysPerWeek = days.coerceIn(1, 7)) }
 
     override suspend fun setDayChangeTime(hour: Int, minute: Int) = write { it.copy(dayChangeHour = hour, dayChangeMinute = minute) }

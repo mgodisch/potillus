@@ -53,12 +53,14 @@ vergrendelen met {{#android}}je vingerafdruk{{/android}}{{#ios}}Face
 ID{{/ios}}; dat is de enige toestemming die de app ooit vraagt.
 
 Wat Libellus Potionis _niet_ is: de app is geen meetinstrument en geen
-medisch hulpmiddel. Het bloedalcoholgehalte is een schatting uit een
-statistisch model (zie “Hoe er gerekend wordt”). Niets van wat de app zegt
-vertelt je of je nog mag rijden, en niets ervan is een diagnose. Wat Libellus
-Potionis wel kan: je een beeld geven van je eigen drinkgedrag over weken en
-maanden, en dat beeld desgewenst afdrukken als een PDF van twee pagina’s, op
-een vel papier dat je meeneemt naar een gesprek bij de verslavingszorg.
+medisch hulpmiddel.{{#android}} Het bloedalcoholgehalte is een schatting uit een
+statistisch model (zie “Hoe er gerekend wordt”).{{/android}} Niets van wat de app zegt
+vertelt je of je nog mag rijden, en niets ervan is een diagnose. Raadpleeg
+voor medisch advies, een diagnose of een behandeling een arts of een andere
+zorgverlener. Wat Libellus Potionis wel kan: je een beeld geven van je eigen
+drinkgedrag over weken en maanden, en dat beeld desgewenst afdrukken als een
+PDF van twee pagina’s, op een vel papier dat je meeneemt naar een gesprek bij
+de verslavingszorg.
 
 Libellus Potionis vereist {{#android}}Android 11 of hoger, wat neerkomt op
 toestellen van ongeveer 2020 en later. De app wordt geregeld getest op een
@@ -120,16 +122,17 @@ uiteen;
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 verzamelt ze.
 
+{{#android}}
 ### Je lichaamsgewicht
 
 Onder _{{personal_data}}_ staat het _{{body_weight}}_, en dat is optioneel.
-Zolang er niets is ingevuld staat daar alleen de knop die een waarde
-aanmaakt; daarna kun je die stap voor stap hoger of lager zetten, en een
-tweede knop haalt de waarde weer weg. De app werkt volledig zonder
-lichaamsgewicht, alleen het geschatte bloedalcoholgehalte op het scherm
-_{{today}}_ wordt dan _niet_ getoond, omdat de grondslag voor de berekening
-ontbreekt.
+Zolang er niets is ingevuld, staat daar “{{not_set}}”. Het potloodpictogram
+opent de invoer, en een knop haalt een opgeslagen waarde weer weg.
+De app werkt volledig zonder lichaamsgewicht, alleen het geschatte
+bloedalcoholgehalte op het scherm _{{today}}_ wordt dan _niet_ getoond, omdat
+de grondslag voor de berekening ontbreekt.
 
+{{/android}}
 ### Wanneer je dag begint
 
 Onder _{{statistics}}_ staat _{{day_starts_at}}_, ingesteld op vier uur ’s
@@ -167,11 +170,13 @@ voorgaande dagen tegen de zevendaagse limiet die je hebt ingesteld, de derde
 het aantal drinkdagen van vandaag en de zes voorgaande dagen tegen de limiet
 die je hebt ingesteld. Alle drie tonen een getal en een balk.
 
+{{#android}}
 Het geschatte bloedalcoholgehalte verschijnt alleen als er een
 lichaamsgewicht is ingevuld, en alleen zolang er rekenkundig nog alcohol in
 je bloed zit. Het is een schatting, en die vertelt je niet of je nog mag
 rijden.
 
+{{/android}}
 Daaronder staat de lijst met dranken die op de huidige dag zijn genoteerd.
 
 ## Een drankje noteren
@@ -303,8 +308,9 @@ weerszijden zit een pijl. De linker gaat een periode terug, de rechter weer
 richting het heden.
 
 Alles op dit scherm volgt de gekozen periode, zowel de cijfers als de
-grafieken. _{{trend_vs_prev}}_ vergelijkt altijd met de periode van dezelfde
-lengte er direct voor, maart dus met februari.
+grafieken, behalve _{{current_streak}}_ en _{{longest_streak}}_.
+_{{trend_vs_prev}}_ vergelijkt altijd met de periode van dezelfde lengte er
+direct voor, maart dus met februari.
 
 ### De cijfers
 
@@ -322,8 +328,8 @@ lengte er direct voor, maart dus met februari.
   drinkdag in zeven wanneer er maar vier zijn toegestaan.
 - _{{abstinent_days}}_: dagen in de periode zonder invoer.
 - _{{current_streak}}_: telt de dagen sinds het laatste drankje.
-- _{{longest_streak}}_: de langste aaneengesloten tijd zonder alcohol in de
-  periode.
+- _{{longest_streak}}_: de langste aaneengesloten tijd zonder alcohol vanaf
+  de datum bij _{{stats_from_label}}_, ongeacht de gekozen periode.
 - _{{trend_vs_prev}}_: toont de trend tegenover de periode ervoor.
 
 ### De grafieken
@@ -525,6 +531,7 @@ limiet, elke statistiek en elke export werkt met dat getal, nooit met
 milliliters. Alleen zo zijn een bier en een glas wijn met elkaar te
 vergelijken.
 
+{{#android}}
 ### De schatting van het bloedalcoholgehalte
 
 Is er een lichaamsgewicht ingevuld, dan schat Libellus Potionis de
@@ -548,6 +555,7 @@ langzaam af, dan zit je boven de getoonde waarde.
 Wat eruit komt is een model, geen meting. Het vervangt geen blaastest, en het
 kan je niet vertellen of je nog mag rijden.
 
+{{/android}}
 ### De logische dag
 
 Een drankje hoort bij de dag die om _{{day_starts_at}}_ is begonnen, niet bij

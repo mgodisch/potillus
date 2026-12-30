@@ -314,8 +314,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_import">Import</string>
 
     <!-- Import mode -->
-    <!-- Import dialog body: asks how the data should be imported. -->
-    <string name="import_mode_question">How should the data be imported?</string>
+    <!-- Import dialog body: what Replace deletes and what Merge keeps. -->
+    <string name="import_mode_desc">Replacing deletes your log and every drink, presets included; the file’s contents take their place. Merging keeps what is there and adds what is missing.</string>
     <!-- Import dialog: 'Replace' option (overwrites all data); shown in the destructive colour. -->
     <string name="import_replace">Replace</string>
     <!-- Import dialog: 'Merge' option (combines with existing entries). Use the standard software term for 'merge'. -->
@@ -470,6 +470,8 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="weight_desc">Used only to estimate blood alcohol.</string>
     <!-- Note under the body weight while none is set. -->
     <string name="weight_desc_unset">Without a body weight, no blood-alcohol estimate is shown.</string>
+    <!-- Settings > Personal Data: button that removes the body weight, shown only while one is set. -->
+    <string name="weight_clear">Clear body weight</string>
     <!-- TalkBack: the drinking-days setting spelled out. -->
     <string name="a11y_drink_days_setting">Maximum drinking days per seven days</string>
     <!-- Content description of a drink row's delete button. -->

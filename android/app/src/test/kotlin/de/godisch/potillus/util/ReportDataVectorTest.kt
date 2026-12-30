@@ -45,11 +45,12 @@ import org.junit.Test
 // states, and a difference between them is a difference between two PDFs of the
 // same drinking.
 //
-// SCOPE: the vectors pin only what does not depend on the device time zone, the
-// device locale or the real clock — `PdfReportData.from` reads all three itself.
-// The hour-of-day profile, the weekday columns and the abstinence streaks are
-// therefore checked on the Swift side, where they can be injected, and by this
-// module's own PdfReportDataTest.
+// SCOPE: the vectors pin only what does not depend on the device time zone or the
+// device locale — `PdfReportData.from` reads both itself. The hour-of-day profile
+// and the weekday columns are therefore checked on the Swift side, where they can
+// be injected, and by this module's own PdfReportDataTest. The abstinence streaks
+// depend on the day; a case that names its `today` pins them, the others leave
+// them out.
 // =============================================================================
 
 class ReportDataVectorTest {
@@ -140,6 +141,10 @@ class ReportDataVectorTest {
             assertEquals(label, expected.getInt("totalDays"), data.totalDays)
             assertEquals(label, expected.getInt("drinkDays"), data.drinkDays)
             assertEquals(label, expected.getInt("abstinentDays"), data.abstinentDays)
+            if (pinnedToday != null) {
+                assertEquals(label, expected.getInt("longestAbstinence"), data.longestAbstinence)
+                assertEquals(label, expected.getInt("currentAbstinence"), data.currentAbstinence)
+            }
             assertEquals(label, expected.getInt("bingeDays"), data.bingeDays)
             assertEquals(
                 label,

@@ -581,8 +581,17 @@ object BackupManager {
         }
 
         return try {
+            // ── Guard 6: is this a backup at all? ─────────────────────────────
+            // Both lists have been part of the format since version 1, and the
+            // writer above puts them into every file, empty ones included. A file
+            // that lacks one is some other JSON file. Read as a backup without
+            // content, it would make a REPLACE delete everything on the device and
+            // put nothing in its place. `getJSONArray` throws when the key is absent
+            // or holds anything but a list, and the catch below turns that into a
+            // ReadError that names the key. Two empty lists stay valid: that is the
+            // backup of an app without drinks and entries.
             val drinks = mutableListOf<DrinkDefinition>()
-            val drinksArr = root.optJSONArray("drinks") ?: JSONArray()
+            val drinksArr = root.getJSONArray("drinks")
             for (i in 0 until drinksArr.length()) {
                 val obj = drinksArr.getJSONObject(i)
                 val catName = obj.optString("category", "OTHER")
@@ -615,7 +624,7 @@ object BackupManager {
             }
 
             val entries = mutableListOf<ConsumptionEntry>()
-            val entriesArr = root.optJSONArray("entries") ?: JSONArray()
+            val entriesArr = root.getJSONArray("entries") // Guard 6 as well
             for (i in 0 until entriesArr.length()) {
                 val obj = entriesArr.getJSONObject(i)
                 // ── Guard 3: entry value ranges ───────────────────────────────

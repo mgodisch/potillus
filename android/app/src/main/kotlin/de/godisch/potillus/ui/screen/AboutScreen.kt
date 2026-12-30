@@ -61,7 +61,8 @@ import de.godisch.potillus.R
 import de.godisch.potillus.ui.component.SectionCard
 
 // =============================================================================
-// AboutScreen — the app's name, version, and the licenses it must show.
+// AboutScreen — the app's name, version, privacy policy, and the licenses it must
+// show.
 //
 // Reached from the overflow menu. The twin of the iOS AboutScreen: same
 // chapters, same wording, same order. What differs is the component list, and
@@ -116,8 +117,16 @@ import de.godisch.potillus.ui.component.SectionCard
 private const val SOURCE_REPOSITORY = "https://gitlab.com/godisch/potillus"
 
 /**
- * The About screen: the app's name and version, its license stated in full, and
- * the licenses of the components compiled into the APK — each linking to its
+ * The privacy policy. Both stores require a way to it inside the app, beside the
+ * address in the store listing, and both must lead to the same document:
+ * `AboutScreenLinksTest` compares this one with the listing's `privacy_url.txt`.
+ * The iOS twin holds it as `AppInfo.privacyPolicy`.
+ */
+internal const val PRIVACY_POLICY = "https://gitlab.com/godisch/potillus/-/blob/main/PRIVACY.md"
+
+/**
+ * The About screen: the app's name and version, the way to the privacy policy, its
+ * license stated in full, and the licenses of the components compiled into the APK — each linking to its
  * verbatim text. Twin of the iOS AboutScreen.
  *
  * @param onOpenGpl3    Invoked for the "GNU General Public License" link in the
@@ -163,8 +172,8 @@ fun AboutScreen(
     ) { paddingValues ->
         val scroll = rememberScrollState()
         // Resolved here rather than inside the card: a CompositionLocal is read
-        // in the composable that uses it, and the License card's link is the one
-        // place on this screen that leaves the app.
+        // in the composable that uses it, and the links to the privacy policy and
+        // the source code are the places on this screen that leave the app.
         val uriHandler = LocalUriHandler.current
         Column(
             modifier = Modifier
@@ -192,7 +201,20 @@ fun AboutScreen(
 
             HorizontalDivider()
 
-            SectionHeading("License")
+            // Ahead of the license, not among its links: a reader who looks for the
+            // privacy policy must not have to read past four paragraphs of GPL.
+            SectionHeading("Privacy")
+            SectionCard(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BodyText(
+                    "Libellus Potionis collects no personal data and makes no " +
+                        "network connections. Everything you enter stays on this " +
+                        "device unless you decide otherwise.",
+                )
+                HorizontalDivider()
+                CardLink("Privacy policy") { uriHandler.openUri(PRIVACY_POLICY) }
+            }
+
+            SectionHeading("License", Modifier.padding(top = 12.dp))
             // spacedBy, because SectionCard's default Arrangement.Top butts the
             // paragraphs together with NO gap at all -- which reads as tighter
             // than the leading INSIDE a paragraph, so the text looks like one

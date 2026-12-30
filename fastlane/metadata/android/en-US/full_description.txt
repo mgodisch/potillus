@@ -11,6 +11,10 @@ KEY FEATURES
 
 A User’s Guide is available inside the app.
 
+HEALTH NOTICE
+
+Libellus Potionis is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. The blood alcohol figure is an estimate and cannot tell you whether you are fit to drive. For medical advice, diagnosis, or treatment, consult a doctor or another healthcare professional.
+
 PRIVACY & SECURITY
 
 The app stores only what you enter. It holds no network permission, so it is incapable of network access and your data cannot leave the device by itself. Your data stays in the app’s private storage, protected at rest by Android’s device storage encryption and the app sandbox. An optional biometric fingerprint lock guards against unauthorized physical access. There is no tracking, no analytics and no cloud synchronization.

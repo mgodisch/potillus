@@ -301,7 +301,7 @@ final class BackupImporterTests: XCTestCase {
             themeMode: "NIGHT", dayChangeHour: 99, dayChangeMinute: 30,
             dailyLimitGrams: 1e9, weeklyLimitGrams: 120.0, maxDrinkDaysPerWeek: 4,
             statsFromDate: "2026-1-1", biometricEnabled: true, allowScreenshots: false,
-            alternativeStatusSymbols: true, language: "DE", weightKg: 82.5
+            alternativeStatusSymbols: true, language: "DE"
         )
         try await makeImporter().restore(backup(drinks: [], entries: [], settings: raw), mode: .replace)
 
@@ -311,17 +311,16 @@ final class BackupImporterTests: XCTestCase {
         XCTAssertEqual(stored.dailyLimitGrams, 500.0, accuracy: 1e-9, "an absurd limit is clamped")
         XCTAssertEqual(stored.statsFromDate, "", "a non-canonical date is dropped")
         XCTAssertEqual(stored.language, "de", "the language tag is canonicalised")
-        XCTAssertEqual(stored.weightKg, 82.5, accuracy: 1e-9)
     }
 
     /// A pre-v3 backup carries no settings; the local ones must be left alone.
     func testABackupWithoutSettingsLeavesPreferencesUntouched() async throws {
-        try await preferences.update { $0.weightKg = 70.0; $0.language = "fr" }
+        try await preferences.update { $0.dailyLimitGrams = 33.0; $0.language = "fr" }
 
         try await makeImporter().restore(backup(drinks: [], entries: []), mode: .replace)
 
         let stored = await preferences.load()
-        XCTAssertEqual(stored.weightKg, 70.0, accuracy: 1e-9)
+        XCTAssertEqual(stored.dailyLimitGrams, 33.0, accuracy: 1e-9)
         XCTAssertEqual(stored.language, "fr")
     }
 
@@ -329,20 +328,20 @@ final class BackupImporterTests: XCTestCase {
     /// 0.84.0 review, which is how the two platforms diverged unseen: Android has
     /// always ignored a merged backup's settings, this side applied them.
     func testMergeLeavesTheLocalSettingsAlone() async throws {
-        try await preferences.update { $0.weightKg = 70.0; $0.dailyLimitGrams = 20.0 }
+        try await preferences.update { $0.themeMode = .day; $0.dailyLimitGrams = 20.0 }
 
         let raw = BackupSettings(
             themeMode: "NIGHT", dayChangeHour: 6, dayChangeMinute: 30,
             dailyLimitGrams: 99.0, weeklyLimitGrams: 400.0, maxDrinkDaysPerWeek: 7,
             statsFromDate: "2026-01-01", biometricEnabled: true, allowScreenshots: true,
-            alternativeStatusSymbols: true, language: "fr", weightKg: 55.0
+            alternativeStatusSymbols: true, language: "fr"
         )
         try await makeImporter().restore(
             backup(drinks: [], entries: [], settings: raw), mode: .merge
         )
 
         let stored = await preferences.load()
-        XCTAssertEqual(stored.weightKg, 70.0, accuracy: 1e-9, "a merge must not restyle the user")
+        XCTAssertEqual(stored.themeMode, .day, "a merge must not restyle the user")
         XCTAssertEqual(
             stored.dailyLimitGrams, 20.0, accuracy: 1e-9,
             "the daily limit decides what the app says about the user's drinking"
@@ -356,7 +355,7 @@ final class BackupImporterTests: XCTestCase {
             themeMode: "NIGHT", dayChangeHour: 5, dayChangeMinute: 0,
             dailyLimitGrams: 23.0, weeklyLimitGrams: 137.0, maxDrinkDaysPerWeek: 6,
             statsFromDate: "", biometricEnabled: false, allowScreenshots: false,
-            alternativeStatusSymbols: false, language: "", weightKg: 0.0
+            alternativeStatusSymbols: false, language: ""
         )
         let importer = BackupImporter(database: database, preferences: nil)
         let stats = try await importer.restore(
@@ -400,11 +399,10 @@ final class BackupImporterTests: XCTestCase {
 extension BackupImporterTests {
 
     /// Settings replace the local ones, "(System)" and the whole history
-    /// included, as on Android. Only a weight that is not set leaves the local
-    /// one standing.
-    func testSettingsReplaceExceptForAnUnsetWeight() async throws {
+    /// included, as on Android.
+    func testSettingsReplaceTheLocalOnes() async throws {
         try await preferences.update {
-            $0.weightKg = 70.0; $0.language = "fr"; $0.statsFromDate = "2025-06-01"
+            $0.language = "fr"; $0.statsFromDate = "2025-06-01"
             $0.biometricEnabled = true; $0.dailyLimitGrams = 20.0
         }
 
@@ -412,7 +410,7 @@ extension BackupImporterTests {
             themeMode: "SYSTEM", dayChangeHour: 4, dayChangeMinute: 0,
             dailyLimitGrams: 23.0, weeklyLimitGrams: 137.0, maxDrinkDaysPerWeek: 6,
             statsFromDate: "", biometricEnabled: false, allowScreenshots: false,
-            alternativeStatusSymbols: false, language: "", weightKg: 0.0
+            alternativeStatusSymbols: false, language: ""
         )
         let stats = try await makeImporter().restore(
             backup(drinks: [], entries: [], settings: raw), mode: .replace
@@ -421,7 +419,6 @@ extension BackupImporterTests {
         let stored = await preferences.load()
         XCTAssertEqual(stored.dailyLimitGrams, 23.0, accuracy: 1e-9, "a real value replaces")
         XCTAssertFalse(stored.biometricEnabled, "false is a value, not an absence")
-        XCTAssertEqual(stored.weightKg, 70.0, accuracy: 1e-9, "0 means unset: the local weight stays")
         XCTAssertEqual(stored.language, "", "\"\" is \"(System)\", a choice like any other")
         XCTAssertEqual(stored.statsFromDate, "", "\"\" is the whole history, a choice like any other")
         XCTAssertFalse(stats.lockNotRestored)
@@ -434,7 +431,7 @@ extension BackupImporterTests {
             themeMode: "SYSTEM", dayChangeHour: 4, dayChangeMinute: 0,
             dailyLimitGrams: 20.0, weeklyLimitGrams: 80.0, maxDrinkDaysPerWeek: 4,
             statsFromDate: "2026-01-01", biometricEnabled: true, allowScreenshots: false,
-            alternativeStatusSymbols: false, language: "de", weightKg: 80.0
+            alternativeStatusSymbols: false, language: "de"
         )
 
         let refused = try await makeImporter().restore(
@@ -463,8 +460,7 @@ extension BackupImporterTests {
             try await preferences.replace(with: AppSettings(
                 statsFromDate: testCase.local.statsFromDate,
                 biometricEnabled: testCase.local.biometricEnabled,
-                language: testCase.local.language,
-                weightKg: testCase.local.weightKg
+                language: testCase.local.language
             ))
             let root: [String: Any] = [
                 "version": 3, "exportedAt": "2026-07-09T12:00:00Z",
@@ -479,9 +475,6 @@ extension BackupImporterTests {
             let stored = await preferences.load()
             let what = testCase.description
             XCTAssertEqual(stored.language, testCase.expected.language, "\(what): language")
-            XCTAssertEqual(
-                stored.weightKg, testCase.expected.weightKg, accuracy: 1e-9, "\(what): weightKg"
-            )
             XCTAssertEqual(stored.statsFromDate, testCase.expected.statsFromDate, "\(what): statsFromDate")
             XCTAssertEqual(
                 stored.biometricEnabled, testCase.expected.biometricEnabled, "\(what): biometricEnabled"
@@ -525,7 +518,7 @@ extension BackupImporterTests {
                 themeMode: "SYSTEM", dayChangeHour: 0, dayChangeMinute: 0,
                 dailyLimitGrams: 24.0, weeklyLimitGrams: 140.0, maxDrinkDaysPerWeek: 5,
                 statsFromDate: "", biometricEnabled: false, allowScreenshots: false,
-                alternativeStatusSymbols: false, language: "", weightKg: 0.0
+                alternativeStatusSymbols: false, language: ""
             )
         )
         try await makeImporter().restore(file, mode: .merge)
@@ -545,7 +538,7 @@ extension BackupImporterTests {
                 themeMode: "SYSTEM", dayChangeHour: 3, dayChangeMinute: 0,
                 dailyLimitGrams: 24.0, weeklyLimitGrams: 140.0, maxDrinkDaysPerWeek: 5,
                 statsFromDate: "", biometricEnabled: false, allowScreenshots: false,
-                alternativeStatusSymbols: false, language: "", weightKg: 0.0
+                alternativeStatusSymbols: false, language: ""
             )
         )
         try await makeImporter().restore(file, mode: .replace)

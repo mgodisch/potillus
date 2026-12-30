@@ -53,13 +53,14 @@ ta{{/android}}{{#ios}}Face ID{{/ios}}; aceasta este singura permisiune pe
 care aplicația ajunge să o ceară.
 
 Ce _nu_ este Libellus Potionis: aplicația nu este nici instrument de măsură,
-nici dispozitiv medical. Alcoolemia este o estimare dintr-un model statistic
-(vezi „Cum se calculează”). Nimic din ce spune aplicația nu îți arată dacă
+nici dispozitiv medical.{{#android}} Alcoolemia este o estimare dintr-un model statistic
+(vezi „Cum se calculează”).{{/android}} Nimic din ce spune aplicația nu îți arată dacă
 ești în stare să conduci, și nimic din toate acestea nu este un diagnostic.
-Ce poate Libellus Potionis: să îți dea o imagine a propriului consum de-a
-lungul unor săptămâni și luni și, dacă vrei, să tipărească acea imagine ca
-PDF de două pagini, pe o foaie pe care o poți duce la o discuție într-un
-serviciu de tratament al dependențelor.
+Pentru sfaturi medicale, un diagnostic sau un tratament, adresează-te unui
+medic sau altui specialist în sănătate. Ce poate Libellus Potionis: să îți
+dea o imagine a propriului consum de-a lungul unor săptămâni și luni și, dacă
+vrei, să tipărească acea imagine ca PDF de două pagini, pe o foaie pe care o
+poți duce la o discuție într-un serviciu de tratament al dependențelor.
 
 Libellus Potionis cere {{#android}}Android 11 sau mai nou, ceea ce acoperă
 telefoanele de prin 2020 încoace. Aplicația este testată cu regularitate pe
@@ -121,15 +122,17 @@ iar
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 le adună.
 
+{{#android}}
 ### Greutatea ta corporală
 
-Sub _{{personal_data}}_ stă _{{body_weight}}_, și este opțională. Cât timp nu
-e introdusă nicio valoare, acolo stă doar butonul care o creează; apoi o poți
-urca sau coborî pas cu pas, iar un al doilea buton o scoate la loc. Aplicația
-funcționează pe deplin și fără greutate corporală, doar că alcoolemia
-estimată de pe ecranul _{{today}}_ _nu_ este atunci afișată, fiindcă lipsește
-baza de calcul.
+Sub _{{personal_data}}_ stă _{{body_weight}}_, și este opțională.
+Cât timp nu e introdusă nicio valoare, acolo scrie „{{not_set}}”. Pictograma
+creion deschide introducerea, iar un buton scoate la loc valoarea salvată.
+Aplicația funcționează pe deplin și fără greutate corporală, doar că
+alcoolemia estimată de pe ecranul _{{today}}_ _nu_ este atunci afișată,
+fiindcă lipsește baza de calcul.
 
+{{/android}}
 ### Când începe ziua ta
 
 Sub _{{statistics}}_ stă _{{day_starts_at}}_, presetat la ora patru
@@ -167,10 +170,12 @@ limita pe șapte zile pe care ai pus-o, a treia numărul de zile de consum
 dintre azi și cele șase zile dinainte față de limita pe care ai pus-o. Toate
 trei arată o cifră și o bară.
 
+{{#android}}
 Alcoolemia estimată apare doar dacă este introdusă o greutate corporală, și
 doar cât timp calculul mai pune alcool în sângele tău. Este o estimare, și nu
 îți poate spune dacă ești în stare să conduci.
 
+{{/android}}
 Dedesubt stă lista băuturilor înregistrate în ziua curentă.
 
 ## Înregistrarea unei băuturi
@@ -299,8 +304,9 @@ săgeată. Cea din stânga dă înapoi cu o perioadă, cea din dreapta se întoa
 spre prezent.
 
 Tot ce este pe acest ecran urmează perioada aleasă, atât cifrele cât și
-graficele. _{{trend_vs_prev}}_ compară mereu cu perioada de aceeași lungime
-imediat dinainte, martie așadar cu februarie.
+graficele, cu excepția valorilor _{{current_streak}}_ și
+_{{longest_streak}}_. _{{trend_vs_prev}}_ compară mereu cu perioada de
+aceeași lungime imediat dinainte, martie așadar cu februarie.
 
 ### Cifrele
 
@@ -317,7 +323,8 @@ imediat dinainte, martie așadar cu februarie.
   de consum din șapte când sunt îngăduite doar patru.
 - _{{abstinent_days}}_: zile din perioadă fără înregistrări.
 - _{{current_streak}}_: numără zilele de la ultima băutură.
-- _{{longest_streak}}_: cel mai lung răstimp fără alcool din perioadă.
+- _{{longest_streak}}_: cel mai lung răstimp fără alcool începând cu data
+  _{{stats_from_label}}_, indiferent de perioada aleasă.
 - _{{trend_vs_prev}}_: arată tendința față de perioada dinainte.
 
 ### Graficele
@@ -519,6 +526,7 @@ limită, fiecare statistică și fiecare export lucrează cu acea cifră,
 niciodată cu mililitrii. Este singurul lucru care face comparabile o bere și
 un pahar de vin.
 
+{{#android}}
 ### Estimarea alcoolemiei
 
 Dacă este introdusă o greutate corporală, Libellus Potionis estimează
@@ -542,6 +550,7 @@ alcoolul încet, ești peste valoarea afișată.
 Ce iese de aici este un model, nu o măsurătoare. Nu înlocuiește niciun
 etilotest și nu îți poate spune dacă ești în stare să conduci.
 
+{{/android}}
 ### Ziua logică
 
 O băutură ține de ziua care a început la ora arătată de _{{day_starts_at}}_,

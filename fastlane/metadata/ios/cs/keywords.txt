@@ -1,1 +1,1 @@
-alkohol,sledování,počítadlo,pití,promile,limit,pivo,víno,zpráva,zdarma,soukromí,offline,zdraví
+alkohol,sledování,počítadlo,pití,limit,pivo,víno,zpráva,zdarma,soukromí,offline,zdraví

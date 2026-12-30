@@ -521,13 +521,16 @@ data class PdfReportData(
             //    the longest one — precisely the improving-user case this report is
             //    for — and disagreed with the Statistics screen, against this file's
             //    "identical figures" contract (fixed in the v0.79.0 QA review; see
-            //    PdfReportDataTest for the pinning tests). No statsFrom is passed:
-            //    the report is scoped to [firstDate, lastDate], and the streaks run
-            //    over the DRINK days in it. When the period opens on a day of
-            //    alcohol-free entries, the dry run before the first drink is left
-            //    uncounted rather than measured from a start the user never declared
-            //    — the conservative reading, and the one the parameterless call has
-            //    always given.
+            //    PdfReportDataTest for the pinning tests).
+            //
+            //    STREAK START. The start of the period the user picked is the floor
+            //    for both computations, as "Statistics from" is on the Statistics
+            //    screen. The dry days before the first drink are abstinent days of
+            //    the report like any others — [abstinentDays] above counts them —
+            //    and a period without a single drink is one run from end to end.
+            //    A caller that names no period has declared no start: there
+            //    [firstDate] is merely the first entry, and no run is measured
+            //    from it.
             //
             //    STREAK ANCHOR for historical ranges (v0.81.0 QA fix): the export
             //    dialog lets the user pick a range that ended in the past. Anchoring
@@ -557,8 +560,9 @@ data class PdfReportData(
             } else {
                 today
             }
-            val longest = DayResolver.computeLongestAbstinence(drinkDates, streakAnchor)
-            val current = DayResolver.computeCurrentAbstinence(drinkDates, streakAnchor)
+            val streakStart = if (periodStart != null && periodEnd != null) periodStart else ""
+            val longest = DayResolver.computeLongestAbstinence(drinkDates, streakAnchor, streakStart)
+            val current = DayResolver.computeCurrentAbstinence(drinkDates, streakAnchor, streakStart)
 
             // Time-axis consumption series for the report chart. The span is the
             // recorded range [firstDate, lastDate]; granularity scales with its

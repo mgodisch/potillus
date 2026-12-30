@@ -188,7 +188,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_import">インポート</string>
 
     <!-- Import mode -->
-    <string name="import_mode_question">データをどのようにインポートしますか？</string>
+    <string name="import_mode_desc">置き換えると、記録とすべての飲み物がプリセットも含めて削除され、その場所にファイルの内容が入ります。統合すると、いまあるものは残り、足りないものが追加されます。</string>
     <string name="import_replace">置き換え</string>
     <string name="import_merge">統合</string>
 
@@ -268,6 +268,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">この時刻より前に記録された飲み物は前日に数えられます。</string>
     <string name="weight_desc">血中アルコール濃度の推定にのみ使用されます。</string>
     <string name="weight_desc_unset">体重が未設定の場合、血中アルコール濃度の推定は表示されません。</string>
+    <string name="weight_clear">体重を消去</string>
     <string name="a11y_drink_days_setting">7日あたりの最大飲酒日数</string>
     <string name="delete_drink">飲み物を削除</string>
     <string name="drink_days_setting">7日間の最大飲酒日数</string>

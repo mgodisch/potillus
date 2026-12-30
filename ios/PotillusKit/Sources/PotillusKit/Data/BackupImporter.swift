@@ -361,8 +361,6 @@ public struct BackupImporter: Sendable {
     /// REPLACES the local settings — with the exceptions, and the one refusal,
     /// that Android's `SettingsViewModel.applyImportedSettings` makes as well:
     ///
-    ///   - `weightKg == 0` is not a value but the ABSENCE of one. Writing it
-    ///     would discard a real local weight for nothing, so that stays.
     ///   - `language` and `statsFromDate` stay local if the file has no such key
     ///     or an unusable value there. An empty string the file does state is a
     ///     choice, "(System)" or the whole history, and is restored like any
@@ -380,7 +378,6 @@ public struct BackupImporter: Sendable {
         let current = await preferences.load()
         var merged = SettingsSanitizer.sanitize(raw)
         if merged.language.isEmpty, raw.language != "" { merged.language = current.language }
-        if merged.weightKg <= 0.0 { merged.weightKg = current.weightKg }
         if merged.statsFromDate.isEmpty, raw.statsFromDate != "" {
             merged.statsFromDate = current.statsFromDate
         }

@@ -59,10 +59,9 @@ disabled_rules:
   # diff shows what changed rather than where a comma moved.
   - trailing_comma
 
-  # `calculateBAC` takes seven parameters and `EntryLogger.log` six, mirroring
-  # the Android signatures they were ported from. Grouping them into a struct
-  # for a lint rule would break that correspondence, which is the one property
-  # the port must preserve.
+  # `EntryLogger.log` takes six parameters, mirroring the Android signature it
+  # was ported from. Grouping them into a struct for a lint rule would break that
+  # correspondence, which is the one property the port must preserve.
   - function_parameter_count
 
 opt_in_rules:

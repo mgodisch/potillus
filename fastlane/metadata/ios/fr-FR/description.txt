@@ -4,12 +4,15 @@ FONCTIONNALITÉS PRINCIPALES
 
 • Saisie : définissez vos propres boissons ou choisissez parmi des modèles courants à l’international. Enregistrez vos consommations sur le moment ou rétroactivement avec correction d’heure.
 • Plusieurs limites simultanées : fixez trois limites en parallèle — une limite quotidienne (grammes d’alcool pur), une limite hebdomadaire glissante sur 7 jours (grammes) et un nombre maximal de jours de consommation par semaine. Chacune a sa propre barre de progression.
-• Estimation de l’alcoolémie (BAC) : saisissez votre poids corporel pour obtenir une estimation en direct selon la formule de Widmark.
 • Rapports pour le suivi : générez un rapport PDF de deux pages sur votre consommation, destiné aux consultations et aux rendez-vous de conseil.
 • Portabilité des données : exportez vos données dans un fichier CSV pour un traitement externe (par exemple dans LibreOffice Calc), ou créez des sauvegardes JSON pour transférer vos données d’un appareil à l’autre.
 • Réglages : personnalisez votre heure de « début de journée » pour que les boissons de fin de nuit soient comptées sur la soirée précédente, et fixez une date de début d’évaluation pour repartir à zéro, par exemple au réveillon du Nouvel An.
 
 Un guide d’utilisation est disponible dans l’application.
+
+INFORMATION SANTÉ
+
+Libellus Potionis n’est pas un dispositif médical et ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Pour un avis médical, un diagnostic ou un traitement, consultez un médecin ou un autre professionnel de santé.
 
 CONFIDENTIALITÉ ET SÉCURITÉ
 
@@ -17,7 +20,7 @@ L’application n’enregistre que ce que vous saisissez. Elle ne contient aucun
 
 COMPATIBILITÉ
 
-L’application fonctionne sous iOS 17 et versions ultérieures, et elle est également disponible pour Android 11 (API 30) et versions ultérieures.
+L’application fonctionne sous iOS 17 et versions ultérieures.
 
 OPEN SOURCE
 

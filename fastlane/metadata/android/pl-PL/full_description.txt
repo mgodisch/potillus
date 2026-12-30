@@ -11,6 +11,10 @@ NAJWAŻNIEJSZE FUNKCJE
 
 Przewodnik użytkownika jest dostępny w aplikacji.
 
+INFORMACJA ZDROWOTNA
+
+Libellus Potionis nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani wyleczenia żadnych chorób, ani do zapobiegania im. Stężenie alkoholu we krwi to szacunek, który nie mówi, czy nadajesz się do prowadzenia pojazdu. W sprawie porady medycznej, diagnozy lub leczenia zwróć się do lekarza lub innego pracownika ochrony zdrowia.
+
 PRYWATNOŚĆ I BEZPIECZEŃSTWO
 
 Aplikacja zapisuje tylko to, co sam wprowadzisz. Nie ma uprawnienia do sieci, więc nie może uzyskać do niej dostępu, a Twoje dane nie opuszczają urządzenia same z siebie. Twoje dane pozostają w prywatnej pamięci aplikacji, chronione w spoczynku przez szyfrowanie urządzenia Android i piaskownicę aplikacji. Opcjonalna biometryczna blokada odciskiem palca chroni przed nieuprawnionym dostępem fizycznym. Nie ma śledzenia, analityki ani synchronizacji w chmurze.

@@ -53,13 +53,14 @@ Der Zugriff auf die App lässt sich optional in den Einstellungen mittels
 dies ist die einzige Berechtigung, die tatsächlich angefordert wird.
 
 Was Libellus Potionis _nicht_ ist: Diese App ist kein Messgerät und kein
-Medizinprodukt. Der Blutalkoholwert ist ein Schätzwert, der auf einem
-statistischen Modell beruht (siehe „Wie gerechnet wird“). Die Aussagen der
+Medizinprodukt.{{#android}} Der Blutalkoholwert ist ein Schätzwert, der auf einem
+statistischen Modell beruht (siehe „Wie gerechnet wird“).{{/android}} Die Aussagen der
 App taugen weder für die Beurteilung der Fahrtüchtigkeit noch für eine
-medizinische Diagnose. Was Libellus Potionis kann: ein Bild des eigenen
-Verhaltens über Wochen und Monate geben, und auf Wunsch auch als zweiseitiges
-PDF zum Ausdrucken auf einem Blatt Papier, das sich zu einem
-Beratungsgespräch mitnehmen lässt.
+medizinische Diagnose. Für medizinischen Rat, eine Diagnose oder eine
+Behandlung sind Ärztinnen, Ärzte und anderes medizinisches Fachpersonal da.
+Was Libellus Potionis kann: ein Bild des eigenen Verhaltens über Wochen und
+Monate geben, und auf Wunsch auch als zweiseitiges PDF zum Ausdrucken auf
+einem Blatt Papier, das sich zu einem Beratungsgespräch mitnehmen lässt.
 
 Libellus Potionis setzt {{#android}}Android 11 oder höher voraus, das umfasst
 Smartphones seit etwa 2020. Die App wird regelmäßig auf einem Google Pixel 10
@@ -123,16 +124,19 @@ verwiesen. Diese Empfehlungen gehen weit auseinander, sie sind auf
 [Wikipedia](https://en.wikipedia.org/wiki/Alcohol_consumption_recommendations#Recommended_alcohol_intake_limitations_by_country)
 zu finden.
 
+{{#android}}
 ### Körpergewicht
 
 Unter _{{personal_data}}_ ist das _{{body_weight}}_ zu finden. Diese
-Einstellung ist optional. Solange kein Wert eingetragen ist, steht dort nur
-der Knopf, der ihn anlegt; danach lässt er sich schrittweise ändern und mit
-einem zweiten Knopf wieder entfernen. Auch ohne Angabe eines Körpergewichts
-funktioniert die App vollständig, nur ein geschätzter Blutalkoholwert auf der
-_{{today}}_-Ansicht wird dann _nicht_ angezeigt, weil seine
-Berechnungsgrundlage dann fehlt.
+Einstellung ist optional.
+Solange kein Wert eingetragen ist, steht dort „{{not_set}}“. Das Stift-Symbol
+öffnet die Eingabe; ein gespeicherter Wert lässt sich mit einem Knopf wieder
+entfernen.
+Auch ohne Angabe eines Körpergewichts funktioniert die App vollständig, nur
+ein geschätzter Blutalkoholwert auf der _{{today}}_-Ansicht wird dann _nicht_
+angezeigt, weil seine Berechnungsgrundlage dann fehlt.
 
+{{/android}}
 ### Tagesbeginn
 
 Unter _{{statistics}}_ steht _{{day_starts_at}}_, voreingestellt auf vier Uhr
@@ -171,11 +175,13 @@ sechs Tage gegen das konfigurierte 7-Tage-Limit, der dritte die Zahl der
 Trinktage des aktuellen und der letzten sechs Tage gegen das konfigurierte
 Limit. Alle drei zeigen Zahl und Balken.
 
+{{#android}}
 Der geschätzte Blutalkoholwert erscheint nur, wenn ein Körpergewicht
 eingetragen ist, und nur, solange rechnerisch noch Alkohol im Blut ist. Es
 handelt sich um einen Schätzwert, der nicht zur Beurteilung der
 Fahrtüchtigkeit taugt!
 
+{{/android}}
 Darunter steht die Liste der Getränke, die auf den heutigen Tag gebucht
 wurden.
 
@@ -310,8 +316,10 @@ Links und rechts der Angabe sitzt je ein Pfeil. Der linke geht einen Zeitraum
 zurück, der rechte wieder in Richtung Gegenwart.
 
 Alle Daten in dieser Ansicht folgen dem gewählten Zeitraum, sowohl Kennzahlen
-als auch Diagramme. _{{trend_vs_prev}}_ vergleicht immer mit dem unmittelbar
-davorliegenden Zeitraum gleicher Länge, beim März also mit dem Februar.
+als auch Diagramme, mit Ausnahme von _{{current_streak}}_ und
+_{{longest_streak}}_. _{{trend_vs_prev}}_ vergleicht immer mit dem
+unmittelbar davorliegenden Zeitraum gleicher Länge, beim März also mit dem
+Februar.
 
 ### Die Kennzahlen
 
@@ -329,7 +337,9 @@ davorliegenden Zeitraum gleicher Länge, beim März also mit dem Februar.
   Trinktag in sieben Tagen, wenn nur vier erlaubt sind.
 - _{{abstinent_days}}_: Tage ohne Einträge im Zeitraum.
 - _{{current_streak}}_: zählt die Tage seit dem letzten Getränk.
-- _{{longest_streak}}_: die längste Phase ohne Alkohol im Zeitraum.
+- _{{longest_streak}}_: die längste Phase ohne Alkohol ab dem unter
+  _{{stats_from_label}}_ eingestellten Datum, unabhängig vom gewählten
+  Zeitraum.
 - _{{trend_vs_prev}}_: zeigt den Trend im Vergleich mit dem davorliegenden
   Zeitraum.
 
@@ -537,6 +547,7 @@ Bier mit 5 % ergibt also 500 ml × 0,05 × 0,789 g/ml ≈ 19,7 g. Alle Limits,
 Statistiken und Exporte arbeiten mit dieser Zahl, nie mit Millilitern. Nur so
 sind ein Bier und ein Glas Wein überhaupt vergleichbar.
 
+{{#android}}
 ### Der geschätzte Blutalkoholwert
 
 Wenn ein Körpergewicht eingetragen ist, schätzt Libellus Potionis die
@@ -560,6 +571,7 @@ abbaut, liegt über dem angezeigten Wert.
 Das Ergebnis ist ein Modell, keine Messung. Es ersetzt kein Messgerät und
 taugt nicht zur Beurteilung der Fahrtüchtigkeit.
 
+{{/android}}
 ### Der logische Tag
 
 Ein Getränk gehört zu dem Tag, der unter _{{day_starts_at}}_ begonnen hat,

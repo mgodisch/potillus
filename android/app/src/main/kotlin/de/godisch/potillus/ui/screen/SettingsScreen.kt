@@ -237,9 +237,8 @@ fun SettingsScreen(
                         )
                         IconButton(onClick = { showWeightInput = true }) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.change), tint = MaterialTheme.colorScheme.primary) }
                     }
-                    // What the weight is for, or what its absence costs — the
-                    // sentence iOS carries under the same row. Android stated
-                    // neither, so the field stood without a reason to fill it.
+                    // What the weight is for, or what its absence costs. Without
+                    // it the field would stand there without a reason to fill it.
                     Spacer(Modifier.height(4.dp))
                     Text(
                         stringResource(
@@ -248,6 +247,17 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    // The way back to "not set", and with it the way to switch the
+                    // estimate off: the input dialog accepts no empty value. Same
+                    // shape as the button that clears the statistics start below.
+                    if (settings.weightKg > 0) {
+                        TextButton(
+                            onClick = { vm.clearWeight() },
+                            modifier = Modifier.align(Alignment.End),
+                        ) {
+                            Text(stringResource(R.string.weight_clear), color = errorColor())
+                        }
+                    }
                 }
             }
 
@@ -693,7 +703,9 @@ fun SettingsScreen(
                 pendingImportUri = null
             },
             title = { Text(stringResource(R.string.backup_import)) },
-            text = { Text(stringResource(R.string.import_mode_question)) },
+            // States what Replace deletes before the choice is made: the action runs
+            // on the first tap and cannot be undone. iOS shows the same text.
+            text = { Text(stringResource(R.string.import_mode_desc)) },
             confirmButton = {
                 // Primary action: safe merge (non-destructive)
                 TextButton(onClick = {

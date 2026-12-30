@@ -1,1 +1,1 @@
-alkohol,tracker,teller,drikke,promille,grense,dagbok,øl,vin,rapport,gratis,personvern,offline,helse
+alkohol,tracker,teller,drikke,grense,dagbok,øl,vin,rapport,gratis,personvern,offline,helse

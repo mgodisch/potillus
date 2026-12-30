@@ -1,9 +1,11 @@
+Borttaget: promilleuppskattningen och inställningen för kroppsvikt. En sparad kroppsvikt raderas.
+
 Rättat: språket som väljs i appen gäller för alla texter och datumväljare.
 
 ”Lås appen” gäller tills appen låses upp, även om den stängs under tiden. Med biometriskt lås påslaget syns posterna inte längre ett ögonblick innan låset visas. Låsskärmen täcker även öppna blad och dialogrutor.
 
 En tryckning på en favorit öppnar den ifyllda registreringsrutan; ”Spara” registrerar drycken.
 
-Importen ”Ersätt” återställer språket ”(System)” och statistik över hela historiken och håller isär drycker med samma namn.
+Importen ”Ersätt” återställer språket ”(System)” och statistik över hela historiken, håller isär drycker med samma namn och avvisar filer som inte är en säkerhetskopia.
 
-Skärmar och dialogrutor anpassar sig till stor text. Stora tal har tusentalsavgränsare, även i PDF-rapporten. Perioden på sju dagar i statistiken heter nu ”7 dagar”.
+Skärmar och dialogrutor anpassar sig till stor text. Stora tal har tusentalsavgränsare, även i PDF-rapporten. Perioden på sju dagar i statistiken heter nu ”7 dagar”. Den längsta nykterheten i PDF-rapporten räknar med dagarna före den första drycken.

@@ -186,9 +186,7 @@ TOKEN_TO_KEY = {
     "help": "Help",
     "about": "About",
     "lock_app": "Lock app",
-    # Settings: personal data, limits, the logical day, the statistics floor.
-    "personal_data": "Personal Data",
-    "body_weight": "Body Weight",
+    # Settings: limits, the logical day, the statistics floor.
     "limits": "Limits",
     "daily_limit_grams": "Daily Limit in Grams",
     "weekly_limit_grams": "7-Day Limit in Grams",

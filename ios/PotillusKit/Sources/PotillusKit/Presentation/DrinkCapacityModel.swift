@@ -37,8 +37,8 @@ import Observation
 //
 // It is a deliberately small sibling of `TodayModel`. The Today screen already
 // computes these numbers, but the drinks screen is a separate tab with its own
-// models and no `TodayState`, and pulling in the whole Today model (BAC, month
-// trend, favourites) to colour a dot would be far too much. So this model
+// models and no `TodayState`, and pulling in the whole Today model (month trend,
+// abstinence, favourites) to colour a dot would be far too much. So this model
 // recomputes only the six figures `DrinkCapacity` needs, from the same stores,
 // driven by the same streams:
 //   - `entries.observeAllDates()` fires on any entry write, so logging a drink

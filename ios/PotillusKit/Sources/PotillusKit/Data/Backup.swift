@@ -39,7 +39,8 @@ import Foundation
 //   1 → initial: drinks + entries.
 //   2 → adds `category` on drink objects.
 //   3 → adds a top-level `settings` object (theme, limits, day-change time,
-//       body weight, language, …).
+//       language, …). Android's block also carries a `weightKg`; see "ONE KEY
+//       IS NOT READ" in `SettingsSanitizer.swift`.
 //   Still 3 after `logicalDate` became a derived column (schema 4): the field
 //   kept its name, shape and required status. On the wire it means the day the
 //   entry counted toward under the writing app's day-change time; on import it
@@ -72,7 +73,7 @@ import Foundation
 //   reaches the database — physically impossible drink/entry values (a negative
 //   volume, a non-finite alcohol percentage, a clamped calendar date) are
 //   rejected rather than stored, because the GRDB schema constrains only
-//   nullability and such values would corrupt the BAC and statistics maths. The
+//   nullability and such values would corrupt the statistics maths. The
 //   bounds mirror Android's `BackupManager` guards exactly; see `parseDrink`
 //   and `parseEntry`.
 // =============================================================================
@@ -133,7 +134,6 @@ public struct BackupSettings: Sendable, Equatable, Codable {
     public var allowScreenshots: Bool
     public var alternativeStatusSymbols: Bool
     public var language: String?
-    public var weightKg: Double
 }
 
 /// Every way reading a backup can fail. Modelled as distinct cases, mirroring
@@ -280,11 +280,15 @@ public enum BackupReader {
 
         let exportedAt = root["exportedAt"] as? String ?? ""
 
-        let drinkObjects = root["drinks"] as? [[String: Any]] ?? []
-        let drinks = try drinkObjects.map(parseDrink)
-
-        let entryObjects = root["entries"] as? [[String: Any]] ?? []
-        let entries = try entryObjects.map(parseEntry)
+        // Both lists have been part of the format since version 1, and the writer
+        // puts them into every file, empty ones included. A file that lacks one is
+        // some other JSON file. Read as a backup without
+        // content, it would make a REPLACE delete everything on the device and put
+        // nothing in its place. Two empty lists stay valid: that is the backup of
+        // an app without drinks and entries. Android's `BackupManager` refuses the
+        // same files (its Guard 6).
+        let drinks = try requiredList("drinks", in: root).map(parseDrink)
+        let entries = try requiredList("entries", in: root).map(parseEntry)
 
         // Every entry must point at a drink this file defines. The importer would
         // catch a dangling reference too — `ImportError.unmappedDrink`, thrown
@@ -329,6 +333,19 @@ public enum BackupReader {
         )
     }
 
+    /// The list of objects under `key` in the file's root.
+    ///
+    /// - Throws: `BackupError.missingField` if the key is absent or holds anything
+    ///   but a list of objects.
+    private static func requiredList(
+        _ key: String, in root: [String: Any]
+    ) throws -> [[String: Any]] {
+        guard let list = root[key] as? [[String: Any]] else {
+            throw BackupError.missingField(object: "backup", key: key)
+        }
+        return list
+    }
+
     private static func parseDrink(_ object: [String: Any]) throws -> DrinkDefinition {
         guard let name = object["name"] as? String else {
             throw BackupError.missingField(object: "drink", key: "name")
@@ -342,7 +359,7 @@ public enum BackupReader {
 
         // Reject physically impossible values before they reach the database.
         // The GRDB schema constrains only nullability, so an out-of-range value
-        // would otherwise be stored and then feed the BAC and statistics maths;
+        // would otherwise be stored and then feed the statistics maths;
         // a non-finite alcoholPercent in particular propagates NaN/Infinity
         // through every SUM(). The bounds are DELIBERATELY wider than
         // DrinkValidator's editor range: a reader stays tolerant of a backup from
@@ -409,7 +426,7 @@ public enum BackupReader {
             ?? DayResolver.utcOffsetSeconds(timestampMillis: timestampMillis)
 
         // Same rationale as `parseDrink`: `gramsAlcohol` is the primary input to
-        // every BAC and statistics computation, so a non-finite or negative value
+        // every statistics computation, so a non-finite or negative value
         // would silently corrupt every aggregate that touches this entry. Bounds
         // identical to Android's BackupManager Guard 3.
         guard (1...10_000).contains(volumeMl) else {
@@ -423,8 +440,8 @@ public enum BackupReader {
         }
         // The range check above accepts any finite non-negative number, so a
         // hand-edited or corrupt file could put 999 g on a 100 ml glass of 5 %
-        // and every statistic, limit bar and blood-alcohol estimate would carry
-        // it. The value is checked against the mass its own volume and ABV imply.
+        // and every statistic and limit bar would carry it. The value is checked
+        // against the mass its own volume and ABV imply.
         //
         // WHY A TOLERANCE AND NOT EQUALITY: entries written before the 0.1 g
         // rounding (see `AlcoholCalculator.calculateGrams`) carry two decimals —
@@ -505,8 +522,7 @@ public enum BackupReader {
             biometricEnabled: object["biometricEnabled"] as? Bool ?? false,
             allowScreenshots: object["allowScreenshots"] as? Bool ?? false,
             alternativeStatusSymbols: object["alternativeStatusSymbols"] as? Bool ?? false,
-            language: object["language"] as? String,
-            weightKg: doubleValue(object["weightKg"]) ?? 0.0
+            language: object["language"] as? String
         )
     }
 
@@ -613,7 +629,6 @@ public enum BackupWriter {
             "biometricEnabled": settings.biometricEnabled,
             "allowScreenshots": settings.allowScreenshots,
             "alternativeStatusSymbols": settings.alternativeStatusSymbols,
-            "weightKg": settings.weightKg,
         ]
         // Left out when `nil`, so that a file without the key stays without it.
         // The app's own export always sets both.

@@ -1,1 +1,1 @@
-suivi,compteur,boire,boisson,alcoolémie,limite,bière,vin,rapport,gratuit,confidentialité,santé
+suivi,compteur,boire,boisson,limite,bière,vin,rapport,gratuit,confidentialité,santé

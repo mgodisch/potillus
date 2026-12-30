@@ -1,1 +1,1 @@
-alkohol,śledzenie,licznik,picie,promile,limit,piwo,wino,raport,darmowe,prywatność,zdrowie
+alkohol,śledzenie,licznik,picie,limit,piwo,wino,raport,darmowe,prywatność,zdrowie

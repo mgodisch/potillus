@@ -249,10 +249,9 @@ public final class StatsModel {
             // screen left open across the day-change time kept yesterday's
             // window: every aggregate stayed pinned until the next database
             // write. Android's StatsViewModel runs the same 60-second ticker.
-            // Unlike TodayModel — which reloads unconditionally because the
-            // BAC needs every minute — this one is DAY-KEYED: it re-derives
-            // the logical day each tick and reloads only when it moved, so
-            // the database queries do not rerun once a minute for nothing.
+            // It is DAY-KEYED, as in TodayModel: it re-derives the logical day
+            // each tick and reloads only when it moved, so the database queries
+            // do not rerun once a minute for nothing.
             Task { [weak self] in
                 guard let self else { return }
                 while !Task.isCancelled {

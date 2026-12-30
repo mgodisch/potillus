@@ -148,7 +148,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_desc_without_settings">Файл JSON с вашими напитками и журналом. Ваши настройки, включая массу тела, не включаются.</string>
     <string name="backup_export">Экспортировать</string>
     <string name="backup_import">Импортировать</string>
-    <string name="import_mode_question">Как импортировать данные?</string>
+    <string name="import_mode_desc">Замена удаляет журнал и все напитки, включая предустановленные; их место занимает содержимое файла. Объединение сохраняет то, что есть, и добавляет то, чего не хватает.</string>
     <string name="import_replace">Заменить</string>
     <string name="import_merge">Объединить</string>
     <string name="biometric_title">Libellus Potionis</string>
@@ -227,6 +227,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">Напиток, записанный до этого времени, засчитывается за предыдущий день.</string>
     <string name="weight_desc">Используется только для оценки содержания алкоголя в крови.</string>
     <string name="weight_desc_unset">Без массы тела оценка содержания алкоголя в крови не отображается.</string>
+    <string name="weight_clear">Очистить массу тела</string>
     <string name="a11y_drink_days_setting">Максимум дней с алкоголем за семь дней</string>
     <string name="delete_drink">Удалить напиток</string>
     <string name="drink_days_setting">Макс. дней/7 дней</string>

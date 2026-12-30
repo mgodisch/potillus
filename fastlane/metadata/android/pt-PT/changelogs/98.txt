@@ -1,5 +1,5 @@
-Correções: «Bloquear aplicação» mantém-se até a app ser desbloqueada, mesmo que seja fechada entretanto. Com o bloqueio biométrico ligado, os registos já não aparecem por um instante antes do bloqueio.
+Correções: «Bloquear aplicação» mantém-se até a app ser desbloqueada, mesmo que seja fechada. Com o bloqueio biométrico ligado, os registos já não aparecem por um instante antes do bloqueio.
 
-A importação «Substituir» repõe o idioma «(Sistema)» e mantém separadas as bebidas com o mesmo nome. O idioma escolhido nas definições do Android é mantido.
+A importação «Substituir» repõe o idioma «(Sistema)», mantém separadas as bebidas com o mesmo nome e recusa ficheiros que não são uma cópia de segurança.
 
-A hora também pode ser escrita com o teclado. Os números grandes têm separador de milhares, também no relatório PDF.
+A hora também pode ser escrita com o teclado. O peso corporal pode ser removido. A maior abstinência no PDF inclui os dias antes da primeira bebida.

@@ -49,8 +49,8 @@ mechanisms are named side by side below.
 
 - The user's drinking history and related entries (sensitive personal data), in
   a plain SQLite database inside the app's private storage.
-- Application settings, including the body weight, in a preferences store the
-  app seals itself.
+- Application settings, on Android including the body weight, in a preferences
+  store the app seals itself.
 
 The asset that matters most carries the weaker application-level protection, a
 point SECURITY.md states in full under "What users cannot expect". Wherever this

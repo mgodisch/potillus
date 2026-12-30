@@ -26,7 +26,8 @@
 import SwiftUI
 
 // =============================================================================
-// AboutScreen — the app's name, version, and the licenses it must show.
+// AboutScreen — the app's name, version, privacy policy, and the licenses it must
+// show.
 //
 // Reached from the overflow menu. The twin of the Android AboutScreen: same
 // chapters, same wording, same order. What differs is the component list, and
@@ -76,6 +77,23 @@ struct AboutScreen: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .textCase(nil)
                     .padding(.bottom, 4)
+            }
+
+            // Ahead of the license, not among its links: a reader who looks for the
+            // privacy policy must not have to read past four paragraphs of GPL. Both
+            // stores require a way to the policy inside the app. Same words as on
+            // Android.
+            Section("Privacy") {
+                AboutParagraph(
+                    """
+                    Libellus Potionis collects no personal data and makes no network \
+                    connections. Everything you enter stays on this device unless you decide \
+                    otherwise.
+                    """
+                )
+                if let policy = AppInfo.privacyPolicy {
+                    Link("Privacy policy", destination: policy)
+                }
             }
 
             Section("License") {

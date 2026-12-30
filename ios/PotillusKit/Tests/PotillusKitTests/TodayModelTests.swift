@@ -31,8 +31,7 @@ import XCTest
 // =============================================================================
 //
 // A real in-memory database and a real preferences store, with only the CLOCK
-// frozen. That is what makes "the logical day flips at 04:00" and "the estimate
-// decays with time" testable at all.
+// frozen. That is what makes "the logical day flips at 04:00" testable at all.
 // =============================================================================
 
 /// A clock the test can advance while a model observes it. `Clock` is
@@ -184,92 +183,6 @@ final class TodayModelTests: XCTestCase {
         XCTAssertEqual(model.state.currentAbstinence, 0)
     }
 
-    // ── The estimate ─────────────────────────────────────────────────────────
-
-    /// Nil is not zero. Without a body weight the app cannot estimate, and 0.0‰
-    /// would assert a sobriety it cannot vouch for.
-    func testTheEstimateIsNilWithoutABodyWeight() async throws {
-        let pils = try addDrink("Pils")
-        let model = makeModel(at: evening)
-        await model.load()
-        await model.addEntry(drink: pils, volumeMl: 500)
-
-        XCTAssertNil(model.state.bacPermille)
-    }
-
-    func testTheEstimateIsNilWhenNothingAlcoholicWasLogged() async throws {
-        try await environment.preferences.update { $0.weightKg = 82.5 }
-        let alcoholFree = try addDrink("Alkoholfrei", percent: 0.0)
-        let model = makeModel(at: evening)
-        await model.load()
-        await model.addEntry(drink: alcoholFree, volumeMl: 500)
-
-        XCTAssertNil(model.state.bacPermille, "an alcohol-free day has no estimate, not 0.0")
-    }
-
-    /// The clock is what makes this assertable: the same entry, read an hour
-    /// later, must give a lower estimate.
-    ///
-    /// An hour, not three: one Pils is 19.3 g, which at 82.5 kg reaches 0.39 per
-    /// mille and is eliminated inside three. The suite would then be asserting a
-    /// decay against an estimate that has already gone away.
-    func testTheEstimateDecaysAsTimePasses() async throws {
-        try await environment.preferences.update { $0.weightKg = 82.5 }
-        let pils = try addDrink("Pils")
-
-        let atOnce = makeModel(at: evening)
-        await atOnce.load()
-        await atOnce.addEntry(drink: pils, volumeMl: 500, timestampMillis: evening)
-        let immediate = try XCTUnwrap(atOnce.state.bacPermille)
-
-        let anHourLater = makeModel(at: evening + 3_600_000)
-        await anHourLater.load()
-        let later = try XCTUnwrap(anHourLater.state.bacPermille)
-
-        XCTAssertLessThan(later, immediate)
-        XCTAssertGreaterThan(later, 0.0, "an hour on, the estimate is still standing")
-    }
-
-    /// And once it reaches zero it goes away rather than reading 0.0 per mille.
-    /// A zero would be a claim about the body; an absent row is not.
-    func testTheEstimateGoesAwayRatherThanReadingZero() async throws {
-        try await environment.preferences.update { $0.weightKg = 82.5 }
-        let pils = try addDrink("Pils")
-
-        let atOnce = makeModel(at: evening)
-        await atOnce.load()
-        await atOnce.addEntry(drink: pils, volumeMl: 500, timestampMillis: evening)
-        XCTAssertNotNil(atOnce.state.bacPermille)
-
-        // 19.3 g at 82.5 kg peaks at 0.39 per mille; beta clears that in under
-        // three hours.
-        let muchLater = makeModel(at: evening + 3 * 3_600_000)
-        await muchLater.load()
-        XCTAssertNil(muchLater.state.bacPermille)
-    }
-
-    /// An alcohol-free drink neither raises the estimate nor anchors the
-    /// elimination at its own, earlier timestamp.
-    func testAnAlcoholFreeEntryDoesNotStartTheClock() async throws {
-        try await environment.preferences.update { $0.weightKg = 82.5 }
-        let alcoholFree = try addDrink("Alkoholfrei", percent: 0.0)
-        let pils = try addDrink("Pils")
-
-        let now = evening + 2 * 3_600_000
-        let model = makeModel(at: now)
-        await model.load()
-        // The alcohol-free drink is older; it must not start the clock.
-        await model.addEntry(drink: alcoholFree, volumeMl: 500, timestampMillis: evening - 3_600_000)
-        await model.addEntry(drink: pils, volumeMl: 500, timestampMillis: evening)
-
-        let expected = AlcoholCalculator.calculateBAC(
-            doses: [AlcoholDose(timestampMillis: evening, gramsAlcohol: model.state.totalGrams)],
-            weightKg: 82.5,
-            nowMillis: now
-        )
-        XCTAssertEqual(try XCTUnwrap(model.state.bacPermille), expected, accuracy: 1e-9)
-    }
-
     // ── Favourites and settings ──────────────────────────────────────────────
 
     func testOnlyFavouritesAppearAsFavourites() async throws {
@@ -311,13 +224,12 @@ final class TodayModelTests: XCTestCase {
         XCTAssertNil(model.failure)
     }
 
-    func testAnEmptyDayHasNoEntriesAndNoEstimate() async throws {
+    func testAnEmptyDayHasNoEntries() async throws {
         let model = makeModel(at: evening)
         await model.load()
 
         XCTAssertTrue(model.state.entries.isEmpty)
         XCTAssertEqual(model.state.totalGrams, 0.0, accuracy: 1e-9)
-        XCTAssertNil(model.state.bacPermille)
         XCTAssertEqual(model.state.drinkDaysThisWeek, 0)
         XCTAssertNil(model.failure)
     }
@@ -515,9 +427,8 @@ extension TodayModelTests {
 
     /// Nothing in the database changes overnight, yet the screen must not keep
     /// showing yesterday. The 0.83.0 QA round found the iOS models had no
-    /// counterpart to Android's 60-second ticker: the "live" BAC froze at its
-    /// last-loaded value and the logical day never rolled over while the screen
-    /// stayed open. This pins the fix: ONLY time passes — no entry, no settings
+    /// counterpart to Android's 60-second ticker: the logical day never rolled
+    /// over while the screen stayed open. This pins the fix: ONLY time passes — no entry, no settings
     /// write — and the model still notices the new day.
     func testTheTickerRollsTheLogicalDayOverWithoutADatabaseEvent() async throws {
         // 2026-01-03 at 03:59 UTC: one minute before the default change hour.
@@ -566,7 +477,7 @@ extension TodayModelTests {
 }
 
 // =============================================================================
-// The estimate at the day boundary
+// The list at the day boundary
 // =============================================================================
 //
 // In an extension so `type_body_length` stays inside SwiftLint's limit; it
@@ -574,14 +485,12 @@ extension TodayModelTests {
 
 extension TodayModelTests {
 
-    /// The regression this pins: the estimate used to be fed from the entries of
-    /// the CURRENT logical day only, so at the day-change time it vanished while
-    /// the person was still very much over zero.
+    /// Past the day-change time the screen starts afresh: yesterday's drinks leave
+    /// the list and the gram total, however recent they are.
     ///
     /// The clock runs in UTC here, as everywhere in this file, so the boundary is
     /// exact: three drinks at 02:00 belong to the 2nd, and 04:30 is the 3rd.
-    func testTheEstimateSurvivesTheDayBoundary() async throws {
-        try await environment.preferences.update { $0.weightKg = 82.5 }
+    func testYesterdaysDrinksLeaveTheListAtTheDayBoundary() async throws {
         let pils = try addDrink("Pils")
 
         let beforeMidnightBoundary: Int64 = 1_767_405_600_000  // 2026-01-03, 02:00 UTC
@@ -605,11 +514,6 @@ extension TodayModelTests {
             afterBoundary.state.totalGrams, 0.0, accuracy: 0.0,
             "today's total must stay at zero"
         )
-        let bac = try XCTUnwrap(
-            afterBoundary.state.bacPermille,
-            "the estimate must not vanish at the day boundary"
-        )
-        XCTAssertGreaterThan(bac, 0.0)
     }
 }
 

@@ -112,13 +112,11 @@ struct SettingsScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                // Section order mirrors Android: Personal · Limits · Statistics
-                // (which now carries the day-change time, as on Android) · Backup ·
-                // Security · Appearance. iOS previously led with Limits and kept
-                // the day-change and body-weight in their own sections; the
-                // 0.83.0 UI-parity pass aligns the grouping and order so a
-                // platform switcher finds each setting in the same place.
-                personalDataSection
+                // Section order mirrors Android: Limits · Statistics (which
+                // carries the day-change time, as on Android) · Backup · Security ·
+                // Appearance, so a platform switcher finds each setting in the same
+                // place. Android has a section above these for the body weight,
+                // which this app does not ask for; see `AlcoholCalculator.swift`.
                 limitsSection
                 statisticsSection
                 backupSection
@@ -138,7 +136,7 @@ struct SettingsScreen: View {
             }
             .task { model.start() }
             .onDisappear { model.stop() }
-            // Direct entry for the numeric settings. One alert for all four: an
+            // Direct entry for the numeric settings. One alert for all three: an
             // alert rather than a sheet because it is one number and one
             // confirmation, and the row stays visible behind it. Steppers reach a
             // neighbouring value; this reaches a distant one, which a 1…3500 range
@@ -152,10 +150,10 @@ struct SettingsScreen: View {
                 presenting: editingNumber
             ) { setting in
                 TextField("", text: $numberDraft)
-                    // decimalPad for the weight, which has a fractional part;
-                    // numberPad for the three whole-number settings, so its
-                    // separator key cannot offer a decimal the value cannot hold.
-                    .keyboardType(setting == .bodyWeight ? .decimalPad : .numberPad)
+                    // numberPad, not decimalPad: all three settings are whole
+                    // numbers, and a separator key would offer a decimal the value
+                    // cannot hold.
+                    .keyboardType(.numberPad)
                 Button(Loc.string("Cancel", locale: locale), role: .cancel) {}
                 Button(Loc.string("Save", locale: locale)) { commitNumber(setting) }
             }
@@ -253,42 +251,6 @@ struct SettingsScreen: View {
             ) {
                 numberRow(.drinkDays)
             }
-        }
-    }
-
-    // ── Body weight ──────────────────────────────────────────────────────────
-
-    private var personalDataSection: some View {
-        Section {
-            if model.hasWeight {
-                Stepper(
-                    value: bind(\.weightKg, set: { $0.weightKg = $1 }),
-                    in: SettingsSanitizer.weightRange, step: 0.5
-                ) {
-                    numberRow(.bodyWeight)
-                }
-                Button(Loc.string("Clear body weight", locale: locale), role: .destructive) {
-                    Task { await model.clearWeight() }
-                }
-            } else {
-                // Absence is offered as absence, not as 0.0 kg in a stepper.
-                Button(Loc.string("Set body weight", locale: locale)) {
-                    Task { await model.update { $0.weightKg = 75.0 } }
-                }
-            }
-        } header: {
-            Text(Loc.string("Personal Data", locale: locale))
-        } footer: {
-            // Through Loc, like every user-facing string: the bare ternary of
-            // literals this used to be bypassed the in-app language entirely and
-            // had no catalogue keys, so the privacy sentence — of all sentences —
-            // read English in every non-English language (0.84.0 QA round).
-            Text(Loc.string(
-                model.hasWeight
-                    ? "Used only to estimate blood alcohol."
-                    : "Without a body weight, no blood-alcohol estimate is shown.",
-                locale: locale
-            ))
         }
     }
 
@@ -406,11 +368,11 @@ extension SettingsScreen {
         )
     }
 
-    /// A measured value in the in-app locale plus its unit, e.g. "140 g" / "80,0 kg"
-    /// — kept here in the extension so the row call sites stay short and the main
+    /// A measured value in the in-app locale plus its unit, e.g. "1.400 g" —
+    /// kept here in the extension so the row call sites stay short and the main
     /// type body stays within SwiftLint's `type_body_length`.
-    func measure(_ value: Double, fractionDigits: Int, unit: String) -> String {
-        let number = Loc.number(value, fractionDigits: fractionDigits, locale: locale)
+    func measure(_ value: Double, unit: String) -> String {
+        let number = Loc.number(value, fractionDigits: 0, locale: locale)
         // An empty unit is the day count, which has none: without this it would
         // carry a trailing space into the row and into what VoiceOver reads.
         return unit.isEmpty ? number : "\(number) \(unit)"
@@ -526,11 +488,10 @@ extension SettingsScreen {
             // the card. Footnote-sized, so the eye still takes it as a note.
             Text(Loc.string(
                 includeSettingsInExport
-                    ? "A JSON file containing your drinks, your log, and your settings"
-                        + " — including your body weight. It never leaves this device"
-                        + " unless you send it somewhere."
-                    : "A JSON file containing your drinks and your log. Your settings,"
-                        + " including your body weight, are left out.",
+                    ? "A JSON file containing your drinks, your log, and your settings."
+                        + " It never leaves this device unless you send it somewhere."
+                    : "A JSON file containing your drinks and your log. Your settings"
+                        + " are left out.",
                 locale: locale
             ))
             .font(.footnote)

@@ -171,7 +171,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="backup_import">导入</string>
 
     <!-- Import mode -->
-    <string name="import_mode_question">如何导入数据？</string>
+    <string name="import_mode_desc">替换会删除你的记录和所有饮品（包括预设），文件的内容取而代之。合并会保留现有内容，只补上缺少的部分。</string>
     <string name="import_replace">替换</string>
     <string name="import_merge">合并</string>
 
@@ -251,6 +251,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="day_change_desc">在此时间之前记录的饮品计入前一天。</string>
     <string name="weight_desc">仅用于估算血液酒精浓度。</string>
     <string name="weight_desc_unset">未设置体重时，不会显示血液酒精浓度估算。</string>
+    <string name="weight_clear">清除体重</string>
     <string name="a11y_drink_days_setting">每七天最多饮酒天数</string>
     <string name="delete_drink">删除饮品</string>
     <string name="drink_days_setting">7天最多饮酒天数</string>
