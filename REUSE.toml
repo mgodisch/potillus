@@ -1,7 +1,7 @@
 # vim: set et ts=2:
 # =============================================================================
 # Libellus Potionis - Privacy-Friendly Alcohol Tracker
-# Copyright (c) 2026 Martin A. Godisch <martin@godisch.de>
+# Copyright (c) 2026-2027 Martin A. Godisch <martin@godisch.de>
 # =============================================================================
 #
 # This program is free software: you can redistribute it and/or modify it under
@@ -79,7 +79,7 @@ version = 1
 [[annotations]]
 path = "**"
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Martin A. Godisch <martin@godisch.de>"
+SPDX-FileCopyrightText = "2026-2027 Martin A. Godisch <martin@godisch.de>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 # ── Gradle wrapper (vendored build tool) ─────────────────────────────────────

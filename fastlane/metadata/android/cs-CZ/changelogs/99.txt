@@ -1,0 +1,7 @@
+Opravy: v PDF zprávách za osm a více měsíců vycházel průměr a medián dnů pití za měsíc příliš vysoko.
+
+První den měsíce nebo roku už trend před prvním nápojem neukazuje pokles.
+
+Při úpravě záznamu na obrazovce Dnes se už nezobrazuje tečka stavu; záznam počítala dvakrát.
+
+Pokud zařízení nemá zámek obrazovky, aplikace nyní upozorní, že ho biometrický zámek vyžaduje.

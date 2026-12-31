@@ -1,11 +1,9 @@
-Removed: the blood alcohol estimate and the body weight setting. A saved body weight is deleted.
+Fixed: in PDF reports over eight months or more, the average and median number of drinking days per month came out too high.
 
-Fixed: the language chosen in the app applies to all texts and date pickers.
+On the first day of a month or year, the trend no longer shows a fall before the first drink.
 
-“Lock app” holds until the app is unlocked, even if it is closed in between. With the biometric lock on, your entries no longer show for a moment before the lock appears. The lock screen also covers open sheets and dialogs.
+With the language “(System)”, the column headers in the CSV export are in the language of the app.
 
-Tapping a favorite opens the entry sheet already filled in; “Save” logs the drink.
+The buttons at the top of the entry, drink and export sheets are now symbols, so the titles are shown in full.
 
-Imports keep drinks with the same name apart; “Replace” restores the language “(System)” and statistics over the full history and refuses files that are not a backup. Entries cannot be dated in the future.
-
-Screens and dialogs adapt to large text sizes. Large numbers carry thousands separators, in the PDF report too. The seven-day period in the statistics is now called “7 Days”. The longest abstinence in the PDF report includes the days before the first drink.
+The alternative status symbols are easier to see in dark mode.

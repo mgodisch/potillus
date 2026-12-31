@@ -1,11 +1,9 @@
-Removidos: a estimativa da taxa de álcool no sangue e o ajuste de peso corporal. Um peso salvo é apagado.
+Correções: nos relatórios PDF de oito meses ou mais, a média e a mediana de dias de consumo por mês saíam altas demais.
 
-Correções: o idioma escolhido no app vale para todos os textos e seletores de data.
+No primeiro dia de um mês ou ano, a tendência não mostra mais uma queda antes da primeira bebida.
 
-“Bloquear aplicativo” vale até o app ser desbloqueado, mesmo que ele seja fechado nesse meio-tempo. Com o bloqueio biométrico ligado, os registros não aparecem mais por um instante antes do bloqueio. A tela de bloqueio também cobre folhas e diálogos abertos.
+Com o idioma “(Sistema)”, os cabeçalhos das colunas na exportação CSV ficam no idioma do app.
 
-Um toque em uma bebida favorita abre a janela de registro já preenchida; “Salvar” registra a bebida.
+Os botões no alto das janelas de registro, bebida e exportação agora são símbolos, e os títulos aparecem por inteiro.
 
-A importação separa bebidas de mesmo nome; “Substituir” restaura o idioma “(Sistema)” e as estatísticas de todo o histórico e recusa arquivos que não são um backup. Sem registros com data futura.
-
-As telas e os diálogos se adaptam ao texto grande. Números grandes têm separador de milhar, também no relatório PDF. O período de sete dias nas estatísticas agora se chama “7 dias”. A maior abstinência no relatório PDF inclui os dias antes da primeira bebida.
+Os símbolos de status alternativos ficaram mais fáceis de ver no modo escuro.

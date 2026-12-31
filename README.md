@@ -1,7 +1,7 @@
 <!-- vim: set et ts=4:
 =============================================================================
 Libellus Potionis - Privacy-Friendly Alcohol Tracker
-Copyright (c) 2026 Martin A. Godisch <martin@godisch.de>
+Copyright (c) 2026-2027 Martin A. Godisch <martin@godisch.de>
 =============================================================================
 
 This program is free software: you can redistribute it and/or modify it under
@@ -44,21 +44,19 @@ network connectivity.
 The app runs on both Android and iOS, and is available on
 [F-Droid](https://f-droid.org/packages/de.godisch.potillus), on [Google Play
 (Beta)](https://play.google.com/store/apps/details?id=de.godisch.potillus), and
-on the [App Store (Beta)](https://testflight.apple.com/join/sfJvr3VK). While
-F-Droid applies no age rating, the two commercial consoles ask different
-questions and reach different verdicts for the same app — Apple 18+, Google 3+
-— because one rates the content and the other the purpose; what each asked and
-what was answered is in [`docs/STORE_RATINGS.md`](docs/STORE_RATINGS.md).
+on the [App Store (Beta)](https://testflight.apple.com/join/sfJvr3VK).
 
 ## Key Features
 
 * Predefine custom beverages or use internationally common presets. Log drinks
   instantly or retroactively with timestamp corrections.
 * Set three boundaries at once: a daily limit in grams of pure alcohol, a
-  rolling 7-day limit in grams, and a maximum number of drinking days per week.
+  rolling 7-day limit in grams as well as a maximum number of drinking days.
   Each limit has its own progress bar.
-* On Android only: enter your body weight to get a live estimate of your blood
-  alcohol concentration (BAC) from the Widmark formula.
+* On Android only, due to [Apple's
+  guidelines](https://developer.apple.com/app-store/review/guidelines/#physical-harm):
+  enter your body weight to get a live estimate of your blood alcohol
+  concentration (BAC) from the Widmark formula.
 * Generate a two-page PDF report of your consumption for a counseling
   appointment.
 * Export the dataset as a CSV file for external processing (e.g. in
@@ -68,8 +66,8 @@ what was answered is in [`docs/STORE_RATINGS.md`](docs/STORE_RATINGS.md).
   count toward the preceding evening, or set an evaluation start date for a
   clean restart.
 * Screen-reader names on every interactive control, text that follows the
-  system font size, right-to-left layouts, and a limit palette that reads
-  without telling red from green.
+  system font size, and a limit palette that reads without telling red from
+  green.
 * An in-app User's Guide describes every screen.
 
 ## Privacy & Security Architecture
@@ -87,16 +85,16 @@ available in [`PRIVACY.md`](PRIVACY.md).
 
 ## Platform Compatibility
 
-Libellus Potionis runs on Android 11 (API 30) and newer — a Pixel 5 or Galaxy
-S21 and later — and on iOS 17 and newer, an iPhone XS (2018) and later. It
-consists of two separate native apps in this one repository — Kotlin/Jetpack
-Compose for Android, Swift/SwiftUI for iOS — that share the same design, the
-same feature set, and a common JSON backup format, so a backup exported on one
-platform imports on the other. The exception is the blood alcohol calculator with
-the body weight it needs: the Android app has it, the iOS app does not. Apple
-accepts such a calculator only from apps paired with measuring hardware.
-Everything else is kept in lock-step by a shared set of test vectors. To build
-the app from source, follow the step-by-step guides
+Libellus Potionis runs on Android 11/API 30 and newer (e.g. Pixel 5 or Galaxy
+S21 and later) and on iOS 17 and newer (iPhone XS/2018 and later). It consists
+of two separate native apps in this one repository — Kotlin/Jetpack Compose for
+Android, Swift/SwiftUI for iOS — that share the same design, the same feature
+set, and a common JSON backup format, so a backup exported on one platform
+imports on the other. The exception is the blood alcohol calculator with the
+body weight it needs, which is absent in the iOS app. Apple accepts such a
+calculator only from apps paired with proper measuring hardware. Everything
+else is kept in lock-step by a shared set of test vectors. To build the app
+from source, follow the step-by-step guides
 [`docs/INSTALL-ANDROID.md`](docs/INSTALL-ANDROID.md) and
 [`docs/INSTALL-IOS.md`](docs/INSTALL-IOS.md). Changes are documented in
 [`CHANGELOG.md`](CHANGELOG.md). The project's intended direction and its
@@ -104,12 +102,7 @@ explicit non-goals are described in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## AI Involvement
 
-This project was developed with assistance from Anthropic's Claude across
-implementation, documentation, and tooling. This statement is for transparency:
-all changes are reviewed and maintained under the same test suites and quality
-standards as human-written code. As with any open-source software provided
-under the GPLv3, the code is provided "as is", and users remain responsible for
-evaluating its suitability for their own use.
+This project was developed with heavy assistance from Anthropic's Claude.
 
 ## Feedback & Contributing
 
@@ -122,19 +115,20 @@ use the tracker, you may instead write to
 please do _not_ open a public issue. Instead, follow the private, PGP-encrypted
 reporting process described in [`SECURITY.md`](SECURITY.md). Translation
 contributions are where help is most useful: of the 21 interface languages,
-only English and German are hand-written, and the rest have never been read by
-a native speaker. Which are which, and how to send a correction, is in
+only English and German are hand-written, and the rest have never been read by a
+native speaker. How to send a correction is in
 [`CONTRIBUTING.md`](CONTRIBUTING.md), section 6. All contributors are expected
 to follow the project's [Code of Conduct](docs/CODE_OF_CONDUCT.md).
 
 ## License
 
-Libellus Potionis - Privacy-Friendly Alcohol Tracker, Copyright &copy; 2026
-Martin A. Godisch <[martin@godisch.de](mailto:martin@godisch.de)>. The source
+Libellus Potionis - Privacy-Friendly Alcohol Tracker, Copyright &copy;
+2026-2027 Martin A. Godisch
+<[martin@godisch.de](mailto:martin@godisch.de)>. The source
 code can be found at the [canonical repository at
 gitlab.com](https://gitlab.com/godisch/potillus/). A read-only push mirror is
 available at [github.com](https://github.com/mgodisch/potillus); it carries no
-development, but it does run supplementary checks that the canonical pipeline
+development, but it does run supplementary checks that the GitLab pipelines
 cannot — see [`docs/MIRROR-CHECKS.md`](docs/MIRROR-CHECKS.md). This program is
 free software: you can redistribute it and/or modify it under the terms of the
 GNU General Public License as published by the Free Software Foundation, either

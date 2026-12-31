@@ -1,0 +1,7 @@
+Corecții: în rapoartele PDF pe opt luni sau mai mult, media și mediana zilelor de consum pe lună ieșeau prea mari.
+
+În prima zi a unei luni sau a unui an, tendința nu mai arată o scădere înainte de prima băutură.
+
+La editarea unei înregistrări pe ecranul Azi nu mai apare punctul de stare; acesta număra înregistrarea de două ori.
+
+Dacă dispozitivul nu are blocare a ecranului, aplicația anunță acum că blocarea biometrică o necesită.

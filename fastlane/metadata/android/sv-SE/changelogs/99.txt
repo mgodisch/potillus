@@ -1,0 +1,7 @@
+Rättat: i PDF-rapporter över åtta månader eller mer blev genomsnitt och median för dryckesdagar per månad för höga.
+
+Den första dagen i en månad eller ett år visar trenden inte längre en minskning före den första drycken.
+
+När du redigerar en post på skärmen Idag visas inte statuspricken längre; den räknade posten två gånger.
+
+Om enheten saknar skärmlås talar appen nu om att det biometriska låset kräver ett.

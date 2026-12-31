@@ -2,7 +2,7 @@
 
 ## Libellus Potionis - Privacy-Friendly Alcohol Tracker
 
-Copyright &copy; 2026 Martin A. Godisch
+Copyright &copy; 2026-2027 Martin A. Godisch
 <[martin@godisch.de](mailto:martin@godisch.de)>
 
 This program is free software: you can redistribute it and/or modify it under

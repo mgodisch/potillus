@@ -1,0 +1,7 @@
+Poprawki: w raportach PDF obejmujących osiem miesięcy lub więcej średnia i mediana dni picia na miesiąc wychodziły zbyt wysokie.
+
+Pierwszego dnia miesiąca lub roku trend nie pokazuje już spadku przed pierwszym napojem.
+
+Podczas edycji wpisu na ekranie Dzisiaj nie pojawia się już kropka stanu; liczyła ten wpis podwójnie.
+
+Jeśli urządzenie nie ma blokady ekranu, aplikacja informuje teraz, że blokada biometryczna jej wymaga.

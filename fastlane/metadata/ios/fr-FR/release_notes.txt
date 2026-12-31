@@ -1,11 +1,9 @@
-Supprimé : l’estimation de l’alcoolémie et le réglage du poids corporel. Un poids enregistré est effacé.
+Corrections : dans les rapports PDF de huit mois ou plus, la moyenne et la médiane des jours de consommation par mois étaient trop élevées.
 
-Corrections : la langue choisie dans l’app s’applique à tous les textes et sélecteurs de date.
+Le premier jour d’un mois ou d’une année, la tendance n’affiche plus de baisse avant la première boisson.
 
-« Verrouiller l’appli » reste actif jusqu’au déverrouillage, même si l’appli est fermée entre-temps. Avec le verrouillage biométrique, les entrées ne s’affichent plus un instant avant l’écran de verrouillage. L’écran de verrouillage couvre aussi les feuilles et les dialogues ouverts.
+Avec la langue « (Système) », les en-têtes de colonnes de l’export CSV sont dans la langue de l’appli.
 
-Toucher une boisson favorite ouvre la fenêtre de saisie déjà remplie ; « Enregistrer » l’ajoute.
+Les boutons en haut des fenêtres d’entrée, de boisson et d’export sont désormais des symboles ; les titres s’affichent en entier.
 
-L’import distingue les boissons de même nom ; « Remplacer » rétablit la langue « (Système) » et les statistiques sur tout l’historique, et exige une sauvegarde. Pas d’entrée dans le futur.
-
-L’affichage s’adapte aux grands caractères. Les grands nombres ont un séparateur de milliers, aussi dans le PDF. La période de sept jours des statistiques s’appelle désormais « 7 jours ». La plus longue abstinence du PDF inclut les jours avant la première boisson.
+Les symboles d’état alternatifs se distinguent mieux en mode sombre.

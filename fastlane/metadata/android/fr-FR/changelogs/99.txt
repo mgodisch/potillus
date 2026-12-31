@@ -1,0 +1,7 @@
+Corrections : dans les rapports PDF de huit mois ou plus, la moyenne et la médiane des jours de consommation par mois étaient trop élevées.
+
+Le premier jour d’un mois ou d’une année, la tendance n’affiche plus de baisse avant la première boisson.
+
+Le point d’état n’apparaît plus quand vous modifiez une entrée sur l’écran Aujourd’hui ; il comptait l’entrée deux fois.
+
+Si l’appareil n’a pas de verrouillage d’écran, l’appli indique que le verrouillage biométrique en nécessite un.

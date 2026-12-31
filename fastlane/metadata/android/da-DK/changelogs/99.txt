@@ -1,0 +1,7 @@
+Rettet: i PDF-rapporter over otte måneder eller mere blev gennemsnit og median af drikkedage pr. måned for høje.
+
+På den første dag i en måned eller et år viser tendensen ikke længere et fald før den første drik.
+
+Når du redigerer en post på skærmen I dag, vises statusprikken ikke længere; den talte posten med to gange.
+
+Har enheden ingen skærmlås, oplyser appen nu, at den biometriske lås kræver en.

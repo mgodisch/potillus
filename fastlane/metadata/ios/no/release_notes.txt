@@ -1,11 +1,9 @@
-Fjernet: promilleanslaget og innstillingen for kroppsvekt. En lagret kroppsvekt slettes.
+Rettet: i PDF-rapporter over åtte måneder eller mer ble gjennomsnitt og median for drikkedager per måned for høye.
 
-Rettet: språket som er valgt i appen, gjelder for alle tekster og datovelgere.
+På den første dagen i en måned eller et år viser trenden ikke lenger et fall før den første drikken.
 
-«Lås appen» gjelder til appen låses opp, også om den lukkes i mellomtiden. Når den biometriske låsen er på, vises ikke registreringene lenger et øyeblikk før låsen kommer. Låseskjermen dekker også åpne ark og dialoger.
+Med språket «(System)» står kolonneoverskriftene i CSV-eksporten på språket i appen.
 
-Et trykk på en favoritt åpner det utfylte registreringsvinduet; «Lagre» registrerer drikken.
+Knappene øverst i vinduene for registrering, drikk og eksport er nå symboler, slik at titlene vises i sin helhet.
 
-Import holder drikker med samme navn atskilt; «Erstatt» gjenoppretter språket «(System)» og statistikk over hele historikken og godtar bare sikkerhetskopier. Registreringer kan ikke ligge i fremtiden.
-
-Skjermer og dialoger tilpasser seg stor tekst. Store tall har tusenskilletegn, også i PDF-rapporten. Perioden på sju dager i statistikken heter nå «7 dager». Den lengste avholdenheten i PDF-rapporten tar med dagene før den første drikken.
+De alternative statussymbolene er lettere å se i mørk modus.

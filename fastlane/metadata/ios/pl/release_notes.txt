@@ -1,11 +1,9 @@
-Usunięto: szacowanie stężenia alkoholu we krwi i ustawienie masy ciała. Zapisana masa ciała zostaje skasowana.
+Poprawki: w raportach PDF obejmujących osiem miesięcy lub więcej średnia i mediana dni picia na miesiąc wychodziły zbyt wysokie.
 
-Poprawki: język wybrany w aplikacji obowiązuje we wszystkich tekstach i przy wyborze daty.
+Pierwszego dnia miesiąca lub roku trend nie pokazuje już spadku przed pierwszym napojem.
 
-„Zablokuj aplikację” działa aż do odblokowania, nawet jeśli w międzyczasie zamkniesz aplikację. Przy włączonej blokadzie biometrycznej wpisy nie są już przez chwilę widoczne, zanim pojawi się blokada. Ekran blokady zasłania także otwarte arkusze i okna dialogowe.
+Przy języku „(Systemowy)” nagłówki kolumn w eksporcie CSV są w języku aplikacji.
 
-Dotknięcie ulubionego napoju otwiera wypełnione okno zapisu; „Zapisz” dodaje wpis.
+Przyciski u góry okien wpisu, napoju i eksportu są teraz symbolami, dzięki czemu tytuły widać w całości.
 
-Import nie łączy napojów o tej samej nazwie; „Zastąp” przywraca język „(Systemowy)” oraz statystyki z całej historii i przyjmuje tylko kopie zapasowe. Bez wpisów z przyszłą datą.
-
-Ekrany i okna dialogowe dopasowują się do dużego tekstu. Duże liczby mają separator tysięcy, także w raporcie PDF. Okres siedmiu dni w statystykach nazywa się teraz „7 dni”. Najdłuższa abstynencja w raporcie PDF obejmuje dni przed pierwszym napojem.
+Alternatywne symbole stanu są lepiej widoczne w trybie ciemnym.

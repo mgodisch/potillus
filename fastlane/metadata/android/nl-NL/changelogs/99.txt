@@ -1,0 +1,7 @@
+Opgelost: in PDF-rapporten over acht maanden of meer vielen het gemiddelde en de mediaan van de drinkdagen per maand te hoog uit.
+
+Op de eerste dag van een maand of jaar toont de trend geen daling meer vóór het eerste drankje.
+
+Bij het bewerken van invoer op het scherm Vandaag verschijnt de statusstip niet meer; die telde de invoer dubbel.
+
+Heeft het apparaat geen schermvergrendeling, dan meldt de app nu dat het biometrische slot die vereist.

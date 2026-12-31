@@ -1,11 +1,9 @@
-Rimossi: la stima del tasso alcolemico e l’impostazione del peso corporeo. Un peso salvato viene cancellato.
+Correzioni: nei rapporti PDF di otto mesi o più, la media e la mediana dei giorni di consumo al mese risultavano troppo alte.
 
-Correzioni: la lingua scelta nell’app vale per tutti i testi e i selettori di data.
+Il primo giorno di un mese o di un anno la tendenza non mostra più un calo prima della prima bevanda.
 
-«Blocca l’app» resta attivo finché l’app non viene sbloccata, anche se nel frattempo viene chiusa. Con il blocco biometrico attivo, le registrazioni non si vedono più un attimo prima del blocco. La schermata di blocco copre anche i fogli e le finestre di dialogo aperti.
+Con la lingua «(Sistema)», le intestazioni delle colonne nell’esportazione CSV sono nella lingua dell’app.
 
-Un tocco su una bevanda preferita apre la finestra di registrazione già compilata; «Salva» la registra.
+I pulsanti in alto nelle finestre di registrazione, bevanda ed esportazione ora sono simboli, così i titoli si leggono per intero.
 
-L’importazione distingue le bevande omonime; «Sostituisci» ripristina la lingua «(Sistema)» e le statistiche su tutta la cronologia e rifiuta i file che non sono un backup. Niente registrazioni nel futuro.
-
-Schermate e dialoghi si adattano al testo grande. I numeri grandi hanno il separatore delle migliaia, anche nel PDF. Il periodo di sette giorni nelle statistiche ora si chiama «7 giorni». L’astinenza più lunga nel PDF comprende i giorni prima della prima bevanda.
+I simboli di stato alternativi si distinguono meglio in modalità scura.

@@ -1,11 +1,9 @@
-Entfernt: die Schätzung des Blutalkohols und die Einstellung für das Körpergewicht. Ein gespeichertes Körpergewicht wird gelöscht.
+Korrigiert: In PDF-Berichten über acht Monate und mehr waren Durchschnitt und Median der Trinktage pro Monat zu hoch.
 
-Korrigiert: Die in der App gewählte Sprache gilt für alle Texte und Datumsfelder.
+Am ersten Tag eines Monats oder Jahres zeigt der Trend vor dem ersten Getränk keinen Rückgang mehr.
 
-„App sperren“ gilt, bis die App entsperrt wird, auch wenn sie zwischendurch geschlossen wird. Bei aktiver biometrischer Sperre sind die Einträge nicht mehr kurz zu sehen, bevor die Sperre erscheint. Der Sperrbildschirm verdeckt auch geöffnete Blätter und Dialoge.
+Bei der Sprache „(System)“ stehen die Spaltenköpfe im CSV-Export in der Sprache der App.
 
-Ein Tippen auf einen Favoriten öffnet den ausgefüllten Buchungsdialog; gebucht wird mit „Speichern“.
+Die Knöpfe oben in den Fenstern für Eintrag, Getränk und Export sind jetzt Symbole; die Titel sind dadurch vollständig zu lesen.
 
-Der Import trennt gleichnamige Getränke; „Ersetzen“ übernimmt die Sprache „(System)“ und die Statistik über den gesamten Verlauf und nimmt nur Backups an. Keine Einträge in der Zukunft.
-
-Ansichten und Dialoge passen sich großer Schrift an. Große Zahlen haben Tausendertrennzeichen, auch im PDF-Bericht. Der Zeitraum von sieben Tagen in der Statistik heißt jetzt „7 Tage“. Die längste Abstinenz im PDF-Bericht umfasst auch die Tage vor dem ersten Getränk.
+Die alternativen Statussymbole sind im dunklen Modus besser zu erkennen.

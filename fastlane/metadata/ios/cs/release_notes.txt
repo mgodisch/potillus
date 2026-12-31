@@ -1,11 +1,9 @@
-Odebráno: odhad alkoholu v krvi a nastavení tělesné hmotnosti. Uložená hmotnost se smaže.
+Opravy: v PDF zprávách za osm a více měsíců vycházel průměr a medián dnů pití za měsíc příliš vysoko.
 
-Opravy: jazyk zvolený v aplikaci platí pro všechny texty i výběr data.
+První den měsíce nebo roku už trend před prvním nápojem neukazuje pokles.
 
-„Zamknout aplikaci“ platí, dokud aplikaci neodemknete, i když ji mezitím zavřete. Se zapnutým biometrickým zámkem už záznamy nejsou na okamžik vidět, než se zámek objeví. Zamykací obrazovka zakrývá i otevřené listy a dialogy.
+Při jazyku „(Systémové)“ jsou záhlaví sloupců v CSV exportu v jazyce aplikace.
 
-Klepnutí na oblíbený nápoj otevře vyplněné okno záznamu; zapíše se tlačítkem „Uložit“.
+Tlačítka nahoře v oknech pro záznam, nápoj a export jsou nyní symboly; názvy oken jsou tak vidět celé.
 
-Import nesloučí nápoje se stejným názvem; „Nahradit“ obnoví jazyk „(Systémové)“ i statistiky za celou historii a odmítne soubor, který není zálohou. Záznam nemůže ležet v budoucnosti.
-
-Obrazovky a dialogy se přizpůsobí velkému písmu. Velká čísla mají oddělené tisíce, i v PDF zprávě. Sedmidenní období ve statistikách se nyní jmenuje „7 dní“. Nejdelší abstinence v PDF zprávě zahrnuje i dny před prvním nápojem.
+Alternativní symboly stavu jsou v tmavém režimu lépe vidět.

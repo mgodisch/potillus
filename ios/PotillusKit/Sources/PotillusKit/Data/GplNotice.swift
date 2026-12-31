@@ -1,7 +1,7 @@
 // vim: set et ts=4:
 // =============================================================================
 // Libellus Potionis - Privacy-Friendly Alcohol Tracker
-// Copyright (c) 2026 Martin A. Godisch <martin@godisch.de>
+// Copyright (c) 2026-2027 Martin A. Godisch <martin@godisch.de>
 // =============================================================================
 //
 // This program is free software: you can redistribute it and/or modify it under
@@ -40,7 +40,7 @@ public enum GplNotice {
     /// array; blank entries reproduce the paragraph breaks of the canonical header.
     public static let headerLines: [String] = [
         "Libellus Potionis - Privacy-Friendly Alcohol Tracker",
-        "Copyright (c) 2026 Martin A. Godisch <martin@godisch.de>",
+        "Copyright (c) 2026-2027 Martin A. Godisch <martin@godisch.de>",
         "",
         "This program is free software: you can redistribute it and/or modify it",
         "under the terms of the GNU General Public License as published by the",

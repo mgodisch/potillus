@@ -1,0 +1,7 @@
+Correzioni: nei rapporti PDF di otto mesi o più, la media e la mediana dei giorni di consumo al mese risultavano troppo alte.
+
+Il primo giorno di un mese o di un anno la tendenza non mostra più un calo prima della prima bevanda.
+
+Quando si modifica una registrazione nella schermata Oggi non compare più il punto di stato; contava la registrazione due volte.
+
+Se il dispositivo non ha un blocco schermo, l’app ora segnala che il blocco biometrico lo richiede.

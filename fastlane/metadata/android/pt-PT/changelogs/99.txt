@@ -1,0 +1,7 @@
+Correções: nos relatórios PDF de oito meses ou mais, a média e a mediana de dias de consumo por mês eram demasiado altas.
+
+No primeiro dia de um mês ou ano, a tendência já não mostra uma descida antes da primeira bebida.
+
+Ao editar um registo no ecrã Hoje, o ponto de estado já não aparece; contava o registo duas vezes.
+
+Se o dispositivo não tiver bloqueio de ecrã, a app avisa agora que o bloqueio biométrico precisa de um.

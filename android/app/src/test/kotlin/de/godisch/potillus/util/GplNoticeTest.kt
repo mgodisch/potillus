@@ -1,7 +1,7 @@
 /* vim: set et ts=4:
  * =============================================================================
  * Libellus Potionis - Privacy-Friendly Alcohol Tracker
- * Copyright (c) 2026 Martin A. Godisch <martin@godisch.de>
+ * Copyright (c) 2026-2027 Martin A. Godisch <martin@godisch.de>
  * =============================================================================
  *
  * This program is free software: you can redistribute it and/or modify it under
@@ -27,13 +27,12 @@ package de.godisch.potillus.util
 
 import de.godisch.potillus.domain.SharedTestVectors
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Unit tests for [GplNotice], the single source of truth for the GPL notice used
- * by the export formats.
+ * Unit tests for [GplNotice], the single source of truth for the GPL notice a
+ * backup file carries.
  */
 class GplNoticeTest {
 
@@ -55,11 +54,5 @@ class GplNoticeTest {
             "header must mention the license",
             lines.any { it.contains("GNU General Public License") },
         )
-    }
-
-    @Test fun `pdf footer is a single condensed line`() {
-        val footer = GplNotice.PDF_FOOTER
-        assertTrue("footer must mention GPL v3", footer.contains("GNU GPL v3"))
-        assertFalse("footer must be a single line", footer.contains("\n"))
     }
 }

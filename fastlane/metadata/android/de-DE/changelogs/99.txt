@@ -1,0 +1,7 @@
+Korrigiert: In PDF-Berichten über acht Monate und mehr waren Durchschnitt und Median der Trinktage pro Monat zu hoch.
+
+Am ersten Tag eines Monats oder Jahres zeigt der Trend vor dem ersten Getränk keinen Rückgang mehr.
+
+Beim Bearbeiten eines Eintrags unter „Heute“ erscheint kein Statuspunkt mehr; er zählte den Eintrag doppelt.
+
+Hat das Gerät keine Displaysperre, sagt die App jetzt, dass die biometrische Sperre eine benötigt.

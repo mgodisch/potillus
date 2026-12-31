@@ -1,7 +1,7 @@
 # vim: set noet ts=4 sw=4:
 # =============================================================================
 # Libellus Potionis - Privacy-Friendly Alcohol Tracker
-# Copyright (c) 2026 Martin A. Godisch <martin@godisch.de>
+# Copyright (c) 2026-2027 Martin A. Godisch <martin@godisch.de>
 # =============================================================================
 #
 # This program is free software: you can redistribute it and/or modify it under

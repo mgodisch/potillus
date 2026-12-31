@@ -1,11 +1,9 @@
-Verwijderd: de schatting van het bloedalcoholgehalte en de instelling voor het lichaamsgewicht. Een opgeslagen gewicht wordt gewist.
+Opgelost: in PDF-rapporten over acht maanden of meer vielen het gemiddelde en de mediaan van de drinkdagen per maand te hoog uit.
 
-Opgelost: de taal die je in de app kiest, geldt voor alle teksten en datumkiezers.
+Op de eerste dag van een maand of jaar toont de trend geen daling meer vóór het eerste drankje.
 
-“App vergrendelen” geldt tot je de app ontgrendelt, ook als je die tussendoor sluit. Met het biometrische slot aan is je invoer niet meer even te zien voordat het slot verschijnt. Het vergrendelscherm bedekt ook geopende vensters en dialogen.
+Met de taal “(Systeem)” staan de kolomkoppen in de CSV-export in de taal van de app.
 
-Een tik op een favoriet opent het ingevulde invoervenster; “Opslaan” noteert de drank.
+De knoppen boven in de vensters voor invoer, drank en export zijn nu symbolen, zodat de titels volledig te lezen zijn.
 
-Import houdt dranken met dezelfde naam uit elkaar; “Vervangen” herstelt de taal “(Systeem)” en statistieken over de hele geschiedenis en accepteert alleen back-ups. Invoer kan niet in de toekomst liggen.
-
-Schermen en dialogen passen zich aan grote tekst aan. Grote getallen hebben scheidingstekens voor duizendtallen, ook in het PDF-rapport. De periode van zeven dagen in de statistieken heet nu “7 dagen”. De langste onthouding in het PDF-rapport telt ook de dagen vóór het eerste drankje.
+De alternatieve statussymbolen zijn beter te zien in de donkere modus.

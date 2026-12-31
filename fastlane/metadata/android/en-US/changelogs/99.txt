@@ -1,0 +1,7 @@
+Fixed: in PDF reports over eight months or more, the average and median number of drinking days per month came out too high.
+
+On the first day of a month or year, the trend no longer shows a fall before the first drink.
+
+The status dot no longer appears when you edit an entry on the Today screen; it counted that entry twice.
+
+If the device has no screen lock, the app now says that the biometric lock needs one.
