@@ -400,7 +400,7 @@ extension TodayModelTests {
             drinks: environment.drinks,
             preferences: environment.preferences,
             clock: FixedClock(millis: millis),
-            timeZone: TimeZone(identifier: "UTC")!
+            timeZone: { TimeZone(identifier: "UTC")! }
         )
     }
 
@@ -456,7 +456,7 @@ extension TodayModelTests {
             drinks: environment.drinks,
             preferences: environment.preferences,
             clock: clock,
-            timeZone: TimeZone(identifier: "UTC")!,
+            timeZone: { TimeZone(identifier: "UTC")! },
             tickInterval: .milliseconds(10)
         )
         model.start()

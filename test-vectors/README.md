@@ -69,8 +69,8 @@ scope and the cases that were deliberately left out.
   import adds to the data: by name, volume and alcohol content, then by name.
 - `drink-validation.json` — the rules a drink definition must satisfy. The
   `bounds` block is generated from `DrinkValidator.kt`.
-- `limit-gauge.json` — the Today screen's two progress bars: fill (clamped) and
-  emphasis (calm, warning, danger) for grams and for drink days.
+- `limit-gauge.json` — the Today screen's progress bars: fill (clamped) and
+  emphasis (calm, danger) for grams and for drink days.
 - `gpl-notice.json` — the licence lines a backup's `_comment` array carries.
 - `month-grid.json` — the calendar's month alignment: blanks before day 1 under
   the locale's first weekday, day count, and the rows of seven a month needs.
@@ -79,7 +79,8 @@ scope and the cases that were deliberately left out.
 - `plural-days.json` — the report's day counts in all 21 languages, forms from
   Android's `<plurals>`, categories from CLDR.
 - `report-chart.json` — the report chart's label picking and bar scaling,
-  computed in 32-bit float to match the Kotlin original.
+  computed in 32-bit float to match the Kotlin original, and the Sundays the month
+  chart of the Statistics screen labels.
 - `report-data.json` — the report's computed dataset, for the slice of
   `PdfReportData` that reads no zone or locale; the abstinence streaks are pinned
   in the cases that name a period and a `today`.
@@ -88,11 +89,12 @@ scope and the cases that were deliberately left out.
 - `sealed-blob.json` — the `nonce || ciphertext || tag` layout of the sealed
   preferences file, opened under a fixed key on both platforms. The blobs were
   produced by a third AES-GCM implementation, not by either port.
-- `stats-aggregator.json` — the category breakdown, the 24-hour histogram and
-  the eight 3-hour buckets behind the Statistics screen and the report; the
-  clock hour is read in the frame the drink was logged in.
+- `stats-aggregator.json` — the category breakdown and its whole-percent shares,
+  the 24-hour histogram and the eight 3-hour buckets behind the Statistics screen
+  and the report; the clock hour is read in the frame the drink was logged in.
 - `stats-window.json` — which days a statistics period covers: the three
-  periods, the baseline, and the statistics-start floor over both.
+  periods, the baseline, the statistics-start floor over both, and the days before
+  a period that its first seven-day windows reach into.
 - `template-render.json` — the two-feature template engine behind
   `report/report_template.html`.
 - `weekday-profile.json` — the weekday chart's column order and averages, dry

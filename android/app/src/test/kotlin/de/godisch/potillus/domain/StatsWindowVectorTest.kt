@@ -140,6 +140,19 @@ class StatsWindowVectorTest {
         }
     }
 
+    // ── The lead-in ──────────────────────────────────────────────────────────
+
+    @Test
+    fun `leadInFrom matches the shared vectors`() {
+        VECTORS.getJSONArray("leadInFrom").objects().forEach { case ->
+            assertEquals(
+                case.getString("description"),
+                case.getString("leadInFrom"),
+                StatsWindows.leadInFrom(case.getString("from"), case.getString("floor")),
+            )
+        }
+    }
+
     // ── The invariant, over every period and day the vector lists ────────────
 
     @Test

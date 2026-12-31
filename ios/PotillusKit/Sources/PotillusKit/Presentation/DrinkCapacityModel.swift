@@ -82,7 +82,9 @@ public final class DrinkCapacityModel {
     private let entries: any EntryRepositoryProtocol
     private let preferences: any PreferencesStoring
     private let clock: any Clock
-    private let timeZone: TimeZone
+    /// Asks for the device's time zone; see `TodayModel.timeZone` for why it is asked
+    /// each time and not held.
+    private let timeZone: @Sendable () -> TimeZone
 
     /// How long the ticker in `start()` sleeps between day checks. 60 seconds,
     /// Android's `TICK_INTERVAL_MS`; see `TodayModel.tickInterval` for the full
@@ -103,7 +105,7 @@ public final class DrinkCapacityModel {
         entries: any EntryRepositoryProtocol,
         preferences: any PreferencesStoring,
         clock: any Clock = SystemClock(),
-        timeZone: TimeZone = .current,
+        timeZone: @escaping @Sendable () -> TimeZone = { .current },
         tickInterval: Duration = .seconds(60)
     ) {
         self.entries = entries
@@ -113,7 +115,10 @@ public final class DrinkCapacityModel {
         self.tickInterval = tickInterval
     }
 
-    public convenience init(environment: AppEnvironment, timeZone: TimeZone = .current) {
+    public convenience init(
+        environment: AppEnvironment,
+        timeZone: @escaping @Sendable () -> TimeZone = { .current }
+    ) {
         self.init(
             entries: environment.entries,
             preferences: environment.preferences,
@@ -220,7 +225,7 @@ public final class DrinkCapacityModel {
             now: nowMillis,
             changeHour: settings.dayChangeHour,
             changeMinute: settings.dayChangeMinute,
-            timeZone: timeZone
+            timeZone: timeZone()
         )
     }
 

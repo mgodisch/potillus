@@ -153,13 +153,13 @@ class SettingsViewModelTest {
 
     @Test fun `setWeightKg writes weight to prefs`() = runTest(dispatcher) {
         val vm = buildVm()
-        vm.setWeightKg(72.5)
-        assertEquals(72.5, prefs.currentSettings.weightKg, 0.001)
+        vm.setWeightKg(72.0)
+        assertEquals(72.0, prefs.currentSettings.weightKg, 0.0)
     }
 
     @Test fun `clearWeight leaves no weight behind`() = runTest(dispatcher) {
         val vm = buildVm()
-        vm.setWeightKg(72.5)
+        vm.setWeightKg(72.0)
         vm.clearWeight()
         assertEquals(0.0, prefs.currentSettings.weightKg, 0.0)
     }
@@ -373,7 +373,7 @@ class SettingsViewModelTest {
             biometricEnabled = true,
             allowScreenshots = true,
             language = "de",
-            weightKg = 82.5,
+            weightKg = 82.0,
             alternativeStatusSymbols = true,
         )
         assertTrue(vm.applyImportedSettings(restored, ExplicitlyEmpty(), canAuthenticate = true))
@@ -388,7 +388,7 @@ class SettingsViewModelTest {
         assertTrue(now.biometricEnabled)
         assertTrue(now.allowScreenshots)
         assertEquals("de", now.language)
-        assertEquals(82.5, now.weightKg, 0.0)
+        assertEquals(82.0, now.weightKg, 0.0)
         assertTrue(now.alternativeStatusSymbols)
     }
 

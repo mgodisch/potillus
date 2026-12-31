@@ -119,9 +119,9 @@ public enum ReportRenderer {
         )
         values["META_LIMIT_LABEL"] = labels.metaLimit
         values["META_LIMIT_VALUE_DAY"] =
-            "\(one(limits.limitGrams, locale)) \(labels.unitGramsPerDay)"
+            "\(zero(limits.limitGrams, locale)) \(labels.unitGramsPerDay)"
         values["META_LIMIT_VALUE_7DAYS"] =
-            "\(one(limits.weeklyLimitGrams, locale)) \(labels.unitGramsPerWeek)"
+            "\(zero(limits.weeklyLimitGrams, locale)) \(labels.unitGramsPerWeek)"
         values["META_LIMIT_VALUE_DDAYS"] =
             "\(limits.maxDrinkDaysPerWeek) \(labels.unitDrinkDaysPerWeek)"
         // The template is shared with Android, whose report prints the body weight

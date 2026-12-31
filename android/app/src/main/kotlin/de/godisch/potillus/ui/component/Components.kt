@@ -481,9 +481,8 @@ fun EntryListItem(entry: ConsumptionEntry, onEdit: () -> Unit, onDelete: () -> U
  * [caption] (e.g. "20 g/day" or "100 g/week").
  *
  * Colour semantics:
- *   - < 75 %   → primary (calm blue)
- *   - 75–100 % → warning (amber); reaching the limit exactly is allowed
- *   - > 100 %  → error (red) – the limit is exceeded (AlcoholCalculator.isOverLimit)
+ *   - up to 100 % → primary (blue); reaching the limit exactly is allowed
+ *   - > 100 %     → dangerRed – the limit is exceeded (AlcoholCalculator.isOverLimit)
  *
  * The [LinearProgressIndicator] receives a clamped [0f, 1f] fraction so it never
  * overflows visually, even when [totalGrams] > [limitGrams]; the colour comes
@@ -514,11 +513,10 @@ fun LimitBar(
     // kit's, pinned by test-vectors/limit-gauge.json); this composable only
     // maps the emphasis onto colours. The rules — the ≤ 0 guard, red only when
     // the limit is EXCEEDED by AlcoholCalculator.isOverLimit's epsilon-guarded
-    // definition, amber from 75 % — are explained in LimitGauge.kt.
+    // definition — are explained in LimitGauge.kt.
     val fraction = LimitGauge.fillFraction(totalGrams, limitGrams)
     val barColor = when (LimitGauge.emphasis(totalGrams, limitGrams)) {
         Emphasis.DANGER -> dangerRedColor()
-        Emphasis.WARNING -> warningColor()
         Emphasis.CALM -> MaterialTheme.colorScheme.primary
     }
     // ONE SENTENCE FOR TALKBACK.
@@ -767,9 +765,8 @@ fun TrafficLightDot(
  * [de.godisch.potillus.ui.screen.TodayUiState.weeklyRangeLabel].
  *
  * Colour semantics mirror [LimitBar]:
- *   - < 75 % used   → primary (blue)
- *   - 75–100 % used → warning (amber) – up to and including the last allowed day
- *   - > 100 % used  → dangerRed – allowance exceeded
+ *   - up to 100 % used → primary (blue) – up to and including the last allowed day
+ *   - > 100 % used     → dangerRed – allowance exceeded
  *
  * The bar is always shown (0 drink days is displayed as an empty bar) so the
  * limit is visible even when the week has just started.
@@ -785,20 +782,15 @@ fun TrafficLightDot(
 fun DrinkDaysBar(
     drinkDays: Int,
     maxDrinkDays: Int,
-    todayIsDrinkDay: Boolean,
     modifier: Modifier = Modifier,
     weekLabel: String = "",
 ) {
     // Fill and emphasis come from the domain (LimitGauge, pinned by
-    // test-vectors/limit-gauge.json). Red exactly when drinking NOW would
-    // exceed the allowance — the question [TrafficLightDot] answers with the
-    // same predicate, AlcoholCalculator.drinkDayLimitReached: at 5/5 with today
-    // already a drink day the bar is amber ("at cap, but today is free"), at
-    // 5/5 with today still dry it is red. See LimitGauge.kt.
+    // test-vectors/limit-gauge.json). Red once the allowance is exceeded. Whether the
+    // next drink would exceed it is the question of [TrafficLightDot].
     val fraction = LimitGauge.drinkDaysFillFraction(drinkDays, maxDrinkDays)
-    val barColor = when (LimitGauge.drinkDaysEmphasis(drinkDays, maxDrinkDays, todayIsDrinkDay)) {
+    val barColor = when (LimitGauge.drinkDaysEmphasis(drinkDays, maxDrinkDays)) {
         Emphasis.DANGER -> dangerRedColor()
-        Emphasis.WARNING -> warningColor()
         Emphasis.CALM -> MaterialTheme.colorScheme.primary
     }
     // ONE SENTENCE FOR TALKBACK — see LimitBar for the reasoning. This row has a

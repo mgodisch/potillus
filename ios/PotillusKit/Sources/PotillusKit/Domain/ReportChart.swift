@@ -81,29 +81,45 @@ public enum ReportChart {
     /// Labels the report's trend axis carries once a series outgrows twelve bars.
     public static let reportAxisLabels = 8
 
-    /// Labels the Statistics screen's chart carries once a series outgrows twelve bars.
-    public static let screenAxisLabels = 6
+    /// The longest series that carries a label below every bar.
+    public static let fullyLabelledBars = 12
 
-    /// Which buckets carry an x-axis label.
+    /// Which bars of the Statistics screen carry an x-axis label.
     ///
-    /// Up to twelve buckets, all of them. Beyond that, roughly `target` evenly
-    /// spaced ones, always including the first and the last. The report asks for
-    /// `reportAxisLabels`, the Statistics screen for `screenAxisLabels`.
+    /// Up to `fullyLabelledBars`, all of them. Beyond that the series is a month of
+    /// days, and its Sundays are labelled: they stand seven bars apart whatever the
+    /// month's length, and they show where the weeks end. A fixed number of labels
+    /// could not have equal distances in a month of 30 days. Thirteen days in a row
+    /// hold at least one Sunday, so the axis is never bare.
+    ///
+    /// - Parameter dates: The bars' logical dates (`yyyy-MM-dd`), one per bar,
+    ///   ascending.
+    public static func sundayIndices(dates: [String]) -> [Int] {
+        guard dates.count > fullyLabelledBars else { return Array(dates.indices) }
+        return dates.indices.filter { index in
+            DayResolver.parseDate(dates[index]).map(StatsAggregator.isoWeekday(of:)) == 7
+        }
+    }
+
+    /// Which buckets of the REPORT's trend chart carry an x-axis label.
+    ///
+    /// Up to `fullyLabelledBars`, all of them. Beyond that, roughly
+    /// `reportAxisLabels` evenly spaced ones, always including the first and the last.
     ///
     /// THE STEP IS A 32-BIT FLOAT, deliberately. Kotlin writes
-    /// `((n - 1).toFloat() / (target - 1))`, and the truncation that follows lands
+    /// `((n - 1).toFloat() / (REPORT_AXIS_LABELS - 1))`, and the truncation that follows lands
     /// on different indices than the same arithmetic in `Double` would — for 16 of
     /// the first 400 series lengths, `n = 32` among them, which is a month of daily
     /// buckets. Using `Double` here would print a different axis on iOS than on
     /// Android for the same drinking. The shared vectors would catch it.
-    public static func labelIndices(count: Int, target: Int = reportAxisLabels) -> [Int] {
+    public static func labelIndices(count: Int) -> [Int] {
         guard count > 0 else { return [] }
-        guard count > 12 else { return Array(0..<count) }
+        guard count > fullyLabelledBars else { return Array(0..<count) }
 
-        let step = Swift.max(Float(count - 1) / Float(target - 1), 1.0)
+        let step = Swift.max(Float(count - 1) / Float(reportAxisLabels - 1), 1.0)
 
         var indices = Set<Int>()
-        for slot in 0..<target {
+        for slot in 0..<reportAxisLabels {
             indices.insert(Swift.min(Int(Float(slot) * step), count - 1))
         }
         indices.insert(count - 1)

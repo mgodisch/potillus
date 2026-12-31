@@ -388,14 +388,9 @@ extension TodayScreen {
                     drinkDays: model.state.drinkDaysThisWeek,
                     maxDrinkDays: model.state.limitInfo.maxDrinkDaysPerWeek
                 ),
-                // Today's own status decides the colour. A day already spent as
-                // a drink day costs nothing further, so a full bar can stay amber;
-                // a dry day at the cap means the next drink spends a day the user
-                // does not have, and the bar goes red.
                 emphasis: LimitGauge.drinkDaysEmphasis(
                     drinkDays: model.state.drinkDaysThisWeek,
-                    maxDrinkDays: model.state.limitInfo.maxDrinkDaysPerWeek,
-                    todayIsDrinkDay: AlcoholCalculator.isDrinkDay(totalGrams: model.state.totalGrams)
+                    maxDrinkDays: model.state.limitInfo.maxDrinkDaysPerWeek
                 ),
                 // The spoken caption is the parenthesis-free form: read aloud, a
                 // bracket is either silence or the word "bracket", and neither
@@ -473,15 +468,14 @@ extension TodayScreen {
     /// VoiceOver reads "17:16" as two numbers, but speaks a date value in the
     /// locale's own clock form.
     private func entrySpokenLabel(_ entry: ConsumptionEntry) -> Text {
-        let time = Date(timeIntervalSince1970: Double(entry.timestampMillis) / 1000.0)
         // `Text(_:style:)` renders in the DEVICE frame with no way to override it,
-        // so the recorded frame is applied by shifting the instant by the
-        // difference between the two. The value spoken is then the same clock
-        // time the row shows; without this the two disagreed after a flight or a
-        // daylight-saving switch, which is worse than either being wrong alone.
-        let shown = DayResolver.displayTimeZone(utcOffsetSeconds: entry.utcOffsetSeconds)
-        let shift = TimeInterval(shown.secondsFromGMT(for: time) - TimeZone.current.secondsFromGMT(for: time))
-        return Text(time.addingTimeInterval(shift), style: .time)
+        // so it is given the instant at which a clock there reads the recorded time.
+        // The value spoken is then the same clock time the row shows, also after a
+        // flight or a daylight-saving switch.
+        let time = EntrySheetDate.shownInstant(
+            timestampMillis: entry.timestampMillis, utcOffsetSeconds: entry.utcOffsetSeconds
+        )
+        return Text(time, style: .time)
             + Text(Loc.string(", %1$@", entry.drinkName, locale: locale))
     }
 
@@ -559,8 +553,18 @@ extension TodayScreen {
     /// "Average <month>: <value> grams per day" — the spoken form of the caption
     /// and value above. The visible pair abbreviates both halves ("Ø", "g/day");
     /// spelled out they are the same sentence a sighted user reads at a glance.
+    ///
+    /// Without a day that counts there is no average, and the sentence says so.
     private var monthlyAverageSpoken: String {
-        Loc.string(
+        guard model.state.monthHasCountedDays else {
+            return Loc.string(
+                "%1$@: %2$@",
+                monthlyAverageCaption,
+                Loc.string("No data for this period.", locale: locale),
+                locale: locale
+            )
+        }
+        return Loc.string(
             "Average %1$@: %2$@ grams of alcohol per day",
             monthName(model.state.logicalDate),
             Loc.number(model.state.monthlyAvgPerDay, fractionDigits: 1, locale: locale),
@@ -588,8 +592,11 @@ extension TodayScreen {
     }
 
     /// A per-day gram value with its localized "g/day" unit.
+    ///
+    /// A dash while no day of the month counts: there is no average to state then.
     private func perDay(_ value: Double) -> String {
-        "\(Loc.number(value, fractionDigits: 1, locale: locale)) \(Loc.string("g/day", locale: locale))"
+        guard model.state.monthHasCountedDays else { return "–" }
+        return "\(Loc.number(value, fractionDigits: 1, locale: locale)) \(Loc.string("g/day", locale: locale))"
     }
 
     /// The trend arrow's SF Symbol. Only read when the trend is not `.flat`.
@@ -719,7 +726,6 @@ extension Emphasis {
     var tint: Color {
         switch self {
         case .calm: return .accentColor
-        case .warning: return .statusWarning
         case .danger: return .statusDanger
         }
     }

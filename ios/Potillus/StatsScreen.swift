@@ -222,14 +222,17 @@ struct StatsScreen: View {
             ) { grams(model.state.totalGrams) }
             metricRow(
                 Loc.string("Average per Day", locale: locale),
-                spokenLabel: gramsSpoken("Average per Day", model.state.averagePerDay)
-            ) { grams(model.state.averagePerDay) }
+                spokenLabel: averageSpoken(
+                    "Average per Day", model.state.averagePerDay, exists: model.state.hasCountedDays
+                )
+            ) { average(model.state.averagePerDay, exists: model.state.hasCountedDays) }
             metricRow(
                 Loc.string("Average per Drinking Day", locale: locale),
-                spokenLabel: gramsSpoken("Average per Drinking Day", model.state.averagePerDrinkDay)
-            ) {
-                grams(model.state.averagePerDrinkDay)
-            }
+                spokenLabel: averageSpoken(
+                    "Average per Drinking Day", model.state.averagePerDrinkDay,
+                    exists: model.state.hasDrinkDays
+                )
+            ) { average(model.state.averagePerDrinkDay, exists: model.state.hasDrinkDays) }
             metricRow(Loc.string("Days Over Daily Limit", locale: locale)) {
                 count(model.state.daysOverDailyLimit)
             }
@@ -284,46 +287,39 @@ struct StatsScreen: View {
                     // Arrow and percentage are one value: they travel together
                     // into whichever arrangement MetricRow picks. After a dry
                     // period the arrow stands alone; a rise from zero has no
-                    // percentage. While no day of the period counts yet there is
-                    // no average to compare, and a dash stands in for both.
-                    if model.state.hasCountedDays {
+                    // percentage. An unchanged trend is a dash, on Android too, and
+                    // so is a period without a day that counts yet, which has no
+                    // average to compare.
+                    if model.state.trend == .flat {
+                        Text(verbatim: "–").foregroundStyle(.secondary)
+                    } else {
                         HStack(spacing: 4) {
                             Image(systemName: trendSymbol)
                                 .foregroundStyle(trendColor)
-                            if let percent = shownTrendPercent { trend(percent) }
+                            if let percent = model.state.trendPercent { trend(percent) }
                         }
-                    } else {
-                        Text(verbatim: "–").foregroundStyle(.secondary)
                     }
                 }
             }
         }
     }
 
-    /// The arrow follows `Trend`, which rounds before comparing; the percentage
-    /// does not. They may disagree by a hair, deliberately — see `StatsAggregator`.
+    /// The trend arrow's SF Symbol. Only read when the trend is not `.flat`.
     private var trendSymbol: String {
-        switch model.state.trend {
-        case .up: return "arrow.up.right"
-        case .down: return "arrow.down.right"
-        case .flat: return "arrow.right"
-        }
+        model.state.trend == .down ? "arrow.down.right" : "arrow.up.right"
     }
 
     /// Down is good here. A rising trend in alcohol consumption is not a success.
     private var trendColor: Color {
-        switch model.state.trend {
-        case .up: return .statusDangerText
-        case .down: return .statusSuccess
-        case .flat: return .secondary
-        }
+        model.state.trend == .down ? .statusSuccess : .statusDangerText
     }
 
     // ── Breakdowns ───────────────────────────────────────────────────────────
 
     private var categories: some View {
         Section(Loc.string("Categories", locale: locale)) {
-            let total = model.state.categoryBreakdown.values.reduce(0, +)
+            // Whole percent that add up to 100, by the rule the PDF report uses too.
+            let percents = StatsAggregator.wholePercents(model.state.categoryBreakdown)
             // Shown even for a period with nothing in it, like the time-of-day and
             // weekday sections above: an empty ring is "you drank nothing", a
             // vanished section is "this app has no such feature". The reader cannot
@@ -375,7 +371,7 @@ struct StatsScreen: View {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(name(slice.category))
                                     .font(.caption)
-                                Text(legendValue(slice.grams, of: total))
+                                Text(legendValue(slice, percent: percents[slice.category] ?? 0))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -385,7 +381,7 @@ struct StatsScreen: View {
                         // children would read "12,3 g · 45 %" with the separator
                         // and the units as characters, so the label is stated.
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(legendSpoken(slice, of: total))
+                        .accessibilityLabel(legendSpoken(slice, percent: percents[slice.category] ?? 0))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -395,34 +391,42 @@ struct StatsScreen: View {
     }
 
     /// One legend line: "12.3 g · 45 %", the pairing Android's legend uses.
-    private func legendValue(_ grams: Double, of total: Double) -> String {
-        let percent = total > 0 ? grams / total * 100 : 0
-        let gramsText = Loc.number(grams, fractionDigits: 1, locale: locale)
-        let percentText = Loc.number(percent, fractionDigits: 0, locale: locale)
-        return "\(gramsText) g · \(percentText) %"
+    private func legendValue(_ slice: CategorySlice, percent: Int) -> String {
+        let gramsText = Loc.number(slice.grams, fractionDigits: 1, locale: locale)
+        return "\(gramsText) g · \(Loc.count(percent, locale: locale)) %"
     }
 
     /// The same line as a sentence: the category, its share, its grams. The share
     /// comes first because it is what the ring shows and what the eye compares;
     /// the visible line leads with the grams, where the column alignment does that
     /// work instead.
-    private func legendSpoken(_ slice: CategorySlice, of total: Double) -> String {
-        let percent = total > 0 ? slice.grams / total * 100 : 0
-        return Loc.string(
+    private func legendSpoken(_ slice: CategorySlice, percent: Int) -> String {
+        Loc.string(
             "%1$@: %2$@ percent, %3$@ grams of alcohol",
             name(slice.category),
-            Loc.number(percent, fractionDigits: 0, locale: locale),
+            Loc.count(percent, locale: locale),
             Loc.number(slice.grams, fractionDigits: 1, locale: locale),
             locale: locale
         )
     }
 
     /// Largest first, so the biggest slice starts at twelve o'clock and the legend
-    /// reads top-down in the order the ring reads clockwise.
+    /// reads top-down in the order the ring reads clockwise. Equal categories keep the
+    /// order `DrinkCategory` declares them in: a dictionary has none, and they would
+    /// trade places from one launch to the next.
     private var sortedCategories: [CategorySlice] {
-        model.state.categoryBreakdown
-            .map { CategorySlice(category: $0.key, grams: $0.value) }
-            .sorted { $0.grams > $1.grams }
+        let slices = DrinkCategory.allCases.compactMap { category in
+            model.state.categoryBreakdown[category].map { CategorySlice(category: category, grams: $0) }
+        }
+        // The index is compared as well, because `sorted(by:)` promises nothing about
+        // equal elements.
+        return slices.enumerated()
+            .sorted { left, right in
+                left.element.grams == right.element.grams
+                    ? left.offset < right.offset
+                    : left.element.grams > right.element.grams
+            }
+            .map { $0.element }
     }
 }
 
@@ -442,6 +446,23 @@ extension StatsScreen {
             .monospacedDigit()
     }
 
+    /// An average in grams, or a dash where it has nothing to divide by.
+    @ViewBuilder
+    fileprivate func average(_ value: Double, exists: Bool) -> some View {
+        if exists { grams(value) } else { Text(verbatim: "–").foregroundStyle(.secondary) }
+    }
+
+    /// The same row for VoiceOver: `gramsSpoken`, or the words for "no data".
+    fileprivate func averageSpoken(_ label: String, _ value: Double, exists: Bool) -> String {
+        guard !exists else { return gramsSpoken(label, value) }
+        return Loc.string(
+            "%1$@: %2$@",
+            Loc.string(label, locale: locale),
+            Loc.string("No data for this period.", locale: locale),
+            locale: locale
+        )
+    }
+
     /// "Total in Period: 123.4 grams of alcohol" — the row as one sentence.
     ///
     /// The drawn value ends in `g`, which a reader gives back as a letter. The
@@ -456,30 +477,26 @@ extension StatsScreen {
         )
     }
 
-    /// The percentage beside the arrow, or `nil` for none. A flat trend always
-    /// states one, if need be its nought.
-    fileprivate var shownTrendPercent: Double? {
-        model.state.trend == .flat ? model.state.trendPercent ?? 0.0 : model.state.trendPercent
-    }
-
     /// The trend for VoiceOver: the figure, or in words that it rose from zero or
-    /// that there is nothing to compare yet.
+    /// that there is nothing to compare yet. An unchanged trend draws a dash and
+    /// speaks its nought: "no change" is a figure, not an absence.
     fileprivate var trendSpoken: String {
         guard model.state.hasCountedDays else {
             return Loc.string("No data for this period.", locale: locale)
         }
-        guard let percent = shownTrendPercent else { return Loc.string("up from zero", locale: locale) }
+        guard model.state.trend != .flat else {
+            return Loc.string("%1$@ percent", Loc.count(0, locale: locale), locale: locale)
+        }
+        guard let percent = model.state.trendPercent else { return Loc.string("up from zero", locale: locale) }
         return Loc.string(
-            "%1$@ percent",
-            Loc.number(percent, fractionDigits: 1, locale: locale, signed: true),
-            locale: locale
+            "%1$@ percent", Loc.twoPlaces(percent, locale: locale, signed: true), locale: locale
         )
     }
 
     /// The percentage alone; the trend arrow is put beside it at the call site,
     /// and `MetricRow` arranges the pair as one value.
     fileprivate func trend(_ value: Double) -> some View {
-        Text("\(Loc.number(value, fractionDigits: 1, locale: locale, signed: true)) %").monospacedDigit()
+        Text("\(Loc.twoPlaces(value, locale: locale, signed: true)) %").monospacedDigit()
     }
 
     fileprivate func count(_ value: Int) -> some View {
@@ -605,19 +622,18 @@ extension StatsScreen {
     // ── The consumption chart's x-axis ───────────────────────────────────────
     //
     // Android's rule, adopted here so the two charts read alike
-    // (`ChartComponents.kt`): up to twelve bars carry a label each, beyond that a
-    // handful of evenly spaced ones give the axis context. Which bars exist
+    // (`ChartComponents.kt`): up to twelve bars carry a label each, beyond that the
+    // Sundays do. Which bars exist
     // depends on the period — seven days, twenty-eight to thirty-one days, or
     // twelve months — so the wording follows the period rather than the count.
 
-    /// The labels below the bars. All of them while they fit; otherwise
-    /// six evenly spaced, first and last included. The choice is the kit's
-    /// (`ReportChart.labelIndices`, pinned by the shared vectors), so the axis
-    /// samples the same buckets as Android's chart and the report.
+    /// The labels below the bars: all of them up to twelve, the Sundays beyond. The
+    /// choice is the kit's (`ReportChart.sundayIndices`, pinned by the shared
+    /// vectors), so the axis names the same bars as Android's.
     fileprivate var chartAxisLabels: [SparseChartAxis.Label] {
         let dates = model.state.chartBuckets.map(\.labelDate)
         return ReportChart
-            .labelIndices(count: dates.count, target: ReportChart.screenAxisLabels)
+            .sundayIndices(dates: dates)
             .map { SparseChartAxis.Label(category: dates[$0], text: chartAxisLabel(for: dates[$0])) }
     }
 

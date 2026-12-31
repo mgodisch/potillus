@@ -8,7 +8,8 @@
     "calculateBAC and the constants widmarkR and beta are Android only: the App Store accepts such an estimate only from apps paired with measuring hardware, so the iOS suite passes over them.",
     "calculateBAC integrates dose by dose: elimination runs between doses and is clamped at zero, so a gap in which the estimate reaches zero cannot be subtracted twice. The lumped form that anchored elimination at the first dose of the day underestimated a split session. The readout carries one decimal.",
     "isOverLimit(total, limit) = total > limit + 1e-6. The tolerance exists because 0.1-g values summed as binary doubles can drift above an exactly-met limit; a strict '>' would then report an exceedance the user cannot see.",
-    "isDrinkDay(total) = total > 0. No tolerance: the comparison is against zero, not against a user-set limit, and grams live on a 0.1 g grid. A day of alcohol-free entries has a summary row but no alcohol, and is a dry day on every surface."
+    "isDrinkDay(total) = total > 0. No tolerance: the comparison is against zero, not against a user-set limit, and grams live on a 0.1 g grid. A day of alcohol-free entries has a summary row but no alcohol, and is a dry day on every surface.",
+    "countLimitViolations: a case may carry countFrom, the first day that is counted. The days before it are the lead-in: they fill the trailing seven-day windows of later days. Absent, every day is counted."
   ],
   "constants": {
     "ethanolDensity": 0.789,
@@ -710,6 +711,92 @@
       "expected": {
         "daysOverDailyLimit": 0,
         "daysOverWeeklyLimit": 1,
+        "daysOverDrinkDayLimit": 0
+      }
+    },
+    {
+      "description": "Lead-in days fill the windows of the period and are not counted themselves",
+      "days": [
+        [
+          "2026-12-28",
+          30.0
+        ],
+        [
+          "2026-12-29",
+          30.0
+        ],
+        [
+          "2026-12-30",
+          30.0
+        ],
+        [
+          "2026-12-31",
+          30.0
+        ],
+        [
+          "2027-01-01",
+          15.0
+        ]
+      ],
+      "dailyLimitGrams": 20.0,
+      "weeklyLimitGrams": 80.0,
+      "maxDrinkDaysPerWeek": 4,
+      "countFrom": "2027-01-01",
+      "expected": {
+        "daysOverDailyLimit": 0,
+        "daysOverWeeklyLimit": 1,
+        "daysOverDrinkDayLimit": 1
+      }
+    },
+    {
+      "description": "A lead-in day leaves the window on the seventh day of the period",
+      "days": [
+        [
+          "2026-12-31",
+          70.0
+        ],
+        [
+          "2027-01-06",
+          15.0
+        ],
+        [
+          "2027-01-07",
+          15.0
+        ]
+      ],
+      "dailyLimitGrams": 100.0,
+      "weeklyLimitGrams": 80.0,
+      "maxDrinkDaysPerWeek": 1,
+      "countFrom": "2027-01-01",
+      "expected": {
+        "daysOverDailyLimit": 0,
+        "daysOverWeeklyLimit": 1,
+        "daysOverDrinkDayLimit": 2
+      }
+    },
+    {
+      "description": "A dry period after a heavy lead-in counts nothing",
+      "days": [
+        [
+          "2026-12-30",
+          90.0
+        ],
+        [
+          "2026-12-31",
+          90.0
+        ],
+        [
+          "2027-01-01",
+          0.0
+        ]
+      ],
+      "dailyLimitGrams": 20.0,
+      "weeklyLimitGrams": 80.0,
+      "maxDrinkDaysPerWeek": 1,
+      "countFrom": "2027-01-01",
+      "expected": {
+        "daysOverDailyLimit": 0,
+        "daysOverWeeklyLimit": 0,
         "daysOverDrinkDayLimit": 0
       }
     }

@@ -57,22 +57,21 @@ final class LimitGaugeTests: XCTestCase {
 
     // ── Colour: from the UNCLAMPED value, so an overflow still shows ─────────
 
-    func testEmphasisBandsForGramBars() {
-        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 14.9, limitGrams: 20), .calm)
-        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 15.0, limitGrams: 20), .warning, "75 % exactly")
-        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 19.9, limitGrams: 20), .warning)
-        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 20.0, limitGrams: 20), .warning, "at the limit, not over it")
+    func testAGramBarIsRedOnlyOverTheLimit() {
+        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 15.0, limitGrams: 20), .calm)
+        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 19.9, limitGrams: 20), .calm)
+        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 20.0, limitGrams: 20), .calm, "at the limit, not over it")
         XCTAssertEqual(LimitGauge.emphasis(totalGrams: 20.1, limitGrams: 20), .danger, "the smallest real exceedance")
         XCTAssertEqual(LimitGauge.emphasis(totalGrams: 26.0, limitGrams: 20), .danger)
     }
 
     /// The red band is `isOverLimit`, epsilon and all: drift-sized excess stays
-    /// amber, excess above the epsilon is red. The inputs are the boundary cases
+    /// calm, excess above the epsilon is red. The inputs are the boundary cases
     /// `test-vectors/alcohol-calculator.json` pins for `isOverLimit`, so this
     /// test fails the moment the bar and the shared predicate part ways.
     func testEmphasisToleratesFloatDriftAtTheLimit() {
-        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 190.60000000000002, limitGrams: 190.6), .warning)
-        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 20.0000005, limitGrams: 20.0), .warning)
+        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 190.60000000000002, limitGrams: 190.6), .calm)
+        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 20.0000005, limitGrams: 20.0), .calm)
         XCTAssertEqual(LimitGauge.emphasis(totalGrams: 20.00001, limitGrams: 20.0), .danger)
     }
 
@@ -97,83 +96,17 @@ final class LimitGaugeTests: XCTestCase {
         XCTAssertEqual(LimitGauge.emphasis(totalGrams: total, limitGrams: limit), .danger)
     }
 
-    // ── Drink days: a full bar means "may I drink NOW?" ──────────────────────
+    // ── Drink days: the same question, in whole numbers ──────────────────────
 
-    /// At the cap, but today already spent a drink day: another drink today costs
-    /// no further day, so the user may keep drinking. Amber.
-    func testAtTheCapWithTodayAlreadyADrinkDayIsAmber() {
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 5, maxDrinkDays: 5, todayIsDrinkDay: true),
-            .warning
-        )
-    }
-
-    /// The same 5/5 bar, but today is still dry: the first drink would spend a
-    /// sixth drink day. Red — the bar looks identical, the answer does not.
-    func testAtTheCapWithTodayStillDryIsRed() {
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 5, maxDrinkDays: 5, todayIsDrinkDay: false),
-            .danger
-        )
-    }
-
-    func testExceedingTheCapIsRedEitherWay() {
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 6, maxDrinkDays: 5, todayIsDrinkDay: true), .danger
-        )
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 6, maxDrinkDays: 5, todayIsDrinkDay: false), .danger
-        )
-    }
-
-    func testDrinkDayBandsBelowTheCap() {
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 0, maxDrinkDays: 5, todayIsDrinkDay: false), .calm
-        )
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 3, maxDrinkDays: 5, todayIsDrinkDay: false),
-            .calm, "60 %"
-        )
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 4, maxDrinkDays: 5, todayIsDrinkDay: false),
-            .warning, "80 %"
-        )
-    }
-
-    /// The bar must never contradict the traffic-light dot, since both answer
-    /// "may I drink now?". Pinned across the whole grid.
-    func testTheBarAgreesWithTheTrafficLightGate() {
+    func testTheDrinkDayBarIsRedOnlyOverTheCap() {
         for maxDays in 1...7 {
             for days in 0...(maxDays + 2) {
-                for todayIsDrinkDay in [true, false] where !(days == 0 && todayIsDrinkDay) {
-                    let gaugeSaysDanger = LimitGauge.drinkDaysEmphasis(
-                        drinkDays: days, maxDrinkDays: maxDays, todayIsDrinkDay: todayIsDrinkDay
-                    ) == .danger
-
-                    // The dot's own gate, computed independently.
-                    let pastDrinkDays = days - (todayIsDrinkDay ? 1 : 0)
-                    let dotSaysDanger = pastDrinkDays >= maxDays
-
-                    XCTAssertEqual(
-                        gaugeSaysDanger, dotSaysDanger,
-                        "days=\(days) max=\(maxDays) todayIsDrinkDay=\(todayIsDrinkDay)"
-                    )
-                }
+                XCTAssertEqual(
+                    LimitGauge.drinkDaysEmphasis(drinkDays: days, maxDrinkDays: maxDays),
+                    days > maxDays ? .danger : .calm, "days=\(days) max=\(maxDays)"
+                )
             }
         }
-    }
-
-    /// The gram bar and the drink-day bar treat a full bar differently, and that
-    /// is the point: a full gram bar is amber (the allowance is spent, not
-    /// exceeded), while a full drink-day bar over a still-dry today is red (the
-    /// next drink would spend a day the user does not have). Pin it, so a future
-    /// "consistency" refactor argues with a test.
-    func testAFullGramBarIsAmberButAFullDrinkDayBarOverADryTodayIsRed() {
-        XCTAssertEqual(LimitGauge.emphasis(totalGrams: 20, limitGrams: 20), .warning)
-        XCTAssertEqual(
-            LimitGauge.drinkDaysEmphasis(drinkDays: 5, maxDrinkDays: 5, todayIsDrinkDay: false),
-            .danger
-        )
     }
 
     func testDrinkDayFillIsClampedAndSafeAgainstAZeroCap() {

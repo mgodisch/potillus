@@ -259,9 +259,11 @@ värmekarta sitter uppe till
 ### Månadsvyn
 
 Månadsvyn visar ett vanligt månadsrutnät och är den vy du börjar i. Ovanför
-rutnätet står månaden, med en pil på var sida för att bläddra. Dagar med
-poster bär en prick: en blå för en dryckesdag under gränserna, en röd för en
-dryckesdag som spräckt en gräns. Dagar utan poster bär ingen prick.
+rutnätet står månaden, med en pil på var sida för att bläddra. Dryckesdagar
+bär en prick: en blå när dagsgränsen har hållits, en röd när den har
+överskridits. De två 7-dagarsgränserna påverkar inte färgen. Dagar utan
+alkohol bär ingen prick. Alkoholfria drycker kan registreras, men räknas
+överallt som inte druckna, även när dryckesdagar och nykterhet räknas.
 
 En tryckning väljer dagen och listar dess poster nedanför. Där går de att
 redigera och radera precis som den aktuella dagen på skärmen _{{today}}_, och
@@ -287,8 +289,11 @@ _{{week}}_, _{{month}}_ eller _{{year}}_. Allt nedanför rättar sig efter det
 valet. _{{week}}_ betyder alltid ett glidande fönster på sju dagar som består
 av idag och de sex dagarna före. Varje beräkning ignorerar poster från före
 datumet _{{stats_from_label}}_ i _{{settings}}_. Finns inga poster i den
-valda perioden {{#android}}står det ”{{no_data}}” i
-diagrammen{{/android}}{{#ios}}står avsnitten kvar och visar nollor{{/ios}}.
+valda perioden {{#android}}visar det första diagrammet gröna bockar,
+avsnitten _{{stats_time_of_day}}_ och _{{stats_category_breakdown}}_ saknas,
+och under _{{stats_weekday}}_ står det ”{{no_data}}”{{/android}}{{#ios}}står
+avsnitten kvar och visar nollor eller ”–”, medan _{{abstinent_days}}_
+fortfarande räknas{{/ios}}.
 
 ### Bakåt i tiden
 
@@ -398,10 +403,12 @@ Rapporten täcker exakt den valda perioden: exporterar du juli efter att ha
 druckit elva dagar får du en rapport över trettioen dagar, med tjugo nyktra
 dagar och ett dagsgenomsnitt som delar med trettioen. Månadstabellen tar upp
 varje månad i perioden, även en månad utan en enda post. Det är det som gör
-att rapportens siffror stämmer med skärmen _{{statistics}}_. Slutar den valda
-perioden idag slutar rapporten igår så länge inget är registrerat idag: en
-påbörjad dag skulle dra ned genomsnittet och räknas som nykter innan den är
-slut.
+att rapportens siffror stämmer med skärmen _{{statistics}}_. Undantag är
+_{{longest_streak}}_ och _{{current_streak}}_: dem mäter rapporten bara inom
+perioden. Slutar den valda perioden idag slutar rapporten igår så länge ingen
+alkohol är registrerad idag: en påbörjad dag skulle dra ned genomsnittet och
+räknas som nykter innan den är slut. Börjar den valda perioden före datumet
+under _{{stats_from_label}}_ räknar rapporten även med posterna före det.
 
 För PDF-rapporten öppnas {{#android}}systemets utskriftsdialog, där du kan
 skriva ut den eller spara den som fil.{{/android}}{{#ios}}systemets
@@ -525,7 +532,9 @@ formel](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A är den rena alkoholen i gram, P kroppsvikten i kilogram, r
 fördelningskoefficienten, β nedbrytningstakten på ungefär 0,15 ‰ i timmen,
-och t timmarna sedan den första drycken.
+och t timmarna sedan drycken. Formeln gäller för en enda dryck. Vid flera
+räknar appen vidare från dryck till dryck, och talet faller aldrig under noll
+på vägen.
 
 Appen registrerar inte ditt kön och räknar därför medvetet försiktigt: r är
 fast satt till 0,6, den mindre av de två klassiska koefficienterna. Ett

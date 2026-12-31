@@ -266,9 +266,11 @@ mapa de calor anual está em cima à
 
 A vista mensal mostra uma grelha de mês vulgar e é a vista por onde começa.
 Por cima da grelha está o mês, com uma seta de cada lado para folhear. Os
-dias com registos trazem um ponto: azul para um dia de consumo abaixo dos
-limites, vermelho para um dia de consumo que quebrou um limite. Os dias sem
-registos não trazem ponto.
+dias de consumo trazem um ponto: azul se o limite diário foi respeitado,
+vermelho se foi ultrapassado. Os dois limites de 7 dias não influenciam a
+cor. Os dias sem álcool não trazem ponto. As bebidas sem álcool podem ser
+registadas, mas contam em todo o lado como não consumidas, também na contagem
+dos dias de consumo e da abstinência.
 
 Um toque seleciona o dia e lista os seus registos por baixo. Aí eles
 editam-se e eliminam-se tal como os do dia em curso no ecrã _{{today}}_, e o
@@ -293,9 +295,11 @@ _{{week}}_, _{{month}}_ ou _{{year}}_. Tudo o que está por baixo se refere a
 essa escolha. _{{week}}_ significa sempre uma janela deslizante de sete dias
 formada por hoje e pelos seis dias anteriores. Cada cálculo ignora os
 registos anteriores à data _{{stats_from_label}}_ em _{{settings}}_. Se não
-houver registos no período escolhido, {{#android}}nos gráficos aparece
-«{{no_data}}»{{/android}}{{#ios}}as secções ficam onde estão e mostram
-zeros{{/ios}}.
+houver registos no período escolhido, {{#android}}o primeiro gráfico mostra
+vistos verdes, as secções _{{stats_time_of_day}}_ e
+_{{stats_category_breakdown}}_ não aparecem, e em _{{stats_weekday}}_ lê-se
+«{{no_data}}»{{/android}}{{#ios}}as secções ficam onde estão e mostram zeros
+ou «–», enquanto os _{{abstinent_days}}_ continuam a ser contados{{/ios}}.
 
 ### Recuar no tempo
 
@@ -407,9 +411,13 @@ ter bebido em onze dias, obtém um relatório sobre trinta e um dias, com vinte
 dias de abstinência e uma média diária que divide por trinta e um. A tabela
 dos meses inscreve cada mês do período, mesmo um sem um único registo. É isso
 que faz os números do relatório baterem certo com os do ecrã
-_{{statistics}}_. Se o período escolhido acabar hoje, o relatório acaba ontem
-enquanto nada estiver registado hoje: um dia começado puxaria a média para
-baixo e contaria como abstinente antes de estar terminado.
+_{{statistics}}_. As exceções são _{{longest_streak}}_ e
+_{{current_streak}}_: o relatório mede-as só dentro do período. Se o período
+escolhido acabar hoje, o relatório acaba ontem enquanto não houver álcool
+registado hoje: um dia começado puxaria a média para baixo e contaria como
+abstinente antes de estar terminado. Se o período escolhido começar antes da
+data definida em _{{stats_from_label}}_, o relatório conta também os registos
+anteriores.
 
 Para o relatório PDF abre-se {{#android}}a caixa de diálogo de impressão do
 sistema, de onde o pode imprimir ou guardar como
@@ -541,7 +549,9 @@ Widmark](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A é o álcool puro em gramas, P o peso corporal em quilogramas, r o
 coeficiente de distribuição, β a taxa de eliminação de cerca de 0,15 ‰ por
-hora, e t as horas passadas desde a primeira bebida.
+hora, e t as horas passadas desde a bebida. A fórmula vale para uma única
+bebida. Com várias, a aplicação calcula de uma bebida para a seguinte, e o
+valor nunca desce abaixo de zero.
 
 A aplicação não regista o seu sexo e calcula por isso deliberadamente do lado
 prudente: r está fixado em 0,6, o menor dos dois coeficientes clássicos. Um r

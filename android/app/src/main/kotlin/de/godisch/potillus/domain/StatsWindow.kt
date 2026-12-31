@@ -229,6 +229,26 @@ object StatsWindows {
     }
 
     /**
+     * First day of the lead-in: the days before [from] that the trailing 7-day
+     * windows of the period's first days reach into.
+     *
+     * Six days before [from], but never before [floor]: entries before the
+     * statistics start are ignored in every figure, also as part of a window. A floor
+     * on or after [from] leaves no lead-in, and the result is [from] itself.
+     *
+     * The Swift twin is `StatsWindows.leadInFrom`; `stats-window.json` pins both.
+     *
+     * @param from First day of the period, after the floor was applied.
+     * @param floor The user's statistics start date, or the empty string.
+     */
+    fun leadInFrom(from: String, floor: String): String {
+        val earliest = DayResolver.formatDate(
+            DayResolver.parseDate(from).minusDays((AlcoholCalculator.WINDOW_DAYS - 1).toLong()),
+        )
+        return minOf(from, maxOf(earliest, floor))
+    }
+
+    /**
      * Raises both windows' start to [floor], if the user set one.
      *
      * String comparison, not date arithmetic: `yyyy-MM-dd` sorts

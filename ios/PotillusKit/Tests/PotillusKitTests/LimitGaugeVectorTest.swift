@@ -27,7 +27,7 @@ import XCTest
 @testable import PotillusKit
 
 /// Drives `LimitGauge` from the shared `limit-gauge.json` vectors — the file
-/// Android's `LimitGaugeVectorTest.kt` feeds to its new `domain/LimitGauge.kt`,
+/// Android's `LimitGaugeVectorTest.kt` feeds to its `domain/LimitGauge.kt`,
 /// the twin that replaced the rules inline in `LimitBar` and `DrinkDaysBar`.
 /// `LimitGaugeTests` next door reasons about the rules; this file only checks
 /// that both ports give one answer.
@@ -56,8 +56,7 @@ final class LimitGaugeVectorTest: XCTestCase {
             )
             XCTAssertEqual(
                 LimitGauge.drinkDaysEmphasis(
-                    drinkDays: testCase.drinkDays, maxDrinkDays: testCase.maxDrinkDays,
-                    todayIsDrinkDay: testCase.todayIsDrinkDay
+                    drinkDays: testCase.drinkDays, maxDrinkDays: testCase.maxDrinkDays
                 ).rawValue,
                 testCase.emphasis, "\(testCase.description): emphasis"
             )
@@ -75,7 +74,7 @@ struct LimitGaugeVectors: Decodable {
         let totalGrams: Double
         let limitGrams: Double
         let fill: Double
-        /// `Emphasis.rawValue`: CALM, WARNING or DANGER.
+        /// `Emphasis.rawValue`: CALM or DANGER.
         let emphasis: String
     }
 
@@ -83,7 +82,6 @@ struct LimitGaugeVectors: Decodable {
         let description: String
         let drinkDays: Int
         let maxDrinkDays: Int
-        let todayIsDrinkDay: Bool
         let fill: Double
         let emphasis: String
     }

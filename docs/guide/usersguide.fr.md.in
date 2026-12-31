@@ -282,10 +282,12 @@ et la carte de chaleur annuelle se trouve en haut à
 
 La vue mensuelle montre une grille de mois ordinaire et c’est celle par
 laquelle vous commencez. Le mois est nommé au-dessus de la grille, avec une
-flèche de chaque côté pour feuilleter. Les jours comportant des entrées
-portent un point : bleu pour un jour de consommation sous les limites, rouge
-pour un jour de consommation qui a dépassé une limite. Les jours sans entrée
-ne portent pas de point.
+flèche de chaque côté pour feuilleter. Les jours de consommation portent un
+point : bleu si la limite journalière est respectée, rouge si elle est
+dépassée. Les deux limites sur 7 jours n’influent pas sur la couleur. Les
+jours sans alcool ne portent pas de point. Les boissons sans alcool peuvent
+être enregistrées, mais elles comptent partout comme non consommées, y
+compris dans le décompte des jours de consommation et de l’abstinence.
 
 Une pression sélectionne le jour et liste ses entrées en dessous. Elles s’y
 modifient et s’y suppriment exactement comme celles du jour en cours sur
@@ -312,9 +314,12 @@ haut : _{{week}}_, _{{month}}_ ou _{{year}}_. Tout ce qui suit se rapporte à
 ce choix. _{{week}}_ désigne toujours une fenêtre glissante de sept jours
 composée d’aujourd’hui et des six jours précédents. Chaque calcul ignore les
 entrées antérieures à la date _{{stats_from_label}}_ dans _{{settings}}_.
-S’il n’y a aucune entrée dans la période choisie, {{#android}}les graphiques
-affichent « {{no_data}} »{{/android}}{{#ios}}les sections restent en place et
-affichent des zéros{{/ios}}.
+S’il n’y a aucune entrée dans la période choisie, {{#android}}le premier
+graphique montre des coches vertes, les sections _{{stats_time_of_day}}_ et
+_{{stats_category_breakdown}}_ sont absentes, et _{{stats_weekday}}_ affiche
+« {{no_data}} »{{/android}}{{#ios}}les sections restent en place et affichent
+des zéros ou « – », tandis que les _{{abstinent_days}}_ continuent d’être
+comptés{{/ios}}.
 
 ### Remonter le temps
 
@@ -433,10 +438,14 @@ après avoir bu onze jours, vous obtenez un rapport sur trente et un jours,
 avec vingt jours d’abstinence et une moyenne journalière qui divise par
 trente et un. Le tableau des mois liste chaque mois de la période, y compris
 un mois sans la moindre entrée. C’est ce qui fait concorder les chiffres du
-rapport avec ceux de l’écran _{{statistics}}_. Si la période choisie se
-termine aujourd’hui, le rapport se termine hier tant que rien n’est
-enregistré aujourd’hui : une journée entamée tirerait la moyenne vers le bas
-et compterait comme abstinente avant d’être finie.
+rapport avec ceux de l’écran _{{statistics}}_. Font exception
+_{{longest_streak}}_ et _{{current_streak}}_ : le rapport ne les mesure qu’à
+l’intérieur de la période. Si la période choisie se termine aujourd’hui, le
+rapport se termine hier tant qu’aucun alcool n’est enregistré aujourd’hui :
+une journée entamée tirerait la moyenne vers le bas et compterait comme
+abstinente avant d’être finie. Si la période choisie commence avant la date
+réglée sous _{{stats_from_label}}_, le rapport compte aussi les entrées
+antérieures.
 
 Pour le rapport PDF, {{#android}}la boîte de dialogue d’impression du système
 s’ouvre, d’où vous pouvez l’imprimer ou l’enregistrer comme
@@ -570,7 +579,9 @@ Si un poids corporel est saisi, Libellus Potionis estime l’alcoolémie par la
 
 A est l’alcool pur en grammes, P le poids corporel en kilogrammes, r le
 coefficient de diffusion, β le taux d’élimination d’environ 0,15 ‰ par heure,
-et t les heures écoulées depuis la première boisson.
+et t les heures écoulées depuis la boisson. La formule vaut pour une seule
+boisson. S’il y en a plusieurs, l’application calcule d’une boisson à la
+suivante, et la valeur ne descend jamais au-dessous de zéro.
 
 L’application ne relève pas votre sexe et calcule donc délibérément du côté
 prudent : r est fixé à 0,6, le plus petit des deux coefficients classiques.

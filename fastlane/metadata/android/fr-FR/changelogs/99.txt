@@ -1,7 +1,9 @@
-Corrections : dans les rapports PDF de huit mois ou plus, la moyenne et la médiane des jours de consommation par mois étaient trop élevées.
+Correction : jours de consommation par mois dans les rapports PDF.
 
-Le premier jour d’un mois ou d’une année, la tendance n’affiche plus de baisse avant la première boisson.
+Les barres de limite sont bleues, et rouges seulement au-delà.
 
-Le point d’état n’apparaît plus quand vous modifiez une entrée sur l’écran Aujourd’hui ; il comptait l’entrée deux fois.
+En début de mois ou d’année, tous les jours au-dessus des limites sur 7 jours comptent, et la tendance n’affiche plus de baisse avant la première boisson.
 
-Si l’appareil n’a pas de verrouillage d’écran, l’appli indique que le verrouillage biométrique en nécessite un.
+Le point d’état n’apparaît plus à la modification d’une entrée sous Aujourd’hui ; il la comptait deux fois.
+
+Sans verrouillage d’écran, l’appli indique que le verrouillage biométrique en nécessite un.

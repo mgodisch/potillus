@@ -249,9 +249,11 @@ a roční teplotní mapou sedí
 ### Měsíční zobrazení
 
 Měsíční zobrazení ukazuje běžnou mřížku měsíce a je tím, kterým začínáte. Nad
-mřížkou stojí měsíc, po každé straně jedna šipka k listování. Dny se záznamy
-nesou tečku: modrou pro den pití pod limity, červenou pro den pití, který
-limit překročil. Dny bez záznamů tečku nenesou.
+mřížkou stojí měsíc, po každé straně jedna šipka k listování. Dny pití nesou
+tečku: modrou, když je denní limit dodržen, červenou, když byl překročen. Oba
+sedmidenní limity barvu neovlivňují. Dny bez alkoholu tečku nenesou.
+Nealkoholické nápoje lze zaznamenat, všude se ale berou jako nevypité, i při
+počítání dnů pití a abstinence.
 
 Klepnutí vybere den a vypíše jeho záznamy pod ním. Tam se dají upravovat a
 mazat přesně jako dnešní den na obrazovce _{{today}}_ a tlačítko plus
@@ -275,9 +277,12 @@ Obrazovka _{{statistics}}_ rozebírá. Délka období se volí nahoře: _{{week}
 _{{month}}_ nebo _{{year}}_. Vše pod tím se řídí touto volbou. _{{week}}_
 znamená vždy klouzavé okno sedmi dní složené z dneška a šesti předchozích
 dnů. Každý výpočet pomíjí záznamy před datem _{{stats_from_label}}_ v
-_{{settings}}_. Nejsou-li ve zvoleném období žádné záznamy, {{#android}}stojí
-v grafech „{{no_data}}“{{/android}}{{#ios}}zůstávají oddíly na místě a
-ukazují nuly{{/ios}}.
+_{{settings}}_. Nejsou-li ve zvoleném období žádné záznamy,
+{{#android}}ukazuje první graf zelená zatržítka, oddíly
+_{{stats_time_of_day}}_ a _{{stats_category_breakdown}}_ chybějí a pod
+_{{stats_weekday}}_ stojí „{{no_data}}“{{/android}}{{#ios}}zůstávají oddíly
+na místě a ukazují nuly nebo „–“, zatímco _{{abstinent_days}}_ se počítají
+dál{{/ios}}.
 
 ### Zpět v čase
 
@@ -383,10 +388,12 @@ Report pokrývá přesně zvolené období: vyexportujete-li červenec poté, co
 pili v jedenácti dnech, dostanete report na třicet jedna dnů, s dvaceti dny
 abstinence a denním průměrem, který dělí třiceti jedna. Tabulka měsíců uvádí
 každý měsíc období, i takový bez jediného záznamu. To je to, co dává čísla
-reportu do souladu s čísly na obrazovce _{{statistics}}_. Končí-li zvolené
-období dneškem, končí report včerejškem, dokud dnes není nic zaznamenáno:
-načatý den by táhl průměr dolů a počítal by se jako abstinenční, dřív než
-skončí.
+reportu do souladu s čísly na obrazovce _{{statistics}}_. Výjimkou jsou
+_{{longest_streak}}_ a _{{current_streak}}_: report je měří jen uvnitř
+období. Končí-li zvolené období dneškem, končí report včerejškem, dokud dnes
+není zaznamenán žádný alkohol: načatý den by táhl průměr dolů a počítal by se
+jako abstinenční, dřív než skončí. Začíná-li zvolené období před datem
+nastaveným pod _{{stats_from_label}}_, započítá report i dřívější záznamy.
 
 Pro PDF report se otevře {{#android}}systémový tiskový dialog, ze kterého jej
 můžete vytisknout nebo uložit jako soubor.{{/android}}{{#ios}}systémový výběr
@@ -506,8 +513,9 @@ vzorce](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 **BAC [‰] = A / (P × r) − β × t**
 
 A je čistý alkohol v gramech, P tělesná hmotnost v kilogramech, r distribuční
-koeficient, β rychlost odbourávání asi 0,15 ‰ za hodinu a t hodiny od prvního
-nápoje.
+koeficient, β rychlost odbourávání asi 0,15 ‰ za hodinu a t hodiny od nápoje.
+Vzorec platí pro jeden nápoj. Při více nápojích počítá aplikace od nápoje k
+nápoji a hodnota přitom nikdy neklesne pod nulu.
 
 Aplikace nezaznamenává vaše pohlaví, a počítá proto záměrně na opatrnou
 stranu: r je pevně na 0,6, menším ze dvou klasických koeficientů. Menší r

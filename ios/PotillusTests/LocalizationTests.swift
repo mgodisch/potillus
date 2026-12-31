@@ -142,4 +142,13 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(Loc.number(4.2, fractionDigits: 1, locale: english, signed: true), "+4.2")
         XCTAssertEqual(Loc.number(-0.04, fractionDigits: 1, locale: english, signed: true), "0.0")
     }
+
+    /// The trend carries two significant places: one decimal below 10, none from there
+    /// on. The kit's vectors pin the rule; this is its form on screen, sign included.
+    func testATrendCarriesTwoSignificantPlaces() {
+        let german = Loc.locale(for: "de")
+        XCTAssertEqual(Loc.twoPlaces(0.3, locale: german, signed: true), "+0,3")
+        XCTAssertEqual(Loc.twoPlaces(9.96, locale: german, signed: true), "+10")
+        XCTAssertEqual(Loc.twoPlaces(1900, locale: german, signed: true), "+1.900")
+    }
 }

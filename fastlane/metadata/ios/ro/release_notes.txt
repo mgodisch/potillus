@@ -1,6 +1,10 @@
-Corecții: în rapoartele PDF pe opt luni sau mai mult, media și mediana zilelor de consum pe lună ieșeau prea mari.
+Corectat: zilele de consum pe lună în rapoartele PDF.
 
-În prima zi a unei luni sau a unui an, tendința nu mai arată o scădere înainte de prima băutură.
+Barele limitelor sunt albastre, iar roșii doar peste limită.
+
+La începutul unei luni sau al unui an, statistica numără toate zilele peste limitele pe 7 zile, iar tendința nu mai arată o scădere înainte de prima băutură.
+
+După o schimbare a fusului orar, aplicația urmează imediat ziua locală.
 
 Cu limba „(Sistem)”, antetele coloanelor din exportul CSV sunt în limba aplicației.
 

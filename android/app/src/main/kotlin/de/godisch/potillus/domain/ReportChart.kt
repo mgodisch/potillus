@@ -25,6 +25,8 @@
  */
 package de.godisch.potillus.domain
 
+import java.time.DayOfWeek
+
 /**
  * The report chart's presentation arithmetic: bar heights, axis labels and the
  * donut's ring geometry.
@@ -151,25 +153,41 @@ object ReportChart {
     /** Labels the report's trend axis carries once a series outgrows twelve bars. */
     const val REPORT_AXIS_LABELS = 8
 
-    /** Labels the Statistics screen's chart carries once a series outgrows twelve bars. */
-    const val SCREEN_AXIS_LABELS = 6
+    /** The longest series that carries a label below every bar. */
+    const val FULLY_LABELLED_BARS = 12
 
     /**
-     * Indices of the buckets that should carry an x-axis label. For a short
-     * series (≤ 12 bars) every bucket is labelled; for longer series a small,
-     * evenly spaced subset of [target] labels keeps the axis readable. The
-     * first and last buckets are always included. The report asks for
-     * [REPORT_AXIS_LABELS], the Statistics screen for [SCREEN_AXIS_LABELS].
+     * Indices of the bars on the Statistics screen that carry an x-axis label.
+     *
+     * Up to [FULLY_LABELLED_BARS] bars, all of them. Beyond that the series is a
+     * month of days, and its Sundays are labelled: they stand seven bars apart
+     * whatever the month's length, and they show where the weeks end. A fixed number
+     * of labels could not have equal distances in a month of 30 days. Thirteen days
+     * in a row hold at least one Sunday, so the axis is never bare.
+     *
+     * @param dates The bars' logical dates ("YYYY-MM-DD"), one per bar, ascending.
+     */
+    fun sundayIndices(dates: List<String>): List<Int> {
+        if (dates.size <= FULLY_LABELLED_BARS) return dates.indices.toList()
+        return dates.indices.filter { DayResolver.parseDate(dates[it]).dayOfWeek == DayOfWeek.SUNDAY }
+    }
+
+    /**
+     * Indices of the buckets of the REPORT's trend chart that carry an x-axis
+     * label. For a short series (≤ [FULLY_LABELLED_BARS] bars) every bucket is
+     * labelled; for longer series a small, evenly spaced subset of
+     * [REPORT_AXIS_LABELS] labels keeps the axis readable. The first and last
+     * buckets are always included.
      *
      * The step is a 32-bit Float on purpose, on both platforms: for 16 of the
      * first 400 series lengths the truncation lands on other indices than the
      * same arithmetic in Double would. `report-chart.json` pins the result.
      */
-    fun labelIndices(n: Int, target: Int = REPORT_AXIS_LABELS): Set<Int> {
+    fun labelIndices(n: Int): Set<Int> {
         if (n <= 0) return emptySet()
-        if (n <= 12) return (0 until n).toSet()
-        val step = ((n - 1).toFloat() / (target - 1)).coerceAtLeast(1f)
-        return (0 until target)
+        if (n <= FULLY_LABELLED_BARS) return (0 until n).toSet()
+        val step = ((n - 1).toFloat() / (REPORT_AXIS_LABELS - 1)).coerceAtLeast(1f)
+        return (0 until REPORT_AXIS_LABELS)
             .map { (it * step).toInt().coerceAtMost(n - 1) }
             .toSortedSet()
             .apply { add(n - 1) }

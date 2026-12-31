@@ -312,8 +312,7 @@ struct DrinksScreen: View {
                     model.clearErrors()
                     editing = drink
                 } else {
-                    logger.clearFailure()
-                    logging = drink
+                    openLog(drink)
                 }
             }
 
@@ -333,8 +332,7 @@ struct DrinksScreen: View {
                 model.clearErrors()
                 editing = drink
             } else {
-                logger.clearFailure()
-                logging = drink
+                openLog(drink)
             }
         }
         // Trailing swipe: Edit (blue) and Delete (red). Both actions live in this
@@ -364,6 +362,20 @@ struct DrinksScreen: View {
                 Label(Loc.string("Edit", locale: locale), systemImage: "square.and.pencil")
             }
             .tint(.blue)
+        }
+    }
+
+    /// Opens the sheet that logs `drink`.
+    ///
+    /// The day and the remaining capacity are read before it appears. The screen can
+    /// stand open across the day change, and the sheet would then tell the user that a
+    /// drink at this very moment belongs to another day.
+    private func openLog(_ drink: DrinkDefinition) {
+        logger.clearFailure()
+        Task {
+            await capacity.load()
+            await logger.refreshDayContext()
+            logging = drink
         }
     }
 

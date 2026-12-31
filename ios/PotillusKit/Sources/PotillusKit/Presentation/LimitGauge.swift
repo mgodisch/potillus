@@ -39,54 +39,30 @@ import Foundation
 //   The COLOUR is decided from the UNCLAMPED value, so the overflow still shows.
 //   Conflating them would either break the layout or hide the violation.
 //
-// A DELIBERATE ASYMMETRY BETWEEN THE TWO BARS
-//   The two bars follow two different rules, because the two limits mean two
-//   different things.
+// ONE QUESTION FOR ALL THREE BARS: IS THE LIMIT EXCEEDED?
+//   A limit is what the user may have, so a full bar is calm and only the one
+//   beyond it is red. For grams `AlcoholCalculator.isOverLimit` decides, the same
+//   epsilon-guarded check the calendar dots, the statistics chart and the PDF
+//   report use; the epsilon keeps a total that DISPLAYS as exactly the limit from
+//   flipping red through binary floating-point drift. Drink days are whole numbers
+//   and need no tolerance.
 //
-//   GRAMS. Red only when the limit is EXCEEDED, decided by the domain layer's
-//   ONE definition of "over the limit" (`AlcoholCalculator.isOverLimit`) — the
-//   same epsilon-guarded check the calendar dots, the statistics chart and the
-//   PDF report use, and the same rule Android's `LimitBar` applies. Reaching
-//   the limit exactly is allowed (the limit is what the user may consume), so
-//   a full bar stays amber; the epsilon keeps a total that DISPLAYS as exactly
-//   the limit from flipping red through binary floating-point drift.
-//
-//   DRINK DAYS. A full bar does NOT mean stop, because a drink day, once spent,
-//   stays spent for the whole day. What matters is whether the allowance was
-//   already exhausted BEFORE today:
-//
-//     - Today is already a drink day, and today is what completed the count:
-//       drinking more today adds no further drink day. Amber — at the cap, but
-//       today is free.
-//     - Today is NOT yet a drink day and the count is already full: the first
-//       drink today would spend a day the user does not have. Red.
-//
-//   This is precisely `AlcoholCalculator.drinkDayLimitReached`, the ONE named
-//   drink-day gate — the same predicate `trafficLight` consults, mirroring
-//   Kotlin's `drinkDayLimitReached`, and pinned by the `drinkDayLimitReached`
-//   section of `alcohol-calculator.json` on both platforms.
-//
-//   The bar and the traffic-light dot therefore cannot disagree, which they could
-//   under the simpler `days > max` rule: at 5/5 with today already a drink day,
-//   `days > max` is false (amber) — correct — but at 5/5 with today NOT a drink
-//   day it is also false (amber), while the dot is already red. The gate fixes it.
+//   There is no colour for "nearly there". Amber belongs to the traffic-light dot,
+//   where it means that exactly one more serving fits. The dot looks ahead to the
+//   next drink, the bars look back at what was drunk: with four of four drink days
+//   used and today dry, the bar is blue and the dot is red.
 // =============================================================================
 
-/// How urgently a gauge should read. The view chooses the colours.
+/// How a gauge should read. The view chooses the colours.
 public enum Emphasis: String, Sendable, Equatable, CaseIterable {
-    /// Below three quarters of the allowance.
+    /// Within the limit, the limit itself included.
     case calm = "CALM"
-    /// Three quarters or more, but still within the allowance.
-    case warning = "WARNING"
-    /// The allowance is exceeded (grams) or exhausted before today (drink days).
+    /// Over the limit.
     case danger = "DANGER"
 }
 
 /// Turns a total and a limit into what a progress bar needs.
 public enum LimitGauge {
-
-    /// Where the amber band begins.
-    public static let warningThreshold = 0.75
 
     /// The fill fraction, clamped to `0...1` so the bar cannot overflow its track.
     ///
@@ -96,26 +72,14 @@ public enum LimitGauge {
         min(AlcoholCalculator.limitPercent(totalGrams: totalGrams, limitGrams: limitGrams), 1.0)
     }
 
-    /// The colour band for a gram bar.
-    ///
-    /// Red is decided by `AlcoholCalculator.isOverLimit` — the single,
-    /// epsilon-guarded definition of "over the limit" every other surface uses
-    /// (see the file header) — so a total exactly at the limit reads `.warning`,
-    /// never `.danger`. The amber band still comes from the unclamped fraction.
+    /// The emphasis of a gram bar.
     ///
     /// An unconfigured limit (`<= 0`) reads as `.calm`: an empty bar, not a
-    /// permanent alarm. `limitPercent` already guards the division; the guard
-    /// here additionally keeps `isOverLimit` — for which any positive total
-    /// "exceeds" a zero limit — from turning that empty bar red.
+    /// permanent alarm. `isOverLimit` alone would call any amount an excess of zero
+    /// and turn that empty bar red.
     public static func emphasis(totalGrams: Double, limitGrams: Double) -> Emphasis {
         guard limitGrams > 0.0 else { return .calm }
-        if AlcoholCalculator.isOverLimit(totalGrams: totalGrams, limitGrams: limitGrams) {
-            return .danger
-        }
-        let fraction = AlcoholCalculator.limitPercent(
-            totalGrams: totalGrams, limitGrams: limitGrams
-        )
-        return fraction >= warningThreshold ? .warning : .calm
+        return AlcoholCalculator.isOverLimit(totalGrams: totalGrams, limitGrams: limitGrams) ? .danger : .calm
     }
 
     /// The fill fraction for the drink-day bar.
@@ -124,33 +88,12 @@ public enum LimitGauge {
         return min(max(Double(drinkDays) / denominator, 0.0), 1.0)
     }
 
-    /// The colour band for the drink-day bar.
-    ///
-    /// Red when the allowance was already exhausted BEFORE today, because the
-    /// next drink would then spend a drink day the user does not have. A day that
-    /// is already a drink day costs nothing further, so a full bar can still be
-    /// amber. See the file header.
+    /// The emphasis of the drink-day bar.
     ///
     /// - Parameters:
     ///   - drinkDays: Days with alcohol in the trailing window, today included.
     ///   - maxDrinkDays: The allowance.
-    ///   - todayIsDrinkDay: Whether today has already had alcohol. Pass
-    ///     `state.totalGrams > 0`.
-    public static func drinkDaysEmphasis(
-        drinkDays: Int, maxDrinkDays: Int, todayIsDrinkDay: Bool
-    ) -> Emphasis {
-        // The same predicate AlcoholCalculator.trafficLight consults, so bar
-        // and dot agree by construction (see the file header).
-        if AlcoholCalculator.drinkDayLimitReached(
-            drinkDaysThisWeek: drinkDays,
-            maxDrinkDaysPerWeek: maxDrinkDays,
-            todayIsDrinkDay: todayIsDrinkDay
-        ) {
-            return .danger
-        }
-
-        let denominator = Double(max(maxDrinkDays, 1))
-        let fraction = max(Double(drinkDays) / denominator, 0.0)
-        return fraction < warningThreshold ? .calm : .warning
+    public static func drinkDaysEmphasis(drinkDays: Int, maxDrinkDays: Int) -> Emphasis {
+        drinkDays > maxDrinkDays ? .danger : .calm
     }
 }

@@ -118,7 +118,7 @@ final class AppEnvironmentTests: XCTestCase {
         let second = try AppEnvironment.makeEphemeral()
 
         _ = try first.drinks.add(DrinkDefinition(name: "Pils", volumeMl: 500, alcoholPercent: 4.9))
-        try await first.preferences.update { $0.dailyLimitGrams = 42.5 }
+        try await first.preferences.update { $0.dailyLimitGrams = 42.0 }
 
         XCTAssertEqual(try second.entries.all().count, 0)
         let secondSettings = await second.preferences.load()

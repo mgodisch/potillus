@@ -68,7 +68,7 @@ import UIKit
 extension Color {
     /// Within limits, streaks, dry days.
     static let statusSuccess = Color(light: 0x2E7D32, dark: 0x4CAF50)
-    /// Approaching the limit: the amber dot and bar. Never text.
+    /// Exactly one more serving fits: the amber dot. Never text.
     static let statusWarning = Color(light: 0xA67C00, dark: 0xE8A020)
     /// Over the limit: dots, bars, lines.
     static let statusDanger = Color(light: 0x960018, dark: 0xDD2C2C)

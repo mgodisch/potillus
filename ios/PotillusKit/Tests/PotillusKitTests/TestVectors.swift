@@ -129,6 +129,14 @@ struct SealedBlobVectors: Decodable {
 /// Every expected string was produced by the JVM, not typed by hand.
 struct ReportFormatVectors: Decodable {
     let cases: [Case]
+    let twoPlaces: [TwoPlacesCase]
+
+    /// One figure with two significant places, as `fmtTwoPlaces` prints it on Android.
+    struct TwoPlacesCase: Decodable {
+        let locale: String
+        let value: Double
+        let expected: String
+    }
 
     struct Case: Decodable {
         /// A BCP-47 tag: `"en"`, `"de"`, `"fr"`.
@@ -145,6 +153,7 @@ struct ReportFormatVectors: Decodable {
 struct ReportChartVectors: Decodable {
     let pct: [PercentCase]
     let labelIndices: [LabelCase]
+    let sundayIndices: [SundayCase]
     let barHeight: [BarCase]
     let ceiling: [CeilingCase]
     let categoryColor: [ColorCase]
@@ -178,8 +187,13 @@ struct ReportChartVectors: Decodable {
     struct LabelCase: Decodable {
         let description: String
         let count: Int
-        /// Absent for the report's eight labels; 6 for the Statistics screen.
-        let target: Int?
+        let expected: [Int]
+    }
+
+    struct SundayCase: Decodable {
+        let description: String
+        /// The logical dates of the bars, one per bar.
+        let dates: [String]
         let expected: [Int]
     }
 
@@ -379,6 +393,8 @@ struct AlcoholCalculatorVectors: Decodable {
         let dailyLimitGrams: Double
         let weeklyLimitGrams: Double
         let maxDrinkDaysPerWeek: Int
+        /// First day that is counted; absent when every day is.
+        let countFrom: String?
         let expected: Expected
 
         struct Expected: Decodable {
@@ -441,6 +457,15 @@ struct StatsWindowVectors: Decodable {
     let invalidToday: [InvalidCase]
     let adjacency: Adjacency
     let applyingFloor: [Case]
+    let leadInFrom: [LeadInCase]
+
+    /// Where the days begin that the first trailing windows of a period reach into.
+    struct LeadInCase: Decodable {
+        let description: String
+        let from: String
+        let floor: String
+        let leadInFrom: String
+    }
 
     /// One expected window. `floor` is present only in `applyingFloor` cases, and
     /// `offset` only in `windowOffset` ones — an absent offset means the current

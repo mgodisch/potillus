@@ -145,7 +145,9 @@ public final class CalendarModel {
     private let drinks: any DrinkRepositoryProtocol
     private let preferences: any PreferencesStoring
     private let clock: any Clock
-    private let timeZone: TimeZone
+    /// Asks for the device's time zone; see `TodayModel.timeZone` for why it is asked
+    /// each time and not held.
+    private let timeZone: @Sendable () -> TimeZone
     private let firstDayOfWeekIso: Int
 
     /// How long the ticker in `start()` sleeps between day checks. 60 seconds,
@@ -166,7 +168,7 @@ public final class CalendarModel {
         drinks: any DrinkRepositoryProtocol,
         preferences: any PreferencesStoring,
         clock: any Clock = SystemClock(),
-        timeZone: TimeZone = .current,
+        timeZone: @escaping @Sendable () -> TimeZone = { .current },
         firstDayOfWeekIso: Int = DayResolver.firstDayOfWeekIso(),
         tickInterval: Duration = .seconds(60)
     ) {
@@ -189,7 +191,7 @@ public final class CalendarModel {
             now: nowMillis,
             changeHour: settings.dayChangeHour,
             changeMinute: settings.dayChangeMinute,
-            timeZone: timeZone
+            timeZone: timeZone()
         )
 
         // Bail out before writing if the task was cancelled during the awaits
@@ -373,7 +375,7 @@ public final class CalendarModel {
                         now: nowMillis,
                         changeHour: settings.dayChangeHour,
                         changeMinute: settings.dayChangeMinute,
-                        timeZone: self.timeZone
+                        timeZone: self.timeZone()
                     )
                     if today != self.state.today { await self.load() }
                 }
@@ -503,7 +505,7 @@ public final class CalendarModel {
         // TodayState.
         let settings = await preferences.load()
         let offset = utcOffsetSeconds ?? DayResolver.utcOffsetSeconds(
-            timestampMillis: timestampMillis, timeZone: timeZone
+            timestampMillis: timestampMillis, timeZone: timeZone()
         )
 
         // THE INSTANT IS PASSED THROUGH, NOT PLACED. The sheet composes it from

@@ -171,7 +171,13 @@ extension StatsScreen {
         defer { isBuildingPdf = false }
 
         do {
-            let entries = try environment.entries.inRange(from: from, to: to)
+            let settings = await environment.preferences.load()
+            // Read from the lead-in on: the report counts the rolling limits like the
+            // Statistics screen, and its first days' windows reach back that far.
+            let loaded = try environment.entries.inRange(
+                from: StatsWindows.leadInFrom(from, floor: settings.statsFromDate), to: to
+            )
+            let entries = loaded.filter { $0.logicalDate >= from }
             // Android refuses an empty report rather than printing empty tables. A
             // report of nothing is not a report; it is a page of dashes.
             guard !entries.isEmpty else {
@@ -182,7 +188,6 @@ extension StatsScreen {
             // The model already resolved the logical today when it loaded the
             // window; asking a clock again could straddle the day-change hour and
             // give the report a different today than the screen behind it.
-            let settings = await environment.preferences.load()
             // The report follows the UI language, as Android's does: the labels
             // come from that language, and the same locale drives numbers,
             // dates, the CJK glyph orthography (REPORT_LANG) AND the weekday
@@ -198,10 +203,13 @@ extension StatsScreen {
                 settings: settings,
                 periodStart: from,
                 periodEnd: to,
+                leadIn: loaded.filter { $0.logicalDate < from },
                 today: model.state.today,
                 locale: reportLocale
             ) else {
-                exportFailure = Loc.string("No entries in this period.", locale: locale)
+                // Today alone, before the first alcohol of the day: no day is over
+                // yet, and a report has nothing to state.
+                exportFailure = Loc.string("No data for this period.", locale: locale)
                 return
             }
 

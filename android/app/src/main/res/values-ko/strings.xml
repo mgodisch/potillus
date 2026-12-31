@@ -288,7 +288,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_drink_days_suffix">음주일/주</string>
     <string name="pdf_kpi_over_daily">일 > 일일 (%1$s g)</string>
     <string name="pdf_kpi_over_weekly">일 > 7일 (%1$s g)</string>
-    <string name="pdf_kpi_over_drink_days">일 > %1$d 음주일</string>
+    <string name="pdf_kpi_over_drink_days">일 > %1$d/7 음주일</string>
     <string name="pdf_col_over_daily">> 일</string>
     <string name="menu">메뉴</string>
     <string name="help">도움말</string>

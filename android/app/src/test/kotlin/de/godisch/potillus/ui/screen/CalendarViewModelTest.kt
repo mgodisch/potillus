@@ -65,7 +65,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.YearMonth
+import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModelTest {
@@ -241,6 +245,37 @@ class CalendarViewModelTest {
 
             assertEquals(initial.plusMonths(1), after)
             cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /**
+     * At one in the morning of 1 January the running day is still 31 December, so the
+     * calendar opens on December, in both views, and pages from there.
+     */
+    @Test fun `the calendar opens on the month of the logical today`() = runTest {
+        val zone = ZoneId.systemDefault()
+        DayResolver.clockOverride = Clock.fixed(LocalDateTime.parse("2027-01-01T01:00").atZone(zone).toInstant(), zone)
+        try {
+            prefs = FakeAppPreferences(AppSettings(dayChangeHour = 4, dayChangeMinute = STORED_MINUTE))
+            val vm = makeVm()
+            vm.uiState.test {
+                var state = awaitItem()
+                while (state.dayChangeMinute != STORED_MINUTE) state = awaitItem()
+                assertEquals(LocalDate.of(2026, 12, 31), state.today)
+                assertEquals(YearMonth.of(2026, 12), state.currentMonth)
+                assertEquals(2026, state.currentYear)
+
+                vm.prevPeriod()
+                while (state.currentMonth == YearMonth.of(2026, 12)) state = awaitItem()
+                assertEquals(YearMonth.of(2026, 11), state.currentMonth)
+
+                vm.resetToCurrentMonth()
+                while (state.currentMonth == YearMonth.of(2026, 11)) state = awaitItem()
+                assertEquals(YearMonth.of(2026, 12), state.currentMonth)
+                cancelAndIgnoreRemainingEvents()
+            }
+        } finally {
+            DayResolver.clockOverride = null // never leak the pin to other tests
         }
     }
 

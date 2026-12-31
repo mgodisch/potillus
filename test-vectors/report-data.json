@@ -75,8 +75,8 @@
         "daysOverDailyLimit": 1,
         "medianPerDay": 15.0,
         "medianPerDrinkDay": 20.0,
-        "avgDrinkDaysPerMonth": 3.0,
-        "medianDrinkDaysPerMonth": 3.0,
+        "avgDrinkDaysPerMonth": 23.25,
+        "medianDrinkDaysPerMonth": 23.25,
         "maxPerDay": 70.0,
         "maxPer7Days": 100.0,
         "months": [
@@ -188,8 +188,8 @@
         "daysOverDailyLimit": 8,
         "medianPerDay": 55.0,
         "medianPerDrinkDay": 55.0,
-        "avgDrinkDaysPerMonth": 10.0,
-        "medianDrinkDaysPerMonth": 10.0,
+        "avgDrinkDaysPerMonth": 30.0,
+        "medianDrinkDaysPerMonth": 30.0,
         "maxPerDay": 100.0,
         "maxPer7Days": 490.0,
         "months": [
@@ -252,8 +252,8 @@
         "daysOverDailyLimit": 0,
         "medianPerDay": 10.0,
         "medianPerDrinkDay": 10.0,
-        "avgDrinkDaysPerMonth": 2.0,
-        "medianDrinkDaysPerMonth": 2.0,
+        "avgDrinkDaysPerMonth": 31.0,
+        "medianDrinkDaysPerMonth": 31.0,
         "maxPerDay": 10.0,
         "maxPer7Days": 20.0,
         "months": [
@@ -329,8 +329,8 @@
         "daysOverDailyLimit": 3,
         "medianPerDay": 40.0,
         "medianPerDrinkDay": 40.0,
-        "avgDrinkDaysPerMonth": 2.0,
-        "medianDrinkDaysPerMonth": 2.0,
+        "avgDrinkDaysPerMonth": 29.423728813559322,
+        "medianDrinkDaysPerMonth": 28.0,
         "maxPerDay": 90.0,
         "maxPer7Days": 180.0,
         "months": [
@@ -385,8 +385,8 @@
         "daysOverDailyLimit": 0,
         "medianPerDay": 12.0,
         "medianPerDrinkDay": 12.0,
-        "avgDrinkDaysPerMonth": 1.0,
-        "medianDrinkDaysPerMonth": 1.0,
+        "avgDrinkDaysPerMonth": 30.0,
+        "medianDrinkDaysPerMonth": 30.0,
         "maxPerDay": 12.0,
         "maxPer7Days": 12.0,
         "months": [
@@ -534,8 +534,8 @@
         "daysOverDailyLimit": 1,
         "medianPerDay": 0.0,
         "medianPerDrinkDay": 22.5,
-        "avgDrinkDaysPerMonth": 0.6666666666666666,
-        "medianDrinkDaysPerMonth": 0.0,
+        "avgDrinkDaysPerMonth": 1.0,
+        "medianDrinkDaysPerMonth": 1.0,
         "maxPerDay": 40.0,
         "maxPer7Days": 45.0,
         "months": [
@@ -622,8 +622,8 @@
         "daysOverDailyLimit": 1,
         "medianPerDay": 10.0,
         "medianPerDrinkDay": 20.0,
-        "avgDrinkDaysPerMonth": 2.0,
-        "medianDrinkDaysPerMonth": 2.0,
+        "avgDrinkDaysPerMonth": 20.666666666666668,
+        "medianDrinkDaysPerMonth": 20.666666666666668,
         "maxPerDay": 30.0,
         "maxPer7Days": 40.0,
         "months": [
@@ -901,6 +901,286 @@
           {
             "categoryName": "BEER",
             "grams": 180.0,
+            "percent": 100
+          }
+        ]
+      }
+    },
+    {
+      "description": "a month the period covers in part counts by that part, not as a whole month",
+      "dailyLimitGrams": 24.0,
+      "weeklyLimitGrams": 168.0,
+      "maxDrinkDaysPerWeek": 7,
+      "periodStart": "2025-11-28",
+      "periodEnd": "2026-01-02",
+      "drinks": [
+        {
+          "id": 1,
+          "category": "BEER"
+        }
+      ],
+      "entries": [
+        {
+          "id": 1,
+          "drinkId": 1,
+          "logicalDate": "2025-11-28",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 2,
+          "drinkId": 1,
+          "logicalDate": "2025-11-29",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 3,
+          "drinkId": 1,
+          "logicalDate": "2025-11-30",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 4,
+          "drinkId": 1,
+          "logicalDate": "2025-12-01",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 5,
+          "drinkId": 1,
+          "logicalDate": "2025-12-02",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 6,
+          "drinkId": 1,
+          "logicalDate": "2025-12-03",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 7,
+          "drinkId": 1,
+          "logicalDate": "2025-12-04",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 8,
+          "drinkId": 1,
+          "logicalDate": "2025-12-05",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 9,
+          "drinkId": 1,
+          "logicalDate": "2025-12-06",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 10,
+          "drinkId": 1,
+          "logicalDate": "2025-12-07",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 11,
+          "drinkId": 1,
+          "logicalDate": "2025-12-08",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 12,
+          "drinkId": 1,
+          "logicalDate": "2025-12-09",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 13,
+          "drinkId": 1,
+          "logicalDate": "2025-12-10",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 14,
+          "drinkId": 1,
+          "logicalDate": "2025-12-11",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 15,
+          "drinkId": 1,
+          "logicalDate": "2025-12-12",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 16,
+          "drinkId": 1,
+          "logicalDate": "2025-12-13",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 17,
+          "drinkId": 1,
+          "logicalDate": "2025-12-14",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 18,
+          "drinkId": 1,
+          "logicalDate": "2025-12-15",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 19,
+          "drinkId": 1,
+          "logicalDate": "2025-12-16",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 20,
+          "drinkId": 1,
+          "logicalDate": "2025-12-17",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 21,
+          "drinkId": 1,
+          "logicalDate": "2025-12-18",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 22,
+          "drinkId": 1,
+          "logicalDate": "2025-12-19",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 23,
+          "drinkId": 1,
+          "logicalDate": "2025-12-20",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 24,
+          "drinkId": 1,
+          "logicalDate": "2025-12-21",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 25,
+          "drinkId": 1,
+          "logicalDate": "2025-12-22",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 26,
+          "drinkId": 1,
+          "logicalDate": "2025-12-23",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 27,
+          "drinkId": 1,
+          "logicalDate": "2025-12-24",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 28,
+          "drinkId": 1,
+          "logicalDate": "2025-12-25",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 29,
+          "drinkId": 1,
+          "logicalDate": "2025-12-26",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 30,
+          "drinkId": 1,
+          "logicalDate": "2025-12-27",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 31,
+          "drinkId": 1,
+          "logicalDate": "2025-12-28",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 32,
+          "drinkId": 1,
+          "logicalDate": "2025-12-29",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 33,
+          "drinkId": 1,
+          "logicalDate": "2025-12-30",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 34,
+          "drinkId": 1,
+          "logicalDate": "2025-12-31",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 35,
+          "drinkId": 1,
+          "logicalDate": "2026-01-01",
+          "gramsAlcohol": 20.0
+        },
+        {
+          "id": 36,
+          "drinkId": 1,
+          "logicalDate": "2026-01-02",
+          "gramsAlcohol": 20.0
+        }
+      ],
+      "expected": {
+        "firstDate": "2025-11-28",
+        "lastDate": "2026-01-02",
+        "totalDays": 36,
+        "drinkDays": 36,
+        "abstinentDays": 0,
+        "totalGrams": 720.0,
+        "avgPerDay": 20.0,
+        "avgPerDrinkDay": 20.0,
+        "bingeDays": 0,
+        "daysOverDailyLimit": 0,
+        "medianPerDay": 20.0,
+        "medianPerDrinkDay": 20.0,
+        "avgDrinkDaysPerMonth": 30.914127423822713,
+        "medianDrinkDaysPerMonth": 31.0,
+        "maxPerDay": 20.0,
+        "maxPer7Days": 140.0,
+        "months": [
+          {
+            "monthKey": "2025-11",
+            "drinkDays": 3,
+            "totalGrams": 60.0,
+            "avgPerCalendarDay": 20.0,
+            "daysOverDailyLimit": 0
+          },
+          {
+            "monthKey": "2025-12",
+            "drinkDays": 31,
+            "totalGrams": 620.0,
+            "avgPerCalendarDay": 20.0,
+            "daysOverDailyLimit": 0
+          },
+          {
+            "monthKey": "2026-01",
+            "drinkDays": 2,
+            "totalGrams": 40.0,
+            "avgPerCalendarDay": 20.0,
+            "daysOverDailyLimit": 0
+          }
+        ],
+        "categories": [
+          {
+            "categoryName": "BEER",
+            "grams": 720.0,
             "percent": 100
           }
         ]

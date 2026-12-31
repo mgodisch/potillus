@@ -151,8 +151,10 @@ extension SettingsScreen {
                 DatePicker(
                     Loc.string("Statistics From", locale: locale),
                     selection: $statsFloorDraft,
-                    // Up to today, as on Android: a start in the future leaves
-                    // nothing to count.
+                    // Up to the calendar day, as on Android. Between midnight and the
+                    // day-change time that is one day past the logical today: someone
+                    // who starts over in that night picks the new day, and the
+                    // statistics are empty until it begins.
                     in: ...environment.clock.now(),
                     displayedComponents: .date
                 )

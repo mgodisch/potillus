@@ -279,3 +279,85 @@ extension EntrySheetDateTests {
         ))
     }
 }
+
+// ── Editing an entry whose zone is not the device's ──────────────────────────
+
+extension EntrySheetDateTests {
+
+    private static let zones = [
+        "Europe/Berlin", "America/New_York", "Asia/Tokyo", "Pacific/Auckland", "UTC",
+    ].map { TimeZone(identifier: $0)! }
+
+    /// Every half hour from the day before to the day after each switch to and from
+    /// daylight-saving time that one of the zones makes in 2026.
+    private var instantsAroundTheSwitches: [Date] {
+        ["2026-03-08", "2026-03-29", "2026-04-05", "2026-09-27", "2026-10-25", "2026-11-01"].flatMap { day in
+            (-48..<96).map { at("\(day) 00:00").addingTimeInterval(Double($0) * 1800) }
+        }
+    }
+
+    /// The hour and minute a clock in `timeZone` shows.
+    private func clock(_ date: Date, in timeZone: TimeZone) -> DateComponents {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.dateComponents([.day, .hour, .minute], from: date)
+    }
+
+    /// Between the Tokyo reading of 07:30 and 07:30 in Berlin, the same day, lies the
+    /// switch to daylight-saving time.
+    func testARecordedReadingIsShownAsRecordedAcrossASwitch() {
+        let berlin = TimeZone(identifier: "Europe/Berlin")!
+        let recorded = at("2026-03-28 22:30")  // 2026-03-29, 07:30 in Tokyo
+        let shown = EntrySheetDate.shownInstant(
+            timestampMillis: Int64(recorded.timeIntervalSince1970 * 1000),
+            utcOffsetSeconds: 9 * 3600, timeZone: berlin
+        )
+        XCTAssertEqual(clock(shown, in: berlin), DateComponents(day: 29, hour: 7, minute: 30))
+    }
+
+    /// Opening an entry and saving it untouched moves nothing, wherever it was
+    /// recorded and wherever it is opened. That includes a time the device's zone
+    /// skips, which the pickers cannot show.
+    func testAnUntouchedEditKeepsEveryReading() {
+        for origin in Self.zones {
+            for device in Self.zones {
+                for instant in instantsAroundTheSwitches {
+                    let millis = Int64(instant.timeIntervalSince1970 * 1000)
+                    let offset = origin.secondsFromGMT(for: instant)
+                    let opened = EntrySheetDate.shownInstant(
+                        timestampMillis: millis, utcOffsetSeconds: offset, timeZone: device
+                    )
+                    let saved = EntrySheetDate.edited(
+                        shown: opened, timestampMillis: millis, utcOffsetSeconds: offset, timeZone: device
+                    )
+                    let label = "\(instant) from \(origin.identifier) in \(device.identifier)"
+                    XCTAssertEqual(saved.timestampMillis, millis, label)
+                    XCTAssertEqual(saved.utcOffsetSeconds, offset, label)
+                }
+            }
+        }
+    }
+
+    /// A new time on the same date is a correction inside the recorded reading; a new
+    /// date is a new reading, taken where the user is.
+    func testAnEditKeepsTheFrameWithTheDateAndLeavesItWithAnother() {
+        let millis: Int64 = 1_768_510_800_000  // 2026-01-15T21:00Z, 22:00 in Berlin
+        let opened = EntrySheetDate.shownInstant(
+            timestampMillis: millis, utcOffsetSeconds: berlinWinter, timeZone: tokyo
+        )
+        let anHourLater = EntrySheetDate.edited(
+            shown: opened.addingTimeInterval(3600),
+            timestampMillis: millis, utcOffsetSeconds: berlinWinter, timeZone: tokyo
+        )
+        XCTAssertEqual(anHourLater.timestampMillis, millis + 3_600_000)
+        XCTAssertEqual(anHourLater.utcOffsetSeconds, berlinWinter)
+
+        let aDayEarlier = EntrySheetDate.edited(
+            shown: opened.addingTimeInterval(-86_400),
+            timestampMillis: millis, utcOffsetSeconds: berlinWinter, timeZone: tokyo
+        )
+        // 14 January, 22:00 in Tokyo.
+        XCTAssertEqual(aDayEarlier.timestampMillis, millis - 86_400_000 - 8 * 3_600_000)
+        XCTAssertEqual(aDayEarlier.utcOffsetSeconds, 9 * 3600)
+    }
+}

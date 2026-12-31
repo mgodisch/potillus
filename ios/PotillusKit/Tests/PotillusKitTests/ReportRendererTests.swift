@@ -201,7 +201,8 @@ final class ReportRendererTests: XCTestCase {
             context: context(template: try loadTemplate(), locale: german)
         )
 
-        XCTAssertTrue(html.contains("24,0 g/day"), "the daily limit reads with a comma")
+        XCTAssertTrue(html.contains("265,0 g"), "the total reads with a comma")
+        XCTAssertTrue(html.contains("24 g/day"), "a limit is a whole number and has none")
 
         // A comma inside stroke-dasharray would split one value into two and paint
         // the whole ring. Every dasharray must hold exactly two dot-decimals.

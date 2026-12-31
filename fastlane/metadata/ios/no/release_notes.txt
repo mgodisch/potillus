@@ -1,6 +1,10 @@
-Rettet: i PDF-rapporter over åtte måneder eller mer ble gjennomsnitt og median for drikkedager per måned for høye.
+Rettet: drikkedager per måned i PDF-rapporter.
 
-På den første dagen i en måned eller et år viser trenden ikke lenger et fall før den første drikken.
+Grensestolpene er blå og blir først røde over grensen.
+
+I begynnelsen av en måned eller et år teller statistikken nå med alle dager over 7-dagersgrensene, og trenden viser ikke lenger et fall før den første drikken.
+
+Etter et skifte av tidssone følger appen straks den lokale dagen.
 
 Med språket «(System)» står kolonneoverskriftene i CSV-eksporten på språket i appen.
 

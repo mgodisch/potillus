@@ -205,9 +205,11 @@ left.
 
 The month view shows an ordinary grid of a month and is the view you start
 in. The month is named above the grid, with an arrow either side for paging.
-Days with entries carry a dot: a blue one for a drinking day below the
-limits, a red one for a drinking day that broke a limit. Days without an
-entry carry no dot.
+Drinking days carry a dot: a blue one when the daily limit was kept, a red
+one when it was exceeded. The two 7-day limits do not affect the color. Days
+without alcohol carry no dot. Alcohol-free drinks can be logged but are
+treated everywhere as if nothing had been drunk, also when drinking days and
+abstinence are counted.
 
 A tap selects the day and lists its entries below. There they can be edited
 and deleted exactly as the current day can on the _Today_ screen, and the
@@ -232,8 +234,9 @@ the top: _7 Days_, _Month_ or _Year_. Everything below refers to
 that choice. _7 Days_ always means a rolling seven-day window made up of
 today and the six days before it. Every calculation ignores entries from
 before the _Statistics From_ date in _Settings_. If there are no
-entries in the chosen period, the sections stay where they are and show
-zeroes.
+entries in the chosen period, the
+sections stay where they are and show zeroes or “–”, while the
+_Abstinent Days_ are still counted.
 
 ### Moving back through time
 
@@ -337,9 +340,13 @@ drinking on eleven days, you get a report over thirty-one days, with twenty
 abstinent days and a daily average divided by thirty-one. The month table
 lists every month of the period, including one without a single entry. This
 is what makes the figures of the report agree with those of the
-_Statistics_ screen. If the period chosen ends today, the report ends
-yesterday for as long as nothing is logged today: an unfinished day would
-drag the average down and count as abstinent before it is over.
+_Statistics_ screen. The exceptions are _Longest Abstinence_ and
+_Current Abstinence_: The report measures them only within the period. If the
+period chosen ends today, the report ends yesterday for as long as no alcohol
+is logged today: an unfinished day would drag the average down and count as
+abstinent before it is over. If the period chosen begins before the date set
+under _Statistics From_, the report also counts the entries before that
+date.
 
 For the PDF report, the system file picker
 opens, where you decide where the file goes: into Files, into cloud storage,

@@ -327,7 +327,8 @@ object AlcoholCalculator {
      *   drink would spend a day the user does not have. The allowance *is* reached.
      *
      * The two cases show the same "5 / 5" to the user, and differ in their answer.
-     * Extracted so that [trafficLight] and the drink-days bar cannot disagree.
+     * [trafficLight] asks it. The drink-days bar does not: it shows what was drunk,
+     * and is red only once the count exceeds the allowance (see [LimitGauge]).
      * Pinned by the `drinkDayLimitReached` section of
      * `test-vectors/alcohol-calculator.json`, which both suites assert — the iOS
      * port carries the same predicate under the same name.
@@ -548,12 +549,16 @@ object AlcoholCalculator {
      * checks (a day with only alcohol-free entries is not a drink day and does not
      * enter the window at all).
      *
-     * EDGE NOTE (start of history / clipped periods): the window is built only from
-     * the days actually present in [summaries]. Near the first recorded day — or at
-     * the lower edge of a period clipped by the statistics-start date — fewer than
-     * seven days of history exist, so the trailing window simply contains fewer days
-     * and is evaluated on what is visible. This matches how the rest of the
-     * statistics screen scopes its figures to the selected period.
+     * THE LEAD-IN: the window of a period's first day reaches six days back, past
+     * the period's edge. A caller that counts for a period therefore passes those
+     * days as well (their start is [StatsWindows.leadInFrom]) and names the period's
+     * first day in [countFrom]. Days before it fill the windows of later days and are
+     * not counted themselves. Handing over the period alone would let every window
+     * start afresh at its edge: someone over the limit on 31 December would be within
+     * it on 1 January, and the months of a year would not add up to the year.
+     *
+     * Before the statistics start and before the first recorded day there is nothing
+     * to pass; the window then holds fewer days and is judged on those.
      *
      * IMPLEMENTATION (two-pointer sliding window): the consumption days are sorted
      * ascending once, then a single left pointer trails the current (right) day,
@@ -561,11 +566,13 @@ object AlcoholCalculator {
      * running gram sum incrementally. This is O(n) over the consumption days rather
      * than the O(n²) a naïve "re-scan the window for every day" would cost.
      *
-     * @param summaries           Per-day summaries in any order; only days present
-     *                            are considered.
+     * @param summaries           Per-day summaries in any order, the lead-in
+     *                            included; only days present are considered.
      * @param dailyLimitGrams     Daily gram limit.
      * @param weeklyLimitGrams    Gram limit for the trailing 7-day window.
      * @param maxDrinkDaysPerWeek Maximum allowed drink days within any 7-day window.
+     * @param countFrom           First day that is counted ("YYYY-MM-DD"), or "" to
+     *                            count every day in [summaries].
      * @return The three violation counts.
      */
     fun countLimitViolations(
@@ -573,8 +580,11 @@ object AlcoholCalculator {
         dailyLimitGrams: Double,
         weeklyLimitGrams: Double,
         maxDrinkDaysPerWeek: Int,
+        countFrom: String = "",
     ): LimitViolations {
-        val daysOverDaily = summaries.count { isOverLimit(it.totalGrams, dailyLimitGrams) }
+        // ISO dates sort chronologically as text, and "" sorts before all of them.
+        val daysOverDaily = summaries.count { it.date >= countFrom && isOverLimit(it.totalGrams, dailyLimitGrams) }
+        val firstCounted = if (countFrom.isEmpty()) LocalDate.MIN else LocalDate.parse(countFrom)
 
         // Consumption days only (> 0 g), sorted ascending by date so the window can
         // advance with a single forward pass. We parse the ISO date once per day.
@@ -617,6 +627,9 @@ object AlcoholCalculator {
             // never after days[right], so the left pointer can never overtake right.
             // A hit here would mean the sliding-window bookkeeping is broken.
             assert(left <= right) { "countLimitViolations: window invariant left=$left > right=$right" }
+
+            // A lead-in day has done its part by entering the window.
+            if (days[right].first < firstCounted) continue
 
             val windowDrinkDays = right - left + 1
             if (isOverLimit(windowGrams, weeklyLimitGrams)) daysOverWeekly++

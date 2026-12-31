@@ -90,6 +90,11 @@ data class TodayUiState(
      */
     val monthlyAvgPerDay: Double = 0.0,
     /**
+     * Whether a day of this month counts yet. `false` on the 1st until something with
+     * alcohol is logged; the screen then shows a dash, because there is no average.
+     */
+    val monthHasCountedDays: Boolean = false,
+    /**
      * Trend of [monthlyAvgPerDay] vs. the per-day average over the whole period
      * from the configured statistics start date up to the day before this month
      * (FLAT when there is no such baseline, when no day of this month counts yet,
@@ -410,6 +415,7 @@ class TodayViewModel(
                 // Per-day average for the current month (app-wide superposition rule),
                 // plus its trend versus the all-time-before-this-month baseline.
                 monthlyAvgPerDay = curMonthAvg,
+                monthHasCountedDays = curMonthDays > 0,
                 monthTrend = Trend.of(
                     currentAvg = curMonthAvg,
                     currentDays = curMonthDays,

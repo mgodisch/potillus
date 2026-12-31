@@ -686,7 +686,6 @@ fun SettingsScreen(
             // 0 is the sentinel for "not set" and no weight; the field opens empty.
             initial = settings.weightKg.takeIf { it > 0 },
             suffix = "kg",
-            allowDecimal = false,
             onConfirm = { v ->
                 vm.setWeightKg(v)
                 showWeightInput = false
@@ -813,6 +812,10 @@ private fun StatsFromDatePickerDialog(
     //   last selectable cell exactly the user's today on every timezone.
     //   ExportDateRangeDialog derives its bound the same way, via the logical today
     //   string.
+    //
+    //   Between midnight and the day-change time the calendar day is one past the
+    //   logical today. It stays selectable: someone who starts over in that night
+    //   picks the new day, and the statistics are empty until it begins.
     val today = remember {
         java.time.LocalDate.now(DayResolver.clock())
             .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
@@ -869,7 +872,6 @@ private fun SettingsSectionHeader(title: String) {
  * @param title        Dialog title.
  * @param initial      Pre-filled value, or `null` for an empty field.
  * @param suffix       Unit suffix shown after the field (default "g").
- * @param allowDecimal Whether one decimal place is permitted.
  * @param minValue     Inclusive lower bound for a valid value.
  * @param maxValue     Inclusive upper bound for a valid value.
  * @param onConfirm    Invoked with the validated value.
@@ -880,7 +882,6 @@ private fun GramsInputDialog(
     title: String,
     initial: Double?,
     suffix: String = "g",
-    allowDecimal: Boolean = false,
     minValue: Double = 1.0,
     maxValue: Double = 500.0,
     onConfirm: (Double) -> Unit,
@@ -889,22 +890,10 @@ private fun GramsInputDialog(
     // rememberSaveable so a half-typed value survives a configuration
     // change while the dialog is open (the dialog's visibility flag is also saved).
     //
-    // The initial text is formatted with Locale.ROOT (a '.' decimal separator) ON
-    // PURPOSE — NOT the per-app locale. The field is parsed back with
-    // text.toDoubleOrNull(), which only accepts '.'; formatting the initial value
-    // with a comma-decimal locale (e.g. de-DE) would yield "19,6", which
-    // toDoubleOrNull() rejects, opening the dialog already in an error state with
-    // Save disabled. ROOT keeps the value round-trip-safe (see l10n/NumberFormat.kt
-    // for the read-only-display counterpart that DOES follow the per-app locale).
-    var text by rememberSaveable {
-        mutableStateOf(
-            when {
-                initial == null -> ""
-                allowDecimal -> String.format(java.util.Locale.ROOT, "%.1f", initial)
-                else -> initial.toInt().toString()
-            },
-        )
-    }
+    // The initial text is a bare digit string, NOT formatted in the per-app locale:
+    // the field is parsed back with text.toDoubleOrNull(), which knows neither
+    // grouping marks nor non-Latin digits.
+    var text by rememberSaveable { mutableStateOf(initial?.toInt()?.toString().orEmpty()) }
     val parsed = text.toDoubleOrNull()
     val inRange = parsed != null && parsed in minValue..maxValue
     AlertDialog(
@@ -913,13 +902,9 @@ private fun GramsInputDialog(
         text = {
             OutlinedTextField(
                 value = text,
-                onValueChange = {
-                    text = if (allowDecimal) {
-                        it.filter { c -> c.isDigit() || c == '.' || c == ',' }.replace(',', '.')
-                    } else {
-                        it.filter { c -> c.isDigit() }
-                    }
-                },
+                // Whole numbers only. Anything else is refused as a whole, not
+                // filtered: dropping the point from a pasted "12.5" would leave 125.
+                onValueChange = { typed -> if (typed.all { it.isDigit() }) text = typed },
                 suffix = { Text(suffix) },
                 isError = text.isNotEmpty() && !inRange,
                 keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),

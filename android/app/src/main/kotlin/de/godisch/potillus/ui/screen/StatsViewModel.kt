@@ -66,6 +66,7 @@ import de.godisch.potillus.util.AndroidIoBound
 import de.godisch.potillus.util.CsvExporter
 import de.godisch.potillus.util.ExportResult
 import de.godisch.potillus.util.PdfReportBuilder
+import de.godisch.potillus.util.PdfReportData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -97,6 +98,11 @@ data class StatsUiState(
     val totalGrams: Double = 0.0,
     val avgPerDay: Double = 0.0,
     val avgPerDrinkDay: Double = 0.0,
+    /**
+     * Whether the period holds a drink day. Without one [avgPerDrinkDay] has nothing
+     * to divide by, and the screen shows a dash. iOS decides the same way.
+     */
+    val hasDrinkDays: Boolean = false,
     /** Days whose own total exceeds the daily gram limit. */
     val daysOverDailyLimit: Int = 0,
     /** Consumption days whose trailing-7-day gram total exceeded the limit. */
@@ -120,9 +126,9 @@ data class StatsUiState(
     val hasBaseline: Boolean = true,
     /**
      * Whether the period on screen holds a day that counts. `false` on the first day
-     * of a month or year until something with alcohol is logged; the trend row then
-     * shows a dash, because there is no average to compare yet. iOS decides the same
-     * way.
+     * of a month or year until something with alcohol is logged, and while the
+     * statistics start lies ahead; the daily average and the trend row then show a
+     * dash, because there is no average yet. iOS decides the same way.
      */
     val hasCountedDays: Boolean = true,
     /**
@@ -308,9 +314,20 @@ class StatsViewModel(
     fun exportPdf(from: String, to: String) {
         viewModelScope.launch {
             val settings = prefs.settingsFlow.first()
-            val entries = entryRepo.getInRange(from, to)
+            // Read from the lead-in on: the report counts the rolling limits like the
+            // Statistics screen, and its first days' windows reach back that far.
+            val (leadIn, entries) = entryRepo
+                .getInRange(StatsWindows.leadInFrom(from, settings.statsFromDate), to)
+                .partition { it.logicalDate < from }
             if (entries.isEmpty()) {
                 _exportStatus.value = ExportStatus.Err(str(R.string.export_no_entries))
+                return@launch
+            }
+            // Today alone, before the first alcohol of the day: no day is over yet,
+            // and a report has nothing to state.
+            val today = DayResolver.today(settings.dayChangeHour, settings.dayChangeMinute)
+            if (PdfReportData.reportingWindow(entries, from, to, today) == null) {
+                _exportStatus.value = ExportStatus.Err(str(R.string.no_data))
                 return@launch
             }
             val drinks = drinkRepo.drinks.first()
@@ -333,6 +350,7 @@ class StatsViewModel(
                         settings,
                         periodStart = from,
                         periodEnd = to,
+                        leadIn = leadIn,
                     )
                 }
             }
@@ -476,13 +494,18 @@ class StatsViewModel(
         // trend degrades to FLAT / 0 % exactly like the no-history case.
         // `window.hasBaseline` names that condition.
         val effectivePrevFrom = window.previousFrom
+        // The first days' trailing 7-day windows reach back past the period. The
+        // query starts there; only the limit counts below look at the extra days.
+        val leadInFrom = StatsWindows.leadInFrom(effectiveFrom, statsFloor)
 
         combine(
-            entryRepo.getDailySummaries(effectiveFrom, to),
+            entryRepo.getDailySummaries(leadInFrom, to),
             entryRepo.getDailySummaries(effectivePrevFrom, prevTo),
             entryRepo.getEntriesForPeriod(effectiveFrom, to),
             drinkRepo.drinks,
-        ) { current, previous, periodEntries, drinks ->
+        ) { currentWithLeadIn, previous, periodEntries, drinks ->
+            // The period itself. Every figure but the limit counts reads this list.
+            val current = currentWithLeadIn.filter { it.date >= effectiveFrom }
             val totalGrams = current.sumOf { it.totalGrams }
             // Drink days in the period, INCLUDING today if a drink was logged today
             // (the daily-summary query is inclusive of `to`, which equals today).
@@ -536,12 +559,14 @@ class StatsViewModel(
 
             // All three limits are evaluated together over the period's days.
             // Daily is a per-day check; the gram and drink-day limits use a gliding
-            // 7-day window (see AlcoholCalculator.countLimitViolations).
+            // 7-day window (see AlcoholCalculator.countLimitViolations), hence the
+            // lead-in: its days fill the windows and are not counted.
             val violations = AlcoholCalculator.countLimitViolations(
-                summaries = current,
+                summaries = currentWithLeadIn,
                 dailyLimitGrams = limitInfo.limitGrams,
                 weeklyLimitGrams = limitInfo.weeklyLimitGrams,
                 maxDrinkDaysPerWeek = limitInfo.maxDrinkDaysPerWeek,
+                countFrom = effectiveFrom,
             )
 
             // Consumption-over-time chart series. WEEK/MONTH show one bar per day;
@@ -602,6 +627,7 @@ class StatsViewModel(
                 totalGrams = totalGrams,
                 avgPerDay = avgPerDay,
                 avgPerDrinkDay = if (drinkDays > 0) totalGrams / drinkDays else 0.0,
+                hasDrinkDays = drinkDays > 0,
                 daysOverDailyLimit = violations.daysOverDailyLimit,
                 daysOverWeeklyLimit = violations.daysOverWeeklyLimit,
                 daysOverDrinkDayLimit = violations.daysOverDrinkDayLimit,

@@ -179,7 +179,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Binge-dage (>\($0) g)" }
         self.kpiOverDaily = { "Dage > dag (\($0) g)" }
         self.kpiOverWeekly = { "Dage > 7 dage (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dage > \($0) drikkedage" }
+        self.kpiOverDrinkDays = { "Dage > \($0)/7 drikkedage" }
         self.category = { name in
             switch name {
             case "BEER": return "Øl"
@@ -234,7 +234,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Bingedagen (>\($0) g)" }
         self.kpiOverDaily = { "Dagen > dag (\($0) g)" }
         self.kpiOverWeekly = { "Dagen > 7 dagen (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dagen > \($0) drinkdagen" }
+        self.kpiOverDrinkDays = { "Dagen > \($0)/7 drinkdagen" }
         self.category = { name in
             switch name {
             case "BEER": return "Bier"
@@ -289,7 +289,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Episodisk stordrikking-dager (>\($0) g)" }
         self.kpiOverDaily = { "Dager > dag (\($0) g)" }
         self.kpiOverWeekly = { "Dager > 7 dager (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dager > \($0) drikkedager" }
+        self.kpiOverDrinkDays = { "Dager > \($0)/7 drikkedager" }
         self.category = { name in
             switch name {
             case "BEER": return "Øl"
@@ -344,7 +344,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Bingedagar (>\($0) g)" }
         self.kpiOverDaily = { "Dagar > dag (\($0) g)" }
         self.kpiOverWeekly = { "Dagar > 7 dagar (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dagar > \($0) dryckesdagar" }
+        self.kpiOverDrinkDays = { "Dagar > \($0)/7 dryckesdagar" }
         self.category = { name in
             switch name {
             case "BEER": return "Öl"
@@ -399,7 +399,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Días binge (>\($0) g)" }
         self.kpiOverDaily = { "Días > diario (\($0) g)" }
         self.kpiOverWeekly = { "Días > 7 días (\($0) g)" }
-        self.kpiOverDrinkDays = { "Días > \($0) días de consumo" }
+        self.kpiOverDrinkDays = { "Días > \($0)/7 días de consumo" }
         self.category = { name in
             switch name {
             case "BEER": return "Cerveza"
@@ -454,7 +454,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Jours binge (>\($0) g)" }
         self.kpiOverDaily = { "Jours > jour (\($0) g)" }
         self.kpiOverWeekly = { "Jours > 7 j (\($0) g)" }
-        self.kpiOverDrinkDays = { "Jours > \($0) jours de conso." }
+        self.kpiOverDrinkDays = { "Jours > \($0)/7 jours de conso." }
         self.category = { name in
             switch name {
             case "BEER": return "Bière"
@@ -509,7 +509,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Giorni binge (>\($0) g)" }
         self.kpiOverDaily = { "Giorni > giorno (\($0) g)" }
         self.kpiOverWeekly = { "Giorni > 7 gg (\($0) g)" }
-        self.kpiOverDrinkDays = { "Giorni > \($0) giorni consumo" }
+        self.kpiOverDrinkDays = { "Giorni > \($0)/7 giorni consumo" }
         self.category = { name in
             switch name {
             case "BEER": return "Birra"
@@ -564,7 +564,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Dias de binge (>\($0) g)" }
         self.kpiOverDaily = { "Dias > dia (\($0) g)" }
         self.kpiOverWeekly = { "Dias > 7 dias (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dias > \($0) dias consumo" }
+        self.kpiOverDrinkDays = { "Dias > \($0)/7 dias consumo" }
         self.category = { name in
             switch name {
             case "BEER": return "Cerveja"
@@ -619,7 +619,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Dias de binge (>\($0) g)" }
         self.kpiOverDaily = { "Dias > dia (\($0) g)" }
         self.kpiOverWeekly = { "Dias > 7 dias (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dias > \($0) dias consumo" }
+        self.kpiOverDrinkDays = { "Dias > \($0)/7 dias consumo" }
         self.category = { name in
             switch name {
             case "BEER": return "Cerveja"
@@ -674,7 +674,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Zile binge (>\($0) g)" }
         self.kpiOverDaily = { "Zile > zi (\($0) g)" }
         self.kpiOverWeekly = { "Zile > 7 zile (\($0) g)" }
-        self.kpiOverDrinkDays = { "Zile > \($0) zile de consum" }
+        self.kpiOverDrinkDays = { "Zile > \($0)/7 zile de consum" }
         self.category = { name in
             switch name {
             case "BEER": return "Bere"
@@ -729,7 +729,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Dny binge (>\($0) g)" }
         self.kpiOverDaily = { "Dny > den (\($0) g)" }
         self.kpiOverWeekly = { "Dny > 7 dní (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dny > \($0) dnů pití" }
+        self.kpiOverDrinkDays = { "Dny > \($0)/7 dnů pití" }
         self.category = { name in
             switch name {
             case "BEER": return "Pivo"
@@ -784,7 +784,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Dni binge (>\($0) g)" }
         self.kpiOverDaily = { "Dni > dzień (\($0) g)" }
         self.kpiOverWeekly = { "Dni > 7 dni (\($0) g)" }
-        self.kpiOverDrinkDays = { "Dni > \($0) dni picia" }
+        self.kpiOverDrinkDays = { "Dni > \($0)/7 dni picia" }
         self.category = { name in
             switch name {
             case "BEER": return "Piwo"
@@ -839,7 +839,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Дней бинджа (>\($0) г)" }
         self.kpiOverDaily = { "Дней > день (\($0) г)" }
         self.kpiOverWeekly = { "Дней > 7 дней (\($0) г)" }
-        self.kpiOverDrinkDays = { "Дней > \($0) питейных дней" }
+        self.kpiOverDrinkDays = { "Дней > \($0)/7 питейных дней" }
         self.category = { name in
             switch name {
             case "BEER": return "Пиво"
@@ -894,7 +894,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Дні надмірного вживання (>\($0) г)" }
         self.kpiOverDaily = { "Днів > день (\($0) г)" }
         self.kpiOverWeekly = { "Днів > 7 днів (\($0) г)" }
-        self.kpiOverDrinkDays = { "Днів > \($0) питних днів" }
+        self.kpiOverDrinkDays = { "Днів > \($0)/7 питних днів" }
         self.category = { name in
             switch name {
             case "BEER": return "Пиво"
@@ -949,7 +949,7 @@ extension ReportLabels {
         self.riskBingeDays = { "Ημέρες binge (>\($0) g)" }
         self.kpiOverDaily = { "Ημέρες > ημέρα (\($0) g)" }
         self.kpiOverWeekly = { "Ημέρες > 7 ημ. (\($0) g)" }
-        self.kpiOverDrinkDays = { "Ημέρες > \($0) ημέρες κατανάλωσης" }
+        self.kpiOverDrinkDays = { "Ημέρες > \($0)/7 ημέρες κατανάλωσης" }
         self.category = { name in
             switch name {
             case "BEER": return "Μπύρα"
@@ -1002,7 +1002,7 @@ extension ReportLabels {
         self.riskBingeDays = { "過度飲酒日数（>\($0) g）" }
         self.kpiOverDaily = { "日 > 日 (\($0) g)" }
         self.kpiOverWeekly = { "日 > 7日 (\($0) g)" }
-        self.kpiOverDrinkDays = { "日 > \($0) 飲酒日" }
+        self.kpiOverDrinkDays = { "日 > \($0)/7 飲酒日" }
         self.category = { name in
             switch name {
             case "BEER": return "ビール"
@@ -1055,7 +1055,7 @@ extension ReportLabels {
         self.riskBingeDays = { "과음일 (>\($0) g)" }
         self.kpiOverDaily = { "일 > 일일 (\($0) g)" }
         self.kpiOverWeekly = { "일 > 7일 (\($0) g)" }
-        self.kpiOverDrinkDays = { "일 > \($0) 음주일" }
+        self.kpiOverDrinkDays = { "일 > \($0)/7 음주일" }
         self.category = { name in
             switch name {
             case "BEER": return "맥주"
@@ -1108,7 +1108,7 @@ extension ReportLabels {
         self.riskBingeDays = { "暴饮天数（>\($0) 克）" }
         self.kpiOverDaily = { "天 > 日 (\($0) 克)" }
         self.kpiOverWeekly = { "天 > 7天 (\($0) 克)" }
-        self.kpiOverDrinkDays = { "天 > \($0) 饮酒天" }
+        self.kpiOverDrinkDays = { "天 > \($0)/7 饮酒天" }
         self.category = { name in
             switch name {
             case "BEER": return "啤酒"
@@ -1161,7 +1161,7 @@ extension ReportLabels {
         self.riskBingeDays = { "豪飲日數（>\($0) 公克）" }
         self.kpiOverDaily = { "天 > 日 (\($0) 公克)" }
         self.kpiOverWeekly = { "天 > 7天 (\($0) 公克)" }
-        self.kpiOverDrinkDays = { "天 > \($0) 飲酒天" }
+        self.kpiOverDrinkDays = { "天 > \($0)/7 飲酒天" }
         self.category = { name in
             switch name {
             case "BEER": return "啤酒"

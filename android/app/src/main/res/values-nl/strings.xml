@@ -243,7 +243,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_drink_days_suffix">drinkdagen/wk</string>
     <string name="pdf_kpi_over_daily">Dagen > dag (%1$s g)</string>
     <string name="pdf_kpi_over_weekly">Dagen > 7 dagen (%1$s g)</string>
-    <string name="pdf_kpi_over_drink_days">Dagen > %1$d drinkdagen</string>
+    <string name="pdf_kpi_over_drink_days">Dagen > %1$d/7 drinkdagen</string>
     <string name="pdf_col_over_daily">> dag</string>
     <string name="menu">Menu</string>
     <string name="help">Help</string>

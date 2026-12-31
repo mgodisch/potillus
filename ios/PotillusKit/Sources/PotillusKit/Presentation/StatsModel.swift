@@ -74,6 +74,11 @@ public struct StatsState: Sendable, Equatable {
     public var averagePerDay: Double = 0.0
     public var averagePerDrinkDay: Double = 0.0
 
+    /// Whether the period holds a drink day. Without one `averagePerDrinkDay` has
+    /// nothing to divide by, and the screen shows a dash. Android decides the same
+    /// way.
+    public var hasDrinkDays: Bool = false
+
     public var daysOverDailyLimit: Int = 0
     public var daysOverWeeklyLimit: Int = 0
     public var daysOverDrinkDayLimit: Int = 0
@@ -94,9 +99,10 @@ public struct StatsState: Sendable, Equatable {
     public var hasBaseline: Bool = true
 
     /// Whether the period on screen holds a day that counts. False on the first day
-    /// of a month or year until something with alcohol is logged; the trend row then
-    /// shows a dash, because there is no average to compare yet. Android's
-    /// `StatsUiState` carries the same flag.
+    /// of a month or year until something with alcohol is logged, and while the
+    /// statistics start lies ahead; the daily average and the trend row then show a
+    /// dash, because there is no average yet. Android's `StatsUiState` carries the
+    /// same flag.
     public var hasCountedDays: Bool = true
 
     public var categoryBreakdown: [DrinkCategory: Double] = [:]
@@ -151,7 +157,9 @@ public final class StatsModel {
     private let drinks: any DrinkRepositoryProtocol
     private let preferences: any PreferencesStoring
     private let clock: any Clock
-    private let timeZone: TimeZone
+    /// Asks for the device's time zone; see `TodayModel.timeZone` for why it is asked
+    /// each time and not held.
+    private let timeZone: @Sendable () -> TimeZone
     private let firstDayOfWeekIso: Int
 
     /// How long the ticker in `start()` sleeps between day checks. 60 seconds,
@@ -167,7 +175,7 @@ public final class StatsModel {
         drinks: any DrinkRepositoryProtocol,
         preferences: any PreferencesStoring,
         clock: any Clock = SystemClock(),
-        timeZone: TimeZone = .current,
+        timeZone: @escaping @Sendable () -> TimeZone = { .current },
         firstDayOfWeekIso: Int = DayResolver.firstDayOfWeekIso(),
         tickInterval: Duration = .seconds(60)
     ) {
@@ -295,7 +303,7 @@ public final class StatsModel {
                         now: nowMillis,
                         changeHour: settings.dayChangeHour,
                         changeMinute: settings.dayChangeMinute,
-                        timeZone: self.timeZone
+                        timeZone: self.timeZone()
                     )
                     if today != self.state.today { await self.load() }
                 }
@@ -327,7 +335,7 @@ public final class StatsModel {
             now: nowMillis,
             changeHour: settings.dayChangeHour,
             changeMinute: settings.dayChangeMinute,
-            timeZone: timeZone
+            timeZone: timeZone()
         )
 
         let floor = settings.statsFromDate
@@ -359,7 +367,12 @@ public final class StatsModel {
         let window = StatsWindows.applyingFloor(raw, floor: floor)
 
         // The current period.
-        let summaries = try entries.dailySummaries(from: window.from, to: window.to)
+        // The first days' trailing 7-day windows reach back past the period. The query
+        // starts there; only the limit counts below look at the extra days.
+        let summariesWithLeadIn = try entries.dailySummaries(
+            from: StatsWindows.leadInFrom(window.from, floor: floor), to: window.to
+        )
+        let summaries = summariesWithLeadIn.filter { $0.date >= window.from }
         let periodEntries = try entries.inRange(from: window.from, to: window.to)
         let catalogue = try drinks.allOnce()
 
@@ -387,10 +400,11 @@ public final class StatsModel {
 
         let limitInfo = AlcoholCalculator.getLimitInfo(settings)
         let violations = AlcoholCalculator.countLimitViolations(
-            summaries: summaries,
+            summaries: summariesWithLeadIn,
             dailyLimitGrams: limitInfo.limitGrams,
             weeklyLimitGrams: limitInfo.weeklyLimitGrams,
-            maxDrinkDaysPerWeek: limitInfo.maxDrinkDaysPerWeek
+            maxDrinkDaysPerWeek: limitInfo.maxDrinkDaysPerWeek,
+            countFrom: window.from
         )
 
         let averagePerDay = StatsAggregator.averagePerDay(
@@ -434,6 +448,7 @@ public final class StatsModel {
         next.averagePerDrinkDay = StatsAggregator.averagePerDrinkDay(
             totalGrams: totalGrams, drinkDays: drinkDays
         )
+        next.hasDrinkDays = drinkDays > 0
         next.daysOverDailyLimit = violations.daysOverDailyLimit
         next.daysOverWeeklyLimit = violations.daysOverWeeklyLimit
         next.daysOverDrinkDayLimit = violations.daysOverDrinkDayLimit

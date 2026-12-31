@@ -71,6 +71,66 @@ public enum StatsAggregator {
         return totals.filter { $0.value > 0.0 }
     }
 
+    /// The shares of `grams` in whole percent, summing to exactly 100.
+    ///
+    /// Rounding each share on its own does not add up: three equal categories read
+    /// 33 + 33 + 33 = 99, and 50.6 + 34.7 + 14.7 reads 101. The largest-remainder
+    /// method rounds every share DOWN and hands the points still missing to the
+    /// categories that lost most by it. The price is that three equal categories read
+    /// 34, 33 and 33, a deviation `docs/ROADMAP.md` lists.
+    ///
+    /// Equal remainders go to the larger category, then to the one `DrinkCategory`
+    /// declares first. The result depends on the grams alone and not on the order of
+    /// the dictionary, which Swift does not define, so the Statistics screen and the
+    /// report show the same shares.
+    ///
+    /// - Returns: One entry per key of `grams`; all zero where there are no grams to
+    ///   share.
+    public static func wholePercents(_ grams: [DrinkCategory: Double]) -> [DrinkCategory: Int] {
+        /// One category on its way from a share to a whole number.
+        struct Share {
+            let category: DrinkCategory
+            let grams: Double
+            let floor: Int
+            /// In millionths of a percentage point, so two remainders that differ by
+            /// binary drift alone compare as equal.
+            let remainder: Int
+            /// Position in `DrinkCategory.allCases`; settles the last tie.
+            let position: Int
+        }
+
+        // Added up in one fixed order: a different order may change the last binary
+        // digit of the sum.
+        let present = DrinkCategory.allCases.filter { grams[$0] != nil }
+        let total = present.reduce(0.0) { $0 + (grams[$1] ?? 0.0) }
+        guard total > 0.0 else { return grams.mapValues { _ in 0 } }
+
+        let shares = present.enumerated().map { position, category -> Share in
+            let value = grams[category] ?? 0.0
+            let share = value / total * 100.0
+            // A share that is a whole number but for binary drift, such as
+            // 28.999999999, counts as that number.
+            let floor = Int((share + 1e-9).rounded(.down))
+            return Share(
+                category: category, grams: value, floor: floor,
+                remainder: Int(((share - Double(floor)) * 1e6).rounded()), position: position
+            )
+        }
+
+        let missing = max(100 - shares.reduce(0) { $0 + $1.floor }, 0)
+        let ranked = shares.sorted { left, right in
+            if left.remainder != right.remainder { return left.remainder > right.remainder }
+            if left.grams != right.grams { return left.grams > right.grams }
+            return left.position < right.position
+        }
+
+        var result: [DrinkCategory: Int] = [:]
+        for (rank, share) in ranked.enumerated() {
+            result[share.category] = share.floor + (rank < missing ? 1 : 0)
+        }
+        return result
+    }
+
     // ── Time of day ──────────────────────────────────────────────────────────
 
     /// Grams per clock hour, 0…23, each entry read in the frame it was logged in.
@@ -194,8 +254,9 @@ public enum StatsAggregator {
     }
 
     /// The ISO weekday (1 = Monday … 7 = Sunday) of a date, read in UTC because
-    /// `DayResolver` anchors its logical days there.
-    private static func isoWeekday(of date: Date) -> Int {
+    /// `DayResolver` anchors its logical days there. Internal, because
+    /// `ReportChart.sundayIndices` asks it as well.
+    static func isoWeekday(of date: Date) -> Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let sundayBased = calendar.component(.weekday, from: date)
@@ -225,9 +286,9 @@ public enum StatsAggregator {
     ///
     /// NOTE — this uses the RAW averages, while `Trend.of` rounds both to one
     /// decimal before comparing. The two can therefore disagree at the margin: a
-    /// rise from 10.00 to 10.04 g/day reports +0.4 % beside a FLAT arrow. Android
-    /// behaves identically, and the vectors pin it; the arrow is deliberately
-    /// less twitchy than the number.
+    /// rise from 10.00 to 10.04 g/day returns +0.4 while the trend is FLAT. Android
+    /// behaves identically, and the vectors pin it. The screens show the percentage
+    /// only beside an arrow, and a dash for a flat trend.
     public static func trendPercent(
         currentAveragePerDay: Double, previousAveragePerDay: Double
     ) -> Double? {

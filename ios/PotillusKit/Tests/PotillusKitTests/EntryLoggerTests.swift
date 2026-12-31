@@ -58,7 +58,7 @@ final class EntryLoggerTests: XCTestCase {
             entries: environment.entries,
             preferences: environment.preferences,
             clock: FixedClock(millis: millis),
-            timeZone: utc
+            timeZone: { [utc] in utc }
         )
     }
 
@@ -170,7 +170,7 @@ final class EntryLoggerTests: XCTestCase {
         let today = TodayModel(
             entries: environment.entries, drinks: environment.drinks,
             preferences: environment.preferences,
-            clock: FixedClock(millis: evening), timeZone: utc
+            clock: FixedClock(millis: evening), timeZone: { [utc] in utc }
         )
         await today.load()
         await today.addEntry(drink: drink, volumeMl: 500, timestampMillis: evening)
@@ -206,7 +206,7 @@ final class EntryLoggerTests: XCTestCase {
         let model = TodayModel(
             entries: environment.entries, drinks: environment.drinks,
             preferences: environment.preferences,
-            clock: FixedClock(millis: evening), timeZone: utc
+            clock: FixedClock(millis: evening), timeZone: { [utc] in utc }
         )
         await model.load()
 
@@ -233,7 +233,7 @@ final class EntryLoggerTests: XCTestCase {
         let model = TodayModel(
             entries: environment.entries, drinks: environment.drinks,
             preferences: environment.preferences,
-            clock: FixedClock(millis: evening), timeZone: utc
+            clock: FixedClock(millis: evening), timeZone: { [utc] in utc }
         )
         await model.load()
 
@@ -264,7 +264,7 @@ final class EntryLoggerTests: XCTestCase {
         let model = TodayModel(
             entries: environment.entries, drinks: environment.drinks,
             preferences: environment.preferences,
-            clock: FixedClock(millis: evening), timeZone: utc
+            clock: FixedClock(millis: evening), timeZone: { [utc] in utc }
         )
         await model.load()
 
@@ -275,7 +275,7 @@ final class EntryLoggerTests: XCTestCase {
         let model = TodayModel(
             entries: environment.entries, drinks: environment.drinks,
             preferences: environment.preferences,
-            clock: FixedClock(millis: evening), timeZone: utc
+            clock: FixedClock(millis: evening), timeZone: { [utc] in utc }
         )
         await model.load()
         XCTAssertNil(model.state.lastUsedDrink)
@@ -300,4 +300,33 @@ final class EntryLoggerTests: XCTestCase {
         XCTAssertNil(model.failure)
         XCTAssertEqual(try environment.entries.all().count, 1)
     }
+
+    /// The Drinks screen can stand open across the day change and reads the day when it
+    /// opens the sheet. The model has to give the day of that moment, not of the first
+    /// read.
+    func testTheDayContextFollowsTheClock() async {
+        let clock = MovableClock(millis: evening)
+        let model = EntryLogModel(logger: EntryLogger(
+            entries: environment.entries, preferences: environment.preferences,
+            clock: clock, timeZone: { [utc] in utc }
+        ))
+        await model.refreshDayContext()
+        XCTAssertEqual(model.logicalDay, "2026-01-02")
+
+        clock.millis = afterMidnight
+        await model.refreshDayContext()
+        XCTAssertEqual(model.logicalDay, "2026-01-02", "the day changes at 04:00")
+
+        clock.millis = afterMidnight + 3 * 3_600_000
+        await model.refreshDayContext()
+        XCTAssertEqual(model.logicalDay, "2026-01-03")
+    }
+}
+
+/// A clock the test moves by hand. A name of its own, because `check-swift-symbols`
+/// reads two types of one name as a redeclaration (see DrinkCapacityModelTests).
+private final class MovableClock: Clock, @unchecked Sendable {
+    var millis: Int64
+    init(millis: Int64) { self.millis = millis }
+    func now() -> Date { Date(timeIntervalSince1970: Double(millis) / 1000.0) }
 }

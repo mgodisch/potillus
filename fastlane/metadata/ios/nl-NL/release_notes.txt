@@ -1,6 +1,10 @@
-Opgelost: in PDF-rapporten over acht maanden of meer vielen het gemiddelde en de mediaan van de drinkdagen per maand te hoog uit.
+Opgelost: drinkdagen per maand in PDF-rapporten.
 
-Op de eerste dag van een maand of jaar toont de trend geen daling meer vóór het eerste drankje.
+De limietbalken zijn blauw en worden pas boven de limiet rood.
+
+Aan het begin van een maand of jaar tellen nu alle dagen boven de 7-dagenlimieten mee, en de trend toont geen daling meer vóór het eerste drankje.
+
+Na een wisseling van tijdzone volgt de app meteen de lokale dag.
 
 Met de taal “(Systeem)” staan de kolomkoppen in de CSV-export in de taal van de app.
 

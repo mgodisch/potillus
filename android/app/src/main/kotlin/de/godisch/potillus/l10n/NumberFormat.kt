@@ -25,6 +25,8 @@
  */
 package de.godisch.potillus.l10n
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.Locale
 
 // =============================================================================
@@ -63,10 +65,9 @@ import java.util.Locale
 // WHAT DELIBERATELY DOES NOT USE THESE
 //   - CSV export keeps Locale.ROOT (a '.' separator) because CSV is a
 //     machine-readable interchange format (see CsvExporter).
-//   - Round-trip-parsed numeric INPUT fields keep Locale.ROOT too, so a value
-//     formatted for display can always be parsed back with String.toDouble()
-//     (see GramsInputDialog in SettingsScreen). Formatting such a field with a
-//     comma-decimal locale would make its initial value unparseable.
+//   - Numeric INPUT fields hold a value as String.toDouble() reads it back (see
+//     GramsInputDialog in SettingsScreen). A field filled in the convention of a
+//     locale would open with a text its own parser rejects.
 // =============================================================================
 
 /**
@@ -115,6 +116,26 @@ fun Double.fmt1(locale: Locale): String = grouped(1, locale)
  * @param locale The per-app locale (see [fmt1]).
  */
 fun Double.fmt0(locale: Locale): String = grouped(0, locale)
+
+/**
+ * Formats [this] with two significant places: one decimal below 10, none from 10
+ * on — `"9,4"`, `"0,3"`, `"12"` and `"-0,3"` for de. The sign does not count.
+ *
+ * For a figure whose size varies widely and whose place is small: the trend in
+ * percent and the values above the bars of the consumption chart. A whole number
+ * alone would print a change of 0.3 % as 0, beside an arrow that says it is not.
+ *
+ * The limit is asked of the ROUNDED value: 9.96 prints as `"10"`, not as `"10,0"`.
+ * iOS has the same rule in `Loc.twoPlaces`; `report-format.json` pins both.
+ *
+ * @param locale The per-app locale (see [fmt1]).
+ */
+fun Double.fmtTwoPlaces(locale: Locale): String {
+    // Through BigDecimal, because that is the decimal `%.1f` rounds: the shortest one
+    // that reads back as this Double.
+    val rounded = BigDecimal.valueOf(kotlin.math.abs(this)).setScale(1, RoundingMode.HALF_UP)
+    return if (rounded < BigDecimal.TEN) fmt1(locale) else fmt0(locale)
+}
 
 /**
  * A whole number for display — millilitres, days, entries: `"1.500"` for de.

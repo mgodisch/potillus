@@ -274,9 +274,11 @@ Monatsansicht und der Jahres-Heatmap des Kalenders umgeschaltet.
 
 Die Monatsansicht zeigt ein gewöhnliches Monatsraster und ist die
 Standardansicht. Über dem Raster steht der Monat, links und rechts davon je
-ein Pfeil zum Blättern. Tage mit Einträgen tragen einen Punkt: ein blauer für
-einen Trinktag unterhalb der Limits, ein roter für einen Trinktag, der ein
-Limit gerissen hat. Tage ohne Eintrag tragen keinen Punkt.
+ein Pfeil zum Blättern. Trinktage tragen einen Punkt: einen blauen, wenn das
+Tageslimit eingehalten ist, einen roten, wenn es überschritten wurde. Die
+beiden 7-Tage-Limits beeinflussen die Farbe nicht. Tage ohne Alkohol tragen
+keinen Punkt. Alkoholfreie Getränke lassen sich buchen, gelten aber überall
+als nicht getrunken, auch bei der Zählung der Trinktage und der Abstinenz.
 
 Ein Tippen wählt den Tag aus und listet darunter seine Einträge auf. Dort
 lassen sie sich genauso bearbeiten und löschen wie der aktuelle Tag auf der
@@ -304,8 +306,11 @@ auf diese Wahl. _{{week}}_ bezieht sich jeweils auf ein gleitendes
 7-Tage-Fenster, bestehend aus dem aktuellen Tag und den sechs vorangegangenen
 Tagen. Alle Berechnungen ignorieren Einträge vor dem _{{stats_from_label}}_
 Datum in _{{settings}}_. Gibt es im gewählten Zeitraum keine Einträge,
-{{#android}}steht in den Diagrammen „{{no_data}}“{{/android}}{{#ios}}bleiben
-die Abschnitte stehen und zeigen Nullen{{/ios}}.
+{{#android}}zeigt das erste Diagramm grüne Häkchen, die Abschnitte
+_{{stats_time_of_day}}_ und _{{stats_category_breakdown}}_ fehlen, und unter
+_{{stats_weekday}}_ steht „{{no_data}}“{{/android}}{{#ios}}bleiben die
+Abschnitte stehen und zeigen Nullen oder „–“, während die
+_{{abstinent_days}}_ weiter gezählt werden{{/ios}}.
 
 ### In der Zeit zurückgehen
 
@@ -425,10 +430,14 @@ und darin nur an elf Tagen getrunken hat, bekommt einen Bericht über
 einunddreißig Tage, mit zwanzig abstinenten Tagen und einem
 Tagesdurchschnitt, der durch einunddreißig teilt. Die Monatstabelle führt
 jeden Monat des Zeitraums, auch einen ohne jede Buchung. Damit stimmen die
-Zahlen des Berichts mit denen der _{{statistics}}_-Ansicht überein. Endet der
-gewählte Zeitraum heute, so endet der Bericht auf dem gestrigen Tag, solange
-heute noch nichts gebucht ist: Ein angebrochener Tag würde den Durchschnitt
-drücken und als abstinent zählen, bevor er vorüber ist.
+Zahlen des Berichts mit denen der _{{statistics}}_-Ansicht überein.
+Ausgenommen sind _{{longest_streak}}_ und _{{current_streak}}_: Der Bericht
+misst sie nur innerhalb des Zeitraums. Endet der gewählte Zeitraum heute, so
+endet der Bericht auf dem gestrigen Tag, solange heute noch kein Alkohol
+gebucht ist: Ein angebrochener Tag würde den Durchschnitt drücken und als
+abstinent zählen, bevor er vorüber ist. Beginnt der gewählte Zeitraum vor dem
+unter _{{stats_from_label}}_ eingestellten Datum, zählt der Bericht auch die
+Einträge davor mit.
 
 Für den PDF-Bericht öffnet sich {{#android}}der Druckdialog des Systems, aus
 dem er sich drucken oder als Datei sichern lässt.{{/android}}{{#ios}}die
@@ -559,7 +568,9 @@ Blutalkoholkonzentration nach der
 
 A ist die Menge reinen Alkohols in Gramm, P das Körpergewicht in Kilogramm, r
 der Verteilungskoeffizient, β die Abbaurate von etwa 0,15 ‰ pro Stunde und t
-die Zeit in Stunden seit dem ersten Getränk.
+die Zeit in Stunden seit dem Getränk. Die Formel gilt für ein einzelnes
+Getränk. Bei mehreren rechnet die App von Getränk zu Getränk weiter, und der
+Wert sinkt dabei nie unter null.
 
 Die App erfasst das Geschlecht nicht und rechnet deshalb bewusst vorsichtig:
 r ist fest auf 0,6 gesetzt, den kleineren der beiden klassischen

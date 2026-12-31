@@ -755,7 +755,8 @@ object BackupManager {
      * untouched. When present, every field is read DEFENSIVELY: unknown, missing,
      * non-finite or out-of-range values fall back to the [AppSettings] default or
      * are clamped to the same ranges the [de.godisch.potillus.data.prefs.AppPreferences]
-     * setters enforce. This mirrors the tolerant reading already done in
+     * setters enforce; the limits and the weight are rounded to whole numbers. This
+     * mirrors the tolerant reading already done in
      * `AppPreferences.settingsFlow` and, crucially, means a malformed settings
      * block can NEVER abort the surrounding import: the user's drink/entry history
      * is the primary payload and must always restore, even from a slightly corrupt
@@ -784,11 +785,11 @@ object BackupManager {
             .getOrDefault(def.themeMode)
 
         val daily = obj.optDouble("dailyLimitGrams", def.dailyLimitGrams)
-            .let { if (it.isFinite()) it.coerceIn(1.0, 500.0) else def.dailyLimitGrams }
+            .let { if (it.isFinite()) AppSettings.wholeNumber(it, AppSettings.MAX_DAILY_LIMIT) else def.dailyLimitGrams }
         val weekly = obj.optDouble("weeklyLimitGrams", def.weeklyLimitGrams)
-            .let { if (it.isFinite()) it.coerceIn(1.0, 3500.0) else def.weeklyLimitGrams }
+            .let { if (it.isFinite()) AppSettings.wholeNumber(it, AppSettings.MAX_WEEKLY_LIMIT) else def.weeklyLimitGrams }
 
-        // weightKg: keep the 0.0 "unset" sentinel; clamp a real value to 1..500 kg.
+        // weightKg: keep the 0.0 "unset" sentinel; clamp a real value to 1..500 kg and round it.
         val rawWeight = obj.optDouble("weightKg", def.weightKg)
         val weight = when {
             // The default is 0.0, the unset sentinel itself.
@@ -797,7 +798,7 @@ object BackupManager {
             // Preserve the unset sentinel.
             rawWeight <= 0.0 -> 0.0
 
-            else -> rawWeight.coerceIn(1.0, 500.0)
+            else -> AppSettings.wholeNumber(rawWeight, AppSettings.MAX_WEIGHT_KG)
         }
 
         // statsFromDate: "" stays "", otherwise require a canonical calendar date

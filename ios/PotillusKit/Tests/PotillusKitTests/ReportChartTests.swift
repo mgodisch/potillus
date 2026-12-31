@@ -76,9 +76,16 @@ final class ReportChartTests: XCTestCase {
     func testLabelIndicesAgainstSharedVectors() {
         for testCase in vectors.labelIndices {
             XCTAssertEqual(
-                ReportChart.labelIndices(
-                    count: testCase.count, target: testCase.target ?? ReportChart.reportAxisLabels
-                ),
+                ReportChart.labelIndices(count: testCase.count),
+                testCase.expected, testCase.description
+            )
+        }
+    }
+
+    func testSundayIndicesAgainstSharedVectors() {
+        for testCase in vectors.sundayIndices {
+            XCTAssertEqual(
+                ReportChart.sundayIndices(dates: testCase.dates),
                 testCase.expected, testCase.description
             )
         }
@@ -152,6 +159,21 @@ final class ReportChartTests: XCTestCase {
             let labels = ReportChart.labelIndices(count: count).count
             XCTAssertLessThanOrEqual(labels, 9, "count \(count) drew \(labels) labels")
             XCTAssertGreaterThanOrEqual(labels, 7, "count \(count) drew \(labels) labels")
+        }
+    }
+
+    /// Equal distances are what the Sundays are for. A leap year covers every month's
+    /// length.
+    func testTheLabelsOfAMonthStandSevenBarsApart() throws {
+        for month in 1...12 {
+            let first = String(format: "2028-%02d-01", month)
+            let start = try XCTUnwrap(DayResolver.parseDate(first))
+            let dates = (0..<31)
+                .map { DayResolver.formatDate(DayResolver.addingDays($0, to: start)) }
+                .filter { $0.hasPrefix(first.prefix(7)) }
+            let labelled = ReportChart.sundayIndices(dates: dates)
+            XCTAssertGreaterThanOrEqual(labelled.count, 4, first)
+            XCTAssertTrue(zip(labelled, labelled.dropFirst()).allSatisfy { $1 - $0 == 7 }, first)
         }
     }
 

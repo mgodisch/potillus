@@ -245,7 +245,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_drink_days_suffix">giorni di consumo/sett.</string>
     <string name="pdf_kpi_over_daily">Giorni > giorno (%1$s g)</string>
     <string name="pdf_kpi_over_weekly">Giorni > 7 gg (%1$s g)</string>
-    <string name="pdf_kpi_over_drink_days">Giorni > %1$d giorni consumo</string>
+    <string name="pdf_kpi_over_drink_days">Giorni > %1$d/7 giorni consumo</string>
     <string name="pdf_col_over_daily">> giorno</string>
     <string name="menu">Menu</string>
     <string name="help">Aiuto</string>

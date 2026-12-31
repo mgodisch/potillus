@@ -235,10 +235,11 @@ public enum AlcoholCalculator {
     ///   reached.
     ///
     /// The two cases show the same "5 / 5" to the user, and differ in their
-    /// answer. Extracted — mirroring Kotlin's `drinkDayLimitReached`, and pinned
-    /// by the `drinkDayLimitReached` section of `alcohol-calculator.json` on
-    /// both platforms — so that `trafficLight` and `LimitGauge`'s drink-day bar
-    /// cannot disagree.
+    /// answer. It mirrors Kotlin's `drinkDayLimitReached` and is pinned by the
+    /// `drinkDayLimitReached` section of `alcohol-calculator.json` on both
+    /// platforms. `trafficLight` asks it. The drink-day bar does not: it shows what
+    /// was drunk, and is red only once the count exceeds the allowance (see
+    /// `LimitGauge`).
     ///
     /// - Parameters:
     ///   - drinkDaysThisWeek: Distinct drink days in the rolling window, today
@@ -367,10 +368,15 @@ public enum AlcoholCalculator {
     /// drink-day checks; a day holding only alcohol-free entries is not a drink
     /// day and never enters the window.
     ///
-    /// **Edge note (start of history / clipped periods).** The window is built
-    /// only from the days actually present in `summaries`. Near the first
-    /// recorded day, fewer than seven days of history exist, so the trailing
-    /// window simply contains fewer days and is evaluated on what is visible.
+    /// **The lead-in.** The window of a period's first day reaches six days back,
+    /// past the period's edge. A caller that counts for a period therefore passes
+    /// those days as well (their start is `StatsWindows.leadInFrom`) and names the
+    /// period's first day in `countFrom`. Days before it fill the windows of later
+    /// days and are not counted themselves. Handing over the period alone would let
+    /// every window start afresh at its edge: someone over the limit on 31 December
+    /// would be within it on 1 January, and the months of a year would not add up to
+    /// the year. Before the statistics start and before the first recorded day there
+    /// is nothing to pass; the window then holds fewer days and is judged on those.
     ///
     /// **Implementation (two-pointer sliding window).** The consumption days are
     /// sorted ascending once, then a single left pointer trails the current
@@ -378,17 +384,24 @@ public enum AlcoholCalculator {
     /// maintaining the running gram sum incrementally. That is O(n) over the
     /// consumption days, rather than the O(n²) of re-scanning per day.
     ///
-    /// - Parameter summaries: Per-day summaries in any order; `date` must be an
-    ///   ISO-8601 `yyyy-MM-dd` string. Days that fail to parse are ignored.
+    /// - Parameters:
+    ///   - summaries: Per-day summaries in any order, the lead-in included; `date`
+    ///     must be an ISO-8601 `yyyy-MM-dd` string. Days that fail to parse are
+    ///     ignored.
+    ///   - countFrom: First day that is counted, or `""` to count every day in
+    ///     `summaries`.
     public static func countLimitViolations(
         summaries: [DaySummary],
         dailyLimitGrams: Double,
         weeklyLimitGrams: Double,
-        maxDrinkDaysPerWeek: Int
+        maxDrinkDaysPerWeek: Int,
+        countFrom: String = ""
     ) -> LimitViolations {
+        // ISO dates sort chronologically as text, and "" sorts before all of them.
         let daysOverDaily = summaries.filter {
-            isOverLimit(totalGrams: $0.totalGrams, limitGrams: dailyLimitGrams)
+            $0.date >= countFrom && isOverLimit(totalGrams: $0.totalGrams, limitGrams: dailyLimitGrams)
         }.count
+        let firstCounted = IsoDay.parse(countFrom) ?? .distantPast
 
         // Consumption days only (> 0 g), sorted ascending so the window can
         // advance in a single forward pass. Each ISO date is parsed once.
@@ -423,11 +436,14 @@ public enum AlcoholCalculator {
                 left += 1
             }
 
-            let windowDrinkDays = right - left + 1
             // Two-pointer invariant: days are sorted ascending and windowStart is
             // never after days[right], so left can never overtake right.
             assert(left <= right, "countLimitViolations: window invariant left > right")
 
+            // A lead-in day has done its part by entering the window.
+            guard days[right].date >= firstCounted else { continue }
+
+            let windowDrinkDays = right - left + 1
             if isOverLimit(totalGrams: windowGrams, limitGrams: weeklyLimitGrams) { daysOverWeekly += 1 }
             if windowDrinkDays > maxDrinkDaysPerWeek { daysOverDrinkDay += 1 }
         }

@@ -52,7 +52,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
-import kotlin.math.roundToInt
 
 // =============================================================================
 // PdfReportBuilder – turns report DATA into report HTML
@@ -128,6 +127,8 @@ object PdfReportBuilder {
      *                  the abstinence streaks so a HISTORICAL report does not
      *                  count post-period days as abstinent (see the streak block
      *                  there), and to bound the window.
+     * @param leadIn    Entries of the six days before [periodStart]; see
+     *                  [PdfReportData.from].
      * @return Complete HTML ready to be loaded into a WebView for printing.
      */
     fun buildHtml(
@@ -137,6 +138,7 @@ object PdfReportBuilder {
         settings: AppSettings,
         periodStart: String? = null,
         periodEnd: String? = null,
+        leadIn: List<ConsumptionEntry> = emptyList(),
     ): String {
         // Locale for all value formatting in this report. We take it from the
         // Context (which already reflects the per-app language, exactly like the
@@ -149,7 +151,7 @@ object PdfReportBuilder {
         // same locale further down.
         val locale = context.formattingLocale()
 
-        val d = PdfReportData.from(entries, drinks, settings, periodStart, periodEnd, locale)
+        val d = PdfReportData.from(entries, drinks, settings, periodStart, periodEnd, locale, leadIn)
         val dateFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
         // monthYearFormatter (NOT a literal "MMM yyyy"): CJK reports need the
         // year-first order ("2026年6月") and inflected languages the standalone
@@ -242,11 +244,14 @@ object PdfReportBuilder {
         scalars["META_PERIOD_VALUE"] =
             "${LocalDate.parse(d.firstDate).format(dateFmt)} – ${LocalDate.parse(d.lastDate).format(dateFmt)}"
         scalars["META_LIMIT_LABEL"] = context.getString(R.string.pdf_meta_limit)
-        scalars["META_LIMIT_VALUE_DAY"] = "${d.limitInfo.limitGrams.fmt1()} $perDay"
-        scalars["META_LIMIT_VALUE_7DAYS"] = "${d.limitInfo.weeklyLimitGrams.fmt1()} $perWeek"
+        scalars["META_LIMIT_VALUE_DAY"] = "${d.limitInfo.limitGrams.fmt0()} $perDay"
+        scalars["META_LIMIT_VALUE_7DAYS"] = "${d.limitInfo.weeklyLimitGrams.fmt0()} $perWeek"
         scalars["META_LIMIT_VALUE_DDAYS"] = "${d.limitInfo.maxDrinkDaysPerWeek} ${context.getString(R.string.pdf_meta_drink_days_suffix)}"
         scalars["META_WEIGHT_LABEL"] = context.getString(R.string.pdf_meta_weight)
-        scalars["META_WEIGHT_VALUE"] = if (d.weightKg > 0) "${d.weightKg.roundToInt()} kg" else "–"
+        scalars["META_WEIGHT_VALUE"] = if (d.weightKg > 0) "${d.weightKg.fmt0()} kg" else "–"
+
+        /** A figure per drink day, or a dash without one: there is nothing to divide by. */
+        fun perDrinkDay(grams: Double): String = if (d.drinkDays > 0) "${grams.fmt1()} g" else "–"
 
         // ── KPI tiles ────────────────────────────────────────────────────────────
         // Order and warn flags reproduce the original report exactly.
@@ -284,8 +289,8 @@ object PdfReportBuilder {
 
             kpi(context.getString(R.string.pdf_kpi_avg_day), "${d.avgPerDay.fmt1()} g"),
             kpi(context.getString(R.string.pdf_kpi_median_day), "${d.medianPerDay.fmt1()} g"),
-            kpi(context.getString(R.string.pdf_kpi_avg_drink_day), "${d.avgPerDrinkDay.fmt1()} g"),
-            kpi(context.getString(R.string.pdf_kpi_median_drink_day), "${d.medianPerDrinkDay.fmt1()} g"),
+            kpi(context.getString(R.string.pdf_kpi_avg_drink_day), perDrinkDay(d.avgPerDrinkDay)),
+            kpi(context.getString(R.string.pdf_kpi_median_drink_day), perDrinkDay(d.medianPerDrinkDay)),
         )
 
         // ── Monthly table ──────────────────────────────────────────────────────

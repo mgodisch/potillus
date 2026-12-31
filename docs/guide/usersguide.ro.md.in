@@ -263,9 +263,11 @@ Ecranul _{{calendar}}_ arată ce a fost. Comutarea între vizualizarea lunară
 
 Vizualizarea lunară arată o grilă de lună obișnuită și este cea cu care
 începi. Deasupra grilei stă luna, cu câte o săgeată de fiecare parte pentru
-răsfoit. Zilele cu înregistrări poartă un punct: albastru pentru o zi de
-consum sub limite, roșu pentru o zi de consum care a rupt o limită. Zilele
-fără înregistrări nu poartă niciun punct.
+răsfoit. Zilele de consum poartă un punct: albastru dacă limita zilnică a
+fost respectată, roșu dacă a fost depășită. Cele două limite pe 7 zile nu
+influențează culoarea. Zilele fără alcool nu poartă niciun punct. Băuturile
+fără alcool pot fi înregistrate, dar contează peste tot ca nebăute, și la
+numărarea zilelor de consum și a abstinenței.
 
 O atingere selectează ziua și îi înșiră înregistrările dedesubt. Acolo se
 editează și se șterg exact ca ziua curentă de pe ecranul _{{today}}_, iar
@@ -291,9 +293,11 @@ _{{week}}_, _{{month}}_ sau _{{year}}_. Tot ce urmează dedesubt se referă la
 acea alegere. _{{week}}_ înseamnă mereu o fereastră glisantă de șapte zile
 alcătuită din azi și cele șase zile dinainte. Fiecare calcul ignoră
 înregistrările dinaintea datei _{{stats_from_label}}_ din _{{settings}}_.
-Dacă în perioada aleasă nu există înregistrări, {{#android}}în grafice scrie
-„{{no_data}}”{{/android}}{{#ios}}secțiunile rămân pe loc și arată
-zerouri{{/ios}}.
+Dacă în perioada aleasă nu există înregistrări, {{#android}}primul grafic
+arată bife verzi, secțiunile _{{stats_time_of_day}}_ și
+_{{stats_category_breakdown}}_ lipsesc, iar la _{{stats_weekday}}_ scrie
+„{{no_data}}”{{/android}}{{#ios}}secțiunile rămân pe loc și arată zerouri sau
+„–”, iar _{{abstinent_days}}_ se numără în continuare{{/ios}}.
 
 ### Înapoi în timp
 
@@ -407,9 +411,13 @@ unsprezece zile, primești un raport pe treizeci și una de zile, cu douăzeci
 de zile de abstinență și o medie zilnică ce împarte la treizeci și unu.
 Tabelul lunilor trece fiecare lună a perioadei, chiar și una fără nicio
 înregistrare. Asta face ca cifrele raportului să se potrivească cu cele de pe
-ecranul _{{statistics}}_. Dacă perioada aleasă se termină azi, raportul se
-termină ieri cât timp azi nu e nimic înregistrat: o zi începută ar trage
-media în jos și ar conta ca abstinentă înainte de a se fi încheiat.
+ecranul _{{statistics}}_. Fac excepție _{{longest_streak}}_ și
+_{{current_streak}}_: raportul le măsoară doar în interiorul perioadei. Dacă
+perioada aleasă se termină azi, raportul se termină ieri cât timp azi nu e
+înregistrat alcool: o zi începută ar trage media în jos și ar conta ca
+abstinentă înainte de a se fi încheiat. Dacă perioada aleasă începe înainte
+de data setată la _{{stats_from_label}}_, raportul numără și înregistrările
+anterioare.
 
 Pentru raportul PDF se deschide {{#android}}dialogul de tipărire al
 sistemului, de unde îl poți tipări sau salva ca
@@ -538,7 +546,9 @@ Widmark](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A este alcoolul pur în grame, P greutatea corporală în kilograme, r
 coeficientul de repartiție, β viteza de eliminare de aproximativ 0,15 ‰ pe
-oră, iar t orele scurse de la prima băutură.
+oră, iar t orele scurse de la băutură. Formula este valabilă pentru o singură
+băutură. La mai multe, aplicația calculează de la o băutură la alta, iar
+valoarea nu scade niciodată sub zero.
 
 Aplicația nu înregistrează sexul tău și de aceea calculează dinadins pe
 partea prudentă: r este fixat la 0,6, cel mai mic dintre cei doi coeficienți

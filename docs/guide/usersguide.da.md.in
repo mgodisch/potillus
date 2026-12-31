@@ -264,9 +264,10 @@ månedsvisningen og årets varmekort sidder øverst til
 
 Månedsvisningen viser et almindeligt månedsgitter og er den visning, du
 starter i. Over gitteret står måneden med en pil på hver side til at bladre
-med. Dage med poster bærer en prik: en blå for en drikkedag under grænserne,
-en rød for en drikkedag, der har brudt en grænse. Dage uden poster bærer
-ingen prik.
+med. Drikkedage bærer en prik: en blå, når dagsgrænsen er overholdt, en rød,
+når den er overskredet. De to 7-dages-grænser påvirker ikke farven. Dage uden
+alkohol bærer ingen prik. Alkoholfrie drikke kan registreres, men tæller
+overalt som ikke drukket, også når drikkedage og afholdenhed tælles.
 
 Et tryk vælger dagen og stiller dens poster op nedenunder. Der kan de
 redigeres og slettes præcis som den aktuelle dag på skærmen _{{today}}_, og
@@ -292,9 +293,11 @@ _{{week}}_, _{{month}}_ eller _{{year}}_. Alt nedenunder retter sig efter det
 valg. _{{week}}_ betyder altid et glidende vindue på syv dage, der består af
 i dag og de seks dage før. Enhver beregning ignorerer poster fra før datoen
 _{{stats_from_label}}_ i _{{settings}}_. Er der ingen poster i den valgte
-periode, {{#android}}står der „{{no_data}}“ i
-diagrammerne{{/android}}{{#ios}}bliver afsnittene stående og viser
-nuller{{/ios}}.
+periode, {{#android}}viser det første diagram grønne flueben, afsnittene
+_{{stats_time_of_day}}_ og _{{stats_category_breakdown}}_ mangler, og under
+_{{stats_weekday}}_ står der „{{no_data}}“{{/android}}{{#ios}}bliver
+afsnittene stående og viser nuller eller „–“, mens _{{abstinent_days}}_
+fortsat tælles{{/ios}}.
 
 ### Tilbage i tiden
 
@@ -405,9 +408,12 @@ drukket på elleve dage, får du en rapport over enogtredive dage, med tyve
 afholdsdage og et dagsgennemsnit, der dividerer med enogtredive.
 Månedstabellen fører hver måned i perioden, også en måned uden en eneste
 post. Det er det, der får rapportens tal til at stemme med skærmen
-_{{statistics}}_. Slutter den valgte periode i dag, slutter rapporten i går,
-så længe der ikke er registreret noget i dag: en påbegyndt dag ville trække
-gennemsnittet ned og tælle som afholdsdag, før den er omme.
+_{{statistics}}_. Undtaget er _{{longest_streak}}_ og _{{current_streak}}_:
+dem måler rapporten kun inden for perioden. Slutter den valgte periode i dag,
+slutter rapporten i går, så længe der ikke er registreret alkohol i dag: en
+påbegyndt dag ville trække gennemsnittet ned og tælle som afholdsdag, før den
+er omme. Begynder den valgte periode før datoen under _{{stats_from_label}}_,
+tæller rapporten også posterne før den med.
 
 Til PDF-rapporten åbner {{#android}}systemets udskriftsdialog, hvorfra du kan
 udskrive den eller gemme den som fil.{{/android}}{{#ios}}systemets filvælger,
@@ -532,7 +538,8 @@ formel](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A er den rene alkohol i gram, P kropsvægten i kilogram, r
 fordelingskoefficienten, β nedbrydningshastigheden på omkring 0,15 ‰ i timen,
-og t timerne siden den første drik.
+og t timerne siden drikken. Formlen gælder for én drik. Ved flere regner
+appen videre fra drik til drik, og tallet falder aldrig under nul undervejs.
 
 Appen registrerer ikke dit køn og regner derfor bevidst forsigtigt: r er fast
 sat til 0,6, den mindste af de to klassiske koefficienter. Et mindre r

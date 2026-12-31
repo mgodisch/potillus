@@ -59,7 +59,7 @@ final class StatsModelTests: XCTestCase {
         StatsModel(
             entries: environment.entries, drinks: environment.drinks,
             preferences: environment.preferences,
-            clock: FixedClock(millis: millis ?? midJanuary), timeZone: utc, firstDayOfWeekIso: 1
+            clock: FixedClock(millis: millis ?? midJanuary), timeZone: { [utc] in utc }, firstDayOfWeekIso: 1
         )
     }
 
@@ -494,5 +494,31 @@ extension StatsModelTests {
         XCTAssertEqual(model.state.periodOffset, 0)
         XCTAssertTrue(model.state.canGoEarlier)
         XCTAssertFalse(model.state.canGoLater)
+    }
+}
+
+// ── A statistics start still to come ─────────────────────────────────────────
+
+extension StatsModelTests {
+
+    /// A statistics start still to come: possible between midnight and the day-change
+    /// time, when the calendar day is one past the logical today. Nothing counts yet,
+    /// and no figure may pretend otherwise.
+    func testAStartStillToComeLeavesThePeriodEmpty() async throws {
+        try await environment.preferences.update { $0.statsFromDate = "2026-01-02" }
+        try log("2026-01-01", grams: 20.0)
+
+        let model = makeModel(at: newYear)
+        await model.setPeriod(.month)
+
+        XCTAssertEqual(model.state.from, "2026-01-02")
+        XCTAssertEqual(model.state.to, "2026-01-01")
+        XCTAssertEqual(model.state.totalGrams, 0.0)
+        XCTAssertFalse(model.state.hasCountedDays)
+        XCTAssertFalse(model.state.hasDrinkDays)
+        XCTAssertFalse(model.state.hasBaseline)
+        XCTAssertEqual(model.state.abstinentDays, 0)
+        XCTAssertTrue(model.state.chartBuckets.isEmpty)
+        XCTAssertTrue(model.state.weekdayAverages.allSatisfy { $0 == nil })
     }
 }

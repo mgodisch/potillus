@@ -145,7 +145,7 @@ public struct CategoryStat: Sendable, Equatable {
     /// The stored spelling, `"BEER"` … `"OTHER"`. The renderer localises it.
     public let categoryName: String
     public let grams: Double
-    /// Rounded to a whole percent; the slices need not sum to exactly 100.
+    /// Whole percent by `StatsAggregator.wholePercents`: the shares sum to 100.
     public let percent: Int
 
     public init(categoryName: String, grams: Double, percent: Int) {
@@ -187,14 +187,20 @@ public struct ReportData: Sendable, Equatable {
     // ── Medians and peaks ────────────────────────────────────────────────────
     public let medianPerDay: Double
     public let medianPerDrinkDay: Double
-    /// Over every single calendar month the period touches, not over the rows of
-    /// `months`: the leading row there can stand for several months at once (see
-    /// `MonthRollup`).
+    /// Per calendar month. A month the period covers only in part counts by the part
+    /// it covers: 3 of 30 days are a tenth of a month. Over every single month, not
+    /// over the rows of `months`: the leading row there can stand for several months
+    /// at once (see `MonthRollup`).
     public let avgDrinkDaysPerMonth: Double
-    /// Over the same months as the mean.
+    /// Over the same months as the mean. A partial month enters with its drink days
+    /// projected onto its full length, and weighs as much as the part the period
+    /// covers.
     public let medianDrinkDaysPerMonth: Double
     public let maxPerDay: Double
-    /// The worst rolling window of seven consecutive calendar days.
+    /// The worst window of seven consecutive calendar days that ends on a drink day of
+    /// the period. The first windows reach back before it, as they do for the days
+    /// over the 7-day limit: the figure exceeds that limit exactly when such days
+    /// exist.
     public let maxPer7Days: Double
 
     // ── Breakdowns ───────────────────────────────────────────────────────────
@@ -233,6 +239,10 @@ public struct ReportData: Sendable, Equatable {
     ///     `nil`. With `periodEnd` it bounds the reporting window; see below.
     ///   - periodEnd: The user-chosen INCLUSIVE end of the export range, or `nil`.
     ///     It anchors the abstinence streaks and bounds the window; see below.
+    ///   - leadIn: Entries of the six days before `periodStart`, for the trailing
+    ///     7-day windows of the period's first days (see `StatsWindows.leadInFrom`).
+    ///     They enter the limit counts and `maxPer7Days` and no other figure. Empty
+    ///     when the caller has no explicit range.
     ///   - today: The current logical day. Passed in rather than read from a clock,
     ///     so the figures are reproducible in a test and in a screenshot.
     ///   - locale: Decides which weekday a week starts on. Callers pass the
@@ -246,13 +256,14 @@ public struct ReportData: Sendable, Equatable {
     ///     report follows its own language. The default exists for tests and
     ///     stays `.current`; production call sites pass the report locale
     ///     explicitly.
-    /// - Returns: `nil` if `entries` is empty.
+    /// - Returns: `nil` if `entries` is empty, or if no day of the range is over yet.
     public static func make(
         entries: [ConsumptionEntry],
         drinks: [DrinkDefinition],
         settings: AppSettings,
         periodStart: String? = nil,
         periodEnd: String? = nil,
+        leadIn: [ConsumptionEntry] = [],
         today: String,
         locale: Locale = .current
     ) -> ReportData? {
@@ -269,10 +280,10 @@ public struct ReportData: Sendable, Equatable {
         // The period every denominator below rests on. Its own function: see
         // `reportingWindow` for what the two dates mean and why they are not
         // simply the span of the entries.
-        let (firstDate, lastDate) = reportingWindow(
+        guard let (firstDate, lastDate) = reportingWindow(
             entries: entries, byDate: byDate,
             periodStart: periodStart, periodEnd: periodEnd, today: today
-        )
+        ) else { return nil }
         let limitInfo = AlcoholCalculator.getLimitInfo(settings)
 
         let allDays = DayResolver.inclusiveDates(from: firstDate, to: lastDate)
@@ -280,15 +291,8 @@ public struct ReportData: Sendable, Equatable {
 
         // One summary per recorded day, in the shape the shared calculators
         // expect. Built before every figure that rests on it.
-        let daySummaries = byDate
-            .map { date, dayEntries in
-                DaySummary(
-                    date: date,
-                    totalGrams: dayEntries.reduce(0.0) { $0 + $1.gramsAlcohol },
-                    entryCount: dayEntries.count
-                )
-            }
-            .sorted { $0.date < $1.date }
+        let daySummaries = daySummaries(byDate: byDate)
+        let leadInSummaries = Self.daySummaries(byDate: Dictionary(grouping: leadIn, by: \.logicalDate))
 
         // The days that saw alcohol. A day of alcohol-free drinks has a summary
         // row and belongs to the reporting period, but it is not a drink day: it
@@ -303,10 +307,11 @@ public struct ReportData: Sendable, Equatable {
         let avgPerDrinkDay = drinkDays > 0 ? totalGrams / Double(drinkDays) : 0.0
 
         let violations = AlcoholCalculator.countLimitViolations(
-            summaries: daySummaries,
+            summaries: leadInSummaries + daySummaries,
             dailyLimitGrams: limitInfo.limitGrams,
             weeklyLimitGrams: limitInfo.weeklyLimitGrams,
-            maxDrinkDaysPerWeek: limitInfo.maxDrinkDaysPerWeek
+            maxDrinkDaysPerWeek: limitInfo.maxDrinkDaysPerWeek,
+            countFrom: firstDate
         )
         let bingeDays = daySummaries.filter {
             AlcoholCalculator.isOverLimit(
@@ -328,10 +333,7 @@ public struct ReportData: Sendable, Equatable {
 
         // From `singleMonths`: the capped table's first row sums up all older months,
         // and counting it as one month would inflate both figures.
-        let drinkDaysPerMonth = singleMonths.map { Double($0.drinkDays) }
-        let avgDrinkDaysPerMonth = drinkDaysPerMonth.isEmpty
-            ? 0.0
-            : drinkDaysPerMonth.reduce(0.0, +) / Double(drinkDaysPerMonth.count)
+        let drinkDaysPerMonth = drinkDaysPerMonth(singleMonths)
 
         let firstWeekday = DayResolver.firstDayOfWeekIso(locale: locale)
         let granularity = ChartBucketing.granularityForSpan(days: totalDays)
@@ -350,18 +352,18 @@ public struct ReportData: Sendable, Equatable {
             bingeDays: bingeDays,
             medianPerDay: median(perDayTotals),
             medianPerDrinkDay: median(perDrinkDayTotals),
-            avgDrinkDaysPerMonth: avgDrinkDaysPerMonth,
-            medianDrinkDaysPerMonth: median(drinkDaysPerMonth),
+            avgDrinkDaysPerMonth: drinkDaysPerMonth.mean,
+            medianDrinkDaysPerMonth: drinkDaysPerMonth.median,
             maxPerDay: perDayTotals.max() ?? 0.0,
-            maxPer7Days: maxRollingSevenDays(perDayTotals),
+            maxPer7Days: maxRollingSevenDays(
+                perDayTotals, leadIn: leadInTotals(leadInSummaries, before: firstDate)
+            ),
             months: MonthRollup.capped(singleMonths),
             chartBuckets: ChartBucketing.bucketize(
                 summaries: daySummaries, from: firstDate, to: lastDate, granularity: granularity
             ),
             chartGranularity: granularity,
-            categories: categoryStats(
-                entries: entries, categoryById: categoryById, totalGrams: totalGrams
-            ),
+            categories: categoryStats(entries: entries, categoryById: categoryById),
             hourlyGrams: hourlyGrams(entries: entries),
             weekdayOrder: StatsAggregator.weekdayOrder(firstDayOfWeekIso: firstWeekday),
             weekdayAverages: StatsAggregator.weekdayAverages(
@@ -393,7 +395,8 @@ public struct ReportData: Sendable, Equatable {
 
 extension ReportData {
 
-    /// The inclusive period the report covers, as `(first, last)`.
+    /// The inclusive period the report covers, as `(first, last)`, or `nil` when no
+    /// day of the chosen range is over yet.
     ///
     /// WHAT THESE TWO DATES DECIDE
     ///   Every denominator rests on them: `totalDays` and the abstinent days, the
@@ -418,6 +421,9 @@ extension ReportData {
     ///   here as a date because the aggregates need a bound, not a length; the two
     ///   are pinned against each other in ReportDataTests.
     ///
+    ///   `nil` is the range "today only" before the first alcohol of the day. Nothing
+    ///   in it can be counted, and the caller offers no report.
+    ///
     /// - Parameters:
     ///   - entries: The report's entries, non-empty. Read only for the fallback.
     ///   - byDate: Those entries grouped by logical date, for the drink-day test.
@@ -430,7 +436,7 @@ extension ReportData {
         periodStart: String?,
         periodEnd: String?,
         today: String
-    ) -> (first: String, last: String) {
+    ) -> (first: String, last: String)? {
         guard let periodStart, let periodEnd else {
             return (entries.map(\.logicalDate).min()!, entries.map(\.logicalDate).max()!)
         }
@@ -442,10 +448,30 @@ extension ReportData {
            let end = DayResolver.parseDate(periodEnd) {
             windowEnd = DayResolver.formatDate(DayResolver.addingDays(-1, to: end))
         }
-        // Dropping the unfinished day can empty a window the user did pick —
-        // "today only", exported before the first drink of the day. A report over
-        // zero days states nothing, so the raw window stands in that one case.
-        return (periodStart, windowEnd < periodStart ? periodEnd : windowEnd)
+        return windowEnd < periodStart ? nil : (periodStart, windowEnd)
+    }
+
+    /// One summary per day that holds entries, ascending.
+    private static func daySummaries(byDate: [String: [ConsumptionEntry]]) -> [DaySummary] {
+        byDate
+            .map { date, dayEntries in
+                DaySummary(
+                    date: date,
+                    totalGrams: dayEntries.reduce(0.0) { $0 + $1.gramsAlcohol },
+                    entryCount: dayEntries.count
+                )
+            }
+            .sorted { $0.date < $1.date }
+    }
+
+    /// Grams on each of the six days before `firstDate`, 0 g where nothing is
+    /// recorded: the days the windows of the period's first days reach back to.
+    private static func leadInTotals(_ leadIn: [DaySummary], before firstDate: String) -> [Double] {
+        guard let first = DayResolver.parseDate(firstDate) else { return [] }
+        let days = (1..<AlcoholCalculator.windowDays).reversed().map {
+            DayResolver.formatDate(DayResolver.addingDays(-$0, to: first))
+        }
+        return perDayTotals(daySummaries: leadIn, allDays: days)
     }
 
     /// Grams per calendar day over the whole period, dry days as zeros.
@@ -622,7 +648,8 @@ extension ReportData {
     /// Category totals, descending by grams.
     ///
     /// An entry whose drink has since been deleted falls to `OTHER`, as on the
-    /// Statistics screen: the log keeps the drink's name, not its category.
+    /// Statistics screen: the log keeps the drink's name, not its category. A
+    /// category of alcohol-free drinks alone is left out, as it is there.
     ///
     /// TIES ARE BROKEN BY FIRST APPEARANCE, and that is not a detail. Kotlin
     /// accumulates into a `linkedMapOf` — insertion-ordered — and `sortedByDescending`
@@ -632,20 +659,18 @@ extension ReportData {
     /// hash seed chose that morning. The index is carried explicitly.
     static func categoryStats(
         entries: [ConsumptionEntry],
-        categoryById: [Int64: DrinkCategory],
-        totalGrams: Double
+        categoryById: [Int64: DrinkCategory]
     ) -> [CategoryStat] {
-        var grams: [String: Double] = [:]
-        var firstSeen: [String: Int] = [:]
+        var grams: [DrinkCategory: Double] = [:]
+        var firstSeen: [DrinkCategory: Int] = [:]
 
         for entry in entries {
-            let name = (categoryById[entry.drinkId] ?? .other).rawValue
-            grams[name, default: 0.0] += entry.gramsAlcohol
-            if firstSeen[name] == nil { firstSeen[name] = firstSeen.count }
+            let category = categoryById[entry.drinkId] ?? .other
+            grams[category, default: 0.0] += entry.gramsAlcohol
+            if firstSeen[category] == nil { firstSeen[category] = firstSeen.count }
         }
 
-        // Guards the division when a period somehow totals zero grams.
-        let denominator = max(totalGrams, 0.01)
+        let percents = StatsAggregator.wholePercents(grams)
 
         // Spelled out in steps, with every intermediate type written down. Chained
         // as `map` -> tuple -> `sorted` -> `map(\.stat)` this defeated Swift's type
@@ -658,11 +683,12 @@ extension ReportData {
         }
 
         var ranked: [Ranked] = []
-        for (name, value) in grams {
-            let percent = Int((value / denominator * 100).rounded())
+        for (category, value) in grams where AlcoholCalculator.isDrinkDay(totalGrams: value) {
             ranked.append(Ranked(
-                stat: CategoryStat(categoryName: name, grams: value, percent: percent),
-                firstAppearance: firstSeen[name] ?? 0
+                stat: CategoryStat(
+                    categoryName: category.rawValue, grams: value, percent: percents[category] ?? 0
+                ),
+                firstAppearance: firstSeen[category] ?? 0
             ))
         }
 
@@ -678,16 +704,22 @@ extension ReportData {
 
     /// The worst sum over seven consecutive calendar days.
     ///
-    /// A period shorter than a full window has no seven-day total to speak of, so
-    /// the whole period is used. Android does the same, and the report says
-    /// "highest in 7 days" either way.
-    static func maxRollingSevenDays(_ perDayTotals: [Double]) -> Double {
-        guard perDayTotals.count > 7 else { return perDayTotals.reduce(0.0, +) }
-
+    /// The windows are those of `AlcoholCalculator.countLimitViolations`: one ends on
+    /// each DRINK day of the period and reaches back into `leadIn`, the days before
+    /// it. A window that ends on a dry day never holds more than the one that ended on
+    /// the last drink day before it. That one can lie before the period, and its sum
+    /// would then stand in red beside a count of 0 days over the limit.
+    ///
+    /// - Parameters:
+    ///   - perDayTotals: Grams per calendar day of the period, dry days as zeros.
+    ///   - leadIn: Grams per calendar day right before it.
+    static func maxRollingSevenDays(_ perDayTotals: [Double], leadIn: [Double] = []) -> Double {
+        let series = leadIn + perDayTotals
         var best = 0.0
-        for start in 0...(perDayTotals.count - 7) {
-            let window = perDayTotals[start..<(start + 7)].reduce(0.0, +)
-            best = max(best, window)
+        for end in series.indices.dropFirst(leadIn.count)
+        where AlcoholCalculator.isDrinkDay(totalGrams: series[end]) {
+            let start = max(end - AlcoholCalculator.windowDays + 1, 0)
+            best = max(best, series[start...end].reduce(0.0, +))
         }
         return best
     }
@@ -701,5 +733,64 @@ extension ReportData {
         return sorted.count % 2 == 1
             ? sorted[middle]
             : (sorted[middle - 1] + sorted[middle]) / 2.0
+    }
+
+    /// Mean and median of the drink days per calendar month.
+    ///
+    /// A PARTIAL MONTH IS NOT A WHOLE ONE
+    ///   From 28 November to 2 January the period touches three months and covers
+    ///   3/30 + 1 + 2/31 = 1.16 of them. Someone who drank on each of the 36 days
+    ///   drank on 31 days a month; dividing by three months would claim 12. The mean
+    ///   therefore divides by the months covered. The median projects each month onto
+    ///   its full length (3 days of 3 become 30 of 30) and weighs it by the part
+    ///   covered, so two days in January cannot outvote the whole of December.
+    ///
+    /// - Parameter months: SINGLE months. A summary row has no length of its own.
+    static func drinkDaysPerMonth(_ months: [MonthStat]) -> (mean: Double, median: Double) {
+        guard !months.isEmpty else { return (0.0, 0.0) }
+        let shares = months.map { month in
+            Double(month.effectiveDays) / Double(max(daysInMonth(month.monthKey), 1))
+        }
+        let drinkDays = months.reduce(0) { $0 + $1.drinkDays }
+        let projected = zip(months, shares).map { Double($0.drinkDays) / $1 }
+        return (
+            Double(drinkDays) / shares.reduce(0.0, +),
+            weightedMedian(projected, weights: shares)
+        )
+    }
+
+    /// The length of the calendar month `"YYYY-MM"`; 0 for a key that is none.
+    private static func daysInMonth(_ monthKey: String) -> Int {
+        guard let start = DayResolver.parseDate("\(monthKey)-01") else { return 0 }
+        return DayResolver.inclusiveDates(
+            from: DayResolver.formatDate(start),
+            to: DayResolver.formatDate(lastDayOfMonth(start))
+        ).count
+    }
+
+    /// The median of `values` when value `i` counts `weights[i]` times; `0.0` for
+    /// nothing.
+    ///
+    /// The values are walked in ascending order while their weights add up, and the
+    /// median is the one at which half of the total weight is passed. Where a value
+    /// ends exactly on the half, it is the mean of that value and the next, so equal
+    /// weights give the ordinary `median`.
+    ///
+    /// The weights are fractions such as 3/30 and their sums carry binary rounding,
+    /// hence the tolerance around the half. It is below any real difference: the
+    /// smallest weight is one day of 31, about 0.03.
+    static func weightedMedian(_ values: [Double], weights: [Double]) -> Double {
+        let epsilon = 1e-9
+        let sorted = zip(values, weights).sorted { $0.0 < $1.0 }
+        let half = weights.reduce(0.0, +) / 2.0
+        var passed = 0.0
+        for (index, item) in sorted.enumerated() {
+            passed += item.1
+            if passed > half + epsilon { return item.0 }
+            if passed > half - epsilon, index + 1 < sorted.count {
+                return (item.0 + sorted[index + 1].0) / 2.0
+            }
+        }
+        return 0.0
     }
 }

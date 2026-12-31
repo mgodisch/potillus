@@ -220,15 +220,16 @@ fun AddEditEntryDialog(
     val utcOffsetSeconds = composed.utcOffsetSeconds
 
     val volume = volumeText.toIntOrNull() ?: 0
+    // The serving size an entry may record is the serving size a drink may have: one
+    // constant, not a second copy of the numbers. A size outside it cannot be saved,
+    // so the grams and the traffic light are not shown for it either.
+    val volumeIsValid = volume in DrinkValidator.VOLUME_ML_RANGE
     // An edit that keeps the entry's drink keeps its recorded alcohol content
     // (EntryEdit), so the preview — and the traffic light fed from it — show
     // what saving will store, not the drink's current strength.
     val previewGrams = selectedDrink?.let {
         AlcoholCalculator.calculateGrams(volume, EntryEdit.alcoholPercent(entry, it))
     } ?: 0.0
-    // The serving size an entry may record is the serving size a drink may have:
-    // one constant, not a fourth copy of the same number.
-    //
     // A drink cannot be had in the future. The date picker offers no day after
     // today, but a time later today, or a time before the day-change boundary that
     // the calendar puts on the next day, can still lie ahead.
@@ -238,7 +239,7 @@ fun AddEditEntryDialog(
         untouched = isEdit && reading == initReading,
     )
     val canSave = selectedDrink != null &&
-        (volumeText.toIntOrNull() ?: 0) in DrinkValidator.VOLUME_ML_RANGE &&
+        volumeIsValid &&
         !liesAhead
     // Per-app locale for the figures shown here (see l10n/NumberFormat.kt).
     val locale = LocalContext.current.formattingLocale()
@@ -255,11 +256,11 @@ fun AddEditEntryDialog(
 
     // Traffic-light: recalculated on every recomposition caused by selectedDrink
     // or volumeText change (both are state variables → Compose recomposes automatically).
-    // Shown only when capacity is provided AND a drink is selected AND the entry
-    // stays on the day the dialog was opened on: capacity holds TODAY's figures, and
-    // a dot answering the wrong day's question is worse than none. The calendar
-    // passes no capacity for the same reason.
-    val trafficLight = if (capacity != null && selectedDrink != null && volume > 0 && !belongsElsewhere) {
+    // Shown only when capacity is provided AND a drink is selected AND the volume is
+    // valid AND the entry stays on the day the dialog was opened on: capacity holds
+    // TODAY's figures, and a dot answering the wrong day's question is worse than
+    // none. The calendar passes no capacity for the same reason.
+    val trafficLight = if (capacity != null && selectedDrink != null && volumeIsValid && !belongsElsewhere) {
         AlcoholCalculator.trafficLight(
             gramsPerDrink = previewGrams,
             todayGrams = capacity.todayGrams,
@@ -487,7 +488,7 @@ fun AddEditEntryDialog(
 
                 // ── Grams preview + traffic-light dot ─────────────────────────
                 // Shown only when a drink is selected and the volume is valid.
-                if (selectedDrink != null && volume > 0) {
+                if (selectedDrink != null && volumeIsValid) {
                     // The figure and the dot were two stops: "11.0 g pure alcohol",
                     // swipe, "Within your limits" — the status arriving with nothing
                     // to attach it to. One sentence states what the row shows: the

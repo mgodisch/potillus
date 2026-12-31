@@ -67,6 +67,15 @@ class NumberFormatVectorTest {
         }
     }
 
+    @Test
+    fun `two significant places match the shared vectors`() {
+        VECTORS.getJSONArray("twoPlaces").objects().forEach { case ->
+            val locale = Locale.forLanguageTag(case.getString("locale"))
+            val value = case.getDouble("value")
+            assertEquals("${case.getString("locale")} $value", case.getString("expected"), value.fmtTwoPlaces(locale))
+        }
+    }
+
     /**
      * The four values where Java's HALF_UP parts company with C's ties-to-even.
      * Spelled out so the reason the vectors exist survives in the source, not only

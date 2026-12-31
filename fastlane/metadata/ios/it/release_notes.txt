@@ -1,6 +1,10 @@
-Correzioni: nei rapporti PDF di otto mesi o più, la media e la mediana dei giorni di consumo al mese risultavano troppo alte.
+Corretti i giorni di consumo al mese nei rapporti PDF.
 
-Il primo giorno di un mese o di un anno la tendenza non mostra più un calo prima della prima bevanda.
+Le barre dei limiti sono blu e diventano rosse solo oltre il limite.
+
+All’inizio di un mese o anno contano tutti i giorni oltre i limiti di 7 giorni e la tendenza non mostra più un calo prima della prima bevanda.
+
+Dopo un cambio di fuso orario l’app segue subito il giorno locale.
 
 Con la lingua «(Sistema)», le intestazioni delle colonne nell’esportazione CSV sono nella lingua dell’app.
 

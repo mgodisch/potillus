@@ -194,9 +194,11 @@ class PdfReportDataTest {
         // Per-calendar-day median spans all 27 days in [01-10 … 02-05]; with only
         // three drink days the middle value is an abstinent (0 g) day.
         assertEquals(0.0, d.medianPerDay, 0.001)
-        // Drink days per month: Jan 2, Feb 1 → mean 1.5, median 1.5.
-        assertEquals(1.5, d.avgDrinkDaysPerMonth, 0.001)
-        assertEquals(1.5, d.medianDrinkDaysPerMonth, 0.001)
+        // Drink days per month: the period covers 22/31 of January and 5/28 of
+        // February. Mean: 3 days in 0.888 months. Median: January projects 2 days to
+        // 2.82, February 1 day to 5.6, and January covers the larger part.
+        assertEquals(3 / (22.0 / 31 + 5.0 / 28), d.avgDrinkDaysPerMonth, 0.001)
+        assertEquals(2 / (22.0 / 31), d.medianDrinkDaysPerMonth, 0.001)
     }
 
     @Test fun `partial first and last months divide grams by in-period days only`() {
@@ -444,23 +446,73 @@ class PdfReportDataTest {
     }
 
     /**
-     * "Today only", exported before the first drink of the day: dropping the
-     * running day would leave a window of no days at all, and a report over
-     * nothing states nothing. The raw window stands there instead.
+     * "Today only", before the first alcohol of the day: the running day is not over,
+     * so nothing can be counted and there is no period to report on. With alcohol on
+     * it the day counts at once.
      */
-    @Test fun `a one-day window on a dry today keeps that day`() {
-        withToday("2026-02-05") {
-            val d = PdfReportData.from(
-                listOf(entry("2026-02-05", 1, 0.0)),
-                drinks,
-                settings,
-                periodStart = "2026-02-05",
-                periodEnd = "2026-02-05",
-            )
-            assertEquals("2026-02-05", d.firstDate)
-            assertEquals("2026-02-05", d.lastDate)
-            assertEquals(1, d.totalDays)
-        }
+    @Test fun `a one-day window on a dry today is no period`() {
+        val today = "2026-02-05"
+        val dry = listOf(entry(today, 1, 0.0))
+        assertNull(PdfReportData.reportingWindow(dry, today, today, today))
+        assertEquals(
+            today to today,
+            PdfReportData.reportingWindow(dry + entry(today, 1, 8.0), today, today, today),
+        )
+    }
+
+    // ── The days before the period ────────────────────────────────────────────
+
+    /**
+     * The first days' trailing windows reach back before the period. 1 February ends
+     * a window that holds the 60 g of 31 January; no other figure may see those.
+     */
+    @Test fun `the lead-in fills the rolling windows and no other figure`() {
+        val period = listOf(entry("2026-02-01", 1, 30.0))
+        fun report(leadIn: List<ConsumptionEntry>) = PdfReportData.from(
+            period,
+            drinks,
+            settings,
+            periodStart = "2026-02-01",
+            periodEnd = "2026-02-28",
+            leadIn = leadIn,
+        )
+        val alone = report(emptyList())
+        val led = report(listOf(entry("2026-01-31", 1, 60.0)))
+
+        assertEquals(30.0, alone.maxPer7Days, 0.001)
+        assertEquals(90.0, led.maxPer7Days, 0.001)
+        assertEquals(alone.totalGrams, led.totalGrams, 0.001)
+        assertEquals(alone.maxPerDay, led.maxPerDay, 0.001)
+        assertEquals(alone.drinkDays, led.drinkDays)
+        assertEquals(alone.abstinentDays, led.abstinentDays)
+        assertEquals(alone.violations.daysOverDailyLimit, led.violations.daysOverDailyLimit)
+    }
+
+    /**
+     * A dry period after a heavy week has no day over the 7-day limit. The peak must
+     * not show the week before in red beside that nought.
+     */
+    @Test fun `the 7-day peak belongs to a drink day of the period`() {
+        val d = PdfReportData.from(
+            listOf(entry("2026-02-10", 1, 0.0)),
+            drinks,
+            settings,
+            periodStart = "2026-02-01",
+            periodEnd = "2026-02-28",
+            leadIn = listOf(entry("2026-01-31", 1, 500.0)),
+        )
+        assertEquals(0, d.violations.daysOverWeeklyLimit)
+        assertEquals(0.0, d.maxPer7Days, 0.0)
+    }
+
+    /** As on the Statistics screen: alcohol-free drinks are no share of the alcohol. */
+    @Test fun `a category without alcohol is left out`() {
+        val d = PdfReportData.from(
+            listOf(entry("2026-02-01", 1, 0.0), entry("2026-02-02", 2, 10.0)),
+            drinks,
+            settings,
+        )
+        assertEquals(listOf("WINE"), d.categories.map { it.categoryName })
     }
 
     /**

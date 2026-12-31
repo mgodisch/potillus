@@ -307,15 +307,18 @@ internal fun Preferences.toAppSettings(
             .getOrDefault(defaults.themeMode),
         dayChangeHour = dayChangeHour,
         dayChangeMinute = dayChangeMinute,
-        dailyLimitGrams = this[AppPreferences.KEY_DAILY_LIMIT] ?: defaults.dailyLimitGrams,
-        weeklyLimitGrams = this[AppPreferences.KEY_WEEKLY_LIMIT] ?: defaults.weeklyLimitGrams,
+        dailyLimitGrams = this[AppPreferences.KEY_DAILY_LIMIT]
+            ?.let { AppSettings.wholeNumber(it, AppSettings.MAX_DAILY_LIMIT) } ?: defaults.dailyLimitGrams,
+        weeklyLimitGrams = this[AppPreferences.KEY_WEEKLY_LIMIT]
+            ?.let { AppSettings.wholeNumber(it, AppSettings.MAX_WEEKLY_LIMIT) } ?: defaults.weeklyLimitGrams,
         maxDrinkDaysPerWeek = this[AppPreferences.KEY_MAX_DRINK_DAYS] ?: defaults.maxDrinkDaysPerWeek,
         biometricEnabled = this[AppPreferences.KEY_BIOMETRIC] ?: defaults.biometricEnabled,
         allowScreenshots = this[AppPreferences.KEY_ALLOW_SCREENSHOTS] ?: defaults.allowScreenshots,
         alternativeStatusSymbols = this[AppPreferences.KEY_ALT_STATUS_SYMBOLS]
             ?: defaults.alternativeStatusSymbols,
         language = this[AppPreferences.KEY_LANGUAGE] ?: defaults.language,
-        weightKg = this[AppPreferences.KEY_WEIGHT_KG] ?: defaults.weightKg,
+        weightKg = this[AppPreferences.KEY_WEIGHT_KG]
+            ?.let { AppSettings.wholeNumber(it, AppSettings.MAX_WEIGHT_KG) } ?: defaults.weightKg,
         statsFromDate = this[AppPreferences.KEY_STATS_FROM] ?: DayResolver.resolve(
             timestampMillis = installMillis,
             utcOffsetSeconds = DayResolver.utcOffsetSeconds(installMillis, zone),
@@ -323,6 +326,28 @@ internal fun Preferences.toAppSettings(
             changeMinute = dayChangeMinute,
         ),
     )
+}
+
+/**
+ * Writes the derived statistics start into a store that holds none, so that it stays
+ * the day it is.
+ *
+ * [toAppSettings] derives that day in the device's zone. The zone changes when the
+ * user travels, and a start read anew every time would move with it: an installation
+ * late in the evening in Berlin falls on the next day in Tokyo, and the first
+ * evening's drinks would leave every statistic. A key that is present is left alone,
+ * also when it holds "" (the whole history), because that is the user's choice.
+ *
+ * @param installMillis See [toAppSettings].
+ * @param zone See [toAppSettings].
+ */
+internal fun MutablePreferences.settleStatsFrom(
+    installMillis: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+) {
+    if (this[AppPreferences.KEY_STATS_FROM] == null) {
+        this[AppPreferences.KEY_STATS_FROM] = toAppSettings(installMillis, zone).statsFromDate
+    }
 }
 
 /** Whether a raw snapshot says that the app was locked from the menu; absent means no. */
@@ -453,7 +478,7 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      * from [AppSettings] rather than from a literal restated here; the one
      * deliberate exception is [AppSettings.statsFromDate], which is derived from
      * [installMillis] so statistics start on the day of the installation until the
-     * user picks another.
+     * user picks another. [settleStatsFrom] stores that day at the first start.
      *
      * While the file cannot be read, the stream emits nothing and tries again
      * ([retryWhileUnreadable]), so a momentary read fault neither crashes a
@@ -476,18 +501,21 @@ class AppPreferences(private val context: Context) : IAppPreferences {
     // These one-line overrides intentionally carry no KDoc of their own —
     // each inherits its contract documentation from the corresponding member of
     // [IAppPreferences] (Dokka renders inherited KDoc on overrides). The only
-    // behaviour added here over the contract is range clamping, which is shown
-    // inline via coerceIn(...) so the valid bounds are visible at a glance.
+    // behaviour added here over the contract is range clamping, shown inline via
+    // coerceIn(...) or as the upper bound handed to AppSettings.wholeNumber.
 
     override suspend fun setTheme(mode: ThemeMode) = save { it[KEY_THEME] = mode.name }
-    override suspend fun setDailyLimit(g: Double) = save { it[KEY_DAILY_LIMIT] = g.coerceIn(1.0, 500.0) }
-    override suspend fun setWeeklyLimit(g: Double) = save { it[KEY_WEEKLY_LIMIT] = g.coerceIn(1.0, 3500.0) }
+    override suspend fun setDailyLimit(g: Double) =
+        save { it[KEY_DAILY_LIMIT] = AppSettings.wholeNumber(g, AppSettings.MAX_DAILY_LIMIT) }
+    override suspend fun setWeeklyLimit(g: Double) =
+        save { it[KEY_WEEKLY_LIMIT] = AppSettings.wholeNumber(g, AppSettings.MAX_WEEKLY_LIMIT) }
     override suspend fun setBiometric(v: Boolean) = save { it[KEY_BIOMETRIC] = v }
     override suspend fun setLockedByHand(v: Boolean) = save { it[KEY_LOCKED_BY_HAND] = v }
     override suspend fun setAllowScreenshots(v: Boolean) = save { it[KEY_ALLOW_SCREENSHOTS] = v }
     override suspend fun setAlternativeStatusSymbols(v: Boolean) = save { it[KEY_ALT_STATUS_SYMBOLS] = v }
     override suspend fun setLanguage(lang: String) = save { it[KEY_LANGUAGE] = lang }
-    override suspend fun setWeightKg(kg: Double) = save { it[KEY_WEIGHT_KG] = kg.coerceIn(1.0, 500.0) }
+    override suspend fun setWeightKg(kg: Double) =
+        save { it[KEY_WEIGHT_KG] = AppSettings.wholeNumber(kg, AppSettings.MAX_WEIGHT_KG) }
     override suspend fun clearWeight() = save { it.remove(KEY_WEIGHT_KG) }
     override suspend fun setMaxDrinkDaysPerWeek(days: Int) = save { it[KEY_MAX_DRINK_DAYS] = days.coerceIn(1, 7) }
 
@@ -519,6 +547,8 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      * @param date  ISO-8601 date string ("YYYY-MM-DD").
      */
     override suspend fun setStatsFromDate(date: String) = save { it[KEY_STATS_FROM] = date }
+
+    override suspend fun settleStatsFrom() = save { it.settleStatsFrom(installMillis) }
 
     /** Thin wrapper around [DataStore.edit] to reduce boilerplate in the setXxx functions. */
     private suspend fun save(block: (MutablePreferences) -> Unit) {

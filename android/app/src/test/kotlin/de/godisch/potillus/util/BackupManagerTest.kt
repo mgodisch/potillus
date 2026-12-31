@@ -443,7 +443,7 @@ class BackupManagerTest {
         assertTrue(s.biometricEnabled)
         assertTrue(s.allowScreenshots)
         assertEquals("de", s.language)
-        assertEquals(82.5, s.weightKg, 0.0)
+        assertEquals(82.0, s.weightKg, 0.0)
         assertTrue(s.alternativeStatusSymbols)
     }
 
@@ -455,7 +455,7 @@ class BackupManagerTest {
             """{"themeMode":"NIGHT","dayChangeHour":6,"dayChangeMinute":30,""" +
                 """"dailyLimitGrams":24.0,"weeklyLimitGrams":120.0,"maxDrinkDaysPerWeek":3,""" +
                 """"statsFromDate":"2024-01-15","biometricEnabled":true,"allowScreenshots":true,""" +
-                """"language":"de","weightKg":82.5}"""
+                """"language":"de","weightKg":82.0}"""
         val json = buildBackupJson(version = 3, settings = settingsWithoutKey)
         val s = requireNotNull(BackupManager.parseBackupJson(json).settings)
         assertEquals(AppSettings().alternativeStatusSymbols, s.alternativeStatusSymbols)
@@ -630,7 +630,7 @@ class BackupManagerTest {
         biometricEnabled: Boolean = true,
         allowScreenshots: Boolean = true,
         language: String = "de",
-        weightKg: Double = 82.5,
+        weightKg: Double = 82.0,
         alternativeStatusSymbols: Boolean = true,
     ) = """{"themeMode":"$themeMode","dayChangeHour":$dayChangeHour,"dayChangeMinute":$dayChangeMinute,""" +
         """"dailyLimitGrams":$dailyLimitGrams,"weeklyLimitGrams":$weeklyLimitGrams,""" +

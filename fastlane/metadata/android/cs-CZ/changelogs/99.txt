@@ -1,6 +1,8 @@
-Opravy: v PDF zprávách za osm a více měsíců vycházel průměr a medián dnů pití za měsíc příliš vysoko.
+Opraveno: dny pití za měsíc v PDF zprávách.
 
-První den měsíce nebo roku už trend před prvním nápojem neukazuje pokles.
+Pruhy limitů jsou modré a zčervenají až nad limitem.
+
+Na začátku měsíce nebo roku teď statistika započítává všechny dny nad 7denními limity a trend před prvním nápojem už neukazuje pokles.
 
 Při úpravě záznamu na obrazovce Dnes se už nezobrazuje tečka stavu; záznam počítala dvakrát.
 

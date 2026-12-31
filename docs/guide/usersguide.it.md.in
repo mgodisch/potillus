@@ -268,9 +268,11 @@ vista mensile e la mappa di calore dell’anno sta in alto a
 
 La vista mensile mostra una comune griglia di mese ed è la vista da cui si
 parte. Sopra la griglia sta il mese, con una freccia per lato per sfogliare.
-I giorni con registrazioni portano un punto: azzurro per un giorno di consumo
-sotto i limiti, rosso per un giorno di consumo che ha sforato un limite. I
-giorni senza registrazioni non portano punto.
+I giorni di consumo portano un punto: azzurro se il limite giornaliero è
+rispettato, rosso se è superato. I due limiti su 7 giorni non influiscono sul
+colore. I giorni senza alcol non portano punto. Le bevande analcoliche si
+possono registrare, ma ovunque contano come non bevute, anche nel conteggio
+dei giorni di consumo e dell’astinenza.
 
 Un tocco seleziona il giorno ed elenca sotto le sue registrazioni. Lì si
 modificano e si eliminano esattamente come quelle del giorno in corso sulla
@@ -297,8 +299,11 @@ riferisce a quella scelta. _{{week}}_ significa sempre una finestra mobile di
 sette giorni composta da oggi e dai sei giorni precedenti. Ogni calcolo
 ignora le registrazioni anteriori alla data _{{stats_from_label}}_ in
 _{{settings}}_. Se nel periodo scelto non ci sono registrazioni,
-{{#android}}nei grafici compare «{{no_data}}»{{/android}}{{#ios}}le sezioni
-restano al loro posto e mostrano zeri{{/ios}}.
+{{#android}}il primo grafico mostra segni di spunta verdi, le sezioni
+_{{stats_time_of_day}}_ e _{{stats_category_breakdown}}_ mancano e sotto
+_{{stats_weekday}}_ compare «{{no_data}}»{{/android}}{{#ios}}le sezioni
+restano al loro posto e mostrano zeri o «–», mentre i _{{abstinent_days}}_
+continuano a essere contati{{/ios}}.
 
 ### Tornare indietro nel tempo
 
@@ -414,10 +419,13 @@ bevuto in undici giorni, ottieni un rapporto su trentuno giorni, con venti
 giorni di astinenza e una media giornaliera che divide per trentuno. La
 tabella dei mesi riporta ogni mese del periodo, anche uno senza una sola
 registrazione. È questo a far quadrare i numeri del rapporto con quelli della
-schermata _{{statistics}}_. Se il periodo scelto finisce oggi, il rapporto
-finisce ieri finché oggi non è registrato nulla: una giornata cominciata
-tirerebbe la media verso il basso e conterebbe come astinente prima di essere
-finita.
+schermata _{{statistics}}_. Fanno eccezione _{{longest_streak}}_ e
+_{{current_streak}}_: il rapporto le misura solo all’interno del periodo. Se
+il periodo scelto finisce oggi, il rapporto finisce ieri finché oggi non è
+registrato alcol: una giornata cominciata tirerebbe la media verso il basso e
+conterebbe come astinente prima di essere finita. Se il periodo scelto
+comincia prima della data impostata in _{{stats_from_label}}_, il rapporto
+conta anche le registrazioni precedenti.
 
 Per il rapporto PDF si apre {{#android}}la finestra di stampa del sistema, da
 cui puoi stamparlo o salvarlo come file.{{/android}}{{#ios}}il selettore file
@@ -547,7 +555,9 @@ Widmark](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A è l’alcol puro in grammi, P il peso corporeo in chilogrammi, r il
 coefficiente di ripartizione, β la velocità di eliminazione di circa 0,15 ‰
-all’ora, e t le ore trascorse dalla prima bevanda.
+all’ora, e t le ore trascorse dalla bevanda. La formula vale per una sola
+bevanda. Con più bevande l’app calcola da una bevanda alla successiva, e il
+valore non scende mai sotto zero.
 
 L’app non registra il tuo sesso e calcola perciò di proposito dal lato
 prudente: r è fissato a 0,6, il minore dei due coefficienti classici. Un r

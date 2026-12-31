@@ -225,6 +225,12 @@ enum Loc {
             ?? String(format: "%.\(fractionDigits)f", settled.doubleValue)
     }
 
+    /// A number with two significant places, "9.4", "-0.3" and "12": one decimal below
+    /// 10, none from 10 on (`ReportFormatting.twoPlaceDigits`).
+    static func twoPlaces(_ value: Double, locale: Locale, signed: Bool = false) -> String {
+        number(value, fractionDigits: ReportFormatting.twoPlaceDigits(value), locale: locale, signed: signed)
+    }
+
     /// A whole number in the CHOSEN locale — millilitres, days, entries: "1.500" in
     /// German. Not for a year, and not for the text of an input field.
     ///

@@ -33,7 +33,7 @@ package de.godisch.potillus.ui.component
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Verifies [axisLabelStep]. */
+/** Verifies [axisLabelStep] and [axisLabelLeft]. */
 class AxisLabelStepTest {
 
     @Test fun `every label is shown while all of them fit`() {
@@ -63,5 +63,28 @@ class AxisLabelStepTest {
     @Test fun `an empty or single axis has step one`() {
         assertEquals(1, axisLabelStep(emptyList(), slice = 25f))
         assertEquals(1, axisLabelStep(listOf(200), slice = 25f))
+    }
+
+    /**
+     * Labels below every seventh bar have the room of seven bars: the distance counts,
+     * not the number of labels.
+     */
+    @Test fun `labels of a thinned series are measured against their bars`() {
+        val sundays = listOf(5, 12, 19, 26)
+        assertEquals(1, axisLabelStep(List(4) { 60 }, slice = 10f, bars = sundays))
+        assertEquals(2, axisLabelStep(List(4) { 90 }, slice = 10f, bars = sundays))
+    }
+
+    /** Whatever the series' length, the middle of a label is the middle of its bar. */
+    @Test fun `every label stands below its bar`() {
+        val chartWidth = 1000f
+        for (bars in 13..31) {
+            val slice = chartWidth / bars
+            for (bar in 0 until bars) {
+                val left = axisLabelLeft(bar, width = 24, slice = slice)
+                val middleOfBar = slice * bar + slice / 2
+                assertEquals("bar $bar of $bars", middleOfBar, left + 12f, 0.51f)
+            }
+        }
     }
 }

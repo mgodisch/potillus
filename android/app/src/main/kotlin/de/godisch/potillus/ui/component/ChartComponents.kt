@@ -79,7 +79,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,9 +86,11 @@ import de.godisch.potillus.R
 import de.godisch.potillus.domain.AlcoholCalculator
 import de.godisch.potillus.domain.ChartBucket
 import de.godisch.potillus.domain.ReportChart
+import de.godisch.potillus.domain.StatsAggregator
 import de.godisch.potillus.domain.model.DrinkCategory
-import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
+import de.godisch.potillus.l10n.fmtCount
+import de.godisch.potillus.l10n.fmtTwoPlaces
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.theme.dangerRedColor
 import de.godisch.potillus.ui.theme.successColor
@@ -130,8 +131,8 @@ import kotlin.math.roundToInt
  *   The YEAR view sets this false: its monthly per-day averages are not compared
  *   against a daily limit, so no line is drawn and no bar is reddened.
  * - When [showBarValues] is true, each non-abstinent bar's per-day average is
- *   printed just above it, commercially rounded to a whole number (no unit, to
- *   save horizontal space). Bar heights then reserve extra headroom so the
+ *   printed just above it, with one decimal below 10 g and none from there on (no
+ *   unit, to save horizontal space). Bar heights then reserve extra headroom so the
  *   topmost label is not clipped. Intended for sparse axes only (WEEK = 7 bars,
  *   YEAR ≤ 12 bars); the ~30-bar MONTH view leaves it off to avoid clutter.
  * - Axis labels are THINNED for dense charts (see below); [labelFn] formats one
@@ -146,9 +147,9 @@ import kotlin.math.roundToInt
  * - Abstinent tick → [successColor] (green)
  *
  * LABEL THINNING:
- *   With up to ~53 buckets one label per bar is unreadable. For ≤ 12 buckets
- *   every bar is labelled and aligned to its column; for more, a small evenly
- *   spaced subset is shown (axis context rather than per-bar precision).
+ *   One label per bar is unreadable over a month. For ≤ 12 buckets every bar is
+ *   labelled; for more, the Sundays are (see [ReportChart.sundayIndices]). Every
+ *   label is centred below its bar.
  *
  * SCALE:
  *   `maxVal = max(highestBarAvg, limitGrams?) × headroom` — the limit is only
@@ -162,8 +163,8 @@ import kotlin.math.roundToInt
  *                      locale-agnostic.
  * @param modifier      Optional layout modifier.
  * @param showLimitLine Draw the daily-limit line and redden over-limit bars.
- * @param showBarValues Print each non-abstinent bar's per-day average (rounded
- *                      to a whole number) above it.
+ * @param showBarValues Print each non-abstinent bar's per-day average above it
+ *                      (see [fmtTwoPlaces]).
  */
 @Composable
 fun AlcoholBarChart(
@@ -311,12 +312,12 @@ fun AlcoholBarChart(
                         size = Size(barW, barH),
                         cornerRadius = CornerRadius(3.dp.toPx()),
                     )
-                    // Value label just above the bar: per-day average, commercially
-                    // rounded to a whole number (HALF_UP via %.0f; values are ≥ 0) and
-                    // printed without a unit to keep it narrow.
+                    // Value label just above the bar: per-day average without a unit
+                    // and with two places at most, to keep it narrow. A whole number
+                    // would print "0" above the bar of a month with 0.4 g a day.
                     valuePaint?.let { p ->
                         drawContext.canvas.nativeCanvas.drawText(
-                            value.fmt0(locale),
+                            value.fmtTwoPlaces(locale),
                             centerX,
                             chartH - barH - 2.dp.toPx(),
                             p,
@@ -351,39 +352,19 @@ fun AlcoholBarChart(
         }
     }
 
-    // X-axis labels. For a short series, a label below its bar (BarAxisLabels
-    // leaves some out when they would touch); for a dense series, a handful of
-    // evenly spaced labels for axis context.
+    // X-axis labels, each below its bar. A dense series names some of its bars
+    // only; which ones is the domain's choice (ReportChart.sundayIndices, pinned by
+    // test-vectors/report-chart.json), shared with iOS.
     //
     // Hidden on EACH Text when the bars speak: a Text keeps its own semantics
     // whatever sits around it, and the thinned axis reaches a reader as loose
-    // fragments — "01", "06" — after the bars have already said the dates in
+    // fragments — "06", "13" — after the bars have already said the dates in
     // full. Visible it stays; it is useful to an eye.
-    if (buckets.size <= 12) {
-        BarAxisLabels(labels = buckets.map(labelFn), silent = spoken != null)
-    } else {
-        // ~6 evenly spaced samples (first … last). Not column-aligned, but
-        // readable. The choice is the domain's (ReportChart.labelIndices, pinned
-        // by test-vectors/report-chart.json), shared with iOS and the report.
-        val sampled = ReportChart.labelIndices(buckets.size, ReportChart.SCREEN_AXIS_LABELS)
-            .map { buckets[it] }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Absolute.SpaceBetween) {
-            sampled.forEach { bucket ->
-                Text(
-                    text = labelFn(bucket),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = if (spoken != null) {
-                        Modifier.semantics { hideFromAccessibility() }
-                    } else {
-                        Modifier
-                    },
-                )
-            }
-        }
-    }
+    val labelled = ReportChart.sundayIndices(buckets.map { it.labelDate }).toSet()
+    BarAxisLabels(
+        labels = buckets.mapIndexed { i, bucket -> if (i in labelled) labelFn(bucket) else "" },
+        silent = spoken != null,
+    )
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -590,7 +571,8 @@ fun ValueBarChart(
  *
  * `place`, not `placeRelative`: the bars do not mirror either, see the file header.
  *
- * @param labels One text per bar, "" for a bar without a label.
+ * @param labels One text per bar, "" for a bar without a label. The thinning looks
+ *               at the texts only: an empty slot takes no room and is not counted.
  * @param silent True if the bars speak for themselves; see the call sites.
  */
 @Composable
@@ -617,15 +599,27 @@ private fun BarAxisLabels(labels: List<String>, silent: Boolean) {
         // Without limits, so that each label reports the width it needs.
         val placeables = measurables.map { it.measure(Constraints()) }
         val slice = constraints.maxWidth.toFloat() / placeables.size.coerceAtLeast(1)
-        val step = axisLabelStep(placeables.map { it.width }, slice)
+        val bars = labels.indices.filter { labels[it].isNotEmpty() }
+        val step = axisLabelStep(bars.map { placeables[it].width }, slice, bars)
         layout(constraints.maxWidth, placeables.maxOfOrNull { it.height } ?: 0) {
-            for (i in placeables.indices step step) {
-                val label = placeables[i]
-                label.place(x = ((i + 0.5f) * slice - label.width / 2f).roundToInt(), y = 0)
+            for (i in bars.indices step step) {
+                val label = placeables[bars[i]]
+                label.place(x = axisLabelLeft(bars[i], label.width, slice), y = 0)
             }
         }
     }
 }
+
+/**
+ * The left edge of a label that is centred below its bar.
+ *
+ * `internal` for the unit test, `AxisLabelStepTest`.
+ *
+ * @param bar   The bar's index.
+ * @param width The label's width.
+ * @param slice The width of one bar's slice, in the same unit.
+ */
+internal fun axisLabelLeft(bar: Int, width: Int, slice: Float): Int = ((bar + 0.5f) * slice - width / 2f).roundToInt()
 
 /**
  * Which labels an axis can show: every one (1), every second (2), every third (3)
@@ -641,11 +635,13 @@ private fun BarAxisLabels(labels: List<String>, silent: Boolean) {
  *
  * @param widths The width of each label.
  * @param slice  The width of one bar's slice, in the same unit.
+ * @param bars   The index of the bar each label belongs to, ascending; every bar in
+ *               turn unless stated.
  */
-internal fun axisLabelStep(widths: List<Int>, slice: Float): Int =
+internal fun axisLabelStep(widths: List<Int>, slice: Float, bars: List<Int> = widths.indices.toList()): Int =
     (1 until widths.size).firstOrNull { step ->
         (widths.indices step step).zipWithNext().all { (left, right) ->
-            (widths[left] + widths[right]) / 2f <= (right - left) * slice
+            (widths[left] + widths[right]) / 2f <= (bars[right] - bars[left]) * slice
         }
     } ?: widths.size.coerceAtLeast(1)
 
@@ -706,9 +702,11 @@ fun CategoryDonutChart(
         return
     }
 
-    // coerceAtLeast(0.001): prevents division by zero in the percentage calculation
+    // coerceAtLeast(0.001): prevents division by zero in the sweep angles
     // when only zero-gram entries are present (edge case).
     val total = data.values.sum().coerceAtLeast(0.001)
+    // Whole percent that add up to 100, by the rule the PDF report uses too.
+    val percents = StatsAggregator.wholePercents(data)
     // Sort largest segment first so the most prominent category starts at the top
     val entries = data.entries.sortedByDescending { it.value }
     // Per-app locale for the legend's gram/percent numbers (see l10n/NumberFormat.kt).
@@ -769,10 +767,11 @@ fun CategoryDonutChart(
             // the sentence because that is what the ring draws; the
             // visible line leads with the grams, where the column
             // alignment does that work instead.
+            val percentText = percents.getValue(category).fmtCount(locale)
             val spokenSlice = stringResource(
                 R.string.a11y_category_slice,
                 category.displayLabel(),
-                (grams / total * 100).fmt0(locale),
+                percentText,
                 grams.fmt1(locale),
             )
             Row(
@@ -799,7 +798,7 @@ fun CategoryDonutChart(
                 Column(modifier = Modifier.semantics { hideFromAccessibility() }) {
                     Text(category.displayLabel(), style = MaterialTheme.typography.labelSmall)
                     Text(
-                        "${grams.fmt1(locale)} g · ${(grams / total * 100).fmt0(locale)} %",
+                        "${grams.fmt1(locale)} g · $percentText %",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

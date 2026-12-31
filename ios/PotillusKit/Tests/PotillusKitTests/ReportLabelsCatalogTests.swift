@@ -110,7 +110,11 @@ final class ReportLabelsCatalogTests: XCTestCase {
             XCTAssertFalse(labels.riskBingeDays("60").isEmpty)
             XCTAssertFalse(labels.kpiOverDaily("24").isEmpty)
             XCTAssertFalse(labels.kpiOverWeekly("168").isEmpty)
-            XCTAssertFalse(labels.kpiOverDrinkDays(5).isEmpty)
+            // The limit counts within seven days; without the "/7" the tile reads as
+            // if it counted within the whole period.
+            XCTAssertTrue(
+                labels.kpiOverDrinkDays(5).contains("5/7"), "no seven days in '\(language)'"
+            )
         }
     }
 

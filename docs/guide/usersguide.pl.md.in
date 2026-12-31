@@ -259,9 +259,11 @@ a roczną mapą ciepła siedzi u góry po
 ### Widok miesiąca
 
 Widok miesiąca pokazuje zwykłą siatkę miesiąca i to od niego zaczynasz. Nad
-siatką stoi miesiąc, po obu stronach po strzałce do przewracania. Dni z
-wpisami noszą kropkę: niebieską dla dnia picia poniżej limitów, czerwoną dla
-dnia picia, który przekroczył limit. Dni bez wpisów nie noszą kropki.
+siatką stoi miesiąc, po obu stronach po strzałce do przewracania. Dni picia
+noszą kropkę: niebieską, gdy limit dzienny jest zachowany, czerwoną, gdy
+został przekroczony. Oba limity 7-dniowe nie wpływają na kolor. Dni bez
+alkoholu nie noszą kropki. Napoje bezalkoholowe można zapisywać, ale wszędzie
+liczą się jako niewypite, także przy liczeniu dni picia i abstynencji.
 
 Dotknięcie wybiera dzień i wypisuje jego wpisy poniżej. Tam można je
 poprawiać i usuwać dokładnie tak jak bieżący dzień na ekranie _{{today}}_, a
@@ -286,8 +288,11 @@ _{{week}}_, _{{month}}_ albo _{{year}}_. Wszystko poniżej odnosi się do tego
 wyboru. _{{week}}_ oznacza zawsze ruchome okno siedmiu dni złożone z dzisiaj
 i sześciu dni poprzednich. Każde obliczenie pomija wpisy sprzed daty
 _{{stats_from_label}}_ z _{{settings}}_. Jeśli w wybranym okresie nie ma
-wpisów, {{#android}}na wykresach stoi „{{no_data}}”{{/android}}{{#ios}}sekcje
-zostają na miejscu i pokazują zera{{/ios}}.
+wpisów, {{#android}}pierwszy wykres pokazuje zielone znaczniki, brakuje
+sekcji _{{stats_time_of_day}}_ i _{{stats_category_breakdown}}_, a pod
+_{{stats_weekday}}_ stoi „{{no_data}}”{{/android}}{{#ios}}sekcje zostają na
+miejscu i pokazują zera albo „–”, a _{{abstinent_days}}_ liczą się
+dalej{{/ios}}.
 
 ### Cofanie się w czasie
 
@@ -395,9 +400,13 @@ w jedenastu dniach, dostaniesz raport na trzydzieści jeden dni, z
 dwudziestoma dniami abstynencji i średnią dzienną, która dzieli przez
 trzydzieści jeden. Tabela miesięcy wymienia każdy miesiąc okresu, także taki
 bez ani jednego wpisu. To sprawia, że liczby raportu zgadzają się z tymi na
-ekranie _{{statistics}}_. Jeśli wybrany okres kończy się dzisiaj, raport
-kończy się na wczoraj, dopóki dzisiaj nic nie jest zapisane: zaczęty dzień
-ciągnąłby średnią w dół i liczyłby się jako abstynencki, zanim się skończy.
+ekranie _{{statistics}}_. Wyjątkiem są _{{longest_streak}}_ i
+_{{current_streak}}_: raport mierzy je tylko w obrębie okresu. Jeśli wybrany
+okres kończy się dzisiaj, raport kończy się na wczoraj, dopóki dzisiaj nie
+jest zapisany żaden alkohol: zaczęty dzień ciągnąłby średnią w dół i liczyłby
+się jako abstynencki, zanim się skończy. Jeśli wybrany okres zaczyna się
+przed datą ustawioną w _{{stats_from_label}}_, raport uwzględnia także
+wcześniejsze wpisy.
 
 Dla raportu PDF otwiera się {{#android}}systemowe okno drukowania, z którego
 możesz go wydrukować albo zapisać jako plik.{{/android}}{{#ios}}systemowy
@@ -522,7 +531,8 @@ krwi wzorem [Widmarka](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A to czysty alkohol w gramach, P masa ciała w kilogramach, r współczynnik
 rozmieszczenia, β szybkość eliminacji około 0,15 ‰ na godzinę, a t godziny od
-pierwszego napoju.
+napoju. Wzór dotyczy jednego napoju. Przy kilku aplikacja liczy od napoju do
+napoju, a wartość nigdy nie spada przy tym poniżej zera.
 
 Aplikacja nie zapisuje Twojej płci i dlatego liczy świadomie po stronie
 ostrożnej: r jest ustalone na 0,6, mniejszy z dwóch klasycznych

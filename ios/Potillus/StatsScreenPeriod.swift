@@ -96,7 +96,8 @@ extension StatsScreen {
     }
 
     /// "1 Jul 2026 – 30 Jul 2026" in the in-app locale, or the single day when the
-    /// window covers one.
+    /// window covers one. A window whose start is still to come covers none: with a
+    /// statistics start later than today the label names the day it begins.
     ///
     /// The en dash is spelled out rather than localised: between two dates it reads
     /// the same in every language this app ships, and the locale's order and
@@ -113,7 +114,7 @@ extension StatsScreen {
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.dateStyle = .medium
         let startText = formatter.string(from: start)
-        if from == to { return startText }
+        if from >= to { return startText }
         return "\(startText) \u{2013} \(formatter.string(from: end))"
     }
 
@@ -133,7 +134,7 @@ extension StatsScreen {
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.dateStyle = .long
         let startText = formatter.string(from: start)
-        if from == to { return startText }
+        if from >= to { return startText }
         return Loc.string("%1$@ to %2$@", startText, formatter.string(from: end), locale: locale)
     }
 }

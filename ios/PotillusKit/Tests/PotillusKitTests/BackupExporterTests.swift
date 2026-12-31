@@ -73,7 +73,7 @@ final class BackupExporterTests: XCTestCase {
     /// The test that matters. Everything else here is a detail of this one.
     func testWhatWeExportTheImporterCanRead() async throws {
         try seed()
-        try await environment.preferences.update { $0.dailyLimitGrams = 42.5 }
+        try await environment.preferences.update { $0.dailyLimitGrams = 42.0 }
 
         let data = try await exporter.makeBackup()
         let parsed = try BackupReader.parse(data)
@@ -91,7 +91,7 @@ final class BackupExporterTests: XCTestCase {
         XCTAssertEqual(restored.logicalDate, "2026-01-02")
         XCTAssertEqual(restored.gramsAlcohol, 19.3, accuracy: 1e-9)
         let restoredLimit = await fresh.preferences.load().dailyLimitGrams
-        XCTAssertEqual(restoredLimit, 42.5, accuracy: 1e-9)
+        XCTAssertEqual(restoredLimit, 42.0, accuracy: 1e-9)
     }
 
     // ── What goes in ─────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ final class BackupExporterTests: XCTestCase {
     /// instead would overwrite the recipient's with someone else's.
     func testOmittingSettingsOmitsTheKeyRatherThanWritingDefaults() async throws {
         try seed()
-        try await environment.preferences.update { $0.dailyLimitGrams = 42.5 }
+        try await environment.preferences.update { $0.dailyLimitGrams = 42.0 }
 
         let data = try await exporter.makeBackup(includeSettings: false)
         XCTAssertNil(try BackupReader.parse(data).settings)
@@ -133,9 +133,9 @@ final class BackupExporterTests: XCTestCase {
 
     /// The limits travel with the settings when the user asks for them.
     func testSettingsCarryTheLimitsWhenIncluded() async throws {
-        try await environment.preferences.update { $0.dailyLimitGrams = 42.5 }
+        try await environment.preferences.update { $0.dailyLimitGrams = 42.0 }
         let file = try BackupReader.parse(try await exporter.makeBackup(includeSettings: true))
-        XCTAssertEqual(try XCTUnwrap(file.settings).dailyLimitGrams, 42.5, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(file.settings).dailyLimitGrams, 42.0, accuracy: 1e-9)
     }
 
     func testAnEmptyDatabaseExportsAValidEmptyBackup() async throws {

@@ -110,4 +110,11 @@ interface IAppPreferences {
 
     /** Persists the statistics start date [date] ("YYYY-MM-DD"). */
     suspend fun setStatsFromDate(date: String)
+
+    /**
+     * Stores the day the statistics start on if the store holds none yet, so that a
+     * change of the device's time zone does not move it. The app calls this at every
+     * start; it changes nothing after the first.
+     */
+    suspend fun settleStatsFrom()
 }

@@ -431,7 +431,7 @@ extension CalendarModelTests {
             drinks: environment.drinks,
             preferences: environment.preferences,
             clock: FixedClock(millis: millis),
-            timeZone: utc,
+            timeZone: { [utc] in utc },
             firstDayOfWeekIso: firstDayOfWeekIso
         )
     }

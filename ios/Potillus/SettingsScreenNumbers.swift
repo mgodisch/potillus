@@ -129,13 +129,14 @@ extension SettingsScreen {
     ///
     /// The keypad offers digits, but a paste can put anything in the field. Parsing
     /// goes through the in-app locale, so a comma-decimal language reads "1.500" as
-    /// fifteen hundred rather than as one and a half. All three settings round to a
-    /// whole number.
+    /// fifteen hundred rather than as one and a half. All three settings are whole
+    /// numbers, and a fraction is refused, not rounded.
     func typedNumber(for setting: NumericSetting) -> Double? {
         let formatter = NumberFormatter()
         formatter.locale = locale
         formatter.numberStyle = .decimal
-        guard let typed = formatter.number(from: numberDraft)?.doubleValue.rounded(),
+        guard let typed = formatter.number(from: numberDraft)?.doubleValue,
+              typed == typed.rounded(),
               setting.range.contains(typed)
         else { return nil }
         return typed

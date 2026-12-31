@@ -76,6 +76,37 @@ final class StatsAggregatorVectorTest: XCTestCase {
         }
     }
 
+    func testTheWholePercentSharesMatchTheSharedVectors() throws {
+        let vectors = try TestVectors.load("stats-aggregator", as: StatsAggregatorVectors.self)
+        for testCase in vectors.wholePercents {
+            var grams: [DrinkCategory: Double] = [:]
+            for (name, value) in testCase.grams { grams[DrinkCategory.from(stored: name)] = value }
+            var expected: [DrinkCategory: Int] = [:]
+            for (name, value) in testCase.percents { expected[DrinkCategory.from(stored: name)] = value }
+            XCTAssertEqual(StatsAggregator.wholePercents(grams), expected, testCase.description)
+        }
+    }
+
+    /// Checked for many mixtures, without expected values: the shares add up, and each
+    /// is a rounding of its own.
+    func testTheWholePercentSharesAlwaysSumTo100() {
+        for count in 1...DrinkCategory.allCases.count {
+            for seed in 1...200 {
+                var grams: [DrinkCategory: Double] = [:]
+                for (index, category) in DrinkCategory.allCases.prefix(count).enumerated() {
+                    grams[category] = 0.1 + Double((seed * (7 * index + 3)) % 97) / 3.0
+                }
+                let total = grams.values.reduce(0.0, +)
+                let percents = StatsAggregator.wholePercents(grams)
+                XCTAssertEqual(percents.values.reduce(0, +), 100, "count=\(count) seed=\(seed)")
+                for (category, percent) in percents {
+                    let share = (grams[category] ?? 0.0) / total * 100
+                    XCTAssertEqual(Double(percent), share, accuracy: 1.0, "count=\(count) seed=\(seed)")
+                }
+            }
+        }
+    }
+
     private func assertDoubles(_ actual: [Double], _ expected: [Double], _ message: String) {
         XCTAssertEqual(actual.count, expected.count, "\(message): size")
         for (index, value) in expected.enumerated() where index < actual.count {
@@ -88,6 +119,14 @@ final class StatsAggregatorVectorTest: XCTestCase {
 /// the eight 3-hour buckets.
 struct StatsAggregatorVectors: Decodable {
     let cases: [Case]
+    let wholePercents: [PercentCase]
+
+    /// Grams per stored category name, and the shares they round to.
+    struct PercentCase: Decodable {
+        let description: String
+        let grams: [String: Double]
+        let percents: [String: Int]
+    }
 
     struct Case: Decodable {
         let description: String

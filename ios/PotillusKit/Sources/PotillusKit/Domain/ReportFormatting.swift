@@ -76,6 +76,16 @@ public enum ReportFormatting {
         format(Double(value), fractionDigits: 0, locale: locale)
     }
 
+    /// The decimal places of a figure shown with two significant places: one below
+    /// 10, none from 10 on, whatever the sign.
+    ///
+    /// The limit is asked of the ROUNDED value: 9.96 prints as "10", not as "10.0".
+    /// `Loc.twoPlaces` in the app target formats with it, and Android has the same
+    /// rule in `fmtTwoPlaces`; `report-format.json` pins both.
+    public static func twoPlaceDigits(_ value: Double) -> Int {
+        abs(rounded(value, fractionDigits: 1).doubleValue) < 10 ? 1 : 0
+    }
+
     /// `value` with its digits settled: rounded to `fractionDigits`, ties away from
     /// zero. The screens round with this too (`Loc.number` in the app target), so
     /// that a figure reads the same on the screen, in the report and on Android.

@@ -581,12 +581,12 @@ extension CalendarScreen {
     /// drink name travels in the row's value instead, where it does not have to
     /// share a Text with a date.
     private func entrySpokenLabel(_ entry: ConsumptionEntry) -> Text {
-        // See Today's `entrySpokenLabel` for why the instant is shifted rather
+        // See Today's `entrySpokenLabel` for why the instant is converted rather
         // than the formatter configured: `Text(_:style:)` has no time zone.
-        let time = Date(timeIntervalSince1970: Double(entry.timestampMillis) / 1000.0)
-        let shown = DayResolver.displayTimeZone(utcOffsetSeconds: entry.utcOffsetSeconds)
-        let shift = TimeInterval(shown.secondsFromGMT(for: time) - TimeZone.current.secondsFromGMT(for: time))
-        return Text(time.addingTimeInterval(shift), style: .time)
+        let time = EntrySheetDate.shownInstant(
+            timestampMillis: entry.timestampMillis, utcOffsetSeconds: entry.utcOffsetSeconds
+        )
+        return Text(time, style: .time)
     }
 
     /// The row's spoken VALUE: the figures with their units written out, then

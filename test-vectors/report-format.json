@@ -20,7 +20,10 @@
     "",
     "Thousands carry the grouping mark of the locale (`%,.1f`): 1,234.5 in English.",
     "Spanish leaves four digits together and groups from five on, a CLDR rule that",
-    "Java's formatter does not know; `NumberFormat.kt` adds it."
+    "Java's formatter does not know; `NumberFormat.kt` adds it.",
+    "",
+    "twoPlaces: one decimal while the figure rounded to one decimal is below 10,",
+    "none from there on. The sign does not count."
   ],
   "cases": [
     {
@@ -286,6 +289,78 @@
       "value": 13650.3,
       "fmt1": "13.650,3",
       "fmt0": "13.650"
+    }
+  ],
+  "twoPlaces": [
+    {
+      "locale": "de",
+      "value": 0.0,
+      "expected": "0,0"
+    },
+    {
+      "locale": "de",
+      "value": 0.4,
+      "expected": "0,4"
+    },
+    {
+      "locale": "de",
+      "value": -0.3,
+      "expected": "-0,3"
+    },
+    {
+      "locale": "de",
+      "value": 9.94,
+      "expected": "9,9"
+    },
+    {
+      "locale": "de",
+      "value": 9.95,
+      "expected": "10"
+    },
+    {
+      "locale": "de",
+      "value": 9.96,
+      "expected": "10"
+    },
+    {
+      "locale": "de",
+      "value": 10.0,
+      "expected": "10"
+    },
+    {
+      "locale": "de",
+      "value": 12.4,
+      "expected": "12"
+    },
+    {
+      "locale": "de",
+      "value": 12.5,
+      "expected": "13"
+    },
+    {
+      "locale": "de",
+      "value": -9.95,
+      "expected": "-10"
+    },
+    {
+      "locale": "de",
+      "value": -37.6,
+      "expected": "-38"
+    },
+    {
+      "locale": "de",
+      "value": 1234.5,
+      "expected": "1.235"
+    },
+    {
+      "locale": "en",
+      "value": 0.4,
+      "expected": "0.4"
+    },
+    {
+      "locale": "en",
+      "value": 12.5,
+      "expected": "13"
     }
   ]
 }

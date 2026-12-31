@@ -63,6 +63,8 @@ extension ReportRenderer {
         let locale = context.locale
         let limits = data.limitInfo
         let violations = data.violations
+        // A figure per drink day needs one: without, there is nothing to divide by.
+        let perDrinkDay = { (grams: Double) in data.drinkDays > 0 ? "\(one(grams, locale)) g" : "–" }
 
         return [
             kpi(labels.kpiAbstinentDays, count(data.abstinentDays, locale)),
@@ -108,8 +110,8 @@ extension ReportRenderer {
 
             kpi(labels.kpiAvgPerDay, "\(one(data.avgPerDay, locale)) g"),
             kpi(labels.kpiMedianPerDay, "\(one(data.medianPerDay, locale)) g"),
-            kpi(labels.kpiAvgPerDrinkDay, "\(one(data.avgPerDrinkDay, locale)) g"),
-            kpi(labels.kpiMedianPerDrinkDay, "\(one(data.medianPerDrinkDay, locale)) g"),
+            kpi(labels.kpiAvgPerDrinkDay, perDrinkDay(data.avgPerDrinkDay)),
+            kpi(labels.kpiMedianPerDrinkDay, perDrinkDay(data.medianPerDrinkDay)),
         ]
     }
 

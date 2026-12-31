@@ -330,4 +330,29 @@ data class AppSettings(
      * Settings → Appearance. See [de.godisch.potillus.ui.component.TrafficLightDot].
      */
     val alternativeStatusSymbols: Boolean = false,
-)
+) {
+    companion object {
+        /** Highest daily limit the settings accept, in grams of pure alcohol. */
+        const val MAX_DAILY_LIMIT = 500.0
+
+        /** Highest limit for seven days, in grams of pure alcohol. */
+        const val MAX_WEEKLY_LIMIT = 3500.0
+
+        /** Highest body weight, in kilograms. */
+        const val MAX_WEIGHT_KG = 500.0
+
+        /**
+         * [value] as this app holds a limit or the body weight: a whole number from
+         * 1 to [max].
+         *
+         * The dialogs take whole numbers only, but a backup is a file anyone can
+         * write, and a stored value can stem from one. A limit of 12.5 g would read
+         * "13 g" in the settings and count days over 12.5 g. Whoever takes such a
+         * value in passes it through here, and every reader finds the figure that is
+         * on screen. Halves round up, as on iOS (`SettingsSanitizer`).
+         *
+         * @param value A finite number.
+         */
+        fun wholeNumber(value: Double, max: Double): Double = Math.round(value.coerceIn(1.0, max)).toDouble()
+    }
+}

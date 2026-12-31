@@ -26,7 +26,7 @@
 package de.godisch.potillus.domain
 
 // =============================================================================
-// StatsAggregatorVectorTest.kt – cross-platform parity suite for the three
+// StatsAggregatorVectorTest.kt – cross-platform parity suite for the
 // aggregations behind the Statistics screen and the report
 // =============================================================================
 //
@@ -85,6 +85,41 @@ class StatsAggregatorVectorTest {
                 expected.getJSONArray("hourBucketAverages"),
                 StatsAggregator.hourBucketAverages(entries, case.getInt("effectivePeriodDays")),
             )
+        }
+    }
+
+    @Test
+    fun `the whole-percent shares match the shared vectors`() {
+        val cases = VECTORS.getJSONArray("wholePercents")
+        (0 until cases.length()).map { cases.getJSONObject(it) }.forEach { case ->
+            val description = case.getString("description")
+            val grams = case.getJSONObject("grams").let { obj ->
+                obj.keys().asSequence().associate { DrinkCategory.valueOf(it) to obj.getDouble(it) }
+            }
+            val expected = case.getJSONObject("percents").let { obj ->
+                obj.keys().asSequence().associate { DrinkCategory.valueOf(it) to obj.getInt(it) }
+            }
+            assertEquals(description, expected, StatsAggregator.wholePercents(grams))
+            // The same grams in another order have to give the same shares.
+            val reversed = grams.entries.reversed().associate { it.key to it.value }
+            assertEquals("$description, reversed", expected, StatsAggregator.wholePercents(reversed))
+        }
+    }
+
+    /** Checked for many mixtures, without expected values: the shares add up, and each is a rounding of its own. */
+    @Test
+    fun `the whole-percent shares always sum to 100`() {
+        for (n in 1..DrinkCategory.entries.size) {
+            for (seed in 1..200) {
+                val grams = DrinkCategory.entries.take(n).withIndex()
+                    .associate { (i, category) -> category to 0.1 + (seed * (7 * i + 3)) % 97 / 3.0 }
+                val total = grams.values.sum()
+                val percents = StatsAggregator.wholePercents(grams)
+                assertEquals("n=$n seed=$seed", 100, percents.values.sum())
+                percents.forEach { (category, percent) ->
+                    assertEquals("n=$n seed=$seed ${category.name}", grams.getValue(category) / total * 100, percent.toDouble(), 1.0)
+                }
+            }
         }
     }
 

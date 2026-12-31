@@ -338,7 +338,7 @@ final class ReportDataTests: XCTestCase {
         XCTAssertEqual(ReportData.median([3, 1, 2]), 2.0, accuracy: Self.epsilon)
     }
 
-    /// A period of seven days or fewer has no full window, so the total stands in.
+    /// Without days before it, a short period is one window.
     func testAShortPeriodUsesItsWholeTotalAsTheSevenDayPeak() {
         XCTAssertEqual(ReportData.maxRollingSevenDays([1, 2, 3]), 6.0, accuracy: Self.epsilon)
         XCTAssertEqual(
@@ -418,16 +418,79 @@ extension ReportDataTests {
         XCTAssertEqual(wet.totalDays, 6)
     }
 
-    /// "Today only", before the first drink of the day: dropping the running day
-    /// would leave no days at all, and a report over nothing states nothing.
-    func testAOneDayWindowOnADryTodayKeepsThatDay() throws {
-        let report = try windowed(
-            [entry(1, drink: 1, date: "2026-02-05", grams: 0)],
-            from: "2026-02-05", to: "2026-02-05", today: "2026-02-05"
+    /// "Today only", before the first alcohol of the day: the running day is not over,
+    /// so nothing can be counted and there is no report. With alcohol on it the day
+    /// counts at once.
+    func testAOneDayWindowOnADryTodayYieldsNoReport() throws {
+        let today = "2026-02-05"
+        let dry = [entry(1, drink: 1, date: today, grams: 0)]
+        XCTAssertNil(
+            ReportData.make(
+                entries: dry, drinks: [drink(1, .beer)],
+                settings: settings(daily: 24, weekly: 168, drinkDays: 5),
+                periodStart: today, periodEnd: today, today: today
+            )
         )
-        XCTAssertEqual(report.firstDate, "2026-02-05")
-        XCTAssertEqual(report.lastDate, "2026-02-05")
-        XCTAssertEqual(report.totalDays, 1)
+        let wet = try windowed(
+            dry + [entry(2, drink: 1, date: today, grams: 8)], from: today, to: today, today: today
+        )
+        XCTAssertEqual(wet.firstDate, today)
+        XCTAssertEqual(wet.lastDate, today)
+    }
+
+    /// The days before the period enter the rolling windows and no other figure.
+    func testTheLeadInFillsTheWindowsAndNoOtherFigure() throws {
+        func report(_ leadIn: [ConsumptionEntry]) throws -> ReportData {
+            try XCTUnwrap(
+                ReportData.make(
+                    entries: [entry(1, drink: 1, date: "2026-02-01", grams: 30)],
+                    drinks: [drink(1, .beer)],
+                    settings: settings(daily: 24, weekly: 80, drinkDays: 5),
+                    periodStart: "2026-02-01", periodEnd: "2026-02-28",
+                    leadIn: leadIn, today: "2026-06-30"
+                )
+            )
+        }
+        let alone = try report([])
+        let led = try report([entry(2, drink: 1, date: "2026-01-31", grams: 60)])
+        XCTAssertEqual(alone.violations.daysOverWeeklyLimit, 0)
+        XCTAssertEqual(led.violations.daysOverWeeklyLimit, 1)
+        XCTAssertEqual(led.maxPer7Days, 90.0, accuracy: Self.epsilon)
+        XCTAssertEqual(led.violations.daysOverDailyLimit, alone.violations.daysOverDailyLimit)
+        XCTAssertEqual(led.totalGrams, alone.totalGrams, accuracy: Self.epsilon)
+        XCTAssertEqual(led.maxPerDay, alone.maxPerDay, accuracy: Self.epsilon)
+        XCTAssertEqual(led.drinkDays, alone.drinkDays)
+    }
+
+    /// The first windows of a period reach back into the days before it.
+    func testTheSevenDayPeakReachesIntoTheLeadIn() {
+        XCTAssertEqual(
+            ReportData.maxRollingSevenDays([30, 0], leadIn: [100, 0, 0, 0, 0, 0, 60]),
+            90.0, accuracy: Self.epsilon, "the 100 g lie a full week back"
+        )
+    }
+
+    /// A dry period after a heavy week has no day over the 7-day limit. The peak must
+    /// not show the week before in red beside that nought.
+    func testTheSevenDayPeakBelongsToADrinkDayOfThePeriod() {
+        XCTAssertEqual(
+            ReportData.maxRollingSevenDays([0, 0], leadIn: [0, 0, 0, 0, 0, 500]), 0.0
+        )
+    }
+
+    /// As on the Statistics screen: alcohol-free drinks are no share of the alcohol.
+    func testACategoryWithoutAlcoholIsLeftOut() throws {
+        let report = try XCTUnwrap(
+            ReportData.make(
+                entries: [
+                    entry(1, drink: 1, date: "2026-02-01", grams: 0),
+                    entry(2, drink: 2, date: "2026-02-02", grams: 10),
+                ],
+                drinks: [drink(1, .beer), drink(2, .wine)],
+                settings: settings(daily: 24, weekly: 168, drinkDays: 5), today: "2026-06-30"
+            )
+        )
+        XCTAssertEqual(report.categories.map(\.categoryName), ["WINE"])
     }
 
     /// A period whose entries carry no alcohol is one dry run from end to end.

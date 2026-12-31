@@ -31,9 +31,9 @@ package de.godisch.potillus.domain
 //
 // The Kotlin twin of PotillusKit's `LimitGauge`: the rules `LimitBar` and
 // `DrinkDaysBar` in ui/component/Components.kt follow — how full the bar is,
-// and whether it reads calm, warning or danger. They are here and not in the
-// two composables, where Kover does not measure and no JVM test reaches, and
-// they are pinned to the iOS port by `test-vectors/limit-gauge.json`
+// and whether its limit is exceeded. They are here and not in the two
+// composables, where Kover does not measure and no JVM test reaches, and they are
+// pinned to the iOS port by `test-vectors/limit-gauge.json`
 // (`LimitGaugeVectorTest` on each side). The composables map [Emphasis] onto
 // colours and nothing else.
 //
@@ -43,51 +43,45 @@ package de.godisch.potillus.domain
 //   still shows. Conflating them would either break the layout or hide the
 //   violation.
 //
-// A DELIBERATE ASYMMETRY BETWEEN THE TWO BARS
-//   GRAMS. Danger only when the limit is EXCEEDED, decided by the domain's ONE
-//   definition of "over the limit" (`AlcoholCalculator.isOverLimit`) — the
-//   epsilon-guarded check the calendar dots, the chart and the report use.
-//   Reaching the limit exactly is allowed, so a full bar stays amber.
+// ONE QUESTION FOR ALL THREE BARS: IS THE LIMIT EXCEEDED?
+//   A limit is what the user may have, so a full bar is calm and only the one
+//   beyond it is red. For grams `AlcoholCalculator.isOverLimit` decides, the
+//   epsilon-guarded check the calendar dots, the chart and the report use. Drink
+//   days are whole numbers and need no tolerance.
 //
-//   DRINK DAYS. A full bar does NOT mean stop, because a drink day, once spent,
-//   stays spent for the whole day. What matters is whether the allowance was
-//   already exhausted BEFORE today, which is exactly what the traffic-light
-//   gate `AlcoholCalculator.drinkDayLimitReached` answers: at the cap with
-//   today already a drink day → warning (today is free); at the cap with today
-//   still dry → danger (the first drink would spend a day the user does not
-//   have).
+//   There is no colour for "nearly there". Amber belongs to the traffic-light dot,
+//   where it means that exactly one more serving fits. The dot looks ahead to the
+//   next drink, the bars look back at what was drunk: with four of four drink days
+//   used and today dry, the bar is blue and the dot is red.
 // =============================================================================
 
 /** How a bar reads. The composables map this onto colours. */
-enum class Emphasis { CALM, WARNING, DANGER }
+enum class Emphasis {
+    /** Within the limit, the limit itself included. */
+    CALM,
+
+    /** Over the limit. */
+    DANGER,
+}
 
 object LimitGauge {
-
-    /** Above this fraction of the allowance a bar turns amber. */
-    const val WARNING_THRESHOLD = 0.75f
 
     /** The gram bar's fill, clamped to 0..1. An unconfigured limit draws empty. */
     fun fillFraction(totalGrams: Double, limitGrams: Double): Float =
         AlcoholCalculator.limitPercent(totalGrams, limitGrams).coerceIn(0f, 1f)
 
-    /** The gram bar's emphasis, from the UNCLAMPED fraction. */
-    fun emphasis(totalGrams: Double, limitGrams: Double): Emphasis = when {
-        limitGrams <= 0.0 -> Emphasis.CALM
-        AlcoholCalculator.isOverLimit(totalGrams, limitGrams) -> Emphasis.DANGER
-        AlcoholCalculator.limitPercent(totalGrams, limitGrams) >= WARNING_THRESHOLD -> Emphasis.WARNING
-        else -> Emphasis.CALM
-    }
+    /**
+     * The gram bar's emphasis. An unconfigured limit is calm: `isOverLimit` would call
+     * any amount an excess of zero and turn the empty bar red.
+     */
+    fun emphasis(totalGrams: Double, limitGrams: Double): Emphasis =
+        if (limitGrams > 0.0 && AlcoholCalculator.isOverLimit(totalGrams, limitGrams)) Emphasis.DANGER else Emphasis.CALM
 
     /** The drink-day bar's fill, clamped to 0..1; a cap below 1 counts as 1. */
     fun drinkDaysFillFraction(drinkDays: Int, maxDrinkDays: Int): Float =
         (drinkDays.toFloat() / maxDrinkDays.toFloat().coerceAtLeast(1f)).coerceIn(0f, 1f)
 
-    /** The drink-day bar's emphasis; see the header for the asymmetry. */
-    fun drinkDaysEmphasis(drinkDays: Int, maxDrinkDays: Int, todayIsDrinkDay: Boolean): Emphasis {
-        if (AlcoholCalculator.drinkDayLimitReached(drinkDays, maxDrinkDays, todayIsDrinkDay)) {
-            return Emphasis.DANGER
-        }
-        val fraction = (drinkDays.toFloat() / maxDrinkDays.toFloat().coerceAtLeast(1f)).coerceAtLeast(0f)
-        return if (fraction < WARNING_THRESHOLD) Emphasis.CALM else Emphasis.WARNING
-    }
+    /** The drink-day bar's emphasis. */
+    fun drinkDaysEmphasis(drinkDays: Int, maxDrinkDays: Int): Emphasis =
+        if (drinkDays > maxDrinkDays) Emphasis.DANGER else Emphasis.CALM
 }

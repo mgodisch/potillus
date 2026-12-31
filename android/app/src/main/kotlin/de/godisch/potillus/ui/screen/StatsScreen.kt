@@ -26,6 +26,7 @@
 package de.godisch.potillus.ui.screen
 
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -58,6 +59,7 @@ import de.godisch.potillus.domain.model.*
 import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
 import de.godisch.potillus.l10n.fmtCount
+import de.godisch.potillus.l10n.fmtTwoPlaces
 import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.component.*
 import de.godisch.potillus.ui.theme.dangerTextColor
@@ -358,22 +360,14 @@ fun StatsScreen(
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.avg_per_day),
-                        "${state.avgPerDay.fmt1(locale)} g",
-                        spoken = stringResource(
-                            R.string.a11y_caption_grams,
-                            stringResource(R.string.avg_per_day),
-                            state.avgPerDay.fmt1(locale),
-                        ),
+                        if (state.hasCountedDays) "${state.avgPerDay.fmt1(locale)} g" else "–",
+                        spoken = averageSpoken(R.string.avg_per_day, state.avgPerDay.takeIf { state.hasCountedDays }, locale),
                     )
                     HorizontalDivider()
                     StatRow(
                         stringResource(R.string.avg_per_drink_day),
-                        "${state.avgPerDrinkDay.fmt1(locale)} g",
-                        spoken = stringResource(
-                            R.string.a11y_caption_grams,
-                            stringResource(R.string.avg_per_drink_day),
-                            state.avgPerDrinkDay.fmt1(locale),
-                        ),
+                        if (state.hasDrinkDays) "${state.avgPerDrinkDay.fmt1(locale)} g" else "–",
+                        spoken = averageSpoken(R.string.avg_per_drink_day, state.avgPerDrinkDay.takeIf { state.hasDrinkDays }, locale),
                     )
                     HorizontalDivider()
                     StatRow(
@@ -460,7 +454,7 @@ fun StatsScreen(
                         HorizontalDivider()
                         // `null` after a dry period: the arrow then stands alone,
                         // because a rise from zero has no percentage.
-                        val percent = state.trendPercent?.fmt0(locale)
+                        val percent = state.trendPercent?.fmtTwoPlaces(locale)
                         val trendText = when (state.trend) {
                             Trend.UP -> if (percent != null) "+$percent % ↑" else "↑"
                             Trend.DOWN -> if (percent != null) "$percent % ↓" else "↓"
@@ -553,14 +547,18 @@ fun StatsScreen(
                         // The same days written out, for the spoken form. The axis
                         // has room for two letters; a reader has room for the word.
                         val weekdaySpoken = state.weekdayOrder.mapIndexed { i, iso ->
-                            stringResource(
-                                R.string.a11y_caption_grams,
-                                DayOfWeek.of(iso).getDisplayName(TextStyle.FULL_STANDALONE, locale),
-                                (state.weekdayAverages.getOrNull(i) ?: 0.0).fmt1(locale),
-                            )
+                            // `null`: no such weekday has counted yet, so there is
+                            // no average to speak of. The slot stays empty, too.
+                            val average = state.weekdayAverages.getOrNull(i)
+                            val weekday = DayOfWeek.of(iso).getDisplayName(TextStyle.FULL_STANDALONE, locale)
+                            if (average != null) {
+                                stringResource(R.string.a11y_caption_grams, weekday, average.fmt1(locale))
+                            } else {
+                                stringResource(R.string.a11y_caption_value, weekday, stringResource(R.string.no_data))
+                            }
                         }
                         ValueBarChart(
-                            // null (weekday never a drink day) → 0.0 ⇒ empty slot.
+                            // null (no such weekday counted) → 0.0 ⇒ empty slot.
                             values = state.weekdayAverages.map { it ?: 0.0 },
                             labelFor = { i -> weekdayLabels.getOrElse(i) { "" } },
                             showValues = true,
@@ -634,8 +632,9 @@ fun StatsScreen(
     // of the single day `exportToday` would make of it — matching the iOS
     // pre-fill in StatsScreenExport.beginExport. `exportToday` remains the last
     // fallback for the instant before the stats flow's first emission, when
-    // periodFrom is still the seed's empty string.
-    val exportFrom = state.statsFromDate.ifEmpty { state.periodFrom.ifEmpty { exportToday } }
+    // periodFrom is still the seed's empty string. A floor still to come cannot
+    // open the range: it would lie behind the last selectable day.
+    val exportFrom = minOf(state.statsFromDate.ifEmpty { state.periodFrom.ifEmpty { exportToday } }, exportToday)
     if (showCsvRangeDialog) {
         ExportDateRangeDialog(
             initialFrom = exportFrom,
@@ -720,6 +719,23 @@ private fun StatRow(
 }
 
 /**
+ * An average and its caption as TalkBack says them: "Average per day: 12.3 grams of
+ * alcohol", or the words for "no data" where [grams] is `null`.
+ *
+ * `null` stands for an average with nothing to divide by. The screen draws a dash
+ * there, and a dash is read out as a dash or as nothing.
+ *
+ * @param caption The string resource of the row's label.
+ */
+@Composable
+private fun averageSpoken(@StringRes caption: Int, grams: Double?, locale: java.util.Locale): String =
+    if (grams != null) {
+        stringResource(R.string.a11y_caption_grams, stringResource(caption), grams.fmt1(locale))
+    } else {
+        stringResource(R.string.a11y_caption_value, stringResource(caption), stringResource(R.string.no_data))
+    }
+
+/**
  * "0 to 3 hours: 0.5 grams of alcohol" for one three-hour bucket.
  *
  * Composable because `stringResource` is: the caller sits inside a chart's
@@ -744,7 +760,9 @@ private fun hourBucketSpoken(bucket: Int, average: Double, locale: java.util.Loc
  *
  * Both dates come from the window, so the label states what the figures below
  * actually cover: the floor is already applied, and the current period ends today
- * rather than on the period's last day. A range of one day collapses to that day.
+ * rather than on the period's last day. A range of one day collapses to that day,
+ * and so does a range whose start is still to come: with a statistics start later
+ * than today no figure covers anything yet, and the label names the day it begins.
  *
  * The dash is spelled out rather than taken from a string resource: an en dash
  * between two dates LOOKS the same in every locale this app ships, and the dates
@@ -757,7 +775,7 @@ private fun periodRangeLabel(from: String, to: String, locale: java.util.Locale)
     val fmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     val start = runCatching { LocalDate.parse(from, DayResolver.DATE_FORMATTER).format(fmt) }
         .getOrElse { return "" }
-    if (from == to) return start
+    if (from >= to) return start
     val end = runCatching { LocalDate.parse(to, DayResolver.DATE_FORMATTER).format(fmt) }
         .getOrElse { return "" }
     return "$start \u2013 $end"
@@ -765,7 +783,7 @@ private fun periodRangeLabel(from: String, to: String, locale: java.util.Locale)
 
 /**
  * The window's days in the long date style: two of them, or one when the window
- * covers a single day, or none when there is nothing to state.
+ * covers a single day or is still to come, or none when there is nothing to state.
  *
  * The JOINING is left to the caller, which is a composable and can therefore use
  * `stringResource`. Handing a `Context` down here instead would read the resource
@@ -783,7 +801,7 @@ private fun periodSpokenDays(from: String, to: String, locale: java.util.Locale)
     val fmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
     val start = runCatching { LocalDate.parse(from, DayResolver.DATE_FORMATTER).format(fmt) }
         .getOrElse { return emptyList() }
-    if (from == to) return listOf(start)
+    if (from >= to) return listOf(start)
     val end = runCatching { LocalDate.parse(to, DayResolver.DATE_FORMATTER).format(fmt) }
         .getOrElse { return emptyList() }
     return listOf(start, end)

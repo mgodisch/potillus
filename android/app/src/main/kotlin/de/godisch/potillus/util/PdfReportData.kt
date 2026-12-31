@@ -35,10 +35,12 @@ import de.godisch.potillus.domain.WeekdayProfile
 import de.godisch.potillus.domain.model.AppSettings
 import de.godisch.potillus.domain.model.ConsumptionEntry
 import de.godisch.potillus.domain.model.DaySummary
+import de.godisch.potillus.domain.model.DrinkCategory
 import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.domain.model.LimitInfo
 import de.godisch.potillus.domain.model.LimitViolations
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -154,7 +156,8 @@ object MonthRollup {
  * @param categoryName The [de.godisch.potillus.domain.model.DrinkCategory] enum
  *                     name ("BEER", "WINE", …); the display label is resolved later.
  * @param grams        Pure-alcohol grams attributed to this category.
- * @param percent      Share of the period total, rounded to a whole percent.
+ * @param percent      Share of the period total in whole percent, by
+ *                     [StatsAggregator.wholePercents]: the shares sum to 100.
  */
 data class CategoryStat(
     val categoryName: String,
@@ -205,16 +208,26 @@ data class PdfReportData(
     /** Median of the per-drink-day grams over the drink days only. */
     val medianPerDrinkDay: Double,
     /**
-     * Mean number of drink days per calendar month the period touches. Taken over
-     * every single month, not over the rows of [months]: the leading row there can
-     * stand for several months at once (see [MonthRollup]).
+     * Mean number of drink days per calendar month. A month the period covers only in
+     * part counts by the part it covers: 3 of 30 days are a tenth of a month. Taken
+     * over every single month, not over the rows of [months]: the leading row there
+     * can stand for several months at once (see [MonthRollup]).
      */
     val avgDrinkDaysPerMonth: Double,
-    /** Median number of drink days per calendar month, over the same months as the mean. */
+    /**
+     * Median number of drink days per calendar month, over the same months as the mean.
+     * A partial month enters with its drink days projected onto its full length, and
+     * weighs as much as the part the period covers.
+     */
     val medianDrinkDaysPerMonth: Double,
     /** Highest single-day pure-alcohol total (g) over the period. */
     val maxPerDay: Double,
-    /** Highest pure-alcohol total (g) in any 7 consecutive calendar days (rolling window). */
+    /**
+     * Highest pure-alcohol total (g) in any 7 consecutive calendar days that end on a
+     * drink day of the period. The first windows reach back before it, as they do for
+     * the days over the 7-day limit: the figure exceeds that limit exactly when such
+     * days exist.
+     */
     val maxPer7Days: Double,
 
     // ── Monthly breakdown & trend ──────────────────────────────────────────────
@@ -271,6 +284,62 @@ data class PdfReportData(
         val bingeThreshold: Double get() = AlcoholCalculator.BINGE_THRESHOLD
 
         /**
+         * The inclusive period the report covers as (first, last), or `null` when no
+         * day of the chosen range is over yet.
+         *
+         * WHAT THE TWO DATES MEAN, AND WHY THEY ARE NOT THE ENTRY SPAN.
+         *   Every denominator in this file — totalDays, abstinentDays, the
+         *   per-day series behind the medians and the rolling peak, the clipped
+         *   first/last month, the chart's time axis — is derived from these two
+         *   dates, and the report prints them as its period. Deriving them from
+         *   the entries would answer a question nobody asked: someone who
+         *   exports July and drank from the 10th to the 20th would get a report
+         *   over 11 days, with no abstinent days and a g/day figure divided by
+         *   11, while the Statistics screen divides the same July by 31.
+         *
+         *   The window therefore applies when the caller passes BOTH bounds.
+         *   A caller that passes neither (or only periodEnd, as a historical
+         *   streak anchor) gets the entry span, which is what the shared
+         *   vectors pin.
+         *
+         * THE LAST DAY. A window ending today ends on a day that is still
+         *   running, and an unfinished day must not be divided by: it would
+         *   deflate the average and be counted as abstinent before it has had
+         *   the chance to become anything. This is the same rule
+         *   [DayResolver.windowDays] applies for the Statistics screen — a day
+         *   that has already seen alcohol counts, an empty one waits — so the
+         *   report and the screen agree about today. Expressed here as a date
+         *   rather than a count, because the aggregates need a bound, not a
+         *   length; the two are pinned against each other in PdfReportDataTest.
+         *
+         * `null` is the range "today only" before the first alcohol of the day.
+         *   Nothing in it can be counted, and the caller offers no report.
+         *
+         * @param entries     The report's entries, non-empty.
+         * @param periodStart Inclusive window start, or `null`.
+         * @param periodEnd   Inclusive window end, or `null`.
+         * @param today       The current logical day.
+         */
+        fun reportingWindow(
+            entries: List<ConsumptionEntry>,
+            periodStart: String?,
+            periodEnd: String?,
+            today: String,
+        ): Pair<String, String>? {
+            if (periodStart == null || periodEnd == null) {
+                return entries.minOf { it.logicalDate } to entries.maxOf { it.logicalDate }
+            }
+            val lastDayGrams = entries.filter { it.logicalDate == periodEnd }.sumOf { it.gramsAlcohol }
+            val stillRunning = periodEnd == today && !AlcoholCalculator.isDrinkDay(lastDayGrams)
+            val windowEnd = if (stillRunning) {
+                DayResolver.formatDate(DayResolver.parseDate(periodEnd).minusDays(1))
+            } else {
+                periodEnd
+            }
+            return if (windowEnd < periodStart) null else periodStart to windowEnd
+        }
+
+        /**
          * Computes the full report dataset for [entries] in the chosen period.
          *
          * @param entries     Consumption entries for the (inclusive) date range. Must be
@@ -290,7 +359,14 @@ data class PdfReportData(
          *                    block below for why a HISTORICAL range must not anchor at
          *                    today — and, with [periodStart], bounds the reporting
          *                    window.
+         * @param leadIn      Entries of the six days before [periodStart], for the
+         *                    trailing 7-day windows of the period's first days; see
+         *                    [de.godisch.potillus.domain.StatsWindows.leadInFrom].
+         *                    They enter the limit counts and [maxPer7Days] and no
+         *                    other figure. Empty when the caller has no explicit range.
          * @return A fully computed [PdfReportData].
+         * @throws IllegalArgumentException if no day of the range is over yet; ask
+         *                    [reportingWindow] first.
          */
         fun from(
             entries: List<ConsumptionEntry>,
@@ -299,6 +375,7 @@ data class PdfReportData(
             periodStart: String? = null,
             periodEnd: String? = null,
             locale: Locale = Locale.getDefault(),
+            leadIn: List<ConsumptionEntry> = emptyList(),
         ): PdfReportData {
             val drinkMap = drinks.associateBy { it.id }
 
@@ -309,51 +386,9 @@ data class PdfReportData(
             // immediately below, once by the streak anchor further down.
             val today = DayResolver.today(settings.dayChangeHour, settings.dayChangeMinute)
 
-            // ── The reporting window ────────────────────────────────────────────
-            //
-            // WHAT [firstDate, lastDate] MEANS, AND WHY IT IS NOT THE ENTRY SPAN.
-            //   Every denominator in this file — totalDays, abstinentDays, the
-            //   per-day series behind the medians and the rolling peak, the clipped
-            //   first/last month, the chart's time axis — is derived from these two
-            //   dates, and the report prints them as its period. Deriving them from
-            //   the entries would answer a question nobody asked: someone who
-            //   exports July and drank from the 10th to the 20th would get a report
-            //   over 11 days, with no abstinent days and a g/day figure divided by
-            //   11, while the Statistics screen divides the same July by 31.
-            //
-            //   The window therefore applies when the caller passes BOTH bounds.
-            //   A caller that passes neither (or only periodEnd, as a historical
-            //   streak anchor) gets the entry span, which is what the shared
-            //   vectors pin.
-            //
-            // THE LAST DAY. A window ending today ends on a day that is still
-            //   running, and an unfinished day must not be divided by: it would
-            //   deflate the average and be counted as abstinent before it has had
-            //   the chance to become anything. This is the same rule
-            //   [DayResolver.windowDays] applies for the Statistics screen — a day
-            //   that has already seen alcohol counts, an empty one waits — so the
-            //   report and the screen agree about today. Expressed here as a date
-            //   rather than a count, because the aggregates need a bound, not a
-            //   length; the two are pinned against each other in PdfReportDataTest.
-            val firstDate: String
-            val lastDate: String
-            if (periodStart != null && periodEnd != null) {
-                val todayIsDrinkDay = periodEnd == today &&
-                    AlcoholCalculator.isDrinkDay(byDate[periodEnd]?.sumOf { it.gramsAlcohol } ?: 0.0)
-                val windowEnd = if (periodEnd == today && !todayIsDrinkDay) {
-                    DayResolver.formatDate(DayResolver.parseDate(periodEnd).minusDays(1))
-                } else {
-                    periodEnd
-                }
-                firstDate = periodStart
-                // Dropping the unfinished day can empty a window that the user did
-                // pick — exporting "today only" before the first drink of the day.
-                // A report over zero days states nothing, so the raw window stands
-                // in that one case and the running day is reported as it is.
-                lastDate = if (windowEnd < periodStart) periodEnd else windowEnd
-            } else {
-                firstDate = entries.minOf { it.logicalDate }
-                lastDate = entries.maxOf { it.logicalDate }
+            // The period every denominator below rests on; see [reportingWindow].
+            val (firstDate, lastDate) = requireNotNull(reportingWindow(entries, periodStart, periodEnd, today)) {
+                "no day of $periodStart..$periodEnd is over yet"
             }
             val limitInfo = AlcoholCalculator.getLimitInfo(settings)
 
@@ -379,11 +414,14 @@ data class PdfReportData(
             val totalGrams = entries.sumOf { it.gramsAlcohol }
             val avgPerDay = if (totalDays > 0) totalGrams / totalDays else 0.0
             val avgPerDrink = if (drinkDays > 0) totalGrams / drinkDays else 0.0
+            val leadInTotals = leadIn.groupBy { it.logicalDate }
+                .mapValues { (_, es) -> es.sumOf { it.gramsAlcohol } }
             val violations = AlcoholCalculator.countLimitViolations(
-                summaries = daySummaries,
+                summaries = leadInTotals.map { (date, grams) -> DaySummary(date, grams, 0) } + daySummaries,
                 dailyLimitGrams = limitInfo.limitGrams,
                 weeklyLimitGrams = limitInfo.weeklyLimitGrams,
                 maxDrinkDaysPerWeek = limitInfo.maxDrinkDaysPerWeek,
+                countFrom = firstDate,
             )
             val binge = AlcoholCalculator.BINGE_THRESHOLD
             val bingeDays = byDate.count { (_, es) -> AlcoholCalculator.isOverLimit(es.sumOf { it.gramsAlcohol }, binge) }
@@ -440,17 +478,19 @@ data class PdfReportData(
             val months = MonthRollup.capped(singleMonths)
 
             // ── Category breakdown (descending by grams). Grouped by enum name; an
-            //    unknown / missing drink falls back to OTHER, as before.
-            val totalForPct = totalGrams.coerceAtLeast(0.01)
-            val catGrams = linkedMapOf<String, Double>()
+            //    unknown / missing drink falls back to OTHER. A category of
+            //    alcohol-free drinks alone is left out, as on the Statistics screen.
+            val catGrams = linkedMapOf<DrinkCategory, Double>()
             entries.forEach { e ->
-                val cat = drinkMap[e.drinkId]?.category?.name ?: "OTHER"
+                val cat = drinkMap[e.drinkId]?.category ?: DrinkCategory.OTHER
                 catGrams[cat] = (catGrams[cat] ?: 0.0) + e.gramsAlcohol
             }
+            val categoryPercents = StatsAggregator.wholePercents(catGrams)
             val categories = catGrams.entries
+                .filter { AlcoholCalculator.isDrinkDay(it.value) }
                 .sortedByDescending { it.value }
-                .map { (name, g) ->
-                    CategoryStat(name, g, Math.round(g / totalForPct * 100).toInt())
+                .map { (category, g) ->
+                    CategoryStat(category.name, g, categoryPercents.getValue(category))
                 }
 
             // ── Time-of-day pattern: grams of pure alcohol per hour-of-day bucket.
@@ -483,25 +523,38 @@ data class PdfReportData(
             // Drink-days-per-month distribution across the calendar months in the period.
             // From `singleMonths`: the capped table's first row sums up all older months,
             // and counting it as one month would inflate both figures.
-            val drinkDaysPerMonth = singleMonths.map { it.drinkDays.toDouble() }
-            val avgDrinkDaysPerMonth = if (drinkDaysPerMonth.isNotEmpty()) drinkDaysPerMonth.average() else 0.0
-            val medianDrinkDaysPerMonth = median(drinkDaysPerMonth)
+            //
+            // A PARTIAL MONTH IS NOT A WHOLE ONE
+            //   From 28 November to 2 January the period touches three months and covers
+            //   3/30 + 1 + 2/31 = 1.16 of them. Someone who drank on each of the 36 days
+            //   drank on 31 days a month; dividing by three months would claim 12.
+            //   The mean therefore divides by the months covered. The median projects
+            //   each month onto its full length (3 days of 3 become 30 of 30) and
+            //   weighs it by the part covered, so two days in January cannot outvote
+            //   the whole of December.
+            val monthShares = singleMonths.map { month ->
+                month.effectiveDays.toDouble() / YearMonth.parse(month.monthKey).lengthOfMonth()
+            }
+            val avgDrinkDaysPerMonth = if (singleMonths.isNotEmpty()) drinkDays / monthShares.sum() else 0.0
+            val medianDrinkDaysPerMonth = weightedMedian(
+                values = singleMonths.zip(monthShares) { month, share -> month.drinkDays / share },
+                weights = monthShares,
+            )
 
             // Peaks. maxPerDay is the single worst day; maxPer7Days is the worst
-            // *rolling* 7-consecutive-calendar-day window (mirrors the app's 7-day
-            // limit horizon). For a period shorter than 7 days there is no full
-            // window, so the whole-period total is used.
+            // *rolling* window of 7 consecutive calendar days (mirrors the app's
+            // 7-day limit horizon). The windows are those of the limit count above:
+            // one ends on each DRINK day of the period, and the six days before the
+            // period lead the series, at 0 g where nothing is recorded. A window that
+            // ends on a dry day never holds more than the one that ended on the last
+            // drink day before it. That one can lie before the period, and its sum
+            // would then stand in red here beside a count of 0 days.
             val maxPerDay = perDayTotals.maxOrNull() ?: 0.0
-            val maxPer7Days =
-                if (perDayTotals.size <= 7) {
-                    perDayTotals.sum()
-                } else {
-                    (0..perDayTotals.size - 7).maxOf { start ->
-                        var sum = 0.0
-                        for (i in start until start + 7) sum += perDayTotals[i]
-                        sum
-                    }
-                }
+            val leadDays = (1..AlcoholCalculator.WINDOW_DAYS - 1).reversed()
+                .map { leadInTotals[periodStartDate.minusDays(it.toLong()).toString()] ?: 0.0 }
+            val maxPer7Days = (leadDays + perDayTotals)
+                .windowed(AlcoholCalculator.WINDOW_DAYS) { if (AlcoholCalculator.isDrinkDay(it.last())) it.sum() else 0.0 }
+                .maxOrNull() ?: 0.0
 
             // ── Weekday profile, rotated to start at the locale's first weekday.
             //    The app has no configurable week start, so the column order follows
@@ -620,5 +673,32 @@ data class PdfReportData(
                 (sorted[mid - 1] + sorted[mid]) / 2.0
             }
         }
+
+        /**
+         * The median of [values] when value `i` counts [weights]`[i]` times; 0.0 for an
+         * empty list. The values are walked in ascending order while their weights add
+         * up, and the median is the one at which half of the total weight is passed.
+         * Where a value ends exactly on the half, it is the mean of that value and the
+         * next, so equal weights give the ordinary [median].
+         *
+         * The weights are fractions such as 3/30 and their sums carry binary rounding,
+         * hence the tolerance around the half.
+         */
+        private fun weightedMedian(values: List<Double>, weights: List<Double>): Double {
+            val sorted = values.zip(weights).sortedBy { it.first }
+            val half = weights.sum() / 2.0
+            var passed = 0.0
+            sorted.forEachIndexed { index, (value, weight) ->
+                passed += weight
+                if (passed > half + WEIGHT_EPSILON) return value
+                if (passed > half - WEIGHT_EPSILON && index < sorted.lastIndex) {
+                    return (value + sorted[index + 1].first) / 2.0
+                }
+            }
+            return 0.0
+        }
+
+        /** Below any real difference: the smallest weight is one day of 31, about 0.03. */
+        private const val WEIGHT_EPSILON = 1e-9
     }
 }

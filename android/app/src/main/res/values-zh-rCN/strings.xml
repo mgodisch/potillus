@@ -271,7 +271,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_drink_days_suffix">饮酒天数/周</string>
     <string name="pdf_kpi_over_daily">天 > 日 (%1$s 克)</string>
     <string name="pdf_kpi_over_weekly">天 > 7天 (%1$s 克)</string>
-    <string name="pdf_kpi_over_drink_days">天 > %1$d 饮酒天</string>
+    <string name="pdf_kpi_over_drink_days">天 > %1$d/7 饮酒天</string>
     <string name="pdf_col_over_daily">> 日</string>
     <string name="menu">菜单</string>
     <string name="help">帮助</string>

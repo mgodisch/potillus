@@ -163,6 +163,46 @@ class AppPreferencesDefaultsTest {
         assertEquals("", settings.statsFromDate, "an empty floor must not fall back to the install date")
     }
 
+    /**
+     * The start day must not move with the traveller. The app is installed in Berlin
+     * at 23:30 and started there once; the same instant is the next morning in Tokyo.
+     */
+    @Test
+    fun `a settled start day survives a change of the time zone`() {
+        val installed = berlin("2026-12-01T23:30")
+        val tokyo = ZoneId.of("Asia/Tokyo")
+        val store = mutablePreferencesOf()
+        store.settleStatsFrom(installed, ZONE)
+
+        assertEquals("2026-12-01", store.toAppSettings(installed, ZONE).statsFromDate)
+        assertEquals("2026-12-01", store.toAppSettings(installed, tokyo).statsFromDate)
+        assertEquals("2026-12-02", emptyPreferences().toAppSettings(installed, tokyo).statsFromDate)
+    }
+
+    /** What the user has chosen stays, the whole history ("") included. */
+    @Test
+    fun `settling leaves a stored start day alone`() {
+        listOf("", "2026-03-01").forEach { chosen ->
+            val store = mutablePreferencesOf(AppPreferences.KEY_STATS_FROM to chosen)
+            store.settleStatsFrom(INSTALLED_AT_NOON, ZONE)
+            assertEquals(chosen, store[AppPreferences.KEY_STATS_FROM])
+        }
+    }
+
+    /** A backup restored by an older version can have left fractions in the store. */
+    @Test
+    fun `stored fractions are read as whole numbers`() {
+        val settings = mutablePreferencesOf(
+            AppPreferences.KEY_DAILY_LIMIT to 12.5,
+            AppPreferences.KEY_WEEKLY_LIMIT to 80.4,
+            AppPreferences.KEY_WEIGHT_KG to 72.5,
+        ).settings()
+
+        assertEquals(13.0, settings.dailyLimitGrams, 0.0)
+        assertEquals(80.0, settings.weeklyLimitGrams, 0.0)
+        assertEquals(73.0, settings.weightKg, 0.0)
+    }
+
     /** A new installation, and every one from before the key existed, is not locked by hand. */
     @Test
     fun `an app that was never locked by hand is not locked`() {

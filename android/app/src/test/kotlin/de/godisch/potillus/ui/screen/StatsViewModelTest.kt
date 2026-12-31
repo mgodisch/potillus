@@ -460,6 +460,27 @@ class StatsViewModelTest {
     }
 
     /**
+     * A statistics start still to come: possible between midnight and the day-change
+     * time, when the calendar day is one past the logical today. Nothing counts yet,
+     * and no figure may pretend otherwise.
+     */
+    @Test fun `a start still to come leaves the period empty`() = runTest {
+        prefs = FakeAppPreferences(AppSettings(statsFromDate = "2026-06-02"))
+        entryRepo.add(entry(id = 1, date = "2026-06-01", grams = 31.0), AppSettings())
+
+        val state = firstOfJuneState()
+        assertEquals("2026-06-02", state.periodFrom)
+        assertEquals("2026-06-01", state.periodTo)
+        assertEquals(0.0, state.totalGrams, 0.0)
+        assertFalse(state.hasCountedDays)
+        assertFalse(state.hasDrinkDays)
+        assertFalse(state.hasBaseline)
+        assertEquals(0, state.abstinentDays)
+        assertTrue(state.chartBuckets.isEmpty())
+        assertTrue(state.weekdayAverages.all { it == null })
+    }
+
+    /**
      * On the first of the month nothing can be compared until a drink is logged: the
      * running day does not count yet, and the average of 0.0 is no fall to zero.
      */

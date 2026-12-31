@@ -247,7 +247,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_drink_days_suffix">дней с алкоголем/нед.</string>
     <string name="pdf_kpi_over_daily">Дней > день (%1$s г)</string>
     <string name="pdf_kpi_over_weekly">Дней > 7 дней (%1$s г)</string>
-    <string name="pdf_kpi_over_drink_days">Дней > %1$d дней с алкоголем</string>
+    <string name="pdf_kpi_over_drink_days">Дней > %1$d/7 дней с алкоголем</string>
     <string name="pdf_col_over_daily">> день</string>
     <string name="menu">Меню</string>
     <string name="help">Справка</string>

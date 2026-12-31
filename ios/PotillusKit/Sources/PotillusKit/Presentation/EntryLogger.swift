@@ -49,13 +49,15 @@ public struct EntryLogger: Sendable {
     private let entries: any EntryRepositoryProtocol
     private let preferences: any PreferencesStoring
     private let clock: any Clock
-    private let timeZone: TimeZone
+    /// Asks for the device's time zone; see `TodayModel.timeZone` for why it is asked
+    /// each time and not held.
+    private let timeZone: @Sendable () -> TimeZone
 
     public init(
         entries: any EntryRepositoryProtocol,
         preferences: any PreferencesStoring,
         clock: any Clock = SystemClock(),
-        timeZone: TimeZone = .current
+        timeZone: @escaping @Sendable () -> TimeZone = { .current }
     ) {
         self.entries = entries
         self.preferences = preferences
@@ -124,7 +126,7 @@ public struct EntryLogger: Sendable {
         let settings = await preferences.load()
         let instant = timestampMillis ?? nowMillis()
         let offset = utcOffsetSeconds ?? DayResolver.utcOffsetSeconds(
-            timestampMillis: instant, timeZone: timeZone
+            timestampMillis: instant, timeZone: timeZone()
         )
         let entry = Self.makeEntry(
             drink: drink,
@@ -147,7 +149,7 @@ public struct EntryLogger: Sendable {
             logical: DayResolver.today(
                 now: nowMillis(),
                 changeHour: settings.dayChangeHour, changeMinute: settings.dayChangeMinute,
-                timeZone: timeZone
+                timeZone: timeZone()
             ),
             changeHour: settings.dayChangeHour,
             changeMinute: settings.dayChangeMinute

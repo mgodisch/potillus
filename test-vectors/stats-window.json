@@ -29,7 +29,9 @@
     "demand the original string.",
     "earliestOffset pins offsetOf(): how many steps of a period lie between a",
     "  day and today. It decides whether the statistics screen's paging arrows",
-    "  are live."
+    "  are live.",
+    "leadInFrom pins the first day a query must read so that the trailing seven-day",
+    "  windows of the period's first days are complete."
   ],
   "window": [
     {
@@ -415,6 +417,44 @@
       "previousFrom": "2026-01-01",
       "previousTo": "2025-12-31",
       "hasBaseline": false
+    }
+  ],
+  "leadInFrom": [
+    {
+      "description": "No floor: six days before the period's first day",
+      "from": "2027-01-01",
+      "floor": "",
+      "leadInFrom": "2026-12-26"
+    },
+    {
+      "description": "The lead-in crosses a leap day",
+      "from": "2024-03-01",
+      "floor": "",
+      "leadInFrom": "2024-02-24"
+    },
+    {
+      "description": "A floor before the lead-in changes nothing",
+      "from": "2027-01-01",
+      "floor": "2026-06-01",
+      "leadInFrom": "2026-12-26"
+    },
+    {
+      "description": "A floor inside the lead-in shortens it",
+      "from": "2027-01-01",
+      "floor": "2026-12-29",
+      "leadInFrom": "2026-12-29"
+    },
+    {
+      "description": "A floor on the period's first day leaves no lead-in",
+      "from": "2027-01-01",
+      "floor": "2027-01-01",
+      "leadInFrom": "2027-01-01"
+    },
+    {
+      "description": "A floor after the first day leaves none either",
+      "from": "2027-01-01",
+      "floor": "2027-01-15",
+      "leadInFrom": "2027-01-01"
     }
   ]
 }

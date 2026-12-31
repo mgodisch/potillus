@@ -100,8 +100,8 @@ public enum SettingsSanitizer {
             themeMode: ThemeMode.from(stored: raw.themeMode),
             dayChangeHour: clamp(raw.dayChangeHour, to: hourRange),
             dayChangeMinute: clamp(raw.dayChangeMinute, to: minuteRange),
-            dailyLimitGrams: clamp(raw.dailyLimitGrams, to: dailyLimitRange, default: defaults.dailyLimitGrams),
-            weeklyLimitGrams: clamp(raw.weeklyLimitGrams, to: weeklyLimitRange, default: defaults.weeklyLimitGrams),
+            dailyLimitGrams: whole(raw.dailyLimitGrams, in: dailyLimitRange, default: defaults.dailyLimitGrams),
+            weeklyLimitGrams: whole(raw.weeklyLimitGrams, in: weeklyLimitRange, default: defaults.weeklyLimitGrams),
             maxDrinkDaysPerWeek: clamp(raw.maxDrinkDaysPerWeek, to: drinkDaysRange),
             statsFromDate: canonicalDate(raw.statsFromDate ?? defaults.statsFromDate),
             biometricEnabled: raw.biometricEnabled,
@@ -127,11 +127,11 @@ public enum SettingsSanitizer {
             themeMode: raw.themeMode,
             dayChangeHour: clamp(raw.dayChangeHour, to: hourRange),
             dayChangeMinute: clamp(raw.dayChangeMinute, to: minuteRange),
-            dailyLimitGrams: clamp(
-                raw.dailyLimitGrams, to: dailyLimitRange, default: defaults.dailyLimitGrams
+            dailyLimitGrams: whole(
+                raw.dailyLimitGrams, in: dailyLimitRange, default: defaults.dailyLimitGrams
             ),
-            weeklyLimitGrams: clamp(
-                raw.weeklyLimitGrams, to: weeklyLimitRange, default: defaults.weeklyLimitGrams
+            weeklyLimitGrams: whole(
+                raw.weeklyLimitGrams, in: weeklyLimitRange, default: defaults.weeklyLimitGrams
             ),
             maxDrinkDaysPerWeek: clamp(raw.maxDrinkDaysPerWeek, to: drinkDaysRange),
             statsFromDate: canonicalDate(raw.statsFromDate),
@@ -150,14 +150,34 @@ public enum SettingsSanitizer {
         min(max(value, range.lowerBound), range.upperBound)
     }
 
+    /// A limit as this app holds one: a whole number inside `range`.
+    ///
+    /// The settings take whole numbers only, but a file can carry any. A limit of
+    /// 12.5 g would read "13 g" in the settings and count days over 12.5 g. Halves
+    /// round up, as on Android (`AppSettings.wholeNumber`).
+    ///
     /// Non-finite doubles cannot come from strict JSON, but they can come from a
     /// future writer or a lenient parser, and `min`/`max` on a NaN silently
     /// propagates it. Reject rather than clamp.
-    private static func clamp(
-        _ value: Double, to range: ClosedRange<Double>, default fallback: Double
+    private static func whole(
+        _ value: Double, in range: ClosedRange<Double>, default fallback: Double
     ) -> Double {
         guard value.isFinite else { return fallback }
-        return min(max(value, range.lowerBound), range.upperBound)
+        return min(max(value, range.lowerBound), range.upperBound).rounded()
+    }
+
+    /// `stored` with whole-number limits, for the settings file: a backup restored by
+    /// a version before 0.88.0 can have left a fraction in it.
+    static func withWholeLimits(_ stored: AppSettings) -> AppSettings {
+        let defaults = AppSettings()
+        var settings = stored
+        settings.dailyLimitGrams = whole(
+            stored.dailyLimitGrams, in: dailyLimitRange, default: defaults.dailyLimitGrams
+        )
+        settings.weeklyLimitGrams = whole(
+            stored.weeklyLimitGrams, in: weeklyLimitRange, default: defaults.weeklyLimitGrams
+        )
+        return settings
     }
 
     /// See the rule in the file header: kept only when it is exactly what the

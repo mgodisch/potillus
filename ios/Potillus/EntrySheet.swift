@@ -154,12 +154,9 @@ struct EntrySheet: View {
             // Editing shows the time the entry RECORDS, not what its instant
             // reads in the device's present frame. The picker is then round-trip
             // honest: the user sees 23:30, confirms 23:30, and the row still
-            // says 23:30 afterwards — the save builds a new instant in the frame
-            // they are in now, and the model records that frame with it.
-            let instant = Date(timeIntervalSince1970: Double(editing.timestampMillis) / 1000.0)
-            let shown = DayResolver.displayTimeZone(utcOffsetSeconds: editing.utcOffsetSeconds)
-            initialTimestamp = instant.addingTimeInterval(
-                TimeInterval(shown.secondsFromGMT(for: instant) - TimeZone.current.secondsFromGMT(for: instant))
+            // says 23:30 afterwards. See `EntrySheetDate.edited` for the save.
+            initialTimestamp = EntrySheetDate.shownInstant(
+                timestampMillis: editing.timestampMillis, utcOffsetSeconds: editing.utcOffsetSeconds
             )
         } else {
             _volumeText = State(initialValue: initial.map { String($0.volumeMl) } ?? "")
@@ -463,19 +460,20 @@ extension EntrySheet {
     /// The instant the two fields compose, and the frame it is recorded in.
     ///
     /// `timestamp` is a `Date` the pickers bind to, held in the device zone; what
-    /// gets SAVED is not that instant but the reading it shows, composed by
-    /// `EntrySheetDate.compose` in the frame that applies. While an edit leaves
-    /// the date alone that is the entry's recorded frame — a Berlin entry
-    /// corrected from Tokyo stays a Berlin reading — otherwise it is the device
-    /// zone. Instant and offset come out of one call and are never taken apart.
-    ///
-    /// The date counts as left alone by its VALUE, not by whether the picker was
-    /// touched: a date moved and put back is the same reading, as on Android.
+    /// gets SAVED is not that instant but the reading it shows. For an edit
+    /// `EntrySheetDate.edited` decides the frame — a Berlin entry corrected from
+    /// Tokyo stays a Berlin reading — and a new entry is read in the device zone.
+    /// Instant and offset come out of one call and are never taken apart.
     private var composed: ComposedReading {
+        if let editing {
+            return EntrySheetDate.edited(
+                shown: timestamp,
+                timestampMillis: editing.timestampMillis, utcOffsetSeconds: editing.utcOffsetSeconds
+            )
+        }
         let parts = Calendar(identifier: .gregorian).dateComponents([.hour, .minute], from: timestamp)
         let reading = EntryReading(date: timestamp, hour: parts.hour ?? 0, minute: parts.minute ?? 0)
-        let recorded = editing.flatMap { sameDay(timestamp, initialTimestamp) ? $0.utcOffsetSeconds : nil }
-        return EntrySheetDate.compose(reading: reading, recordedOffsetSeconds: recorded)
+        return EntrySheetDate.compose(reading: reading, recordedOffsetSeconds: nil)
     }
 
     /// Whether the reading must not be saved because it lies in the future.
@@ -494,10 +492,6 @@ extension EntrySheet {
             nowMillis: Int64((currentTime().timeIntervalSince1970 * 1000).rounded()),
             untouched: untouched
         )
-    }
-
-    private func sameDay(_ lhs: Date, _ rhs: Date) -> Bool {
-        Calendar(identifier: .gregorian).isDate(lhs, inSameDayAs: rhs)
     }
 
     /// The logical day the composed reading counts toward, formatted, or `nil`

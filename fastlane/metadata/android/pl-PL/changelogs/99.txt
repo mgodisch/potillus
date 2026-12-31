@@ -1,6 +1,8 @@
-Poprawki: w raportach PDF obejmujących osiem miesięcy lub więcej średnia i mediana dni picia na miesiąc wychodziły zbyt wysokie.
+Poprawiono dni picia na miesiąc w raportach PDF.
 
-Pierwszego dnia miesiąca lub roku trend nie pokazuje już spadku przed pierwszym napojem.
+Paski limitów są niebieskie, a czerwone dopiero powyżej limitu.
+
+Na początku miesiąca lub roku statystyka liczy teraz wszystkie dni powyżej limitów 7-dniowych, a trend nie pokazuje już spadku przed pierwszym napojem.
 
 Podczas edycji wpisu na ekranie Dzisiaj nie pojawia się już kropka stanu; liczyła ten wpis podwójnie.
 

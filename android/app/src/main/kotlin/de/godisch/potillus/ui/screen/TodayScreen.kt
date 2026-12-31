@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.godisch.potillus.R
-import de.godisch.potillus.domain.AlcoholCalculator
 import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.EntryDayOrigin
 import de.godisch.potillus.domain.EntryEdit
@@ -213,11 +212,21 @@ fun TodayScreen(
                                 state.totalGrams.fmt1(locale),
                             )
                         }
-                        val spokenAverage = stringResource(
-                            R.string.a11y_average_per_day,
-                            state.currentMonthLabel,
-                            state.monthlyAvgPerDay.fmt1(locale),
-                        )
+                        // Without a day that counts there is no average: the figure
+                        // is a dash, and the sentence says so in words.
+                        val spokenAverage = if (state.monthHasCountedDays) {
+                            stringResource(
+                                R.string.a11y_average_per_day,
+                                state.currentMonthLabel,
+                                state.monthlyAvgPerDay.fmt1(locale),
+                            )
+                        } else {
+                            stringResource(
+                                R.string.a11y_caption_value,
+                                stringResource(R.string.avg_of_month, state.currentMonthLabel),
+                                stringResource(R.string.no_data),
+                            )
+                        }
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -293,19 +302,21 @@ fun TodayScreen(
                                     modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = spokenAverage },
                                 ) {
                                     Text(
-                                        state.monthlyAvgPerDay.fmt1(locale),
+                                        if (state.monthHasCountedDays) state.monthlyAvgPerDay.fmt1(locale) else "–",
                                         style = MaterialTheme.typography.headlineLarge,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.semantics { hideFromAccessibility() },
                                     )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(
-                                        stringResource(R.string.grams_per_day),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(bottom = 4.dp)
-                                            .semantics { hideFromAccessibility() },
-                                    )
+                                    if (state.monthHasCountedDays) {
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            stringResource(R.string.grams_per_day),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(bottom = 4.dp)
+                                                .semantics { hideFromAccessibility() },
+                                        )
+                                    }
                                     // Trend vs. the average from the statistics start to
                                     // the end of last month: ↓ green = fewer grams/day,
                                     // ↑ red = more. Nothing when equal (at 0.1 g) or when
@@ -372,9 +383,6 @@ fun TodayScreen(
                         DrinkDaysBar(
                             drinkDays = state.drinkDaysThisWeek,
                             maxDrinkDays = state.limitInfo.maxDrinkDaysPerWeek,
-                            // Today's own status decides whether a full bar means
-                            // "stop": a day already spent costs nothing further.
-                            todayIsDrinkDay = AlcoholCalculator.isDrinkDay(state.totalGrams),
                             weekLabel = state.weeklyRangeLabel,
                         )
                         // BAC estimate (Widmark formula) – only shown when weight is configured

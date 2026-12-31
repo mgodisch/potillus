@@ -183,6 +183,71 @@ public enum EntrySheetDate {
         )
     }
 
+    /// The instant at which a clock in `timeZone` shows the recorded reading.
+    ///
+    /// SwiftUI's pickers and `Text(_:style:)` show a `Date` in the device's zone and
+    /// take no other. An entry logged at 07:30 in Tokyo reads 07:30 in the app
+    /// wherever the device is, so they are handed the instant that reads 07:30 here.
+    ///
+    /// COMPOSED FROM THE FIELDS OF THE READING, NOT SHIFTED BY THE DIFFERENCE OF THE
+    /// OFFSETS. The two lie hours apart, and a daylight-saving switch between them
+    /// changes the device's offset on the way: a Tokyo reading of 29 March 2026,
+    /// 07:30, shifted to Berlin came out as 08:30. A reading that falls into the gap
+    /// of the switch exists on no clock here and moves past it, as `Calendar` decides;
+    /// `edited` keeps such an entry from being moved by that.
+    public static func shownInstant(
+        timestampMillis: Int64, utcOffsetSeconds: Int, timeZone: TimeZone = .current
+    ) -> Date {
+        let instant = Date(timeIntervalSince1970: Double(timestampMillis) / 1000.0)
+        var recorded = Calendar(identifier: .gregorian)
+        recorded.timeZone = DayResolver.displayTimeZone(utcOffsetSeconds: utcOffsetSeconds)
+        var shown = Calendar(identifier: .gregorian)
+        shown.timeZone = timeZone
+        let fields: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        return shown.date(from: recorded.dateComponents(fields, from: instant)) ?? instant
+    }
+
+    /// What an edit saves: the reading the sheet shows, in the frame that applies.
+    ///
+    /// Three cases, and the first is why this is not left to `compose` alone:
+    ///
+    ///  - The pickers stand where they opened, to the minute. The entry keeps its
+    ///    recorded reading, taken from the entry and not from the pickers, so that
+    ///    opening and saving moves nothing even where the device's zone cannot show
+    ///    the recorded time.
+    ///  - The date is the same. The new time is read in the entry's recorded frame.
+    ///  - The date is another one. The reading is a new one, in `timeZone`.
+    ///
+    /// The date counts as left alone by its VALUE, not by whether the picker was
+    /// touched: a date moved and put back is the same reading, as on Android.
+    ///
+    /// - Parameters:
+    ///   - shown: What the pickers show, an instant read in `timeZone`.
+    ///   - timestampMillis: The entry's instant.
+    ///   - utcOffsetSeconds: The frame the entry recorded.
+    public static func edited(
+        shown: Date, timestampMillis: Int64, utcOffsetSeconds: Int, timeZone: TimeZone = .current
+    ) -> ComposedReading {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let opened = shownInstant(
+            timestampMillis: timestampMillis, utcOffsetSeconds: utcOffsetSeconds, timeZone: timeZone
+        )
+        if calendar.isDate(shown, equalTo: opened, toGranularity: .minute) {
+            // Whole minutes, as `compose` yields them and as Android stores an edit.
+            return ComposedReading(
+                timestampMillis: timestampMillis - timestampMillis % 60_000,
+                utcOffsetSeconds: utcOffsetSeconds
+            )
+        }
+        let parts = calendar.dateComponents([.hour, .minute], from: shown)
+        return compose(
+            reading: EntryReading(date: shown, hour: parts.hour ?? 0, minute: parts.minute ?? 0),
+            recordedOffsetSeconds: calendar.isDate(shown, inSameDayAs: opened) ? utcOffsetSeconds : nil,
+            timeZone: timeZone
+        )
+    }
+
     /// The reading a sheet opens with.
     ///
     /// `.now`: the present moment, which is what someone logging a drink means.

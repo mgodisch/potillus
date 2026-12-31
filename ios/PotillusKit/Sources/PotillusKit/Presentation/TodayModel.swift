@@ -80,6 +80,10 @@ public struct TodayState: Sendable, Equatable {
     /// by `statsFromDate`. The Statistics month view shows the same figure.
     public var monthlyAvgPerDay: Double = 0.0
 
+    /// Whether a day of this month counts yet. False on the 1st until something with
+    /// alcohol is logged; the screen then shows a dash, because there is no average.
+    public var monthHasCountedDays: Bool = false
+
     /// Direction of `monthlyAvgPerDay` versus the per-day average over the whole
     /// period from `statsFromDate` up to the day before this month. `.flat` when no
     /// such baseline exists.
@@ -152,7 +156,10 @@ public final class TodayModel {
     private let drinks: any DrinkRepositoryProtocol
     private let preferences: any PreferencesStoring
     private let clock: any Clock
-    private let timeZone: TimeZone
+    /// Asks for the device's time zone, at every load and every write anew. A zone
+    /// held from the start would keep a traveller's days on the clock of the place
+    /// the app was opened in, until the process ends.
+    private let timeZone: @Sendable () -> TimeZone
 
     /// How long the ticker in `start()` sleeps between reloads.
     ///
@@ -170,7 +177,7 @@ public final class TodayModel {
         drinks: any DrinkRepositoryProtocol,
         preferences: any PreferencesStoring,
         clock: any Clock = SystemClock(),
-        timeZone: TimeZone = .current,
+        timeZone: @escaping @Sendable () -> TimeZone = { .current },
         tickInterval: Duration = .seconds(60)
     ) {
         self.entries = entries
@@ -261,7 +268,7 @@ public final class TodayModel {
                         now: nowMillis,
                         changeHour: settings.dayChangeHour,
                         changeMinute: settings.dayChangeMinute,
-                        timeZone: self.timeZone
+                        timeZone: self.timeZone()
                     )
                     if today != self.state.logicalDate { await self.load() }
                 }
@@ -299,7 +306,7 @@ public final class TodayModel {
                 now: nowMillis,
                 changeHour: settings.dayChangeHour,
                 changeMinute: settings.dayChangeMinute,
-                timeZone: timeZone
+                timeZone: timeZone()
             )
 
             let todaysEntries = try entries.inRange(from: today, to: today)
@@ -331,7 +338,8 @@ public final class TodayModel {
             }
 
             let month = try monthlyAverage(today: today, statsFloor: settings.statsFromDate)
-            next.monthlyAvgPerDay = month.average
+            next.monthlyAvgPerDay = month.average ?? 0.0
+            next.monthHasCountedDays = month.average != nil
             next.monthTrend = month.trend
 
             // The same call with the same arguments as the Statistics screen's
@@ -380,10 +388,11 @@ public final class TodayModel {
     /// day divisor to the identical span. The baseline is the per-day average over
     /// `[statsFromDate, last day before this month]`, and exists only when the
     /// statistics start lies before this month; without it, or while no day of this
-    /// month counts yet, `Trend.of` returns `.flat`.
+    /// month counts yet, `Trend.of` returns `.flat`. In the last case the average is
+    /// `nil`, because there is nothing to divide by.
     private func monthlyAverage(
         today: String, statsFloor: String
-    ) throws -> (average: Double, trend: Trend) {
+    ) throws -> (average: Double?, trend: Trend) {
         let monthStr = String(today.prefix(7)) + "-01"
         let hasBaseline = !statsFloor.isEmpty && statsFloor < monthStr
         let monthFromStr = (!statsFloor.isEmpty && statsFloor > monthStr) ? statsFloor : monthStr
@@ -409,7 +418,7 @@ public final class TodayModel {
         let trend = Trend.of(
             currentAvg: average, currentDays: days, prevAvg: baselineAvg, hasBaseline: hasBaseline
         )
-        return (average, trend)
+        return (days > 0 ? average : nil, trend)
     }
 
     // ── Actions ──────────────────────────────────────────────────────────────
@@ -434,7 +443,7 @@ public final class TodayModel {
     ) async {
         let instant = timestampMillis ?? Int64((clock.now().timeIntervalSince1970 * 1000).rounded())
         let offset = utcOffsetSeconds ?? DayResolver.utcOffsetSeconds(
-            timestampMillis: instant, timeZone: timeZone
+            timestampMillis: instant, timeZone: timeZone()
         )
         // The derivation lives in `EntryLogger`, so the Drinks screen and this one
         // cannot produce differently-shaped entries.

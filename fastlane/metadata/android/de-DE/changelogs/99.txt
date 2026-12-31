@@ -1,6 +1,8 @@
-Korrigiert: In PDF-Berichten über acht Monate und mehr waren Durchschnitt und Median der Trinktage pro Monat zu hoch.
+Korrigiert: Trinktage pro Monat in PDF-Berichten.
 
-Am ersten Tag eines Monats oder Jahres zeigt der Trend vor dem ersten Getränk keinen Rückgang mehr.
+Die Limitbalken sind blau und erst über dem Limit rot.
+
+Am Anfang eines Monats oder Jahres zählt die Statistik jetzt alle Tage über den 7-Tage-Limits mit, und der Trend zeigt vor dem ersten Getränk keinen Rückgang mehr.
 
 Beim Bearbeiten eines Eintrags unter „Heute“ erscheint kein Statuspunkt mehr; er zählte den Eintrag doppelt.
 

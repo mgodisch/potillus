@@ -146,8 +146,8 @@ class PotillusApp : Application() {
     }
 
     /**
-     * Process entry point. Starts the one task that lives as long as the
-     * process; see [keepLogicalDaysAligned] for what it does and why it runs on
+     * Process entry point. Has the statistics start stored ([settleStatsFrom]) and
+     * then starts the one task that lives as long as the process; see [keepLogicalDaysAligned] for what it does and why it runs on
      * [Dispatchers.IO]. The language is not handled here but in
      * [reconcileLanguage], which needs an Activity.
      */
@@ -156,7 +156,25 @@ class PotillusApp : Application() {
         // Without a default dispatcher on applicationScope, every consumer must
         // specify the dispatcher at the launch site.
         applicationScope.launch(Dispatchers.IO) {
+            settleStatsFrom()
             keepLogicalDaysAligned()
+        }
+    }
+
+    /**
+     * Has the preferences store the day the statistics start on, once.
+     *
+     * A failed write costs nothing: the day is derived as before, and the next start
+     * tries again. It must not end the process, nor keep [keepLogicalDaysAligned]
+     * from running.
+     */
+    private suspend fun settleStatsFrom() {
+        try {
+            appPreferences.settleStatsFrom()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (BuildConfig.DEBUG) Log.w(TAG, "settleStatsFrom failed; the next start tries again", e)
         }
     }
 

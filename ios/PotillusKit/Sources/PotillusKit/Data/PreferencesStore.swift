@@ -206,14 +206,14 @@ public actor PreferencesStore: PreferencesStoring {
     ///   current period from the 1st — including the days before the app was
     ///   installed, which it would report as abstinent days and draw as green
     ///   ticks. Install on the 16th, and the user would be congratulated for the
-    ///   1st to the 15th. Android's `AppPreferences` falls back to the package's
+    ///   1st to the 15th. Android's `AppPreferences` starts from the package's
     ///   `firstInstallTime` for the same reason.
     ///
     /// WHY WRITE IT DOWN INSTEAD OF COMPUTING IT
-    ///   The date must not move. Android can recompute its default forever
-    ///   because `firstInstallTime` is a fixed fact about the package; iOS has no
-    ///   equivalent, so "today" is only correct on the day it is first asked. It
-    ///   is persisted here, once, and never derived again.
+    ///   The date must not move. "Today" is only correct on the day it is first
+    ///   asked, so it is persisted here, once, and never derived again. Android has a
+    ///   fixed `firstInstallTime`, but the day that instant falls on depends on the
+    ///   device's zone; it persists the date as well (`settleStatsFrom`).
     ///
     /// WHY THE FILE'S ABSENCE, AND NOT "statsFromDate IS EMPTY"
     ///   Empty is a MEANINGFUL user choice: `SettingsModel.clearStatsFromDate()`
@@ -301,7 +301,8 @@ public actor PreferencesStore: PreferencesStoring {
               let settings = try? JSONDecoder().decode(AppSettings.self, from: plaintext)
         else { return .unusable }
         return .settings(
-            settings, hasRetiredKeys: Self.hasRetiredKeys(plaintext, decodedAs: settings)
+            SettingsSanitizer.withWholeLimits(settings),
+            hasRetiredKeys: Self.hasRetiredKeys(plaintext, decodedAs: settings)
         )
     }
 

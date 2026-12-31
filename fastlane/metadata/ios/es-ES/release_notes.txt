@@ -1,6 +1,10 @@
-Correcciones: en los informes PDF de ocho meses o más, el promedio y la mediana de días de consumo al mes salían demasiado altos.
+Corrección: días de consumo al mes en los informes PDF.
 
-El primer día de un mes o de un año, la tendencia ya no muestra un descenso antes de la primera bebida.
+Las barras de límite son azules, y rojas solo por encima del límite.
+
+Al comienzo de un mes o año cuentan todos los días por encima de los límites de 7 días, y la tendencia ya no muestra un descenso antes de la primera bebida.
+
+Tras un cambio de zona horaria, la aplicación sigue de inmediato el día local.
 
 Con el idioma «(Sistema)», los encabezados de columna de la exportación CSV están en el idioma de la app.
 

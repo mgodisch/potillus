@@ -98,7 +98,7 @@
         "allowScreenshots": true,
         "alternativeStatusSymbols": true,
         "language": "de",
-        "weightKg": 82.5
+        "weightKg": 82.0
       },
       "expected": {
         "themeMode": "NIGHT",
@@ -112,7 +112,7 @@
         "allowScreenshots": true,
         "alternativeStatusSymbols": true,
         "language": "de",
-        "weightKg": 82.5
+        "weightKg": 82.0
       }
     },
     {
@@ -253,6 +253,28 @@
         "alternativeStatusSymbols": false,
         "language": "",
         "weightKg": 0.0
+      }
+    },
+    {
+      "description": "fractions round to whole numbers, halves up",
+      "input": {
+        "dailyLimitGrams": 12.5,
+        "weeklyLimitGrams": 80.4,
+        "weightKg": 72.5
+      },
+      "expected": {
+        "themeMode": "SYSTEM",
+        "dayChangeHour": 4,
+        "dayChangeMinute": 0,
+        "dailyLimitGrams": 13.0,
+        "weeklyLimitGrams": 80.0,
+        "maxDrinkDaysPerWeek": 4,
+        "statsFromDate": "",
+        "biometricEnabled": false,
+        "allowScreenshots": false,
+        "alternativeStatusSymbols": false,
+        "language": "",
+        "weightKg": 73.0
       }
     },
     {
@@ -627,14 +649,14 @@
       },
       "backup": {
         "language": "de",
-        "weightKg": 82.5,
+        "weightKg": 82.0,
         "statsFromDate": "2026-01-01",
         "biometricEnabled": false
       },
       "deviceCanAuthenticate": true,
       "expected": {
         "language": "de",
-        "weightKg": 82.5,
+        "weightKg": 82.0,
         "statsFromDate": "2026-01-01",
         "biometricEnabled": false,
         "lockNotRestored": false

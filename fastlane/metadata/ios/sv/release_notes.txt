@@ -1,6 +1,10 @@
-Rättat: i PDF-rapporter över åtta månader eller mer blev genomsnitt och median för dryckesdagar per månad för höga.
+Rättat: dryckesdagar per månad i PDF-rapporter.
 
-Den första dagen i en månad eller ett år visar trenden inte längre en minskning före den första drycken.
+Gränsstaplarna är blå och blir röda först över gränsen.
+
+I början av en månad eller ett år räknar statistiken nu med alla dagar över 7-dagarsgränserna, och trenden visar inte längre en minskning före den första drycken.
+
+Efter ett byte av tidszon följer appen genast den lokala dagen.
 
 Med språket ”(System)” står kolumnrubrikerna i CSV-exporten på appens språk.
 

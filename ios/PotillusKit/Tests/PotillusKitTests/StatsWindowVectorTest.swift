@@ -112,6 +112,18 @@ final class StatsWindowVectorTest: XCTestCase {
         }
     }
 
+    // ── The lead-in ──────────────────────────────────────────────────────────
+
+    func testLeadInFromMatchesTheVectors() throws {
+        let vectors = try TestVectors.load("stats-window", as: StatsWindowVectors.self)
+        for testCase in vectors.leadInFrom {
+            XCTAssertEqual(
+                StatsWindows.leadInFrom(testCase.from, floor: testCase.floor),
+                testCase.leadInFrom, testCase.description
+            )
+        }
+    }
+
     // ── The floor ────────────────────────────────────────────────────────────
 
     func testApplyingFloorMatchesTheVectors() throws {

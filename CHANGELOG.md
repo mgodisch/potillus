@@ -47,21 +47,33 @@ Fix report figures, trend and CSV headers
 ### Added
 
 - Android states that the biometric lock needs a screen lock.
+- Tests check the figures of the screens and the PDF report against each other.
 
 ### Changed
 
 - Symbols label the buttons of the entry, drink and export sheets on iOS.
+- The month view of the statistics labels Sundays.
+- Trends, and bar values on Android, show a decimal below 10.
+- Averages without a day to count show a dash.
+- Limits and body weight are whole numbers.
+- The limit bars are blue up to the limit and red above it.
+- The category shares add up to 100 %.
 
 ### Fixed
 
 - The titles of the entry, drink and export sheets on iOS are shown in full.
-- Drinking days per month in long PDF reports.
+- Drinking days per month in PDF reports.
 - CSV column headers on iOS in the system language.
 - The status dot while editing an entry on Android.
 - The trend on the first day of a month or year.
-- The trend arrow and abstinent days in the user’s guide.
+- The trend arrow, abstinent days and empty periods in the user’s guide.
 - `push-appstore-production` replaces the store screenshots.
 - Contrast of the status symbols on iOS.
+- Days over the 7-day limits at the start of a period.
+- Time zone changes: the day and entry times on iOS, the statistics start on Android.
+- The calendar’s opening month on Android before the day change.
+- The entry dialog on Android hides the grams of an invalid volume.
+- The day in the entry dialog of the Drinks screen on iOS.
 
 ## v0.87.0
 

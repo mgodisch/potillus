@@ -259,6 +259,7 @@ class AlcoholCalculatorVectorTest {
                 dailyLimitGrams = case.getDouble("dailyLimitGrams"),
                 weeklyLimitGrams = case.getDouble("weeklyLimitGrams"),
                 maxDrinkDaysPerWeek = case.getInt("maxDrinkDaysPerWeek"),
+                countFrom = case.optString("countFrom"),
             )
             val expected = case.getJSONObject("expected")
             val label = case.getString("description")
@@ -293,12 +294,14 @@ class AlcoholCalculatorVectorTest {
                 case.getDouble("dailyLimitGrams"),
                 case.getDouble("weeklyLimitGrams"),
                 case.getInt("maxDrinkDaysPerWeek"),
+                case.optString("countFrom"),
             )
             val reversed = AlcoholCalculator.countLimitViolations(
                 summaries.reversed(),
                 case.getDouble("dailyLimitGrams"),
                 case.getDouble("weeklyLimitGrams"),
                 case.getInt("maxDrinkDaysPerWeek"),
+                case.optString("countFrom"),
             )
             assertEquals("order dependence: ${case.getString("description")}", forward, reversed)
         }

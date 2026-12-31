@@ -63,12 +63,11 @@ class LimitGaugeVectorTest {
             val description = case.getString("description")
             val days = case.getInt("drinkDays")
             val cap = case.getInt("maxDrinkDays")
-            val today = case.getBoolean("todayIsDrinkDay")
             assertEquals("$description: fill", case.getDouble("fill"), LimitGauge.drinkDaysFillFraction(days, cap).toDouble(), EPS)
             assertEquals(
                 "$description: emphasis",
                 Emphasis.valueOf(case.getString("emphasis")),
-                LimitGauge.drinkDaysEmphasis(days, cap, today),
+                LimitGauge.drinkDaysEmphasis(days, cap),
             )
         }
     }

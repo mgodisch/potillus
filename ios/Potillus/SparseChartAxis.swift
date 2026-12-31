@@ -34,7 +34,7 @@ import UIKit
 // WHY NOT `chartXAxis` WITH `AxisMarks`
 //   The bars of the consumption chart stand on a nominal scale: one band per
 //   bucket, named by its date. Swift Charts labels every band of it, also when
-//   `AxisMarks(values:)` names six, and cuts each label off at the width of its
+//   `AxisMarks(values:)` names a few, and cuts each label off at the width of its
 //   band. Over a month that leaves thirty numbers of which only the first digit
 //   can be read.
 //

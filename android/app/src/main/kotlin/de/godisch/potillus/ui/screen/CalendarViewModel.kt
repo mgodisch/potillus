@@ -192,25 +192,25 @@ class CalendarViewModel(
 
     private val _viewMode = MutableStateFlow(CalendarViewMode.MONTH)
 
-    // Note: _month is seeded with the current CALENDAR month for initial
-    // navigation. It is intentionally NOT derived from the logical "today"
-    // ([DayResolver.today]), because the user always wants to start navigating
-    // from the current calendar month/year, regardless of whether the logical
-    // "today" has crossed midnight yet.
+    // The month on display, or null until the user has gone anywhere: the calendar
+    // then shows the month of the logical today, which only [uiState] can name,
+    // because it depends on the day-change time in the settings. At one in the
+    // morning of 1 January the running day is still 31 December, and the calendar
+    // opens on December, where that day is marked. iOS does the same.
     //
-    // It IS read through [DayResolver.clock] rather than a bare YearMonth.now(),
-    // so that a screenshot run can pin the month alongside the logical "today"
-    // (otherwise the calendar header would show the real device month while the
-    // day cells show the pinned date). In production the clock is the real system
-    // clock, so this is behaviourally identical to YearMonth.now().
+    // Every navigation starts from [shownMonth] and stores a month of its own.
     //
     // The year is derived from _month rather than stored as a separate
     // MutableStateFlow. Keeping a separate _year caused a synchronisation gap:
     // when switching from YEAR mode (year=2025) back to MONTH mode and then to
     // YEAR mode again, _month and _year could disagree if prevPeriod/nextPeriod
-    // had advanced one but not the other. Deriving currentYear = _month.value.year
+    // had advanced one but not the other. Deriving currentYear from the month shown
     // makes the two values structurally consistent with zero extra state.
-    private val _month = MutableStateFlow(YearMonth.now(DayResolver.clock()))
+    private val _month = MutableStateFlow<YearMonth?>(null)
+
+    /** The month a navigation starts from: the user's, or the one [uiState] settled on. */
+    private val shownMonth: YearMonth
+        get() = _month.value ?: uiState.value.currentMonth
 
     // Starts empty and is filled by a tap alone: the calendar opens with no day
     // selected, here as after [resetToCurrentMonth] and as on iOS.
@@ -239,7 +239,7 @@ class CalendarViewModel(
         _selectedDate,
         prefs.settingsFlow,
         ticker,
-    ) { mode, month, selDate, settings, _ ->
+    ) { mode, chosenMonth, selDate, settings, _ ->
         val todayStr = DayResolver.today(settings.dayChangeHour, settings.dayChangeMinute)
         val todayDate = DayResolver.parseDate(todayStr)
         // The statistics start floor, as a date. An empty string is the "not
@@ -251,8 +251,9 @@ class CalendarViewModel(
         val statsFromDate = settings.statsFromDate.takeIf { it.isNotEmpty() }?.let { floor ->
             runCatching { DayResolver.parseDate(floor) }.getOrNull()
         }
-        // year is always derived from the current _month value so both
-        // are structurally consistent without a separate StateFlow.
+        val month = chosenMonth ?: YearMonth.from(todayDate)
+        // year is always derived from the month shown so both are structurally
+        // consistent without a separate StateFlow.
         val year = month.year
         val (from, to) = when (mode) {
             CalendarViewMode.MONTH -> DayResolver.formatDate(month.atDay(1)) to DayResolver.formatDate(month.atEndOfMonth())
@@ -342,7 +343,7 @@ class CalendarViewModel(
      * other navigation.
      */
     fun showMonth(month: Int) {
-        _month.value = YearMonth.of(_month.value.year, month)
+        _month.value = YearMonth.of(shownMonth.year, month)
         _viewMode.value = CalendarViewMode.MONTH
         _selectedDate.value = null
     }
@@ -362,20 +363,20 @@ class CalendarViewModel(
      * CalendarScreen, which mirrors StatsScreen).
      */
     fun resetToCurrentMonth() {
-        _month.value = YearMonth.now(DayResolver.clock())
+        _month.value = null
         _viewMode.value = CalendarViewMode.MONTH
         _selectedDate.value = null
     }
 
     /** Navigate to the previous month (MONTH mode) or previous year (YEAR mode). */
     fun prevPeriod() {
-        // In YEAR mode, advance _month by 12 months so that _month.value.year
+        // In YEAR mode, advance _month by 12 months so that the year
         // (which drives CalendarParams.year) updates atomically with the navigation.
         // A separate _year StateFlow could momentarily disagree with _month.
         if (_viewMode.value == CalendarViewMode.MONTH) {
-            _month.value = _month.value.minusMonths(1)
+            _month.value = shownMonth.minusMonths(1)
         } else {
-            _month.value = _month.value.minusYears(1)
+            _month.value = shownMonth.minusYears(1)
         }
         // A day that is not on the grid must not stay selected, or the list below
         // would show entries the grid cannot point at. Every navigation clears it
@@ -390,15 +391,22 @@ class CalendarViewModel(
     /** Navigate to the next month (MONTH mode) or next year (YEAR mode). */
     fun nextPeriod() {
         if (_viewMode.value == CalendarViewMode.MONTH) {
-            _month.value = _month.value.plusMonths(1)
+            _month.value = shownMonth.plusMonths(1)
         } else {
-            _month.value = _month.value.plusYears(1)
+            _month.value = shownMonth.plusYears(1)
         }
         _selectedDate.value = null // see prevPeriod
     }
 
-    /** Selects (or, with `null`, clears) the calendar day [date] ("YYYY-MM-DD"). */
+    /**
+     * Selects (or, with `null`, clears) the calendar day [date] ("YYYY-MM-DD").
+     *
+     * A selection also settles the month. Were the calendar still following the
+     * logical today, the day change on the last of a month would turn the page
+     * under a selected day, and the list would show entries the grid cannot point at.
+     */
     fun selectDate(date: String?) {
+        if (date != null) _month.value = shownMonth
         _selectedDate.value = date
     }
 

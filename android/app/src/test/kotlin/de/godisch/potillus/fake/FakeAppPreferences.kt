@@ -69,10 +69,13 @@ class FakeAppPreferences(
     override suspend fun setLanguage(lang: String) = write { it.copy(language = lang) }
     override suspend fun setStatsFromDate(date: String) = write { it.copy(statsFromDate = date) }
 
-    // Mirror the coerceIn guards from AppPreferences so behaviour is consistent.
-    override suspend fun setDailyLimit(g: Double) = write { it.copy(dailyLimitGrams = g.coerceIn(1.0, 500.0)) }
-    override suspend fun setWeeklyLimit(g: Double) = write { it.copy(weeklyLimitGrams = g.coerceIn(1.0, 3500.0)) }
-    override suspend fun setWeightKg(kg: Double) = write { it.copy(weightKg = kg.coerceIn(1.0, 500.0)) }
+    // The fake derives no start day, so there is none to store.
+    override suspend fun settleStatsFrom() = Unit
+
+    // Mirror the range guards from AppPreferences so behaviour is consistent.
+    override suspend fun setDailyLimit(g: Double) = write { it.copy(dailyLimitGrams = AppSettings.wholeNumber(g, AppSettings.MAX_DAILY_LIMIT)) }
+    override suspend fun setWeeklyLimit(g: Double) = write { it.copy(weeklyLimitGrams = AppSettings.wholeNumber(g, AppSettings.MAX_WEEKLY_LIMIT)) }
+    override suspend fun setWeightKg(kg: Double) = write { it.copy(weightKg = AppSettings.wholeNumber(kg, AppSettings.MAX_WEIGHT_KG)) }
     override suspend fun clearWeight() = write { it.copy(weightKg = 0.0) }
     override suspend fun setMaxDrinkDaysPerWeek(days: Int) = write { it.copy(maxDrinkDaysPerWeek = days.coerceIn(1, 7)) }
 

@@ -266,9 +266,11 @@ maandweergave en de jaarheatmap zit
 
 De maandweergave toont een gewoon maandrooster en is de weergave waarin je
 begint. Boven het rooster staat de maand, met aan weerszijden een pijl om te
-bladeren. Dagen met invoer dragen een stip: een blauwe voor een drinkdag
-onder de limieten, een rode voor een drinkdag die een limiet heeft
-doorbroken. Dagen zonder invoer dragen geen stip.
+bladeren. Drinkdagen dragen een stip: een blauwe als de daglimiet is
+aangehouden, een rode als die is overschreden. De twee 7-dagenlimieten hebben
+geen invloed op de kleur. Dagen zonder alcohol dragen geen stip. Alcoholvrije
+drankjes kun je noteren, maar ze gelden overal als niet gedronken, ook bij
+het tellen van drinkdagen en onthouding.
 
 Een tik selecteert de dag en zet de invoer van die dag eronder. Daar is die
 net zo te bewerken en te verwijderen als de huidige dag op het scherm
@@ -295,9 +297,11 @@ periode: _{{week}}_, _{{month}}_ of _{{year}}_. Alles daaronder volgt die
 keuze. _{{week}}_ betekent altijd een voortschrijdend venster van zeven
 dagen, bestaande uit vandaag en de zes dagen ervoor. Elke berekening negeert
 invoer van vóór de datum _{{stats_from_label}}_ in _{{settings}}_. Is er in
-de gekozen periode geen invoer, dan {{#android}}staat er in de grafieken
-“{{no_data}}”{{/android}}{{#ios}}blijven de secties staan en tonen ze
-nullen{{/ios}}.
+de gekozen periode geen invoer, dan {{#android}}toont de eerste grafiek
+groene vinkjes, ontbreken de secties _{{stats_time_of_day}}_ en
+_{{stats_category_breakdown}}_ en staat er onder _{{stats_weekday}}_
+“{{no_data}}”{{/android}}{{#ios}}blijven de secties staan en tonen ze nullen
+of “–”, terwijl de _{{abstinent_days}}_ blijven meetellen{{/ios}}.
 
 ### Terug in de tijd
 
@@ -412,10 +416,13 @@ elf dagen hebt gedronken, dan krijg je een rapport over eenendertig dagen,
 met twintig onthoudingsdagen en een daggemiddelde dat door eenendertig deelt.
 De maandtabel voert elke maand van de periode op, ook een maand zonder ook
 maar één invoer. Daardoor stemmen de cijfers van het rapport overeen met die
-van het scherm _{{statistics}}_. Eindigt de gekozen periode vandaag, dan
-eindigt het rapport op gisteren zolang er vandaag niets is genoteerd: een
-aangebroken dag zou het gemiddelde omlaag trekken en als onthoudingsdag
-tellen voordat hij voorbij is.
+van het scherm _{{statistics}}_. Uitzonderingen zijn _{{longest_streak}}_ en
+_{{current_streak}}_: die meet het rapport alleen binnen de periode. Eindigt
+de gekozen periode vandaag, dan eindigt het rapport op gisteren zolang er
+vandaag geen alcohol is genoteerd: een aangebroken dag zou het gemiddelde
+omlaag trekken en als onthoudingsdag tellen voordat hij voorbij is. Begint de
+gekozen periode vóór de datum onder _{{stats_from_label}}_, dan telt het
+rapport ook de eerdere invoer mee.
 
 Voor het PDF-rapport opent {{#android}}het afdrukvenster van het systeem, van
 waaruit je het kunt afdrukken of als bestand kunt
@@ -543,7 +550,9 @@ Widmark](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A is de pure alcohol in gram, P het lichaamsgewicht in kilogram, r de
 verdelingscoëfficiënt, β de afbraaksnelheid van ongeveer 0,15 ‰ per uur en t
-het aantal uren sinds het eerste drankje.
+het aantal uren sinds het drankje. De formule geldt voor één drankje. Bij
+meer drankjes rekent de app van drankje naar drankje verder, en de waarde
+zakt daarbij nooit onder nul.
 
 De app legt je geslacht niet vast en rekent daarom bewust aan de voorzichtige
 kant: r ligt vast op 0,6, de kleinste van de twee klassieke coëfficiënten.

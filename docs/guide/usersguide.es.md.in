@@ -270,9 +270,11 @@ mensual y el mapa de calor anual está arriba a la
 
 La vista mensual muestra una cuadrícula de mes corriente y es la vista con la
 que empiezas. Sobre la cuadrícula figura el mes, con una flecha a cada lado
-para pasar páginas. Los días con entradas llevan un punto: azul para un día
-de consumo por debajo de los límites, rojo para un día de consumo que ha roto
-un límite. Los días sin entradas no llevan punto.
+para pasar páginas. Los días de consumo llevan un punto: azul si se ha
+respetado el límite diario, rojo si se ha superado. Los dos límites de 7 días
+no influyen en el color. Los días sin alcohol no llevan punto. Las bebidas
+sin alcohol se pueden registrar, pero en toda la aplicación cuentan como no
+consumidas, también al contar los días de consumo y la abstinencia.
 
 Un toque selecciona el día y lista sus entradas debajo. Ahí se editan y se
 eliminan igual que las del día en curso en la pantalla _{{today}}_, y el
@@ -298,9 +300,12 @@ arriba: _{{week}}_, _{{month}}_ o _{{year}}_. Todo lo de debajo se refiere a
 esa elección. _{{week}}_ significa siempre una ventana deslizante de siete
 días formada por hoy y los seis días anteriores. Cada cálculo ignora las
 entradas anteriores a la fecha _{{stats_from_label}}_ de _{{settings}}_. Si
-no hay entradas en el período elegido, {{#android}}en los gráficos pone
+no hay entradas en el período elegido, {{#android}}el primer gráfico muestra
+marcas verdes, faltan las secciones _{{stats_time_of_day}}_ y
+_{{stats_category_breakdown}}_, y en _{{stats_weekday}}_ pone
 «{{no_data}}»{{/android}}{{#ios}}las secciones se quedan donde están y
-muestran ceros{{/ios}}.
+muestran ceros o «–», mientras que los _{{abstinent_days}}_ se siguen
+contando{{/ios}}.
 
 ### Retroceder en el tiempo
 
@@ -417,9 +422,13 @@ haber bebido once días, obtienes un informe sobre treinta y un días, con
 veinte días de abstinencia y un promedio diario que divide entre treinta y
 uno. La tabla de meses recoge cada mes del período, incluido uno sin una sola
 entrada. Eso es lo que hace que las cifras del informe concuerden con las de
-la pantalla _{{statistics}}_. Si el período elegido termina hoy, el informe
-termina ayer mientras no haya nada registrado hoy: un día empezado tiraría
-del promedio hacia abajo y contaría como abstinente antes de haber terminado.
+la pantalla _{{statistics}}_. Son excepciones _{{longest_streak}}_ y
+_{{current_streak}}_: el informe las mide solo dentro del período. Si el
+período elegido termina hoy, el informe termina ayer mientras no haya alcohol
+registrado hoy: un día empezado tiraría del promedio hacia abajo y contaría
+como abstinente antes de haber terminado. Si el período elegido empieza antes
+de la fecha fijada en _{{stats_from_label}}_, el informe cuenta también las
+entradas anteriores.
 
 Para el informe PDF se abre {{#android}}el diálogo de impresión del sistema,
 desde el que puedes imprimirlo o guardarlo como
@@ -553,7 +562,9 @@ Widmark](https://en.wikipedia.org/wiki/Blood_alcohol_content):
 
 A es el alcohol puro en gramos, P el peso corporal en kilogramos, r el
 coeficiente de distribución, β la tasa de eliminación de unos 0,15 ‰ por
-hora, y t las horas transcurridas desde la primera bebida.
+hora, y t las horas transcurridas desde la bebida. La fórmula vale para una
+sola bebida. Con varias, la aplicación calcula de una bebida a la siguiente,
+y el valor nunca baja de cero.
 
 La aplicación no registra tu sexo y calcula por eso deliberadamente del lado
 prudente: r está fijado en 0,6, el menor de los dos coeficientes clásicos. Un

@@ -1,6 +1,10 @@
-Fixed: in PDF reports over eight months or more, the average and median number of drinking days per month came out too high.
+Fixed: drinking days per month in PDF reports.
 
-On the first day of a month or year, the trend no longer shows a fall before the first drink.
+The limit bars are blue and turn red only above the limit.
+
+At the start of a month or year, the statistics now count every day over the 7-day limits, and the trend no longer shows a fall before the first drink.
+
+After a change of time zone, the app follows the local day at once.
 
 With the language “(System)”, the column headers in the CSV export are in the language of the app.
 

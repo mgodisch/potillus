@@ -60,6 +60,17 @@ final class ReportFormattingTests: XCTestCase {
         }
     }
 
+    /// The kit decides how many places there are; the app target puts them on screen.
+    func testTwoSignificantPlacesAgainstSharedVectors() {
+        for testCase in vectors.twoPlaces {
+            let locale = Locale(identifier: testCase.locale)
+            let printed = ReportFormatting.twoPlaceDigits(testCase.value) == 1
+                ? ReportFormatting.oneDecimal(testCase.value, locale: locale)
+                : ReportFormatting.noDecimals(testCase.value, locale: locale)
+            XCTAssertEqual(printed, testCase.expected, "\(testCase.locale) \(testCase.value)")
+        }
+    }
+
     // ── The ties that made this file necessary ───────────────────────────────
 
     /// Kotlin rounds half UP; `String(format:)` rounds half to EVEN. These four

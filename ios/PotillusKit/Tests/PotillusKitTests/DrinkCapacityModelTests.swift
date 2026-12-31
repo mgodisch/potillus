@@ -93,7 +93,7 @@ final class DrinkCapacityModelTests: XCTestCase {
             entries: environment.entries,
             preferences: environment.preferences,
             clock: clock,
-            timeZone: TimeZone(identifier: "UTC")!,
+            timeZone: { TimeZone(identifier: "UTC")! },
             tickInterval: tickInterval
         )
     }

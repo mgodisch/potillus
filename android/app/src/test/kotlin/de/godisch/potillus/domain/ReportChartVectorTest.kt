@@ -30,7 +30,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.YearMonth
 
 // =============================================================================
 // ReportChartVectorTest – the report's presentation arithmetic, pinned
@@ -126,8 +128,31 @@ class ReportChartVectorTest {
             assertEquals(
                 case.getString("description"),
                 case.getJSONArray("expected").ints(),
-                ReportChart.labelIndices(case.getInt("count"), case.optInt("target", ReportChart.REPORT_AXIS_LABELS)).toList(),
+                ReportChart.labelIndices(case.getInt("count")).toList(),
             )
+        }
+    }
+
+    @Test
+    fun `sundayIndices matches the shared vectors`() {
+        VECTORS.getJSONArray("sundayIndices").objects().forEach { case ->
+            val dates = case.getJSONArray("dates")
+            assertEquals(
+                case.getString("description"),
+                case.getJSONArray("expected").ints(),
+                ReportChart.sundayIndices((0 until dates.length()).map { dates.getString(it) }),
+            )
+        }
+    }
+
+    /** Equal distances are what the Sundays are for; a leap year covers every month's length. */
+    @Test
+    fun `the labels of a month stand seven bars apart`() {
+        (1..12).map { YearMonth.of(2028, it) }.forEach { month ->
+            val dates = (1..month.lengthOfMonth()).map { month.atDay(it).toString() }
+            val labelled = ReportChart.sundayIndices(dates)
+            assertTrue(month.toString(), labelled.size >= 4)
+            assertTrue(month.toString(), labelled.zipWithNext().all { (left, right) -> right - left == 7 })
         }
     }
 

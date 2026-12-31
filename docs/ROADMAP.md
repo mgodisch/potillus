@@ -276,6 +276,31 @@ input so it is not lost.
   understates most drinks, and the app is not meant to become a general health
   tracker, so this needs a decision before it needs code. (Tester feedback.)
 
+## Known deviations in the figures
+
+Found when every displayed figure was traced back to the entries. None of them is
+planned to change.
+
+- **The tallest bar of the report's trend chart is about 1 pt short.** The number
+  above it takes its room from the same column. A bar less than 2 % above the
+  daily limit can therefore end just below the limit line; it is red all the same.
+- **The grams of a drink can be 0.1 g off the value worked out by hand.** They are
+  rounded from a product of binary fractions. Of 203,203 combinations of volume and
+  alcohol content, 2 differ, both at 5,000 ml.
+- **The trend and the averages beside it round differently on an exact half.** The
+  trend rounds `x * 10` as a binary number, the screens round the shortest decimal
+  form. Of 186,000 averages, 182 land on another tenth, all of them on a half such as
+  0.05 g. An arrow can then stand beside two equal averages, or be missing beside two
+  that differ by 0.1 g. Both apps behave alike.
+- **Equal categories can show different shares.** The shares are whole percent and
+  sum to 100, so three equal categories read 34 %, 33 % and 33 %. Rounding each one
+  on its own would show equal numbers that add up to 99. The Statistics screen and
+  the report use the same rule.
+- **The report and the Statistics screen measure abstinence over different spans.**
+  The report takes the longest and the current abstinence within its period. The
+  Statistics screen takes them from the date set under "Statistics From" up to
+  today. The user's guide says so.
+
 ## Explicitly out of scope (what the project will not do)
 
 These non-goals follow directly from the project's privacy-first philosophy and

@@ -261,7 +261,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="pdf_meta_drink_days_suffix">días de consumo/sem.</string>
     <string name="pdf_kpi_over_daily">Días > diario (%1$s g)</string>
     <string name="pdf_kpi_over_weekly">Días > 7 días (%1$s g)</string>
-    <string name="pdf_kpi_over_drink_days">Días > %1$d días de consumo</string>
+    <string name="pdf_kpi_over_drink_days">Días > %1$d/7 días de consumo</string>
     <string name="pdf_col_over_daily">> día</string>
     <string name="menu">Menú</string>
     <string name="help">Ayuda</string>

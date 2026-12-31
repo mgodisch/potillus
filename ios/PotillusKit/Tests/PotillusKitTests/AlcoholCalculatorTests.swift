@@ -213,7 +213,8 @@ final class AlcoholCalculatorTests: XCTestCase {
                 summaries: try testCase.daySummaries(),
                 dailyLimitGrams: testCase.dailyLimitGrams,
                 weeklyLimitGrams: testCase.weeklyLimitGrams,
-                maxDrinkDaysPerWeek: testCase.maxDrinkDaysPerWeek
+                maxDrinkDaysPerWeek: testCase.maxDrinkDaysPerWeek,
+                countFrom: testCase.countFrom ?? ""
             )
             let expected = testCase.expected
             XCTAssertEqual(
@@ -241,13 +242,15 @@ final class AlcoholCalculatorTests: XCTestCase {
                 summaries: summaries,
                 dailyLimitGrams: testCase.dailyLimitGrams,
                 weeklyLimitGrams: testCase.weeklyLimitGrams,
-                maxDrinkDaysPerWeek: testCase.maxDrinkDaysPerWeek
+                maxDrinkDaysPerWeek: testCase.maxDrinkDaysPerWeek,
+                countFrom: testCase.countFrom ?? ""
             )
             let reversed = AlcoholCalculator.countLimitViolations(
                 summaries: summaries.reversed(),
                 dailyLimitGrams: testCase.dailyLimitGrams,
                 weeklyLimitGrams: testCase.weeklyLimitGrams,
-                maxDrinkDaysPerWeek: testCase.maxDrinkDaysPerWeek
+                maxDrinkDaysPerWeek: testCase.maxDrinkDaysPerWeek,
+                countFrom: testCase.countFrom ?? ""
             )
             XCTAssertEqual(forward, reversed, "Order dependence: \(testCase.description)")
         }
