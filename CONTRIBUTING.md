@@ -344,6 +344,7 @@ emulator; instrumented tests run on a device or emulator.
 | l10n & util (number/date formatting, CSV/PDF/backup, templating) | Unit | `app/src/test/` |
 | Locale sync & completeness (`LocaleSyncTest`) | Unit | `app/src/test/` |
 | Room migrations (`MigrationTest`) | Instrumented (`Room.testing`) | `app/src/androidTest/` |
+| Access to the Android Keystore (`KeystoreSecretStoreInstrumentedTest`) | Instrumented | `app/src/androidTest/` |
 | Compose UI components (`EntryListItemUiTest`, `LimitBarUiTest`) | Instrumented UI | `app/src/androidTest/` |
 | Locale formatting on real Android | Instrumented | `app/src/androidTest/` |
 | Screenshot capture (fastlane/screengrab) | Instrumented | `app/src/androidTest/screenshot/` |

@@ -105,6 +105,7 @@ import de.godisch.potillus.domain.model.ConsumptionEntry
 import de.godisch.potillus.domain.model.DrinkCapacity
 import de.godisch.potillus.domain.model.DrinkCategory
 import de.godisch.potillus.domain.model.DrinkDefinition
+import de.godisch.potillus.l10n.compactDateFormatter
 import de.godisch.potillus.l10n.fmt1
 import de.godisch.potillus.l10n.fmtCount
 import de.godisch.potillus.l10n.fmtPercent
@@ -932,6 +933,37 @@ fun AddEditDrinkDialog(
 // ════════════════════════════════════════════════════════════════════════════
 
 /**
+ * Writes the selected dates above the calendar in the app's compact form.
+ *
+ * Material asks its formatter for three texts: the month above each calendar page,
+ * the selected date, and the same date for the screen reader. Only the second is
+ * changed. Its default skeleton names the month and does not shorten a short one,
+ * so German reads "1. Juni 2026", and two such dates do not fit side by side. The
+ * spoken date keeps weekday and month in full, since it takes no room.
+ *
+ * @param delegate Material's own formatter, which keeps the other two texts.
+ */
+internal class CompactDatePickerFormatter(
+    private val delegate: DatePickerFormatter = DatePickerDefaults.dateFormatter(),
+) : DatePickerFormatter by delegate {
+
+    /**
+     * Formats [dateMillis], midnight UTC of the selected day, or returns `null`
+     * while no day is selected; Material then shows its placeholder.
+     */
+    override fun formatDate(dateMillis: Long?, locale: CalendarLocale, forContentDescription: Boolean): String? {
+        if (dateMillis == null || forContentDescription) {
+            return delegate.formatDate(dateMillis, locale, forContentDescription)
+        }
+        // The picker counts in UTC, so the day is read in UTC as well.
+        return Instant.ofEpochMilli(dateMillis)
+            .atZone(ZoneOffset.UTC)
+            .toLocalDate()
+            .format(compactDateFormatter(locale))
+    }
+}
+
+/**
  * Full-screen date-range picker dialog for selecting the export period.
  *
  * Uses Material 3's [DateRangePicker] which shows both a start and end date
@@ -997,9 +1029,29 @@ fun ExportDateRangeDialog(
             Column(modifier = Modifier.fillMaxSize()) {
                 // The DateRangePicker takes all available height via weight(1f),
                 // with the button row pinned to the bottom.
+                //
+                // The headline is Material's own, with two changes: the compact
+                // dates, and `titleMedium` in place of `titleLarge`. A phone 360 dp
+                // wide leaves 224 dp between the indent and the pencil button. At
+                // 22 sp not even "01.06.2026 - 30.12.2026" fits in there. The
+                // paddings repeat Material's, which are private to the library, and
+                // keep the headline under the title.
+                val dateFormatter = remember { CompactDatePickerFormatter() }
                 DateRangePicker(
                     state = pickerState,
                     modifier = Modifier.weight(1f),
+                    dateFormatter = dateFormatter,
+                    headline = {
+                        ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+                            DateRangePickerDefaults.DateRangePickerHeadline(
+                                selectedStartDateMillis = pickerState.selectedStartDateMillis,
+                                selectedEndDateMillis = pickerState.selectedEndDateMillis,
+                                displayMode = pickerState.displayMode,
+                                dateFormatter = dateFormatter,
+                                modifier = Modifier.padding(start = 64.dp, end = 12.dp, bottom = 12.dp),
+                            )
+                        }
+                    },
                 )
 
                 HorizontalDivider()

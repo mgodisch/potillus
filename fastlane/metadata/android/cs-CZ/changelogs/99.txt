@@ -1,4 +1,4 @@
-Opraveno: dny pití za měsíc v PDF zprávách.
+Opraveno: dny pití za měsíc a kalendářní data v PDF zprávách, vzácná ztráta nastavení.
 
 Pruhy limitů jsou modré a zčervenají až nad limitem.
 

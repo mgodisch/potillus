@@ -181,10 +181,9 @@ Forward-looking directions, roughly in priority order:
 - **iOS PDF report rendering (footer and layout parity).** A conscious omission,
   not an oversight, and no blocker for the port. The two-page report is rendered
   by the app itself and rasterized into store screenshots 07–08 by
-  `make screenshots-ios`, fully non-interactively (unlike Android's semi-manual
-  `report-pdfs`). The WebKit-printed iOS output does not yet match Android's
-  layout exactly — the footer placement in particular is still off — and this
-  imperfection is knowingly accepted as VISIBLE in the 07–08 screenshots for now.
+  `make screenshots-ios`. The WebKit-printed iOS output does not yet match
+  Android's layout exactly — the footer placement in particular is still off — and
+  this imperfection is knowingly accepted as VISIBLE in the 07–08 screenshots for now.
   Bringing the iOS `ReportRenderer` output into full parity with Android (footer
   position, the `min-height: 267mm` sheet, and the two-page split) is a
   template/renderer tweak; the capture pipeline already produces the pages, so

@@ -57,14 +57,16 @@ import Foundation
 //
 // EXCEPT WHEN THE FILE IS MERELY NOT READABLE YET
 //   Both the key (`WhenUnlocked`) and the file (`completeFileProtection`) are
-//   unreachable while the device is locked. That is a transient state, and it
-//   must not be mistaken for "unusable": if `load()` cached the defaults on it,
-//   the next `update()` would seal those defaults over the user's real settings.
+//   unreachable while the device is locked, and the Keychain can fail for a moment
+//   like any system service. Those are transient states, and they must not be
+//   mistaken for "unusable": if `load()` cached the defaults on one of them, the
+//   next `update()` would seal those defaults over the user's real settings.
 //   So a read that fails for that reason is `unavailable`: `load()` answers with
 //   defaults but caches nothing, `update()` throws `PreferencesError.unavailable`
-//   instead of writing, and the next call tries the disk again. (On Android only
-//   an I/O error leads there: a Keystore key without `setUnlockedDeviceRequired`
-//   is readable at any time.)
+//   instead of writing, and the next call tries the disk again. (On Android the
+//   lock plays no part, because a Keystore key without `setUnlockedDeviceRequired`
+//   is readable at any time. An I/O error leads there, and a Keystore that does not
+//   answer.)
 //
 //   The defaults are no answer at START, though: the biometric lock is off by
 //   default, so they would open the diary of a user who set a lock. The launch
@@ -276,7 +278,8 @@ public actor PreferencesStore: PreferencesStoring {
         /// from defaults", and none of them is worth crashing over.
         case unusable
         /// A file that exists but cannot be read NOW, or a key the Keychain holds
-        /// but will not hand over while the device is locked. Not a verdict on
+        /// but will not hand over while the device is locked or while it does not
+        /// work at all (`KeychainError.isTransient`). Not a verdict on
         /// the file; see EXCEPT WHEN THE FILE IS MERELY NOT READABLE YET above.
         case unavailable
     }
@@ -291,7 +294,7 @@ public actor PreferencesStore: PreferencesStoring {
         let key: SymmetricKey
         do {
             key = try keyProvider.key()
-        } catch KeychainError.unavailableWhileLocked {
+        } catch let error as KeychainError where error.isTransient {
             return .unavailable
         } catch {
             return .unusable
@@ -339,12 +342,7 @@ public actor PreferencesStore: PreferencesStoring {
 
     private func persist(_ settings: AppSettings) throws {
         let plaintext = try JSONEncoder().encode(settings)
-        let key: SymmetricKey
-        do {
-            key = try keyProvider.key()
-        } catch KeychainError.unavailableWhileLocked {
-            throw PreferencesError.unavailable // same word as the read side
-        }
+        let key = try keyForSealing()
         // CryptoKit generates a fresh random nonce per seal; `combined` is
         // nonce || ciphertext || tag, the layout Android writes.
         let sealed = try AES.GCM.seal(plaintext, using: key)
@@ -356,6 +354,20 @@ public actor PreferencesStore: PreferencesStoring {
 
         cached = settings
         for continuation in observers.values { continuation.yield(settings) }
+    }
+
+    /// The key for a write, which seals the whole file anew.
+    ///
+    /// A stored key that is unusable for good is replaced: the file it sealed counts
+    /// as `unusable` already, and no setting could be stored again otherwise.
+    private func keyForSealing() throws -> SymmetricKey {
+        do {
+            return try keyProvider.key()
+        } catch let error as KeychainError where error.isTransient {
+            throw PreferencesError.unavailable // same word as the read side
+        } catch {
+            return try keyProvider.replaceKey()
+        }
     }
 
     /// Writes to a sibling temp file and renames it over the target.
@@ -407,8 +419,8 @@ public actor PreferencesStore: PreferencesStoring {
 /// The two failures that are not "fall back to defaults".
 public enum PreferencesError: Error, Equatable, CustomStringConvertible {
     case sealFailed
-    /// The file or its key cannot be read right now (device locked). Nothing was
-    /// written; try again once the device is unlocked.
+    /// The file or its key cannot be read right now (device locked, or the Keychain
+    /// does not work). Nothing was written; try again later.
     case unavailable
 
     public var description: String {
@@ -416,7 +428,7 @@ public enum PreferencesError: Error, Equatable, CustomStringConvertible {
         case .sealFailed:
             return "Could not encrypt the preferences."
         case .unavailable:
-            return "The preferences cannot be read while the device is locked."
+            return "The preferences cannot be read right now."
         }
     }
 }

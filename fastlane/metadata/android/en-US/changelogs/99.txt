@@ -1,4 +1,4 @@
-Fixed: drinking days per month in PDF reports.
+Fixed: drinking days per month and dates in PDF reports, a rare loss of the settings.
 
 The limit bars are blue and turn red only above the limit.
 

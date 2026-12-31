@@ -1,9 +1,9 @@
-Corrección: días de consumo al mes en los informes PDF.
+Corrección: días de consumo al mes y fechas en los informes PDF, pérdida ocasional de ajustes.
 
 Las barras de límite son azules, y rojas solo por encima del límite.
 
-Al comienzo de un mes o año cuentan todos los días por encima de los límites de 7 días, y la tendencia ya no muestra un descenso antes de la primera bebida.
+Al inicio de un mes o año cuentan todos los días por encima de los límites de 7 días, y la tendencia ya no muestra un descenso antes de la primera bebida.
 
-Al editar una entrada en la pantalla Hoy ya no aparece el punto de estado; contaba la entrada dos veces.
+Al editar una entrada en la pantalla Hoy no aparece el punto de estado.
 
 Si el dispositivo no tiene bloqueo de pantalla, la app avisa de que el bloqueo biométrico lo requiere.

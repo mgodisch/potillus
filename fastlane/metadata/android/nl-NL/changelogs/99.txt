@@ -1,9 +1,9 @@
-Opgelost: drinkdagen per maand in PDF-rapporten.
+Opgelost: drinkdagen per maand en datums in PDF-rapporten, zeldzaam verlies van instellingen.
 
 De limietbalken zijn blauw en worden pas boven de limiet rood.
 
 Aan het begin van een maand of jaar tellen nu alle dagen boven de 7-dagenlimieten mee, en de trend toont geen daling meer vóór het eerste drankje.
 
-Bij het bewerken van invoer op het scherm Vandaag verschijnt de statusstip niet meer; die telde de invoer dubbel.
+Bij het bewerken van invoer op het scherm Vandaag verschijnt de statusstip niet meer.
 
 Heeft het apparaat geen schermvergrendeling, dan meldt de app nu dat het biometrische slot die vereist.

@@ -147,9 +147,10 @@ class PotillusApp : Application() {
 
     /**
      * Process entry point. Has the statistics start stored ([settleStatsFrom]) and
-     * then starts the one task that lives as long as the process; see [keepLogicalDaysAligned] for what it does and why it runs on
-     * [Dispatchers.IO]. The language is not handled here but in
-     * [reconcileLanguage], which needs an Activity.
+     * then starts the one task that lives as long as the process; see
+     * [keepLogicalDaysAligned] for what it does and why it runs on [Dispatchers.IO].
+     * The language is not handled here but in [reconcileLanguage], which needs an
+     * Activity.
      */
     override fun onCreate() {
         super.onCreate()

@@ -147,7 +147,7 @@ final class ReportConsistencyTests: XCTestCase {
     }
 
     func testTheMeanDrinkingDaysPerMonthAddUpToTheDrinkingDays() throws {
-        for item in try Self.lengths.map { try sample($0) } {
+        for item in try Self.lengths.map({ try sample($0) }) {
             XCTAssertEqual(
                 item.data.avgDrinkDaysPerMonth * covered(item.months),
                 Double(item.data.drinkDays),
@@ -165,7 +165,7 @@ final class ReportConsistencyTests: XCTestCase {
     /// least half of the time covered lies in months at or below the median, and at
     /// least half in months at or above it.
     func testTheMedianDrinkingDaysPerMonthSplitTheMonthsInHalf() throws {
-        for item in try Self.lengths.map { try sample($0) } {
+        for item in try Self.lengths.map({ try sample($0) }) {
             let median = item.data.medianDrinkDaysPerMonth
             let half = covered(item.months) / 2
             XCTAssertGreaterThanOrEqual(
@@ -180,7 +180,7 @@ final class ReportConsistencyTests: XCTestCase {
     }
 
     func testNoFigurePerMonthExceedsTheDaysOfAMonth() throws {
-        for item in try Self.lengths.map { try sample($0) } {
+        for item in try Self.lengths.map({ try sample($0) }) {
             XCTAssertLessThanOrEqual(item.data.avgDrinkDaysPerMonth, 31 + Self.epsilon, item.label)
             XCTAssertLessThanOrEqual(item.data.medianDrinkDaysPerMonth, 31 + Self.epsilon, item.label)
         }
@@ -201,7 +201,7 @@ final class ReportConsistencyTests: XCTestCase {
 
     /// Holds with and without a summary row: folding months must not lose anything.
     func testTheRowsOfTheMonthlyTableAddUpToTheTotalsOfTheReport() throws {
-        for item in try Self.lengths.map { try sample($0) } {
+        for item in try Self.lengths.map({ try sample($0) }) {
             let rows = item.data.months
             XCTAssertEqual(
                 rows.reduce(0) { $0 + $1.drinkDays }, item.data.drinkDays, item.label

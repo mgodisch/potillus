@@ -34,7 +34,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Unit tests for [shortDayMonthPattern] (`DatePatterns.kt`).
+ * Unit tests for [shortDayMonthPattern] and [compactDateFormatter]
+ * (`DatePatterns.kt`).
  *
  * WHAT IS COVERED:
  *   - The year field (and its attached separator) is removed for every locale
@@ -45,16 +46,19 @@ import java.util.Locale
  *     pattern must not leak a month-first order), month-first for
  *     en-US / ja / zh / ko.
  *   - Repeated pattern letters are collapsed, so values render unpadded
- *     ("28.6", not "28.06").
+ *     ("28.6.", not "28.06.").
+ *   - The closing dot stands in the languages that write one, and only there.
  *   - Every produced pattern actually FORMATS (no stray literals that
  *     DateTimeFormatter.ofPattern would reject).
+ *   - The compact full date is numeric in German and Portuguese and names the
+ *     month in English.
  *
  * WHY ASSERTIONS AVOID EXACT PATTERN STRINGS (mostly):
  *   The source patterns come from the JDK's CLDR data, which can shift in
  *   minor ways between JDK releases (e.g. "y" vs "yy"). Asserting structural
  *   properties (no year, correct field order, formattability) keeps the test
- *   green across JDK updates while still failing on real regressions. The two
- *   exact-string cases (de, en-US) pin the canonical outputs the UI shows.
+ *   green across JDK updates while still failing on real regressions. The few
+ *   exact-string cases pin the canonical outputs the UI shows.
  */
 class DatePatternsTest {
 
@@ -65,12 +69,44 @@ class DatePatternsTest {
         "zh-CN", "zh-TW",
     ).map(Locale::forLanguageTag)
 
-    @Test fun `german pattern is unpadded day-dot-month`() {
-        assertEquals("d.M", shortDayMonthPattern(Locale.GERMAN))
+    @Test fun `german pattern is unpadded day-dot-month-dot`() {
+        assertEquals("d.M.", shortDayMonthPattern(Locale.GERMAN))
     }
 
     @Test fun `en-US pattern is month-slash-day`() {
         assertEquals("M/d", shortDayMonthPattern(Locale.US))
+    }
+
+    /**
+     * The languages are spelled out here as well: the expectation comes from CLDR's
+     * `Md` skeleton, not from the set the implementation reads.
+     */
+    @Test fun `the closing dot stands where the language writes one`() {
+        val expected = setOf("cs", "de", "ko", "nb")
+        for (locale in appLocales) {
+            val pattern = shortDayMonthPattern(locale)
+            assertEquals("closing dot for $locale: $pattern", locale.language in expected, pattern.endsWith("."))
+        }
+    }
+
+    @Test fun `the compact date is as short as its language allows`() {
+        val day = LocalDate.of(2026, 6, 1)
+        assertEquals("01.06.2026", day.format(compactDateFormatter(Locale.GERMAN)))
+        assertEquals("Jun 1, 2026", day.format(compactDateFormatter(Locale.US)))
+        // All three: "pt" is what the app language is called, "pt-PT" what the report
+        // formats with, and their patterns differ (see AppLanguage.formattingLocale).
+        for (tag in listOf("pt", "pt-PT", "pt-BR")) {
+            assertEquals("01/06/2026", day.format(compactDateFormatter(Locale.forLanguageTag(tag))))
+        }
+    }
+
+    /** A period may span the turn of a year, so both dates must name theirs in full. */
+    @Test fun `every compact date carries a four-digit year`() {
+        val day = LocalDate.of(2026, 6, 28)
+        for (locale in appLocales + Locale.forLanguageTag("pt-PT")) {
+            val text = day.format(compactDateFormatter(locale))
+            assertTrue("no four-digit year for $locale: $text", text.contains("2026"))
+        }
     }
 
     @Test fun `no app locale leaks a year field`() {

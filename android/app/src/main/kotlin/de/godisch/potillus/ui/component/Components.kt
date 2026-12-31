@@ -775,7 +775,7 @@ fun TrafficLightDot(
  *                     consumed (including today when today has entries).
  * @param maxDrinkDays Maximum allowed drink days (from [LimitInfo.maxDrinkDaysPerWeek]).
  * @param weekLabel    Formatted window-range label in the per-app locale's
- *                     day/month order, e.g. "28.6–4.7" (de) or "6/28–7/4" (en-US).
+ *                     day/month order, e.g. "28.6.–4.7." (de) or "6/28–7/4" (en-US).
  * @param modifier     Optional layout modifier.
  */
 @Composable
@@ -808,7 +808,7 @@ fun DrinkDaysBar(
         // LAYOUT HARDENING — see LimitBar for the full rationale. The Greek and
         // Russian "N / M drinking days (last 7 days)" label is long enough to claim
         // the entire row, after which an unweighted [weekLabel] would wrap into a
-        // second, right-aligned line ("24.6–30." / "6") and collide with the label.
+        // second, right-aligned line ("24.6.–30." / "6.") and collide with the label.
         Row(Modifier.fillMaxWidth()) {
             Text(
                 "$drinkDays / $maxDrinkDays ${stringResource(R.string.drink_days_label)}",

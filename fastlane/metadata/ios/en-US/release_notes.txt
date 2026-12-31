@@ -1,4 +1,4 @@
-Fixed: drinking days per month in PDF reports.
+Fixed: drinking days per month and dates in PDF reports, a rare loss of the settings.
 
 The limit bars are blue and turn red only above the limit.
 
@@ -11,3 +11,5 @@ With the language “(System)”, the column headers in the CSV export are in th
 The buttons at the top of the entry, drink and export sheets are now symbols, so the titles are shown in full.
 
 The alternative status symbols are easier to see in dark mode.
+
+The import question also closes when you tap beside it.

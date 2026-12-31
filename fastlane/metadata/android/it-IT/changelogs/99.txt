@@ -1,9 +1,9 @@
-Corretti i giorni di consumo al mese nei rapporti PDF.
+Corretti i giorni di consumo al mese e le date nei rapporti PDF e la rara perdita delle impostazioni.
 
 Le barre dei limiti sono blu e diventano rosse solo oltre il limite.
 
 All’inizio di un mese o anno contano tutti i giorni oltre i limiti di 7 giorni e la tendenza non mostra più un calo prima della prima bevanda.
 
-Quando si modifica una registrazione nella schermata Oggi non compare più il punto di stato; contava la registrazione due volte.
+Modificando una registrazione nella schermata Oggi non compare più il punto di stato.
 
 Se il dispositivo non ha un blocco schermo, l’app segnala che il blocco biometrico lo richiede.

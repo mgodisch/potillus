@@ -92,13 +92,13 @@ help:
 	@echo "  make qa-ios           iOS static gate+lint+tests+coverage+build -> qa-ios.log  [Mac]"
 	@echo
 	@echo "Store assets (Android):"
-	@echo "  make screenshots-android      capture the in-app shots 01..06  [device]"
-	@echo "  make report-pdfs-android      export the per-locale report PDFs  [device + manual Save-as-PDF]"
+	@echo "  make screenshots-android      the whole set: 01..08 + feature graphics  [device]"
+	@echo "  make screenshots-app-android  only the in-app shots 01..06  [device]"
+	@echo "  make report-pdfs-android      only the report PDFs and pages 07/08  [device]"
 	@echo "  make screenshots-pdf-android  rasterize report pages 07/08 from the PDFs  [no device]"
 	@echo "  make feature-graphics-android render every locale's feature graphic  [no device]"
-	@echo "  make store-assets-android     the whole set: screenshots + PDFs + feature graphics"
 	@echo "Store assets (iOS):"
-	@echo "  make screenshots-ios          capture 01..06 (+ report pages 07/08)  [Mac + Simulator]"
+	@echo "  make screenshots-ios          the whole set: 01..08  [Mac + Simulator]"
 	@echo
 	@echo "Release (Android):"
 	@echo "  make release-android  gate, build (AAB+APK+SBOM) and stage into releases/  [device artifacts required]"
@@ -168,10 +168,9 @@ distclean-ios:
 # =============================================================================
 # STORE ASSETS
 # =============================================================================
-# Device/manual store-asset generation lives in its own fragment; see make/store.mk.
-# Included here so `make report-pdfs-android` works from the repository root. As the
-# store grows (Android screenshots 01..06, the iOS store assets) it stays in that
-# fragment rather than swelling this file.
+# Store-asset generation needs a device and lives in its own fragment; see
+# make/store.mk. Included here so `make screenshots-android` and
+# `make screenshots-ios` work from the repository root.
 include make/store.mk
 
 # =============================================================================

@@ -26,7 +26,7 @@
 package de.godisch.potillus.l10n
 
 // =============================================================================
-// DatePatterns.kt — locale-aware SHORT date patterns without a year component
+// DatePatterns.kt — compact locale-aware dates, with and without the year
 // =============================================================================
 //
 // THE PROBLEM THIS SOLVES
@@ -53,10 +53,16 @@ package de.godisch.potillus.l10n
 //   with the locale's MEDIUM pattern: a year-first SHORT pattern (Swedish
 //   "y-MM-dd") says nothing about the order the locale uses WITHOUT a year, and
 //   taking it literally would render "6-28" for Swedish where the convention is
-//   "28/6" (see alignDayMonthOrder below).
+//   "28/6" (see alignDayMonthOrder below). The dot that closes "28.6." goes with
+//   the year too; three languages want it back (see CLOSING_DOT_LANGUAGES).
+//
+// WITH THE YEAR
+//   Where two full dates stand side by side in little room, [compactDateFormatter]
+//   supplies a form without the month's full name ("01.06.2026").
 // =============================================================================
 
 import java.time.chrono.IsoChronology
+import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -90,15 +96,30 @@ private val QUOTED_LITERAL = Regex("'[^']*'")
 private val TWO_FIELD_PATTERN = Regex("^([^A-Za-z]*)([dM]+)([^A-Za-z]*)([dM]+)([^A-Za-z]*)$")
 
 /**
+ * The languages that close a day and month with a dot: "28.6.", not "28.6".
+ *
+ * The SHORT pattern cannot tell. Its last dot stands BETWEEN month and year, so it
+ * is removed with the year, and "dd.MM.yy" looks the same in German, which keeps
+ * the dot without a year, and in Russian, which does not. The languages are
+ * therefore listed, after CLDR's `Md` skeleton: "d.M." for de and nb, "d. M." for
+ * cs, but "d.M" for da, "d.MM" for pl and "dd.MM" for ro, ru and uk. Korean ends
+ * in a dot as well and is not listed: its year comes FIRST ("yy. M. d."), so the
+ * closing dot survives. A Norwegian system may also report "no" or "nn". iOS asks
+ * for the skeleton itself and shows the same dots.
+ */
+private val CLOSING_DOT_LANGUAGES = setOf("cs", "de", "nb", "nn", "no")
+
+/**
  * The locale's SHORT date pattern reduced to its day and month fields, for
- * compact "day + month" labels such as "28.6" (de), "6/28" (en-US, ja).
+ * compact "day + month" labels such as "28.6." (de), "6/28" (en-US, ja).
  *
  * Derivation: take the locale's full SHORT date pattern from java.time
  * (ISO chronology, so no era field can appear), remove the year field and its
  * attached separators, collapse repeated pattern letters so values render
- * unpadded, and finally align the day/month ORDER with the locale's MEDIUM
- * pattern (see [alignDayMonthOrder] for why the SHORT order alone is not
- * trustworthy). If the result unexpectedly lacks a day or month field (a
+ * unpadded, align the day/month ORDER with the locale's MEDIUM pattern (see
+ * [alignDayMonthOrder] for why the SHORT order alone is not trustworthy), and
+ * finally close it with a dot where the language does (see
+ * [CLOSING_DOT_LANGUAGES]). If the result unexpectedly lacks a day or month field (a
  * defensive guard — no CLDR locale shipped with the JDK/ICU behaves that way),
  * the full SHORT pattern is returned unchanged rather than something unusable.
  *
@@ -106,7 +127,7 @@ private val TWO_FIELD_PATTERN = Regex("^([^A-Za-z]*)([dM]+)([^A-Za-z]*)([dM]+)([
  *               normally `context.formattingLocale()` so the label follows the
  *               in-app language.
  * @return A [java.time.format.DateTimeFormatter.ofPattern]-compatible pattern
- *         containing a day-of-month and a month field, e.g. "d.M" or "M/d".
+ *         containing a day-of-month and a month field, e.g. "d.M." or "M/d".
  */
 fun shortDayMonthPattern(locale: Locale): String {
     val full = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
@@ -119,7 +140,38 @@ fun shortDayMonthPattern(locale: Locale): String {
         .replace(YEAR_WITH_SEPARATORS, "")
         .replace(REPEATED_PATTERN_LETTER, "$1")
     if (!stripped.contains('d') || !stripped.contains('M')) return full
-    return alignDayMonthOrder(stripped, locale)
+    val aligned = alignDayMonthOrder(stripped, locale)
+    return if (locale.language in CLOSING_DOT_LANGUAGES) "$aligned." else aligned
+}
+
+/**
+ * A full date short enough to stand next to a second one: "01.06.2026" (de),
+ * "Jun 1, 2026" (en), "01/06/2026" (pt).
+ *
+ * The report's period and the headline of the export dialog both print "from – to"
+ * in a narrow space, where two dates with the month's full name break the line.
+ *
+ * WHY MEDIUM, AND NOT SHORT FOR ALL
+ *   MEDIUM names the month in most languages, and a named month cannot be mistaken
+ *   for a day. SHORT would turn 1 June into "6/1/26" for readers of English, some
+ *   of whom would take that for the 6th of January.
+ *
+ * WHY BRAZILIAN PORTUGUESE DIFFERS
+ *   Its MEDIUM date carries two prepositions, "1 de jun. de 2026", and a pair of
+ *   them is wider than the report's column. Its SHORT date, "01/06/2026", is
+ *   day-first and has a four-digit year, so nothing is ambiguous. In Portugal it is
+ *   the other way round: MEDIUM is that same "01/06/2026", while SHORT cuts the year
+ *   to two digits. Portuguese without a country is Brazilian to CLDR.
+ *
+ * iOS follows the same rule in `ReportRenderer.period`.
+ *
+ * @param locale The locale of the surrounding labels, normally
+ *               `context.formattingLocale()`.
+ */
+fun compactDateFormatter(locale: Locale): DateTimeFormatter {
+    val isBrazilian = locale.language == "pt" && locale.country in setOf("", "BR")
+    val style = if (isBrazilian) FormatStyle.SHORT else FormatStyle.MEDIUM
+    return DateTimeFormatter.ofLocalizedDate(style).withLocale(locale)
 }
 
 /**

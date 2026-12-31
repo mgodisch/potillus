@@ -39,6 +39,7 @@ import de.godisch.potillus.domain.model.AppSettings
 import de.godisch.potillus.domain.model.ConsumptionEntry
 import de.godisch.potillus.domain.model.DrinkDefinition
 import de.godisch.potillus.l10n.abbreviateWeekday
+import de.godisch.potillus.l10n.compactDateFormatter
 import de.godisch.potillus.l10n.fmt0
 import de.godisch.potillus.l10n.fmt1
 import de.godisch.potillus.l10n.fmtCount
@@ -144,7 +145,7 @@ object PdfReportBuilder {
         // Context (which already reflects the per-app language, exactly like the
         // string resources resolved below) rather than from Locale.getDefault(),
         // so the formatted dates/months agree with their localized labels. The
-        // two locale-sensitive formatters are built here, once per report.
+        // locale-sensitive formatters are built here, once per report.
         //
         // Declared before the data: PdfReportData.from needs it too, for the week
         // start that orders the weekday columns whose NAMES are resolved from this
@@ -153,6 +154,9 @@ object PdfReportBuilder {
 
         val d = PdfReportData.from(entries, drinks, settings, periodStart, periodEnd, locale, leadIn)
         val dateFmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
+        // The period prints two dates in one cell of 30 % of the page width. With
+        // the months written out the line breaks in most languages.
+        val periodFmt = compactDateFormatter(locale)
         // monthYearFormatter (NOT a literal "MMM yyyy"): CJK reports need the
         // year-first order ("2026年6月") and inflected languages the standalone
         // month form — both are CLDR data, see l10n/LocaleSupport.kt.
@@ -242,7 +246,7 @@ object PdfReportBuilder {
         scalars["META_EXPORT_VALUE"] = LocalDate.now(DayResolver.clock()).format(dateFmt)
         scalars["META_PERIOD_LABEL"] = context.getString(R.string.pdf_meta_period)
         scalars["META_PERIOD_VALUE"] =
-            "${LocalDate.parse(d.firstDate).format(dateFmt)} – ${LocalDate.parse(d.lastDate).format(dateFmt)}"
+            "${LocalDate.parse(d.firstDate).format(periodFmt)} – ${LocalDate.parse(d.lastDate).format(periodFmt)}"
         scalars["META_LIMIT_LABEL"] = context.getString(R.string.pdf_meta_limit)
         scalars["META_LIMIT_VALUE_DAY"] = "${d.limitInfo.limitGrams.fmt0()} $perDay"
         scalars["META_LIMIT_VALUE_7DAYS"] = "${d.limitInfo.weeklyLimitGrams.fmt0()} $perWeek"
@@ -471,7 +475,7 @@ object PdfReportBuilder {
 
     /**
      * Formats one bucket's first day into a short axis label, chosen by
-     * granularity: locale-ordered day-and-month for daily/weekly buckets ("5.6" / "6/5"), month-and-year
+     * granularity: locale-ordered day-and-month for daily/weekly buckets ("5.6." / "6/5"), month-and-year
      * for monthly buckets ("Jun 2026").
      *
      * @param monthFmt The per-app-locale month+year formatter built in [buildHtml]
@@ -480,7 +484,7 @@ object PdfReportBuilder {
      *                 name follows the in-app language, not the system locale.
      * @param dayMonthFmt The per-app-locale compact day+month formatter built in
      *                 [buildHtml] from [shortDayMonthPattern]; carries the
-     *                 locale's day/month ORDER ("28.6" vs "6/28") for the
+     *                 locale's day/month ORDER ("28.6." vs "6/28") for the
      *                 daily/weekly tick labels.
      */
     private fun chartBucketLabel(

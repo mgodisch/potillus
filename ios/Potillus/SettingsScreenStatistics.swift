@@ -124,10 +124,10 @@ extension SettingsScreen {
             //   `onTapGesture` works (see `PagerArrow`).
             //
             //   The picker opens INLINE rather than in a sheet. The Form already
-            //   carries six presentations — one alert on `model.failure`, a file
-            //   exporter, a file importer, a confirmation dialog and two more
-            //   alerts — four of them bound to `.constant(...)`, which SwiftUI
-            //   re-evaluates on every render. A seventh presentation competing
+            //   carries seven presentations — the field for typed numbers, an alert
+            //   on `model.failure`, a file exporter, a file importer, a confirmation
+            //   dialog and two more alerts — three of them bound to `.constant(...)`,
+            //   which SwiftUI re-evaluates on every render. One more competing
             //   with those opened and closed again in the same breath. An
             //   expanding row presents nothing and cannot be pre-empted.
             LabeledContent(Loc.string("Statistics From", locale: locale)) {

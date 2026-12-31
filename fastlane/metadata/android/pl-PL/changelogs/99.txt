@@ -1,9 +1,9 @@
-Poprawiono dni picia na miesiąc w raportach PDF.
+Poprawiono dni picia na miesiąc i daty w raportach PDF oraz rzadką utratę ustawień.
 
 Paski limitów są niebieskie, a czerwone dopiero powyżej limitu.
 
 Na początku miesiąca lub roku statystyka liczy teraz wszystkie dni powyżej limitów 7-dniowych, a trend nie pokazuje już spadku przed pierwszym napojem.
 
-Podczas edycji wpisu na ekranie Dzisiaj nie pojawia się już kropka stanu; liczyła ten wpis podwójnie.
+Podczas edycji wpisu na ekranie Dzisiaj nie pojawia się już kropka stanu.
 
 Jeśli urządzenie nie ma blokady ekranu, aplikacja informuje teraz, że blokada biometryczna jej wymaga.

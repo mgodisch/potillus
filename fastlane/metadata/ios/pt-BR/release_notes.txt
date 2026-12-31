@@ -1,4 +1,4 @@
-Correção: dias de consumo por mês nos relatórios PDF.
+Correção: dias de consumo por mês e datas nos relatórios PDF, perda rara das configurações.
 
 As barras de limite são azuis, e vermelhas só acima dele.
 
@@ -11,3 +11,5 @@ Com o idioma “(Sistema)”, os cabeçalhos das colunas na exportação CSV fic
 Os botões no alto das janelas de registro, bebida e exportação agora são símbolos, e os títulos aparecem por inteiro.
 
 Os símbolos de status alternativos ficaram mais fáceis de ver no modo escuro.
+
+A pergunta da importação também se fecha ao tocar fora dela.

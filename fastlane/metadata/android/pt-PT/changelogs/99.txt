@@ -1,9 +1,9 @@
-Correção: dias de consumo por mês nos relatórios PDF.
+Correção: dias de consumo por mês e datas nos relatórios PDF, perda rara das definições.
 
 As barras de limite são azuis, e vermelhas só acima dele.
 
 No início de um mês ou ano, a estatística conta agora todos os dias acima dos limites de 7 dias, e a tendência já não mostra uma descida antes da primeira bebida.
 
-Ao editar um registo no ecrã Hoje, o ponto de estado já não aparece; contava o registo duas vezes.
+Ao editar um registo no ecrã Hoje, o ponto de estado já não aparece.
 
 Se o dispositivo não tiver bloqueio de ecrã, a app avisa agora que o bloqueio biométrico precisa de um.

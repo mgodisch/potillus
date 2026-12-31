@@ -189,9 +189,17 @@ struct SettingsScreen: View {
             }
             // The choice is destructive one way and not the other, so it is made
             // explicitly, after the file is chosen and before anything is written.
+            //
+            // The binding clears the pending file on dismissal. Unlike an alert, this
+            // dialog also closes by a tap beside it, and no button runs then. With a
+            // constant binding the file would stay pending and the next one could not
+            // bring the dialog up.
             .confirmationDialog(
                 Loc.string("Import", locale: locale),
-                isPresented: .constant(pendingImport != nil),
+                isPresented: Binding(
+                    get: { pendingImport != nil },
+                    set: { presented in if !presented { pendingImport = nil } }
+                ),
                 presenting: pendingImport
             ) { url in
                 Button(Loc.string("Merge", locale: locale)) { runImport(url, mode: .merge) }

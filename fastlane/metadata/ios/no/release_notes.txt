@@ -1,4 +1,4 @@
-Rettet: drikkedager per måned i PDF-rapporter.
+Rettet: drikkedager per måned og datoer i PDF-rapporter, sjeldent tap av innstillinger.
 
 Grensestolpene er blå og blir først røde over grensen.
 
@@ -11,3 +11,5 @@ Med språket «(System)» står kolonneoverskriftene i CSV-eksporten på språke
 Knappene øverst i vinduene for registrering, drikk og eksport er nå symboler, slik at titlene vises i sin helhet.
 
 De alternative statussymbolene er lettere å se i mørk modus.
+
+Spørsmålet ved import lukkes også når du trykker ved siden av det.

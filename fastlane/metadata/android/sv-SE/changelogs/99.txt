@@ -1,9 +1,9 @@
-Rättat: dryckesdagar per månad i PDF-rapporter.
+Rättat: dryckesdagar per månad och datum i PDF-rapporter, sällsynt förlust av inställningar.
 
 Gränsstaplarna är blå och blir röda först över gränsen.
 
 I början av en månad eller ett år räknar statistiken nu med alla dagar över 7-dagarsgränserna, och trenden visar inte längre en minskning före den första drycken.
 
-När du redigerar en post på skärmen Idag visas inte statuspricken längre; den räknade posten två gånger.
+När du redigerar en post på skärmen Idag visas inte statuspricken längre.
 
 Om enheten saknar skärmlås talar appen nu om att det biometriska låset kräver ett.

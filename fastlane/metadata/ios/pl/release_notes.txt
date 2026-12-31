@@ -1,4 +1,4 @@
-Poprawiono dni picia na miesiąc w raportach PDF.
+Poprawiono dni picia na miesiąc i daty w raportach PDF oraz rzadką utratę ustawień.
 
 Paski limitów są niebieskie, a czerwone dopiero powyżej limitu.
 
@@ -11,3 +11,5 @@ Przy języku „(Systemowy)” nagłówki kolumn w eksporcie CSV są w języku a
 Przyciski u góry okien wpisu, napoju i eksportu są teraz symbolami, dzięki czemu tytuły widać w całości.
 
 Alternatywne symbole stanu są lepiej widoczne w trybie ciemnym.
+
+Pytanie przy imporcie zamyka się także po stuknięciu obok niego.

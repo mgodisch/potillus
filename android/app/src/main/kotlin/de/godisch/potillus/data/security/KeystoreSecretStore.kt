@@ -28,8 +28,10 @@ package de.godisch.potillus.data.security
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.annotation.VisibleForTesting
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -85,55 +87,130 @@ import javax.crypto.spec.GCMParameterSpec
  * by the cipher, so [open] automatically rejects any tampering by throwing.
  *
  * ────────────────────────────────────────────────────────────────────────────
+ * A SILENT KEYSTORE IS NOT A LOST KEY
+ * ────────────────────────────────────────────────────────────────────────────
+ * The Keystore is a system service, and it can fail for a moment: its process
+ * restarts, or the secure hardware is busy. For the caller the difference to a key
+ * that is gone decides everything. A lost key means that the sealed data is lost
+ * too, and starting over is right. A Keystore that does not answer means waiting.
+ *
+ * The API does not tell the two apart reliably. `KeyStore.containsAlias` returns
+ * `false` for every error, on Android 11 `KeyStore.getKey` returns `null` for some,
+ * and an unusable key blob arrives as the same general error as a Keystore fault.
+ * Two rules follow:
+ *
+ *  1. [open] never generates a key. A new key under the alias replaces the one that
+ *     sealed the blob, and one moment of silence would cost the data for good.
+ *  2. After a failure the Keystore is put to the test with a throwaway key
+ *     ([keystoreWorks]). If that fails as well, the fault is the Keystore's and the
+ *     answer is [KeystoreUnavailableException]. If it works, the own key gets a
+ *     second try, and only a failure of that one counts against the key or the blob.
+ *
+ * What remains is a fault that hits the own key twice and spares the throwaway key
+ * between the two. It is taken for a lost key.
+ *
+ * ────────────────────────────────────────────────────────────────────────────
  * THREADING
  * ────────────────────────────────────────────────────────────────────────────
- * [seal] and [open] are plain, synchronous, CPU-bound functions. They do NOT
+ * [seal] and [open] are plain, synchronous functions; after a failure they take
+ * noticeably longer, because a key is generated for the test. They do NOT
  * switch dispatchers themselves — the caller decides; AppPreferences, the sole
  * user, wraps them in `withContext(Dispatchers.Default)`.
  *
- * Concurrent FIRST use is made safe HERE, not by the caller: [getOrCreateKey]
- * is a `containsAlias` followed by a `generateKey`, two separate Keystore
- * operations with no atomic check-and-create between them, and a second
+ * Concurrent FIRST use is made safe HERE, not by the caller: looking a key up and
+ * generating one are two separate Keystore operations with no atomic
+ * check-and-create between them, and a second
  * generation under the same alias would replace the first key and leave
- * anything already sealed under it unreadable. The method is therefore
- * `@Synchronized` on this instance. (DataStore serialises `readFrom` and
+ * anything already sealed under it unreadable. Both functions are therefore
+ * `@Synchronized` on this instance; the throwaway key has an alias of its own and
+ * needs the same protection. (DataStore serialises `readFrom` and
  * `writeTo` under one writer; whether that holds for the `data` flow's reads is
  * not something this class should depend on.) Two
  * INSTANCES on the same alias are still not protected against each other, so a
  * second consumer must share this instance rather than construct its own.
  *
- * @param keyAlias The Android Keystore alias under which this store's AES-256-GCM
- *                 key is generated and looked up. One alias per secret, so a
- *                 secret can be rotated on its own; today the preferences blob
- *                 is the only one.
+ * @param keys Where the keys come from: the Android Keystore in production, a fake
+ *             in the tests, which cannot reach the Keystore on the JVM.
  */
-class KeystoreSecretStore(private val keyAlias: String) {
+class KeystoreSecretStore internal constructor(private val keys: SecretKeys) {
+
+    /**
+     * The store as the app uses it, on the Android Keystore.
+     *
+     * @param keyAlias The Android Keystore alias under which this store's AES-256-GCM
+     *                 key is generated and looked up. One alias per secret, so a
+     *                 secret can be rotated on its own; today the preferences blob
+     *                 is the only one.
+     */
+    constructor(keyAlias: String) : this(AndroidKeystoreKeys(keyAlias))
 
     /**
      * Encrypts [plaintext] and returns the self-describing blob `IV || ciphertext+tag`.
      *
+     * Generates the key if there is none, and also if the existing one can no longer
+     * be used. The second case loses nothing: what the old key sealed cannot be
+     * opened any more, and without a new key no write would ever succeed again.
+     *
      * @param plaintext The secret bytes to protect.
      * @return A byte array safe to persist anywhere (it reveals nothing
      *                  without the Keystore key).
+     * @throws KeystoreUnavailableException if the Keystore does not work at the
+     *         moment. Nothing was sealed, and the caller keeps what it has stored.
      */
-    fun seal(plaintext: ByteArray): ByteArray = sealWithKey(getOrCreateKey(), plaintext)
+    @Synchronized
+    fun seal(plaintext: ByteArray): ByteArray = withStoredKey { sealWithKey(it, plaintext) }
+        .recoverCatching { sealWithKey(keys.create(), plaintext) }
+        .getOrElse { throw KeystoreUnavailableException(it) }
 
     /**
      * Decrypts a blob previously produced by [seal].
      *
      * @param blob The `IV || ciphertext+tag` byte array.
      * @return The original plaintext.
-     * @throws java.security.GeneralSecurityException if [blob] is malformed, was
-     *         tampered with (GCM tag mismatch), or the Keystore key that sealed it
-     *         is gone (a Keystore wiped or corrupted by an OS update, say — a
-     *         factory reset takes the file with it). In that last case
-     *         [getOrCreateKey] has already generated a NEW key under the alias
-     *         before the decryption fails, so the next [seal] writes under it.
-     *         Callers decide how to react; AppPreferences maps this to a
+     * @throws java.security.GeneralSecurityException if the blob cannot be opened,
+     *         now or later: it is malformed, was tampered with (GCM tag mismatch), or
+     *         the Keystore key that sealed it is gone or unusable (a Keystore wiped
+     *         or corrupted by an OS update, say — a factory reset takes the file with
+     *         it). Callers decide how to react; AppPreferences maps this to a
      *         DataStore CorruptionException so the `ReplaceFileCorruptionHandler`
      *         resets the file to its defaults.
+     * @throws KeystoreUnavailableException if the Keystore does not work at the
+     *         moment. This says nothing about the blob; the caller keeps it and
+     *         tries again later.
      */
-    fun open(blob: ByteArray): ByteArray = openWithKey(getOrCreateKey(), blob)
+    @Synchronized
+    fun open(blob: ByteArray): ByteArray = withStoredKey { openWithKey(it, blob) }
+        .getOrElse { throw GeneralSecurityException("The sealed blob cannot be opened", it) }
+
+    /**
+     * Runs [use] with the stored key and separates a fault of the Keystore from a
+     * fault of the key or the data; see A SILENT KEYSTORE IS NOT A LOST KEY above.
+     *
+     * @return What [use] returned, or the failure that remained although the Keystore
+     *         works.
+     * @throws KeystoreUnavailableException if the Keystore itself does not work.
+     */
+    private fun withStoredKey(use: (SecretKey) -> ByteArray): Result<ByteArray> {
+        /**
+         * One try. A missing key is a failure like any other here, because on
+         * Android 11 it can stand for a Keystore that did not answer.
+         */
+        fun attempt() = runCatching { use(keys.find() ?: throw UnrecoverableKeyException("No key")) }
+
+        val first = attempt()
+        if (first.isSuccess) return first
+        if (!keystoreWorks()) throw KeystoreUnavailableException(first.exceptionOrNull())
+        return attempt()
+    }
+
+    /**
+     * Whether the Keystore can generate a key and use it in both directions right
+     * now. Any exception counts as a no, whatever its type: the providers throw
+     * checked and unchecked ones for the same kind of fault.
+     */
+    private fun keystoreWorks(): Boolean = runCatching {
+        keys.withThrowawayKey { openWithKey(it, sealWithKey(it, PROBE)) }.contentEquals(PROBE)
+    }.getOrDefault(false)
 
     // ── Testable seam ─────────────────────────────────────────────────────────
     // The Android Keystore is unavailable on the plain JVM, so the pure cipher
@@ -162,13 +239,10 @@ class KeystoreSecretStore(private val keyAlias: String) {
      *         data was modified. Truncation deliberately maps to
      *         `GeneralSecurityException` rather than the `require`-style
      *         `IllegalArgumentException`: [open]'s public contract promises GSE
-     *         for ANY malformed blob, and AppPreferences relies on that promise
-     *         to translate decryption failures into a DataStore
-     *         `CorruptionException` so the `ReplaceFileCorruptionHandler` can
-     *         reset the file. An `IllegalArgumentException` would bypass that
-     *         catch and crash the read instead of self-healing — a truncated
-     *         (partially written / corrupted) preferences file is exactly the
-     *         corruption case the handler exists for.
+     *         for ANY malformed blob, and this function states the same kind of
+     *         failure. A truncated (partially written / corrupted) preferences
+     *         file is one of the cases the `ReplaceFileCorruptionHandler` in
+     *         AppPreferences exists for.
      */
     @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
     internal fun openWithKey(key: SecretKey, blob: ByteArray): ByteArray {
@@ -183,44 +257,7 @@ class KeystoreSecretStore(private val keyAlias: String) {
         return cipher.doFinal(ciphertext)
     }
 
-    /**
-     * Returns the AES-256-GCM key for [keyAlias] from the Android Keystore,
-     * generating it on first use.
-     *
-     * The key is NOT created with `setUserAuthenticationRequired(true)`: that
-     * would demand biometric/credential confirmation on every read, which is far
-     * too aggressive for secrets read during normal app startup and navigation.
-     * Protection relies on the Keystore's own device-unlock policy and the
-     * hardware backing of the key.
-     *
-     * `@Synchronized` so that two callers cannot both miss `containsAlias` and
-     * both generate (see THREADING in the class comment).
-     */
-    @Synchronized
-    private fun getOrCreateKey(): SecretKey {
-        val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        if (!ks.containsAlias(keyAlias)) {
-            KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE).apply {
-                init(
-                    KeyGenParameterSpec.Builder(
-                        keyAlias,
-                        KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-                    )
-                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                        .setKeySize(256)
-                        .setRandomizedEncryptionRequired(true) // forces a fresh IV per encryption
-                        .build(),
-                )
-            }.generateKey()
-        }
-        return ks.getKey(keyAlias, null) as SecretKey
-    }
-
     companion object {
-        /** Android Keystore provider name. */
-        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
-
         /** AES in Galois/Counter Mode; GCM provides confidentiality + integrity (AEAD). */
         private const val AES_GCM = "AES/GCM/NoPadding"
 
@@ -229,5 +266,93 @@ class KeystoreSecretStore(private val keyAlias: String) {
 
         /** 128-bit authentication tag — the maximum (and strongest) GCM tag length. */
         private const val GCM_TAG_BITS = 128
+
+        /** What [keystoreWorks] seals and opens. The content does not matter. */
+        private val PROBE = byteArrayOf(1, 2, 3, 4)
+    }
+}
+
+/**
+ * The Keystore does not work at the moment. Neither the key nor what it sealed is
+ * known to be lost, so the caller keeps both and tries again.
+ *
+ * An [IOException], because that is how DataStore and the guards in AppPreferences
+ * (`retryWhileUnreadable`, `firstOrNullIfUnreadable`) recognise a file that merely
+ * cannot be read now.
+ */
+class KeystoreUnavailableException(cause: Throwable?) : IOException("The Android Keystore is not available", cause)
+
+/**
+ * Where [KeystoreSecretStore] gets its keys. An interface so that the tests can let
+ * the lookup fail, which the real Keystore does not do on request.
+ *
+ * Every function may throw; which exceptions a Keystore fault produces depends on the
+ * Android version.
+ */
+internal interface SecretKeys {
+
+    /** The stored key, or `null` if there is none. Never generates one. */
+    fun find(): SecretKey?
+
+    /** Generates the stored key; an existing one is replaced and lost. */
+    fun create(): SecretKey
+
+    /** Runs [use] with a new key that is deleted afterwards and shares nothing with the stored one. */
+    fun <T> withThrowawayKey(use: (SecretKey) -> T): T
+}
+
+/**
+ * [SecretKeys] on the Android Keystore.
+ *
+ * @param keyAlias The alias of the stored key; the throwaway key uses it with a suffix.
+ */
+private class AndroidKeystoreKeys(private val keyAlias: String) : SecretKeys {
+
+    private val probeAlias = "${keyAlias}_probe"
+
+    /**
+     * `getKey` rather than `containsAlias` first: from Android 12 on, `getKey` returns
+     * `null` only for a key that does not exist and throws for everything else.
+     */
+    override fun find(): SecretKey? = keyStore().getKey(keyAlias, null) as SecretKey?
+
+    override fun create(): SecretKey = generate(keyAlias)
+
+    override fun <T> withThrowawayKey(use: (SecretKey) -> T): T = try {
+        use(generate(probeAlias))
+    } finally {
+        // A leftover is harmless: the next test generates over it. The result of the
+        // test must not depend on the tidying up.
+        runCatching { keyStore().deleteEntry(probeAlias) }
+    }
+
+    private fun keyStore(): KeyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+
+    /**
+     * Generates an AES-256-GCM key under [alias].
+     *
+     * The key is NOT created with `setUserAuthenticationRequired(true)`: that
+     * would demand biometric/credential confirmation on every read, which is far
+     * too aggressive for secrets read during normal app startup and navigation.
+     * Protection relies on the Keystore's own device-unlock policy and the
+     * hardware backing of the key.
+     */
+    private fun generate(alias: String): SecretKey = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE).apply {
+        init(
+            KeyGenParameterSpec.Builder(
+                alias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .setRandomizedEncryptionRequired(true) // forces a fresh IV per encryption
+                .build(),
+        )
+    }.generateKey()
+
+    private companion object {
+        /** Android Keystore provider name. */
+        const val ANDROID_KEYSTORE = "AndroidKeyStore"
     }
 }

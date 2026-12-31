@@ -121,9 +121,10 @@ import java.time.ZoneId
  *   reasoning overhead without any security benefit over this approach.
  *
  * WHY [ReplaceFileCorruptionHandler] in the caller?
- *   If decryption fails (e.g. the Keystore key was deleted after a factory reset
- *   with re-use protection), we replace the file with empty preferences rather
- *   than crashing. The user loses their settings but the app stays functional.
+ *   If the file cannot be decrypted for good (e.g. the Keystore key was lost in an
+ *   OS update), we replace it with empty preferences rather than crashing. The user
+ *   loses their settings but the app stays functional. A Keystore that merely does
+ *   not answer never gets there, see [readFrom].
  *
  * @param keyAlias  Keystore alias under which the AES-256-GCM key is stored.
  *                  A stable, app-private alias dedicated to the preferences key.
@@ -152,9 +153,14 @@ private class EncryptedPreferencesSerializer(
      * Decrypts the DataStore backing file and deserialises it to [Preferences].
      *
      * On-disk layout is `[12-byte IV] || [AES-256-GCM ciphertext + tag]`. An empty
-     * file (first run) yields [defaultValue]. A decryption failure is surfaced as
-     * a [CorruptionException] so the configured [ReplaceFileCorruptionHandler] can
-     * reset the file instead of crashing the app.
+     * file (first run) yields [defaultValue]. A file that cannot be decrypted, now
+     * or later, is surfaced as a [CorruptionException] so the configured
+     * [ReplaceFileCorruptionHandler] can reset it instead of crashing the app.
+     *
+     * If the Keystore does not work at the moment, [KeystoreSecretStore.open] throws
+     * an [IOException] of its own. It passes through here unchanged: the file stays as
+     * it is, and [retryWhileUnreadable] and [firstOrNullIfUnreadable] treat it like
+     * any other file that cannot be read now.
      *
      * @param input The encrypted backing-file stream.
      * @return The decrypted preferences snapshot.
@@ -217,12 +223,13 @@ internal const val READ_RETRY_MS = 2_000L
  * WHY THIS IS NEEDED (and why the corruption handler is not enough):
  *   Two distinct failure modes can occur while reading the encrypted DataStore,
  *   and they are recovered in two different places:
- *     - A *decryption / parse* failure (e.g. the Keystore key vanished after a
- *       factory reset) is raised by the serializer as a [CorruptionException] and
+ *     - A lasting *decryption / parse* failure (e.g. the Keystore key was lost in
+ *       an OS update) is raised by the serializer as a [CorruptionException] and
  *       repaired by the [ReplaceFileCorruptionHandler] configured on the
  *       DataStore, which resets the backing file to empty preferences.
  *     - A *transient* read failure — a plain [IOException] surfaced on the
- *       `dataStore.data` flow (e.g. a momentarily unreadable file) — is NOT a
+ *       `dataStore.data` flow (e.g. a momentarily unreadable file, or a Keystore
+ *       that does not answer) — is NOT a
  *       corruption, so the corruption handler never sees it. Left unhandled it
  *       would propagate to every collector, including the ones that
  *       `MainActivity.onCreate` and `PotillusApp.onCreate` start, and crash the
@@ -421,7 +428,7 @@ class AppPreferences(private val context: Context) : IAppPreferences {
      *   fully preserved.
      *
      * [ReplaceFileCorruptionHandler]: if decryption throws a [CorruptionException]
-     *   (e.g. after a factory reset that deleted the Keystore key), the file is
+     *   (e.g. after an OS update that lost the Keystore key), the file is
      *   replaced with empty preferences rather than crashing the app.
      *
      * KNOWN RESIDUAL — THE LOCK FAILS OPEN HERE. This handler answers with the

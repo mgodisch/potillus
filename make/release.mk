@@ -77,7 +77,7 @@ STAGED_IOS_SBOM  := $(RELEASES_DIR)/$(RELEASE_ID)_$(VERSION_CODE)_ios_sbom.cdx.j
 require-android-screenshots = \
 	missing=""; \
 	for loc in $(SCREENSHOT_LOCALES); do \
-	    for shot in 01_today 02_calendar 03_statistics 04_drinks 05_add_drink 06_settings; do \
+	    for shot in 01_today 02_calendar 03_statistics 04_drinks 05_add_drink 06_settings 07_report_page_1 08_report_page_2; do \
 	        f="$(META)/$$loc/images/phoneScreenshots/$$shot.png"; \
 	        test -f "$$f" || missing="$$missing $$f"; \
 	    done; \

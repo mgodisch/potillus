@@ -41,9 +41,9 @@ package de.godisch.potillus.screenshot
 //       06_settings     Settings screen         DARK
 //
 //   The remaining two assets (07/08) are the two pages of the localized PDF
-//   report; they are NOT screenshots and are rendered from the committed
-//   ../fastlane/report-pdf/potillus_report_<de|en>.pdf files by the `make screenshots-android`
-//   Makefile target AFTER this suite runs (see android/Makefile). The numeric
+//   report; they are NOT screenshots. `make screenshots-android` exports the PDFs
+//   through ReportExportTest and renders their pages AFTER this suite has run (see
+//   make/store.mk). The numeric
 //   filename prefixes guarantee the Play console lists all eight assets 1..8 in
 //   lexicographic order.
 //
@@ -140,7 +140,7 @@ package de.godisch.potillus.screenshot
 //   any of the 21 shipped languages.
 //
 // HOW TO RUN
-//   Normally via:   make screenshots-android         (drives demo mode + both locales)
+//   Normally via:   make screenshots-android         (demo mode, all store locales)
 //   Directly:       ./gradlew connectedDebugAndroidTest
 //                   (captures in the device's current locale; no demo mode)
 //   This suite is tagged @ScreenshotOnly so it can be excluded on demand — see

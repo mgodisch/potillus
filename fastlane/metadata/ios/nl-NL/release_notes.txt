@@ -1,4 +1,4 @@
-Opgelost: drinkdagen per maand in PDF-rapporten.
+Opgelost: drinkdagen per maand en datums in PDF-rapporten, zeldzaam verlies van instellingen.
 
 De limietbalken zijn blauw en worden pas boven de limiet rood.
 
@@ -11,3 +11,5 @@ Met de taal “(Systeem)” staan de kolomkoppen in de CSV-export in de taal van
 De knoppen boven in de vensters voor invoer, drank en export zijn nu symbolen, zodat de titels volledig te lezen zijn.
 
 De alternatieve statussymbolen zijn beter te zien in de donkere modus.
+
+De vraag bij het importeren sluit ook als je ernaast tikt.

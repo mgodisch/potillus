@@ -1,4 +1,4 @@
-Opraveno: dny pití za měsíc v PDF zprávách.
+Opraveno: dny pití za měsíc a kalendářní data v PDF zprávách, vzácná ztráta nastavení.
 
 Pruhy limitů jsou modré a zčervenají až nad limitem.
 
@@ -11,3 +11,5 @@ Při jazyku „(Systémové)“ jsou záhlaví sloupců v CSV exportu v jazyce a
 Tlačítka nahoře v oknech pro záznam, nápoj a export jsou nyní symboly; názvy oken jsou tak vidět celé.
 
 Alternativní symboly stavu jsou v tmavém režimu lépe vidět.
+
+Dotaz při importu se zavře i klepnutím vedle něj.

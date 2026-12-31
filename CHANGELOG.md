@@ -48,6 +48,8 @@ Fix report figures, trend and CSV headers
 
 - Android states that the biometric lock needs a screen lock.
 - Tests check the figures of the screens and the PDF report against each other.
+- Tests cover a failing Android Keystore and iOS Keychain.
+- `make screenshots-app-android` captures the app screens alone.
 
 ### Changed
 
@@ -58,22 +60,33 @@ Fix report figures, trend and CSV headers
 - Limits and body weight are whole numbers.
 - The limit bars are blue up to the limit and red above it.
 - The category shares add up to 100 %.
+- The period in PDF reports and in the export dialog on Android uses short dates.
+- `make report-pdfs-android` confirms the print and save dialogs.
+- `make screenshots-android` produces the report pages and the feature graphics as well.
 
 ### Fixed
 
 - The titles of the entry, drink and export sheets on iOS are shown in full.
 - Drinking days per month in PDF reports.
+- The dot after the month on the trend axis of PDF reports and on the Today screen on Android.
 - CSV column headers on iOS in the system language.
 - The status dot while editing an entry on Android.
 - The trend on the first day of a month or year.
 - The trend arrow, abstinent days and empty periods in the user’s guide.
 - `push-appstore-production` replaces the store screenshots.
+- `make report-pdfs-android` fetches the reports of the current run and names missing ones.
 - Contrast of the status symbols on iOS.
 - Days over the 7-day limits at the start of a period.
 - Time zone changes: the day and entry times on iOS, the statistics start on Android.
 - The calendar’s opening month on Android before the day change.
 - The entry dialog on Android hides the grams of an invalid volume.
 - The day in the entry dialog of the Drinks screen on iOS.
+- The settings survive a fault of the Android Keystore or the iOS Keychain.
+- The import dialog on iOS closes by a tap beside it.
+
+### Removed
+
+- `make store-assets-android`.
 
 ## v0.87.0
 

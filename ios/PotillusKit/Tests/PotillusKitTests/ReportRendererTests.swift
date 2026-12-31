@@ -306,4 +306,34 @@ final class ReportRendererTests: XCTestCase {
             "the column is two characters wide"
         )
     }
+
+    // ── Dates ────────────────────────────────────────────────────────────────
+
+    /// The period fits on one line: no month written out, and digits where German
+    /// and Portuguese use them.
+    func testThePeriodUsesCompactDates() {
+        let expected = [
+            "de": "01.06.2026 – 30.12.2026",
+            "en_US": "Jun 1, 2026 – Dec 30, 2026",
+            "pt": "01/06/2026 – 30/12/2026",
+            "pt_PT": "01/06/2026 – 30/12/2026",
+            "pt_BR": "01/06/2026 – 30/12/2026",
+        ]
+        for (identifier, text) in expected {
+            XCTAssertEqual(
+                ReportRenderer.period(
+                    from: "2026-06-01", to: "2026-12-30", locale: Locale(identifier: identifier)
+                ),
+                text, identifier
+            )
+        }
+    }
+
+    /// The tick closes with a dot in German, and Android's `DatePatternsTest` asks
+    /// for the same one.
+    func testTheTrendTickFollowsTheLocale() throws {
+        let day = try XCTUnwrap(DayResolver.parseDate("2026-06-01"))
+        XCTAssertEqual(ReportRenderer.dayAndMonth(day, locale: Locale(identifier: "de")), "1.6.")
+        XCTAssertEqual(ReportRenderer.dayAndMonth(day, locale: Locale(identifier: "en_US")), "6/1")
+    }
 }

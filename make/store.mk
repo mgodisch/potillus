@@ -28,17 +28,21 @@
 #  A root-level INCLUDE, not a standalone Makefile: it runs from the repository
 #  root (adb, the fastlane paths and the metadata tree are root-relative) and
 #  shares the root Makefile's strict shell settings. It is not invoked as
-#  `make -C make/ ...`; you run `make report-pdfs-android` at the root.
+#  `make -C make/ ...`; you run `make screenshots-android` at the root.
 #
-#  THIS revision covers store STRAND B for Android: the per-locale report PDFs and
-#  the report-page screenshots 07/08 derived from them. (Android STRAND A --
-#  screenshots 01..06 -- and the iOS store assets are later revisions. Per project
-#  decision the iOS report PDFs stay TRANSIENT, produced inside the iOS screenshot
-#  run, so there is deliberately no report-pdfs-ios.)
+#  ONE COMMAND PER PLATFORM refreshes the complete image set:
+#    make screenshots-android   01..08 and the feature graphics
+#    make screenshots-ios       01..08; the App Store has no feature graphic
 #
-#  Nothing here runs automatically. Exporting the PDFs needs a device AND manual
-#  "Save as PDF" interaction, so report-pdfs-android runs ONLY when invoked by
-#  name; the rasterization is device-free but still explicit.
+#  The Android set is made in three steps, which can also be run alone:
+#    screenshots-app-android    STRAND A: the in-app shots 01..06
+#    report-pdfs-android        STRAND B: the report PDFs, and 07/08 from them
+#    feature-graphics-android   the feature graphics, from 01 and 07
+#  On iOS the app writes its reports during the capture itself. Those PDFs stay
+#  TRANSIENT per project decision, so there is deliberately no report-pdfs-ios.
+#
+#  Nothing here runs automatically: the capture and the PDF export take over a
+#  device, so they run ONLY when invoked by name.
 # =============================================================================
 
 # ── Store locales ────────────────────────────────────────────────────────────
@@ -119,7 +123,7 @@ require-rsvg = command -v rsvg-convert >/dev/null 2>&1 || { echo "$(1): 'rsvg-co
 # ── Per-locale rules, generated for every store locale via $(eval) ────────────
 
 # report_pdf_sentinel: the per-locale source PDF is a DEVICE artifact -- exporting
-# it needs the app running on a device and a manual "Save as PDF" -- so it is never
+# it needs the app running on a device and its print dialog -- so it is never
 # produced automatically. Without a rule a missing PDF is a cryptic "No rule to
 # make target"; this sentinel replaces that with a friendly hard error naming
 # `make report-pdfs-android`. The recipe only ASSERTS presence: a PDF that exists
@@ -145,7 +149,7 @@ $(META)/$(1)/images/phoneScreenshots/$(2)_report_page_$(3).png: $(call report_sr
 	@pdftoppm -png -singlefile -r $(SCREENSHOT_PDF_DPI) -f $(3) -l $(3) "$$<" "$$(@:.png=)"
 endef
 
-# device_screenshot_sentinel: the in-app shots 01..06 come from screenshots-android
+# device_screenshot_sentinel: the in-app shots 01..06 come from screenshots-app-android
 # (screengrab on a device) and have NO per-file build rule -- producing them needs a
 # device, so a build must never capture them automatically. The pattern rule below
 # only ASSERTS presence: a missing shot is a HARD ERROR naming the capture command.
@@ -156,7 +160,7 @@ $(META)/%/images/phoneScreenshots/$(1).png:
 	@test -f "$$@" || { \
 	    echo "feature-graphics-android: required device screenshot '$$@' is missing." >&2; \
 	    echo "  This is a device artifact and is never captured automatically." >&2; \
-	    echo "  Capture the whole set first:  make screenshots-android" >&2; \
+	    echo "  Capture them first:  make screenshots-app-android" >&2; \
 	    exit 1; \
 	}
 endef
@@ -201,7 +205,8 @@ screenshots-pdf-android: $(REPORT_PAGE_PNGS)
 
 # feature-graphics-android: render every locale's feature graphic, but ONLY the
 # stale ones (real file prerequisites, timestamp-driven; an up-to-date tree is a
-# no-op). Explicit -- it is never cascaded from the screenshot/PDF producers.
+# no-op). The last step of screenshots-android, and usable alone after a change to
+# the marketing copy.
 feature-graphics-android: $(FEATURE_GRAPHIC_PNGS)
 
 # feature-graphics-existing-android: refresh ONLY the feature graphics already on
@@ -210,11 +215,13 @@ feature-graphics-android: $(FEATURE_GRAPHIC_PNGS)
 # (icon, badge, font) changed without re-capturing anything.
 feature-graphics-existing-android: $(wildcard $(META)/*/images/featureGraphic.png)
 
-# report-pdfs-android: the human-in-the-loop per-locale PDF export (STRAND B). It
-# drives the app's export once per locale and leaves only the system "Save as PDF"
-# dialog to you, with the file name PRE-FILLED as potillus_report_<locale>.pdf.
-# The ReportExportTest is gated by `-e reportExport true`, so ordinary test runs
-# never open a dialog. Run it on a device whose print stack offers "Save as PDF".
+# report-pdfs-android: the per-locale PDF export (STRAND B). It drives the app's
+# export once per locale; ReportExportTest confirms the system's "Save as PDF"
+# dialogs, with the file name PRE-FILLED as potillus_report_<locale>.pdf. On a
+# device whose dialogs it does not know, it leaves them open for you to confirm.
+# The test is gated by `-e reportExport true`, so ordinary test runs never open a
+# dialog. Run it on a device whose print stack offers "Save as PDF". To export only
+# some locales: make report-pdfs-android SCREENSHOT_LOCALES="de-DE uk"
 report-pdfs-android:
 	# A connected device/emulator (state "device") is required; fail fast BEFORE the
 	# build. `set -x` traces the probe so the adb command is visible AT the point it
@@ -237,51 +244,78 @@ report-pdfs-android:
 	    echo "report-pdfs-android: installing $$(basename "$$apk")"
 	    out=$$(adb install -t -r "$$apk" 2>&1) || { echo "report-pdfs-android: adb install failed for $$apk:"; printf '%s\n' "$$out" | sed 's/^/    /'; exit 1; }
 	done
-	# Keep the screen awake for the interactive run.
+	# Delete the reports of earlier runs from Downloads. Android does not overwrite
+	# them but saves "potillus_report_uk (1).pdf" beside them, and the pull below
+	# would then fetch the OLD file under the expected name.
+	adb shell 'rm -f /sdcard/Download/potillus_report_*.pdf'
+	# Keep the screen awake: the dialogs cannot be confirmed on a dark one.
 	adb shell svc power stayon true
 	adb shell input keyevent KEYCODE_WAKEUP
 	adb shell wm dismiss-keyguard
 	echo
-	echo ">>> For EACH locale: tap 'Save as PDF' -> Save (name is pre-filled) into"
-	echo ">>> the Downloads folder. The run advances automatically after each save."
+	echo ">>> The run confirms the print and save dialogs itself. Should one stay open"
+	echo ">>> for two minutes, save the file into Downloads by hand; the run then goes on."
 	echo
-	# Trigger the export once per locale (blocks until you finish each dialog).
+	# Trigger the export once per locale (blocks until the report is saved).
 	# -e testLocale drives the per-locale strings and the pre-filled file name.
 	for loc in $(SCREENSHOT_LOCALES); do
-	    echo "report-pdfs-android: === $$loc -- waiting for your 'Save as PDF' ==="
+	    echo "report-pdfs-android: === $$loc ==="
 	    adb shell am instrument -w -e class de.godisch.potillus.screenshot.ReportExportTest -e reportExport true -e testLocale "$$loc" $(INSTR) >/dev/null || true
 	done
-	# Pull the saved PDFs from Downloads into report-pdf/android/ (best effort; a
-	# missing file just means that locale was skipped/cancelled -- re-run it).
+	# Pull the saved PDFs from Downloads into report-pdf/android/. A locale without
+	# a report keeps its old PDF, so it is collected in MISSING and fails the target
+	# at the end; otherwise the old one would pass for a fresh export.
 	mkdir -p "$(REPORT_PDF_DIR)"
+	MISSING=""
 	for loc in $(SCREENSHOT_LOCALES); do
 	    if adb pull "/sdcard/Download/potillus_report_$$loc.pdf" "$(REPORT_PDF_DIR)/potillus_report_$$loc.pdf" >/dev/null 2>&1; then
 	        echo "report-pdfs-android: pulled potillus_report_$$loc.pdf"
 	    else
-	        echo "report-pdfs-android: (no potillus_report_$$loc.pdf in Downloads -- skipped?)"
+	        MISSING="$$MISSING $$loc"
 	    fi
 	done
 	adb shell svc power stayon false || true
 	# Rasterize 07/08 from the freshly pulled PDFs (timestamp-driven), then validate
 	# the report pages against Play's phone-screenshot rules. Deliberately does NOT
-	# cascade the feature graphics: strand B is independent of strand A (01..06),
-	# which the feature graphics also need, so refreshing them is a separate step.
+	# cascade the feature graphics: they also need 01 from strand A, so
+	# screenshots-android renders them once both strands are done.
 	$(MAKE) screenshots-pdf-android
 	python3 tools/validate-screenshots.py --report $(SCREENSHOT_LOCALES)
+	# Last, so that the pages which were exported are finished either way.
+	if [ -n "$$MISSING" ]; then
+	    echo "report-pdfs-android: no report was saved for:$$MISSING" >&2
+	    echo "  Export these again:  make report-pdfs-android SCREENSHOT_LOCALES=\"$${MISSING# }\"" >&2
+	    echo "  Then refresh the graphics:  make feature-graphics-android" >&2
+	    exit 1
+	fi
 
 
 # =============================================================================
-# STRAND A -- in-app screenshots 01..06 (device / simulator; explicit only)
+# SCREENSHOTS (device / simulator; explicit only)
 # =============================================================================
 #
 # The capture needs a device (Android) or the iOS Simulator, which YOU start --
-# make never launches one. Independent of strand B: capturing 01..06 neither
-# exports report PDFs nor refreshes the feature graphics (that is an explicit
-# `make feature-graphics-android`). On iOS, per project decision, the same capture
-# run also renders the transient report pages 07/08 (Option C), since the iOS app
-# writes them during the screenshot-mode launch that captures 01..06.
+# make never launches one. On iOS one capture run yields all eight shots: the app
+# writes its reports during the screenshot-mode launch that captures 01..06. The
+# Android app has to hand its report to the system's print dialog, which screengrab
+# does not drive, so there the reports are a step of their own.
 
+# screenshots-android: the complete Android image set, unattended. The tools of the
+# later steps are checked first, so that a missing one does not surface only after
+# the capture. The capture comes before the reports because it ends by restoring the
+# display it has resized, and the print dialog then opens on the device's own. The
+# feature graphics come last: they embed 01 and 07. If a report is missing, the run
+# stops before them instead of composing them from an old page.
 screenshots-android:
+	$(call require-pdftoppm,screenshots-android)
+	$(call require-rsvg,screenshots-android)
+	$(call require-pillow,screenshots-android)
+	$(MAKE) screenshots-app-android
+	$(MAKE) report-pdfs-android
+	$(MAKE) feature-graphics-android
+
+# screenshots-app-android: the in-app shots 01..06 alone (STRAND A).
+screenshots-app-android:
 	# A connected device/emulator (state "device") is required; fail fast BEFORE
 	# the expensive build below. `set -x` traces the probe so the actual
 	# `adb devices` command is visible AT the point it runs -- .ONESHELL echoes the
@@ -298,10 +332,10 @@ screenshots-android:
 	#    step 5 aborts late with the cryptic "bundler: command not found: fastlane"
 	#    (Error 127) AFTER a full build and after toggling Demo Mode. Fail fast with
 	#    an actionable message instead — mirrors the pdftoppm pre-flight
-	#    checks in screenshots-pdf. `bundle check` only verifies
+	#    checks in screenshots-pdf-android. `bundle check` only verifies
 	#    the bundle is satisfied (it does not load fastlane), so it is cheap.
-	command -v bundle >/dev/null 2>&1 || { echo "screenshots-android: 'bundle' (Ruby Bundler) not found -- install Ruby 3.3 or later + Bundler 4.0.15, then run '$(FASTLANE_SETUP)'."; exit 1; }
-	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-android: fastlane gems are not installed in fastlane -- run '$(FASTLANE_SETUP)' (gems vendor into fastlane/.vendor; Bundler 4.0.15 is pinned in fastlane/Gemfile.lock)."; exit 1; }
+	command -v bundle >/dev/null 2>&1 || { echo "screenshots-app-android: 'bundle' (Ruby Bundler) not found -- install Ruby 3.3 or later + Bundler 4.0.15, then run '$(FASTLANE_SETUP)'."; exit 1; }
+	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-app-android: fastlane gems are not installed in fastlane -- run '$(FASTLANE_SETUP)' (gems vendor into fastlane/.vendor; Bundler 4.0.15 is pinned in fastlane/Gemfile.lock)."; exit 1; }
 	# 0b) Perspective-pin consistency guard (cheap; runs before the expensive build).
 	#     The captured perspective is pinned IN-APP (ScreenshotClock.pin() sets
 	#     DayResolver.clockOverride), so it does not depend on the device date.
@@ -319,11 +353,11 @@ screenshots-android:
 	last_entry="$$(grep -oE '"logicalDate"[[:space:]]*:[[:space:]]*"[0-9]{4}-[0-9]{2}-[0-9]{2}"' "$(SCREENSHOT_FIXTURE)" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort | tail -n1)"
 	newest="$$(printf '%s\n%s\n' "$$last_entry" "$(SCREENSHOT_DATE)" | sort | tail -n1)"
 	if [ "$$pin_kt" != "$(SCREENSHOT_DATE)" ]; then
-		echo "screenshots-android: capture-date pins disagree -- Makefile SCREENSHOT_DATE='$(SCREENSHOT_DATE)' vs ScreenshotClock.SCREENSHOT_DATE='$$pin_kt'. Align the two and re-run."
+		echo "screenshots-app-android: capture-date pins disagree -- Makefile SCREENSHOT_DATE='$(SCREENSHOT_DATE)' vs ScreenshotClock.SCREENSHOT_DATE='$$pin_kt'. Align the two and re-run."
 		exit 1
 	fi
 	if [ "$$newest" != "$(SCREENSHOT_DATE)" ]; then
-		echo "screenshots-android: capture date '$(SCREENSHOT_DATE)' is BEFORE the demo fixture's last logged day '$$last_entry' -- seeded entries would fall on a future day the pinned Today cannot show. Move SCREENSHOT_DATE to on/after '$$last_entry'."
+		echo "screenshots-app-android: capture date '$(SCREENSHOT_DATE)' is BEFORE the demo fixture's last logged day '$$last_entry' -- seeded entries would fall on a future day the pinned Today cannot show. Move SCREENSHOT_DATE to on/after '$$last_entry'."
 		exit 1
 	fi
 	# 1) Build the app + instrumentation APKs that screengrab installs.
@@ -393,10 +427,10 @@ screenshots-android:
 
 # Leave Android Demo Mode and restore the normal device state. Each step is
 # tolerant (|| true) so tear-down never fails the build; invoked from the
-# `screenshots-android` EXIT trap.
+# `screenshots-app-android` EXIT trap.
 #
-# The display overrides deserve special mention: `screenshots-android` forces the panel
-# to $(SCREENSHOT_SIZE) / $(SCREENSHOT_DENSITY) so every capture is exactly 2:1
+# The display overrides deserve special mention: `screenshots-app-android` forces
+# the panel to $(SCREENSHOT_SIZE) / $(SCREENSHOT_DENSITY) so every capture is exactly 2:1
 # (see the recipe). Those overrides are STICKY — they survive the make run, a
 # reboot and, on a physical phone, the rest of the day. Resetting them here (and
 # not at the end of the recipe) means a Ctrl-C or a failed capture leaves the
@@ -417,7 +451,7 @@ screenshots-ios:
 	# Homebrew tools (bundle, xcodegen, pdftoppm, python3) must be put on it first.
 	export PATH="/opt/homebrew/bin:$$PATH"
 	# 0) Pre-flight the macOS-only tools before any expensive build, mirroring the
-	#    screenshots-android checks. xcodegen is verified by `ios-project` itself.
+	#    screenshots-app-android checks. xcodegen is verified by `ios-project` itself.
 	command -v xcrun  >/dev/null 2>&1 || { echo "screenshots-ios: 'xcrun' not found -- install Xcode and its command-line tools."; exit 1; }
 	command -v bundle >/dev/null 2>&1 || { echo "screenshots-ios: 'bundle' (Ruby Bundler) not found -- install Homebrew Ruby (3.3 or later) + Bundler, then run '$(FASTLANE_SETUP)'."; exit 1; }
 	( cd fastlane && bundle check >/dev/null 2>&1 ) || { echo "screenshots-ios: fastlane gems are not installed -- run '$(FASTLANE_SETUP)'."; exit 1; }
@@ -495,7 +529,7 @@ screenshots-ios:
 	#    resolutions -- so the pages must become exactly as big as 01..06 before
 	#    they can be uploaded. See tools/letterbox-ios-report.py for the why.
 	python3 tools/letterbox-ios-report.py "$(IOS_SHOTS)" "$(IOS_SIM_DEVICE)"
-	# 5) ...and prove it, the way screenshots-android proves its own set with
+	# 5) ...and prove it, the way the Android steps prove their shots with
 	#    validate-screenshots.py. This is the last chance to catch a bad size
 	#    before App Store Connect does.
 	python3 tools/check-ios-screenshots.py
@@ -506,23 +540,7 @@ screenshots-ios:
 	    exit 1
 	fi
 
-# =============================================================================
-# ORCHESTRATOR
-# =============================================================================
-
-# store-assets-android: refresh the COMPLETE Android store-image set in one go --
-# the in-app screenshots 01..06 (strand A), the report PDFs + pages 07/08 (strand B,
-# human-in-the-loop), then every feature graphic. Feature graphics run LAST so their
-# inputs (01_today from A, 07 from B) are already fresh; they are timestamp-driven,
-# so unchanged locales are a no-op. Each strand needs a device; report-pdfs-android
-# additionally needs you to tap "Save as PDF". Run the three separately instead when
-# you only want part of the set rebuilt.
-store-assets-android:
-	$(MAKE) report-pdfs-android
-	$(MAKE) screenshots-android
-	$(MAKE) feature-graphics-android
-
 .PHONY: screenshots-pdf-android report-pdfs-android \
         feature-graphics-android feature-graphics-existing-android \
-        screenshots-android screenshots-demo-off-android screenshots-ios \
-        store-assets-android
+        screenshots-android screenshots-app-android \
+        screenshots-demo-off-android screenshots-ios

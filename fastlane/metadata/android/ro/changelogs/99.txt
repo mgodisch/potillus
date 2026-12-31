@@ -1,9 +1,9 @@
-Corectat: zilele de consum pe lună în rapoartele PDF.
+Corectat: zilele de consum pe lună și datele calendaristice în rapoartele PDF, pierderea rară a setărilor.
 
 Barele limitelor sunt albastre, iar roșii doar peste limită.
 
-La începutul unei luni sau al unui an, statistica numără toate zilele peste limitele pe 7 zile, iar tendința nu mai arată o scădere înainte de prima băutură.
+La începutul lunii sau al anului, statistica numără toate zilele peste limitele pe 7 zile, iar tendința nu mai arată o scădere înainte de prima băutură.
 
-La editarea unei înregistrări pe ecranul Azi nu mai apare punctul de stare; acesta număra înregistrarea de două ori.
+La editarea unei înregistrări pe ecranul Azi nu mai apare punctul de stare.
 
-Dacă dispozitivul nu are blocare a ecranului, aplicația anunță acum că blocarea biometrică o necesită.
+Dacă dispozitivul nu are blocare a ecranului, aplicația anunță că blocarea biometrică o necesită.

@@ -1,9 +1,9 @@
-Korrigiert: Trinktage pro Monat in PDF-Berichten.
+Korrigiert: Trinktage pro Monat und Datumsangaben in PDF-Berichten, seltener Verlust der Einstellungen.
 
 Die Limitbalken sind blau und erst über dem Limit rot.
 
 Am Anfang eines Monats oder Jahres zählt die Statistik jetzt alle Tage über den 7-Tage-Limits mit, und der Trend zeigt vor dem ersten Getränk keinen Rückgang mehr.
 
-Beim Bearbeiten eines Eintrags unter „Heute“ erscheint kein Statuspunkt mehr; er zählte den Eintrag doppelt.
+Beim Bearbeiten eines Eintrags unter „Heute“ erscheint kein Statuspunkt mehr.
 
-Hat das Gerät keine Displaysperre, sagt die App jetzt, dass die biometrische Sperre eine benötigt.
+Hat das Gerät keine Displaysperre, sagt die App, dass die biometrische Sperre eine benötigt.

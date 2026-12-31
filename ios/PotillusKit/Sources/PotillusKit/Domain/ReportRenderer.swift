@@ -197,12 +197,26 @@ public enum ReportRenderer {
         return formatter.string(from: date)
     }
 
+    /// The reported days, `"01.06.2026 – 30.12.2026"` in German.
+    ///
+    /// Two dates share one cell of 30 % of the page width. With the months written
+    /// out the line breaks in most languages, so this uses the medium style, as the
+    /// Statistics screen does. The export date above it stands alone and stays long.
+    ///
+    /// Brazilian Portuguese takes the short style: its medium date, "1 de jun. de
+    /// 2026", carries two prepositions, and a pair of them is still too wide. Its
+    /// short one, "01/06/2026", is day-first and has a four-digit year. In Portugal
+    /// it is the other way round: medium is that same "01/06/2026", while short cuts
+    /// the year to two digits. Portuguese without a country is Brazilian to
+    /// Foundation. Android follows the same rule in `compactDateFormatter`.
     static func period(from: String, to: String, locale: Locale) -> String {
         guard let start = DayResolver.parseDate(from), let end = DayResolver.parseDate(to) else {
             return "\(from) – \(to)"
         }
         let formatter = self.formatter(locale: locale)
-        formatter.dateStyle = .long
+        let isBrazilian = locale.language.languageCode?.identifier == "pt"
+            && ["BR", nil].contains(locale.region?.identifier)
+        formatter.dateStyle = isBrazilian ? .short : .medium
         formatter.timeStyle = .none
         return "\(formatter.string(from: start)) – \(formatter.string(from: end))"
     }

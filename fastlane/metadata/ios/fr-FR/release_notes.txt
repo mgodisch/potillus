@@ -1,4 +1,4 @@
-Correction : jours de consommation par mois dans les rapports PDF.
+Correction : jours de consommation par mois et dates dans les rapports PDF, perte rare des paramètres.
 
 Les barres de limite sont bleues, et rouges seulement au-delà.
 
@@ -11,3 +11,5 @@ Avec la langue « (Système) », les en-têtes de colonnes de l’export CSV son
 Les boutons en haut des fenêtres d’entrée, de boisson et d’export sont désormais des symboles ; les titres s’affichent en entier.
 
 Les symboles d’état alternatifs se distinguent mieux en mode sombre.
+
+La question lors de l’import se ferme aussi en touchant à côté.

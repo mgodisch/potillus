@@ -1,4 +1,4 @@
-Rättat: dryckesdagar per månad i PDF-rapporter.
+Rättat: dryckesdagar per månad och datum i PDF-rapporter, sällsynt förlust av inställningar.
 
 Gränsstaplarna är blå och blir röda först över gränsen.
 
@@ -11,3 +11,5 @@ Med språket ”(System)” står kolumnrubrikerna i CSV-exporten på appens spr
 Knapparna överst i fönstren för post, dryck och export är nu symboler, så att titlarna visas i sin helhet.
 
 De alternativa statussymbolerna syns bättre i mörkt läge.
+
+Frågan vid import stängs också när du trycker bredvid den.

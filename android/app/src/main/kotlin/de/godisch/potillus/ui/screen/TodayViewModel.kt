@@ -322,7 +322,7 @@ class TodayViewModel(
         }
         val formattingLocale = AppLanguage.formattingLocale(configured, SupportedLocales.TAGS)
         val monthLabel = monthStart.month.getDisplayName(TextStyle.FULL_STANDALONE, formattingLocale)
-        // Weekly range label ("28.6–4.7" / "6/28–7/4"): the day/month ORDER and
+        // Weekly range label ("28.6.–4.7." / "6/28–7/4"): the day/month ORDER and
         // SEPARATOR follow the same per-app locale as the month name above.
         // shortDayMonthPattern derives them from the locale's SHORT date pattern
         // (see l10n/DatePatterns.kt).

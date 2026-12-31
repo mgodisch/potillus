@@ -1,4 +1,4 @@
-Rettet: drikkedage pr. måned i PDF-rapporter.
+Rettet: drikkedage pr. måned og datoer i PDF-rapporter, sjældent tab af indstillinger.
 
 Grænsebjælkerne er blå og bliver først røde over grænsen.
 

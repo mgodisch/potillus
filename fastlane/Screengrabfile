@@ -27,13 +27,14 @@
 #
 # This file is consumed by the `capture_android_screenshots` (alias `screengrab`)
 # action invoked from the `screenshots` lane in Fastfile. It is itself driven by
-# the `make screenshots-android` target (android/Makefile), which sets up Android Demo
-# Mode and the device date BEFORE calling fastlane and tears Demo Mode down
-# afterwards, then renders the two PDF report pages as screenshots 07/08.
+# the `make screenshots-app-android` target (make/store.mk), which sets up Android
+# Demo Mode and the device date BEFORE calling fastlane and tears Demo Mode down
+# afterwards. `make screenshots-android` runs it as its first step and then adds the
+# report pages 07/08 and the feature graphics.
 #
 # All relative paths below are resolved from the directory fastlane re-anchors to,
 # which — now that this fastlane/ tree lives at the repository root — is the REPO
-# root (a sibling of android/), see the Makefile recipe: `cd ../fastlane &&
+# root (a sibling of android/), see the recipe in make/store.mk: `cd fastlane &&
 # bundle exec fastlane screenshots`. Paths into the Gradle build outputs therefore
 # carry the `android/` prefix, while the metadata output stays under `fastlane/`.
 # =============================================================================
@@ -77,12 +78,11 @@ locales(
 # EVERY *.png in each phoneScreenshots/ directory and deletes them all
 # (screengrab/runner.rb: `Dir.glob('**/<device_type>/*.png')` -> `File.delete`),
 # with no name filter — so it removes the committed report pages 07/08 too, not
-# just the in-app shots 01..06 it is about to recapture. Since `make screenshots-android`
-# now owns only 01..06 (07/08 belong to `make report-pdfs-android`, rendered from the
-# per-locale PDFs), letting screengrab clear here would delete the committed 07/08
-# and they would not be regenerated in the same run — leaving the store listings
-# with two missing screenshots. Instead the `screenshots` recipe deletes exactly
-# 01..06 before the capture (see the Makefile), so a re-run cannot leave a stale
+# just the in-app shots 01..06 it is about to recapture. The capture owns only
+# 01..06; 07/08 belong to `make report-pdfs-android`, which renders them from the
+# per-locale PDFs. `make screenshots-app-android` run alone would therefore leave the
+# store listings with two missing screenshots. Instead its recipe deletes exactly
+# 01..06 before the capture (see make/store.mk), so a re-run cannot leave a stale
 # in-app shot behind while the report pages are never touched.
 clear_previous_screenshots(false)
 

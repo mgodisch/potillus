@@ -201,17 +201,6 @@ final class PreferencesStoreTests: XCTestCase {
     // the defaults, and the next `update()` would seal those defaults over the
     // user's settings. These pin the separation.
 
-    /// A provider whose Keychain is "locked" until the test says otherwise.
-    private final class LockableKeyProvider: SecretKeyProviding, @unchecked Sendable {
-        var locked = true
-        let stored: SymmetricKey
-        init(key: SymmetricKey) { stored = key }
-        func key() throws -> SymmetricKey {
-            if locked { throw KeychainError.unavailableWhileLocked }
-            return stored
-        }
-    }
-
     func testALockedKeychainYieldsDefaultsWithoutCachingThem() async throws {
         try await makeStore().update { $0.dailyLimitGrams = 30.0 }
         let provider = LockableKeyProvider(key: key)
@@ -558,5 +547,24 @@ extension PreferencesStoreTests {
 
         XCTAssertEqual(loaded.dailyLimitGrams, 13.0)
         XCTAssertEqual(loaded.weeklyLimitGrams, 80.0)
+    }
+}
+
+// The stub of the locked-Keychain tests, outside the class for its length.
+extension PreferencesStoreTests {
+
+    /// A provider whose Keychain is "locked" until the test says otherwise.
+    private final class LockableKeyProvider: SecretKeyProviding, @unchecked Sendable {
+        var locked = true
+        let stored: SymmetricKey
+        init(key: SymmetricKey) { stored = key }
+        func key() throws -> SymmetricKey {
+            if locked { throw KeychainError.unavailableWhileLocked }
+            return stored
+        }
+        func replaceKey() throws -> SymmetricKey {
+            XCTFail("a key that is merely unreachable must not be replaced")
+            return stored
+        }
     }
 }

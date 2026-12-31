@@ -1,4 +1,4 @@
-Korrigiert: Trinktage pro Monat in PDF-Berichten.
+Korrigiert: Trinktage pro Monat und Datumsangaben in PDF-Berichten, seltener Verlust der Einstellungen.
 
 Die Limitbalken sind blau und erst über dem Limit rot.
 
@@ -11,3 +11,5 @@ Bei der Sprache „(System)“ stehen die Spaltenköpfe im CSV-Export in der Spr
 Die Knöpfe oben in den Fenstern für Eintrag, Getränk und Export sind jetzt Symbole; die Titel sind dadurch vollständig zu lesen.
 
 Die alternativen Statussymbole sind im dunklen Modus besser zu erkennen.
+
+Die Frage beim Import schließt sich auch, wenn du daneben tippst.

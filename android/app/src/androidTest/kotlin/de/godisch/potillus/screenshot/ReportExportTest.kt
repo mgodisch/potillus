@@ -26,49 +26,54 @@
 package de.godisch.potillus.screenshot
 
 // =============================================================================
-// ReportExportTest.kt — SEMI-AUTOMATIC per-locale PDF report export
+// ReportExportTest.kt — per-locale PDF report export through the print dialog
 // =============================================================================
 //
 // WHAT THIS PRODUCES
 //   The two report pages that the store pipeline needs (07_report_page_1 /
 //   08_report_page_2) are rasterized by `make screenshots-pdf-android` from a per-locale
-//   source PDF `fastlane/report-pdf/potillus_report_<locale>.pdf`. Extracting them
-//   by hand is tedious. This test drives the export ONCE per locale so a human
-//   only has to confirm the system "Save as PDF" dialog — the file name is even
-//   pre-filled with the locale (see WHY THE LOCALE FILE NAME below).
+//   source PDF `fastlane/report-pdf/android/potillus_report_<locale>.pdf`. Extracting them
+//   by hand is tedious. This test drives the export ONCE per locale and confirms
+//   the two system dialogs itself. The file name is pre-filled with the locale
+//   (see WHY THE LOCALE FILE NAME below).
 //
-// WHY "SEMI-AUTOMATIC" (and not fully silent)
+// WHY THROUGH THE SYSTEM DIALOGS (and not silently)
 //   The production export goes through the platform print framework on purpose:
 //   a WebView produces a PrintDocumentAdapter and PrintManager.print() hands it
 //   to the SYSTEM print UI, where the user picks "Save as PDF" (see
 //   util/WebViewPdfPrinter). Driving that adapter silently to a file needs a
-//   non-public-API hack, and automating the system dialog itself is fragile
-//   because its buttons are localized — and we run through 21 languages. So this
-//   test does the two robust things only: it TRIGGERS the export, then BLOCKS
-//   until the app is in the foreground again (i.e. until the human has confirmed
-//   or cancelled the dialog), and advances to the next locale. The human owns the
-//   dialog; the automation never has to read a localized label.
+//   non-public-API hack.
+//
+// HOW THE DIALOGS ARE CONFIRMED
+//   Two taps lead to the file: the round button of the print dialog, then "Save" in
+//   the file picker. Both are found by their RESOURCE ID, so no label has to be
+//   known in any language. The labels do not change during the run either: the
+//   report's language comes from a Context, the device keeps its own.
+//
+//   A vendor may ship dialogs of its own, where the ids lead nowhere. The test then
+//   leaves the dialog open and waits for a human to confirm it, and the run goes on
+//   once the app is in the foreground again.
 //
 // WHY THE LOCALE FILE NAME (test-only, production untouched)
 //   The print framework offers the print-job name as the default file name in the
 //   "Save as PDF" dialog. Production (StatsViewModel.exportPdf) uses a timestamped
 //   name via PdfReportBuilder.jobName(Instant.now()) and is NOT changed. This test
 //   instead calls the print path directly with jobName = "potillus_report_<loc>.pdf",
-//   so the dialog pre-fills exactly the name the store pipeline expects and the
-//   human only taps "Save". The locale name therefore lives entirely in this
+//   so the dialog pre-fills exactly the name the store pipeline expects. The locale name therefore lives entirely in this
 //   androidTest source set.
 //
 // HOW IT IS INVOKED (and why it is inert otherwise)
-//   Only the dedicated `make report-pdfs-android` target runs it, once per locale:
+//   Only `make report-pdfs-android` runs it, once per locale. That target is a step
+//   of `make screenshots-android` and can be run alone:
 //
 //       adb shell am instrument -w \
 //         -e class de.godisch.potillus.screenshot.ReportExportTest \
 //         -e reportExport true -e testLocale <locale> \
 //         de.godisch.potillus.debug.test/androidx.test.runner.AndroidJUnitRunner
 //
-//   Because it needs a human at the device, it must NEVER run in the ordinary
+//   Because it takes over the device's print dialog, it must NEVER run in the ordinary
 //   `connectedDebugAndroidTest` / `make device-tests-android` gate or during
-//   `make screenshots-android` (screengrab selects this whole package). The guard is a
+//   the capture of the in-app shots (screengrab selects this whole package). The guard is a
 //   single Assume in [setUp]: without `-e reportExport true` the test is SKIPPED
 //   (a JUnit assumption failure, not an error), so no Activity is launched and no
 //   dialog opens. That keeps the exclusion self-contained here — no build.gradle
@@ -85,12 +90,16 @@ package de.godisch.potillus.screenshot
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import de.godisch.potillus.MainActivity
 import de.godisch.potillus.PotillusApp
@@ -110,6 +119,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
+import java.util.regex.Pattern
 
 @RunWith(AndroidJUnit4::class)
 @ScreenshotOnly
@@ -122,7 +132,7 @@ class ReportExportTest {
      * Prepares the run and, first of all, GUARDS it: unless the caller passed
      * `-e reportExport true`, the Assume fails and the whole test is skipped
      * before anything else happens (no Activity, no dialog). This is what keeps
-     * the human-in-the-loop export out of the ordinary test and screenshot runs.
+     * the export out of the ordinary test and screenshot runs.
      *
      * When the guard passes, the setup mirrors ScreenshotTest.setUp so the report
      * is filled with the same canonical demo data:
@@ -136,7 +146,7 @@ class ReportExportTest {
      */
     @Before
     fun setUp() {
-        // GUARD: only the explicit `make report-pdfs-android` invocation sets this.
+        // GUARD: only `make report-pdfs-android` sets this.
         assumeTrue(
             "ReportExportTest runs only when invoked with -e reportExport true",
             InstrumentationRegistry.getArguments().getString("reportExport")?.toBoolean() == true,
@@ -214,10 +224,9 @@ class ReportExportTest {
     /**
      * Builds the localized report HTML from the demo data, launches [MainActivity]
      * (the print dialog needs an Activity context and a foreground window), opens
-     * the system "Save as PDF" dialog with a locale-named print job, and then
-     * blocks until the human has finished in the dialog and the app is foreground
-     * again — at which point the instrumentation returns and `make report-pdfs-android`
-     * advances to the next locale.
+     * the system "Save as PDF" dialog with a locale-named print job, and saves the
+     * file through it. Once the app is in the foreground again, the instrumentation
+     * returns and `make report-pdfs-android` advances to the next locale.
      */
     @Test
     fun exportLocalizedReport() {
@@ -245,33 +254,70 @@ class ReportExportTest {
             it.onActivity { activity ->
                 WebViewPdfPrinter.print(activity, html, jobName)
             }
-            awaitHumanConfirmation(loc, jobName)
+            saveThroughSystemDialogs(loc, jobName)
         }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     /**
-     * Blocks while the human works the system print / "Save as PDF" dialog.
+     * Confirms the print dialog and the file picker behind it, then blocks until the
+     * app is in the foreground again.
      *
-     * The mechanism deliberately avoids reading any localized dialog text: it only
-     * watches whether the app-under-test package owns the foreground window.
      *   1. After [WebViewPdfPrinter.print] the WebView lays the HTML out
-     *      asynchronously and PrintManager then opens the system print UI, which
-     *      backgrounds our Activity — so the app package goes AWAY from the screen.
-     *   2. When the human has saved (or cancelled) and the dialog closes, our
-     *      Activity returns to the foreground — the app package is BACK.
-     * A generous return timeout means there is no time pressure at the device.
+     *      asynchronously and PrintManager opens the system print UI, which covers
+     *      our Activity. Its round button appears once the preview is complete.
+     *   2. That button opens the file picker with [jobName] filled in. "Save" writes
+     *      the file and closes both dialogs, and our Activity returns.
+     *
+     * The button of the print dialog is tapped only while it offers a PDF. With a
+     * real printer selected the same button would print the report. Its description
+     * is localized, but "PDF" is part of it in nearly every language; where it is
+     * not, the report is saved by hand.
+     *
+     * If a button is missing, the dialog stays open and a human can finish it; the
+     * long timeout at the end leaves the time for that.
      */
-    private fun awaitHumanConfirmation(loc: String, jobName: String) {
+    private fun saveThroughSystemDialogs(loc: String, jobName: String) {
+        val saved = tap(PRINT_BUTTON) { it.contentDescription?.contains("PDF", ignoreCase = true) == true } &&
+            tap(SAVE_BUTTON)
+        if (!saved) {
+            println("report-pdfs[$loc]: please save \"$jobName\" by hand; the dialog has no known button.")
+        }
         val pkg = InstrumentationRegistry.getInstrumentation().targetContext.packageName
-        // Surface a clear prompt in the instrumentation log / console.
-        println("report-pdfs[$loc]: tap \"Save as PDF\" -> \"$jobName\" -> Save (name is pre-filled).")
-        // 1) Dialog should take over the screen shortly (we leave the foreground).
-        device.wait(Until.gone(By.pkg(pkg)), DIALOG_APPEAR_TIMEOUT_MS)
-        // 2) Wait until the app is foreground again = the human is done with this one.
         device.wait(Until.hasObject(By.pkg(pkg)), HUMAN_TIMEOUT_MS)
         device.waitForIdle()
+    }
+
+    /**
+     * Waits for [button], taps it and returns `true`, or returns `false` if it does
+     * not show up in time.
+     *
+     * On a slow emulator the system may ask in between whether to close an app that
+     * does not respond. That question covers the dialog, so it is answered with
+     * "Wait" whenever it is seen.
+     *
+     * @param button     The button, described by its resource id.
+     * @param isExpected Whether the button found does what the caller wants. While it
+     *                   does not, the search goes on.
+     */
+    private fun tap(button: BySelector, isExpected: (UiObject2) -> Boolean = { true }): Boolean {
+        val deadline = SystemClock.uptimeMillis() + DIALOG_TIMEOUT_MS
+        while (SystemClock.uptimeMillis() < deadline) {
+            try {
+                device.findObject(NOT_RESPONDING_WAIT)?.click()
+                val found = device.findObject(button)
+                if (found != null && isExpected(found)) {
+                    found.click()
+                    return true
+                }
+            } catch (_: StaleObjectException) {
+                // The dialog was redrawn between finding and using the button. The
+                // next round finds the new one.
+            }
+            SystemClock.sleep(POLL_MS)
+        }
+        return false
     }
 
     /**
@@ -318,15 +364,34 @@ class ReportExportTest {
         const val RANGE_FROM = "0001-01-01"
         const val RANGE_TO = "9999-12-31"
 
+        // ── System dialogs ────────────────────────────────────────────────────
+
+        /** The round button of the print dialog (AOSP `print_activity.xml`). */
+        val PRINT_BUTTON: BySelector = By.res("com.android.printspooler", "print_button").enabled(true)
+
+        /**
+         * "Save" in the file picker. The id is one that many Android dialogs share, so
+         * the package has to match as well; Google's own builds put `google` into it.
+         */
+        val SAVE_BUTTON: BySelector = By.res("android", "button1")
+            .pkg(Pattern.compile("com\\.(google\\.)?android\\.documentsui"))
+            .enabled(true)
+
+        /** "Wait" in the "isn't responding" dialog (AOSP `app_anr_dialog.xml`). */
+        val NOT_RESPONDING_WAIT: BySelector = By.res("android", "aerr_wait")
+
         // ── Timing constants ──────────────────────────────────────────────────
 
         /** Preset-prepopulation await guard (matches ScreenshotTest). */
         const val READY_TIMEOUT_MS = 15_000L
 
-        /** How long to wait for the print dialog to take over the screen. */
-        const val DIALOG_APPEAR_TIMEOUT_MS = 20_000L
+        /** How long to look for one button; generous, for emulators on a slow host. */
+        const val DIALOG_TIMEOUT_MS = 120_000L
 
-        /** How long the human may take per locale in the dialog (no time pressure). */
+        /** Pause between two looks at the screen. */
+        const val POLL_MS = 500L
+
+        /** How long saving may take, by hand if need be (no time pressure). */
         const val HUMAN_TIMEOUT_MS = 300_000L
     }
 }
