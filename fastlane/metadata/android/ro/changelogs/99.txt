@@ -6,4 +6,4 @@ La începutul lunii sau al anului, statistica numără toate zilele peste limite
 
 La editarea unei înregistrări pe ecranul Azi nu mai apare punctul de stare.
 
-Dacă dispozitivul nu are blocare a ecranului, aplicația anunță că blocarea biometrică o necesită.
+Aplicația anunță când blocarea biometrică necesită blocarea ecranului sau nu poate crea PDF-ul.

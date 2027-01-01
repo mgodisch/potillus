@@ -6,4 +6,4 @@ No início de um mês ou ano, a estatística conta agora todos os dias acima dos
 
 Ao editar um registo no ecrã Hoje, o ponto de estado já não aparece.
 
-Se o dispositivo não tiver bloqueio de ecrã, a app avisa agora que o bloqueio biométrico precisa de um.
+A app avisa quando o bloqueio biométrico precisa de um bloqueio de ecrã ou o PDF não pode ser criado.

@@ -162,10 +162,12 @@ fun StatsScreen(
 
     // Open the system print dialog once a PDF report has been rendered, then clear
     // the request. The user chooses "Save as PDF" (or a printer) and the file's
-    // destination there — the print framework owns saving/sharing for PDFs.
+    // destination there — the print framework owns saving/sharing for PDFs. A device
+    // that cannot open the dialog reports back, and the failure appears in the message
+    // dialog above.
     LaunchedEffect(printRequest) {
         val req = printRequest ?: return@LaunchedEffect
-        WebViewPdfPrinter.print(context, req.html, req.jobName)
+        WebViewPdfPrinter.print(context, req.html, req.jobName, onFailure = vm::printFailed)
         vm.clearPrintRequest()
     }
 

@@ -6,4 +6,4 @@ Al inicio de un mes o año cuentan todos los días por encima de los límites de
 
 Al editar una entrada en la pantalla Hoy no aparece el punto de estado.
 
-Si el dispositivo no tiene bloqueo de pantalla, la app avisa de que el bloqueo biométrico lo requiere.
+La app avisa si el bloqueo biométrico requiere un bloqueo de pantalla o si no se puede crear el PDF.

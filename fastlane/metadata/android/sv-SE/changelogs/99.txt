@@ -6,4 +6,4 @@ I början av en månad eller ett år räknar statistiken nu med alla dagar över
 
 När du redigerar en post på skärmen Idag visas inte statuspricken längre.
 
-Om enheten saknar skärmlås talar appen nu om att det biometriska låset kräver ett.
+Appen talar nu om när det biometriska låset kräver ett skärmlås eller en PDF-rapport inte kan skapas.

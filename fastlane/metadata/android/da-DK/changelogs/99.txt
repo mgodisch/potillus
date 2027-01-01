@@ -4,6 +4,6 @@ Grænsebjælkerne er blå og bliver først røde over grænsen.
 
 I begyndelsen af en måned eller et år tæller statistikken nu alle dage over 7-dages-grænserne med, og tendensen viser ikke længere et fald før den første drik.
 
-Når du redigerer en post på skærmen I dag, vises statusprikken ikke længere; den talte posten med to gange.
+Når du redigerer en post på skærmen I dag, vises statusprikken ikke længere.
 
-Har enheden ingen skærmlås, oplyser appen nu, at den biometriske lås kræver en.
+Appen siger nu til, når den biometriske lås kræver en skærmlås, eller en PDF-rapport ikke kan oprettes.

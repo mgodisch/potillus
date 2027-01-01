@@ -48,7 +48,7 @@ Fix report figures, trend and CSV headers
 
 - Android states that the biometric lock needs a screen lock.
 - Tests check the figures of the screens and the PDF report against each other.
-- Tests cover a failing Android Keystore and iOS Keychain.
+- Tests cover a failing Android Keystore, iOS Keychain and Android print service.
 - `make screenshots-app-android` captures the app screens alone.
 
 ### Changed
@@ -60,6 +60,7 @@ Fix report figures, trend and CSV headers
 - Limits and body weight are whole numbers.
 - The limit bars are blue up to the limit and red above it.
 - The category shares add up to 100 %.
+- The drinking days label on the Today screen is shorter in Greek and Russian.
 - The period in PDF reports and in the export dialog on Android uses short dates.
 - `make report-pdfs-android` confirms the print and save dialogs.
 - `make screenshots-android` produces the report pages and the feature graphics as well.
@@ -75,9 +76,12 @@ Fix report figures, trend and CSV headers
 - The trend arrow, abstinent days and empty periods in the user’s guide.
 - `push-appstore-production` replaces the store screenshots.
 - `make report-pdfs-android` fetches the reports of the current run and names missing ones.
+- `make screenshots-android` captures the Calendar and Statistics screens with their data.
 - Contrast of the status symbols on iOS.
 - Days over the 7-day limits at the start of a period.
-- Time zone changes: the day and entry times on iOS, the statistics start on Android.
+- Time zone changes: the day and entry times on iOS, the statistics start and the export
+  file names on Android.
+- The PDF export on Android names a missing WebView or print service.
 - The calendar’s opening month on Android before the day change.
 - The entry dialog on Android hides the grams of an invalid volume.
 - The day in the entry dialog of the Drinks screen on iOS.

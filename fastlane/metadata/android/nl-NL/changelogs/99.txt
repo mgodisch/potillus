@@ -6,4 +6,4 @@ Aan het begin van een maand of jaar tellen nu alle dagen boven de 7-dagenlimiete
 
 Bij het bewerken van invoer op het scherm Vandaag verschijnt de statusstip niet meer.
 
-Heeft het apparaat geen schermvergrendeling, dan meldt de app nu dat het biometrische slot die vereist.
+De app meldt als het biometrische slot schermvergrendeling vereist of een PDF niet kan worden gemaakt.

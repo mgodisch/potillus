@@ -62,8 +62,8 @@ package de.godisch.potillus.screenshot
 //   The task requires a CLEAN system status bar (Android Demo Mode: clock 10:00,
 //   full battery, full Wi-Fi, no notifications) to be visible IN the saved
 //   image. Compose's in-process DecorView capture only draws the app window and
-//   would crop the system bars out, so we install screengrab's
-//   UiAutomatorScreenshotStrategy, which grabs the WHOLE screen.
+//   would crop the system bars out, so we install RedrawnScreenshotStrategy,
+//   which grabs the WHOLE screen through UiAutomation.
 //
 // INTERACTION WITH FLAG_SECURE
 //   MainActivity sets WindowManager.LayoutParams.FLAG_SECURE on every launch to
@@ -108,7 +108,7 @@ package de.godisch.potillus.screenshot
 //
 //     (b) FRAME-READY — the window that carries those nodes is actually the one
 //         on the display. Compose's idling machinery answers questions about the
-//         SEMANTICS tree; screengrab's UiAutomatorScreenshotStrategy grabs the
+//         SEMANTICS tree; a full-screen capture grabs the
 //         COMPOSITOR's surface. The two are not synchronized: a destination that
 //         has composed (so its semantics, e.g. the Settings back arrow, are
 //         already findable) may still be mid-transition on screen. That gap
@@ -116,7 +116,10 @@ package de.godisch.potillus.screenshot
 //         screen. [capture] therefore additionally waits for the marker in the
 //         DEVICE's accessibility tree via UiAutomator and then for the device to
 //         go idle (no window updates), which is the observable signal that the
-//         transition has finished.
+//         transition has finished. Neither wait proves that the last state has
+//         reached the display, because the accessibility tree is ahead of the
+//         pixels as well. RedrawnScreenshotStrategy closes that remainder: it
+//         has every window draw once more and waits for that frame.
 //
 //         THE MARKER MUST BE SOMETHING TALKBACK READS. UiAutomator looks at the
 //         screen through the accessibility tree and skips every node that is not
@@ -184,7 +187,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import tools.fastlane.screengrab.Screengrab
-import tools.fastlane.screengrab.UiAutomatorScreenshotStrategy
 import tools.fastlane.screengrab.locale.LocaleTestRule
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -365,7 +367,7 @@ class ScreenshotTest {
         }
 
         // 5) Full-screen capture so the cleaned demo-mode status bar is included.
-        Screengrab.setDefaultScreenshotStrategy(UiAutomatorScreenshotStrategy())
+        Screengrab.setDefaultScreenshotStrategy(RedrawnScreenshotStrategy())
     }
 
     /**
@@ -489,10 +491,10 @@ class ScreenshotTest {
      * Stage (b) FRAME-READY: block until UiAutomator sees the same marker in the
      * DEVICE's accessibility tree (i.e. the window carrying it is the one attached
      * to the display), then wait for the device to stop reporting window updates.
-     * Only then does the compositor's surface — which is what
-     * `UiAutomatorScreenshotStrategy` grabs — reliably show this screen. Without
-     * this stage a destination could be captured while its predecessor was still
-     * being drawn.
+     * Without this stage a destination could be captured while its predecessor
+     * was still being drawn. The last step belongs to [RedrawnScreenshotStrategy]:
+     * it waits until the compositor has been handed a frame with the state that
+     * both trees report.
      *
      * @param name      screengrab asset name.
      * @param semantics Compose matcher for stage (a).

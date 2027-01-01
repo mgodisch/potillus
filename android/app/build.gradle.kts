@@ -918,13 +918,14 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
 
     // ── Play-Store screenshot capture (androidTest) ────────────────────────────
-    // uiautomator: provides the full-screen capture used by ScreenshotTest via
-    // screengrab's UiAutomatorScreenshotStrategy, so the cleaned Android-Demo-Mode
-    // status bar (clock 10:00, full battery/Wi-Fi, no notifications) is part of the
-    // saved PNG. The Compose in-process DecorView strategy would crop the system
-    // bars out, so uiautomator is required, not optional.
+    // uiautomator: lets ScreenshotTest wait until a screen is visible on the device,
+    // and not only present in Compose's semantics tree. The picture itself is taken
+    // by RedrawnScreenshotStrategy through takeScreenshot() of androidx.test:core,
+    // which arrives with the androidx.test artefacts above. It covers the whole
+    // screen, so the cleaned Android-Demo-Mode status bar (clock 10:00, full
+    // battery/Wi-Fi, no notifications) is part of the saved PNG.
     androidTestImplementation(libs.androidx.uiautomator)
-    // screengrab: Screengrab.screenshot(name), UiAutomatorScreenshotStrategy and
+    // screengrab: Screengrab.screenshot(name), the ScreenshotStrategy interface and
     // LocaleTestRule. Used only by the screenshot suite; the `fastlane screengrab`
     // CLI (see ../fastlane/Screengrabfile) drives the per-locale run and pulls the
     // images into the fastlane metadata tree.
@@ -1112,8 +1113,9 @@ kover {
                 classes("de.godisch.potillus.data.repository.BackupRepository*")
 
                 // Android PDF / WebView renderers (android.print / android.graphics
-                // / WebView): exercised by the instrumented ReportExportTest, and
-                // on the JVM side by PdfReportLangTest and PdfTemplatePlaceholderTest,
+                // / WebView): exercised by the instrumented ReportExportTest and
+                // WebViewPdfPrinterTest, and on the JVM side by PdfReportLangTest
+                // and PdfTemplatePlaceholderTest,
                 // which assert the builder's contract with report_template.html
                 // (every placeholder initialised, the lang attribute wired) without
                 // counting toward coverage. The trailing "*" also drops the

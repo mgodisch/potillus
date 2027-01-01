@@ -29,6 +29,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.print.PageRange
 import android.print.PrintAttributes
@@ -63,6 +65,12 @@ import java.lang.ref.WeakReference
 //   loadDataWithBaseURL(null, …) renders the in-memory HTML with NO base URL and
 //   NO network access; JavaScript stays disabled (the WebView default). Nothing
 //   leaves the device. This matches the app's no-network design.
+//
+// FAILURES:
+//   Both system parts can be absent. A device whose WebView package is missing or
+//   disabled throws from the WebView constructor; a device without printing
+//   support opens no dialog. Neither is within the app's control, so [print]
+//   reports them to its caller, which tells the user why no report appears.
 //
 // THREADING:
 //   WebView and PrintManager are main-thread-only. Call [print] from the UI
@@ -110,9 +118,13 @@ object WebViewPdfPrinter {
      * @param html    The complete report HTML produced by [PdfReportBuilder.buildHtml].
      * @param jobName Print-job name; print services derive the saved PDF's file name
      *                from it (see [PdfReportBuilder.jobName]).
+     * @param onFailure Called on the main thread when no print dialog opens, either
+     *                before [print] returns or once the page has loaded. Closing the
+     *                dialog is not a failure. The callback is held until the page has
+     *                loaded and must not capture an Activity.
      */
     @MainThread
-    fun print(context: Context, html: String, jobName: String) {
+    fun print(context: Context, html: String, jobName: String, onFailure: (Exception) -> Unit) {
         // Re-entrancy guard: if a previous job's WebView is still awaiting its
         // page-finished callback, abandon it (destroy + release) before starting a
         // new one, so the static field never silently drops a live reference.
@@ -125,7 +137,17 @@ object WebViewPdfPrinter {
         // Activity-scoped WebView there would leak the entire Activity if the
         // callback never fires. The application context lives for the process
         // lifetime, so retaining it is harmless.
-        val webView = WebView(context.applicationContext)
+        //
+        // The constructor loads the WebView provider and throws an
+        // AndroidRuntimeException if the device has none. The platform's own cause,
+        // MissingWebViewPackageException, is not public, so nothing narrower than
+        // Exception describes every way the provider can fail to load.
+        val webView = try {
+            WebView(context.applicationContext)
+        } catch (e: Exception) {
+            onFailure(e)
+            return
+        }
 
         // The print dialog is Activity-scoped UI, so the PrintManager must be
         // obtained from the Activity [context] — but capturing that context STRONGLY
@@ -146,28 +168,16 @@ object WebViewPdfPrinter {
 
                 // Activity gone (weak reference collected): nothing to print.
                 val activityContext = activityRef.get() ?: return
-                // No print service on this device: bail out (WebView already released).
-                val printManager =
-                    activityContext.getSystemService(Context.PRINT_SERVICE) as? PrintManager
-                        ?: return
-
-                val adapter = view.createPrintDocumentAdapter(jobName)
-                val attributes = PrintAttributes.Builder()
-                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                    // Margins are controlled by the template's CSS @page rule, so the
-                    // print framework itself adds none.
-                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                    .build()
-
-                // Hand the framework a DELEGATING adapter whose only addition is
-                // deterministic cleanup: the WebView must stay alive while the
-                // print framework lays out and writes pages through the real
-                // adapter, so it cannot be destroyed here — but once the framework
-                // calls onFinish() (job printed, saved OR cancelled), nothing
-                // references the WebView any more and destroy() releases its
-                // native resources immediately instead of waiting for a GC of an
-                // unreachable, never-destroyed WebView.
-                printManager.print(jobName, DestroyOnFinishAdapter(adapter, view), attributes)
+                try {
+                    openPrintDialog(activityContext, view, jobName)
+                } catch (e: Exception) {
+                    // Without a job there is no onFinish() to release the WebView, so
+                    // it is destroyed here. Posted, because this method still runs
+                    // inside a callback of that very WebView. View.post() would not
+                    // do: a view that was never attached to a window only queues.
+                    Handler(Looper.getMainLooper()).post { view.destroy() }
+                    onFailure(e)
+                }
             }
         }
 
@@ -175,6 +185,40 @@ object WebViewPdfPrinter {
         retained = webView
         // baseUrl = null keeps rendering local and offline.
         webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+    }
+
+    /**
+     * Hands the laid-out page to the print framework, which opens its dialog.
+     *
+     * @throws IllegalStateException if the device opens no dialog. That takes two
+     *         checks. The service itself can be null. And on a device without
+     *         printing support the service exists, but [PrintManager.print] returns
+     *         null: the platform does so although it declares the result non-null.
+     */
+    private fun openPrintDialog(activityContext: Context, view: WebView, jobName: String) {
+        val printManager = checkNotNull(
+            activityContext.getSystemService(Context.PRINT_SERVICE) as? PrintManager,
+        ) { "This device has no print service" }
+
+        val adapter = view.createPrintDocumentAdapter(jobName)
+        val attributes = PrintAttributes.Builder()
+            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+            // Margins are controlled by the template's CSS @page rule, so the
+            // print framework itself adds none.
+            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+            .build()
+
+        // Hand the framework a DELEGATING adapter whose only addition is
+        // deterministic cleanup: the WebView must stay alive while the
+        // print framework lays out and writes pages through the real
+        // adapter, so it cannot be destroyed here — but once the framework
+        // calls onFinish() (job printed, saved OR cancelled), nothing
+        // references the WebView any more and destroy() releases its
+        // native resources immediately instead of waiting for a GC of an
+        // unreachable, never-destroyed WebView.
+        checkNotNull(
+            printManager.print(jobName, DestroyOnFinishAdapter(adapter, view), attributes),
+        ) { "This device opened no print dialog" }
     }
 
     /**

@@ -370,13 +370,15 @@ class StatsViewModelTest {
     /**
      * trendPercent is 0.0 when there are no entries at all: from nothing to
      * nothing is no change, and the guard against dividing by zero is active.
+     *
+     * The day is pinned to the middle of a month. On the first of a month no day
+     * counts yet and there is no percentage, so a test on the real clock would fail
+     * there; the tests around [firstOfJuneState] cover that day.
      */
     @Test fun `trendPercent is zero when both periods are empty`() = runTest {
-        val vm = makeVm()
-        vm.uiState.test {
-            assertEquals(0.0, checkNotNull(awaitItem().trendPercent), 0.001)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = monthStateOn("2026-06-15")
+        assertTrue(state.hasCountedDays)
+        assertEquals(0.0, checkNotNull(state.trendPercent), 0.001)
     }
 
     /**
@@ -441,10 +443,13 @@ class StatsViewModelTest {
         }
     }
 
-    /** The month's figures at noon on 1 June, on whatever machine the suite runs. */
-    private suspend fun firstOfJuneState(): StatsUiState {
+    /** The month's figures at noon on 1 June: the running day is the only one so far. */
+    private suspend fun firstOfJuneState(): StatsUiState = monthStateOn("2026-06-01")
+
+    /** The month's figures at noon on [date], on whatever day and machine the suite runs. */
+    private suspend fun monthStateOn(date: String): StatsUiState {
         DayResolver.clockOverride = java.time.Clock.fixed(
-            java.time.Instant.ofEpochMilli(dateToMillis("2026-06-01")),
+            java.time.Instant.ofEpochMilli(dateToMillis(date)),
             ZoneId.systemDefault(),
         )
         try {
@@ -556,5 +561,24 @@ class StatsViewModelTest {
             assertEquals("clearExportStatus resets to null", null, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    /**
+     * A device without a print dialog must not leave the PDF export without an answer.
+     * This string stub returns the arguments instead of the resource ID, so the test
+     * sees that the cause reaches the message.
+     */
+    @Test fun `printFailed reports the cause as an export error`() {
+        val vm = StatsViewModel(
+            entryRepo = entryRepo,
+            drinkRepo = drinkRepo,
+            prefs = prefs,
+            appContext = android.app.Application(),
+            getString = StringProvider { _, args -> args.joinToString() },
+        )
+        vm.printFailed(IllegalStateException("no print service"))
+        val status = vm.exportStatus.value
+        assertTrue("a failed print sets an error status", status is ExportStatus.Err)
+        assertTrue("the message names the cause", status?.message.orEmpty().contains("no print service"))
     }
 }

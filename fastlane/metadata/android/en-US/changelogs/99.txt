@@ -4,6 +4,6 @@ The limit bars are blue and turn red only above the limit.
 
 At the start of a month or year, the statistics now count every day over the 7-day limits, and the trend no longer shows a fall before the first drink.
 
-The status dot no longer appears when you edit an entry on the Today screen; it counted that entry twice.
+The status dot no longer appears when you edit an entry on the Today screen.
 
-If the device has no screen lock, the app now says that the biometric lock needs one.
+The app now says when the biometric lock needs a screen lock or a PDF report cannot be created.

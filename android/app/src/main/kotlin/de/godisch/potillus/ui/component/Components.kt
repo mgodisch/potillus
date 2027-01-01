@@ -805,9 +805,9 @@ fun DrinkDaysBar(
         maxDrinkDays.toString(),
     )
     Column(modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken }) {
-        // LAYOUT HARDENING — see LimitBar for the full rationale. The Greek and
-        // Russian "N / M drinking days (last 7 days)" label is long enough to claim
-        // the entire row, after which an unweighted [weekLabel] would wrap into a
+        // LAYOUT HARDENING — see LimitBar for the full rationale. At a large
+        // font size the "N / M drinking days (last 7 days)" label can claim the
+        // entire row, after which an unweighted [weekLabel] would wrap into a
         // second, right-aligned line ("24.6.–30." / "6.") and collide with the label.
         Row(Modifier.fillMaxWidth()) {
             Text(

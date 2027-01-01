@@ -206,7 +206,7 @@ apply to it are stated in the accompanying COPYING.md file.
     <string name="csv_col_note">Заметка</string>
     <string name="csv_col_logical_date">Логический_день</string>
     <string name="pdf_unit_g_per_day">г/день</string>
-    <string name="drink_days_label">дней с алкоголем (последние 7 дней)</string>
+    <string name="drink_days_label">дней с алкоголем (за 7 дней)</string>
     <string name="a11y_caption_value">%1$s: %2$s</string>
     <string name="a11y_caption_grams">%1$s: %2$s граммов алкоголя</string>
     <string name="a11y_average_per_day">Среднее за %1$s: %2$s граммов алкоголя в день</string>

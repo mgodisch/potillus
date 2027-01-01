@@ -6,4 +6,4 @@ All’inizio di un mese o anno contano tutti i giorni oltre i limiti di 7 giorni
 
 Modificando una registrazione nella schermata Oggi non compare più il punto di stato.
 
-Se il dispositivo non ha un blocco schermo, l’app segnala che il blocco biometrico lo richiede.
+L’app segnala se il blocco biometrico richiede un blocco schermo o se non si può creare il PDF.

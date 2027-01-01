@@ -6,4 +6,4 @@ I begynnelsen av en måned eller et år teller statistikken nå med alle dager o
 
 Når du redigerer en registrering på skjermen I dag, vises ikke statusprikken lenger.
 
-Har enheten ingen skjermlås, sier appen nå at den biometriske låsen krever en.
+Appen sier nå fra når den biometriske låsen krever en skjermlås, eller en PDF-rapport ikke kan lages.

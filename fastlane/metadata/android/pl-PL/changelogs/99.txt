@@ -6,4 +6,4 @@ Na początku miesiąca lub roku statystyka liczy teraz wszystkie dni powyżej li
 
 Podczas edycji wpisu na ekranie Dzisiaj nie pojawia się już kropka stanu.
 
-Jeśli urządzenie nie ma blokady ekranu, aplikacja informuje teraz, że blokada biometryczna jej wymaga.
+Aplikacja informuje, gdy blokada biometryczna wymaga blokady ekranu lub nie można utworzyć raportu PDF.

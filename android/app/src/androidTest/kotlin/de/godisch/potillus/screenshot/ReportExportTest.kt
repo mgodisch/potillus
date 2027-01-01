@@ -252,7 +252,7 @@ class ReportExportTest {
             // to settle, then open the print dialog from the Activity (main thread).
             device.waitForIdle()
             it.onActivity { activity ->
-                WebViewPdfPrinter.print(activity, html, jobName)
+                WebViewPdfPrinter.print(activity, html, jobName, onFailure = { failure -> throw failure })
             }
             saveThroughSystemDialogs(loc, jobName)
         }

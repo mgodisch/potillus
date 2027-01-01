@@ -32,7 +32,6 @@ import de.godisch.potillus.domain.DayResolver
 import de.godisch.potillus.domain.model.ConsumptionEntry
 import de.godisch.potillus.domain.model.DrinkDefinition
 import java.time.Instant
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -65,9 +64,6 @@ import java.util.Locale
 /** Exports consumption history as a UTF-8 CSV file to the Downloads folder. */
 object CsvExporter {
 
-    /** Timestamp format for the file name ("yyyyMMdd_HHmm"). */
-    private val FILE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").withZone(ZoneId.systemDefault())
-
     /**
      * Exports all [entries] as a CSV file and saves it to the system Downloads folder
      * (see [DownloadsFile.write]).
@@ -95,7 +91,7 @@ object CsvExporter {
         entries: List<ConsumptionEntry>,
         drinks: List<DrinkDefinition>,
     ): Result<ExportResult> {
-        val fileName = "libellus_potionis_export_${FILE_FMT.format(Instant.now())}.csv"
+        val fileName = ExportFileName.of("export", "csv", Instant.now())
 
         // Resolve the localised column headers from string resources here (the
         // only step that needs a Context), then delegate the Android-free CSV

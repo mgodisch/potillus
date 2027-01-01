@@ -6,4 +6,4 @@ Na začátku měsíce nebo roku teď statistika započítává všechny dny nad 
 
 Při úpravě záznamu na obrazovce Dnes se už nezobrazuje tečka stavu; záznam počítala dvakrát.
 
-Pokud zařízení nemá zámek obrazovky, aplikace nyní upozorní, že ho biometrický zámek vyžaduje.
+Aplikace teď upozorní, když biometrický zámek vyžaduje zámek obrazovky nebo když nelze vytvořit PDF zprávu.

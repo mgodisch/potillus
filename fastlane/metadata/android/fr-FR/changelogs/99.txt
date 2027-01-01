@@ -6,4 +6,4 @@ En début de mois ou d’année, tous les jours au-dessus des limites sur 7 jour
 
 Le point d’état n’apparaît plus à la modification d’une entrée sous Aujourd’hui.
 
-Sans verrouillage d’écran, l’appli indique que le verrouillage biométrique en nécessite un.
+L’appli signale si le verrouillage biométrique requiert celui de l’écran ou si le PDF échoue.

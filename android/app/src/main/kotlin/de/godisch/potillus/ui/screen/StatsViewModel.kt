@@ -258,6 +258,17 @@ class StatsViewModel(
     }
 
     /**
+     * Reports via [exportStatus] that the device opened no print dialog.
+     *
+     * The dialog is opened by the screen, after [exportPdf] has done its part, so the
+     * failure comes back through this function. [cause] is shown inside the localized
+     * `export_error` frame, technical and in English like every other export failure.
+     */
+    fun printFailed(cause: Exception) {
+        _exportStatus.value = ExportStatus.Err(str(R.string.export_error, "$cause"))
+    }
+
+    /**
      * Exports entries within the given inclusive date range as a CSV file in
      * shared storage and, on success, sets [shareTarget] so the screen can offer
      * a share sheet. Errors and the result file name are reported via

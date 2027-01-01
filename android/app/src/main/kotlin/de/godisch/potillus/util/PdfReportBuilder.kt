@@ -49,7 +49,6 @@ import de.godisch.potillus.l10n.shortDayMonthPattern
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
@@ -92,9 +91,7 @@ object PdfReportBuilder {
     // locale happened to be active then — and it could only ever capture
     // Locale.getDefault() (the system locale) anyway. Instead buildHtml() derives
     // the locale from its Context (see formattingLocale()) and builds these
-    // formatters per call. Only the locale-INDEPENDENT job-name formatter (a
-    // purely numeric timestamp pattern) is safe to keep as a shared constant.
-    private val JOBNAME_FMT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").withZone(ZoneId.systemDefault())
+    // formatters per call.
 
     /**
      * Builds a job/file name for the report, e.g. `libellus_potionis_report_20260603_143000.pdf`.
@@ -109,7 +106,7 @@ object PdfReportBuilder {
      *   looks unfinished and hides the file type from the user. Appending `.pdf` makes
      *   the dialog pre-fill a complete, recognisable file name.
      */
-    fun jobName(now: Instant = Instant.now()): String = "libellus_potionis_report_${JOBNAME_FMT.format(now)}.pdf"
+    fun jobName(now: Instant = Instant.now()): String = ExportFileName.of("report", "pdf", now)
 
     /**
      * Renders the full two-page report as a self-contained HTML string.
