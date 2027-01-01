@@ -273,13 +273,22 @@ swift-tests: require-macos
 # the generic destination only compiles. xcodebuild boots it, and lists the
 # available ones if there is none of that name. The scheme holds PotillusTests
 # alone; the UI tests belong to the screenshot capture and its own scheme.
+#
+# The run is also written to a result bundle, from which ios-device-test-summary.py
+# reads the number of tests. It fails the target if none has run. xcodebuild refuses
+# to write to a bundle that exists, so the one of an earlier run is deleted first.
+IOS_TEST_RESULTS := build/DeviceTests.xcresult
 device-tests: require-macos project
 	@command -v xcodebuild >/dev/null 2>&1 || { echo "device-tests: 'xcodebuild' not found -- install Xcode and its command-line tools." >&2; exit 1; }
+	mkdir -p build
+	rm -rf "$(IOS_TEST_RESULTS)"
 	xcodebuild \
 	    -project Potillus.xcodeproj \
 	    -scheme Potillus \
 	    -destination 'platform=iOS Simulator,name=$(IOS_SIM_DEVICE)' \
+	    -resultBundlePath "$(IOS_TEST_RESULTS)" \
 	    test
+	python3 ../tools/ios-device-test-summary.py "$(IOS_TEST_RESULTS)"
 
 # cover-check: the iOS coverage gate -- the counterpart of Android's :app:koverVerify.
 # It runs the PotillusKit suite with coverage (command-line, NO simulator) and
@@ -319,9 +328,10 @@ format: require-macos swiftlint-check
 # =============================================================================
 
 # clean removes the build OUTPUT. build/ holds the xcarchive, the exported .ipa,
-# the generated ExportOptions.plist and the iOS SBOM; PotillusKit/.build and
-# PotillusKit/.swiftpm are SwiftPM's own caches from `swift test`. Every path is
-# git-ignored (see ios/.gitignore), which is why a plain rm -rf of them is safe.
+# the generated ExportOptions.plist, the iOS SBOM and the results of the device
+# tests; PotillusKit/.build and PotillusKit/.swiftpm are SwiftPM's own caches from
+# `swift test`. Every path is git-ignored (see ios/.gitignore), which is why a plain
+# rm -rf of them is safe.
 clean:
 	rm -rf build
 	rm -rf PotillusKit/.build PotillusKit/.swiftpm

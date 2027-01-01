@@ -39,6 +39,7 @@ package de.godisch.potillus
 //      If the settings cannot be read, UiGate becomes UNREADABLE: the app shows a
 //      message with a "Try again" button and stays closed, because it does not
 //      know whether a lock is set. The button repeats this step.
+//      Steps 2 and 3 wait until the Activity is started; see openGate().
 //   2. If biometric is enabled:
 //      a. Set UiGate to BIOMETRIC (blank screen – no UI shown yet).
 //      b. Show the BiometricPrompt — WITHOUT first asking whether the device
@@ -126,6 +127,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.withStarted
 import de.godisch.potillus.BuildConfig
 import de.godisch.potillus.domain.AppLock
 import de.godisch.potillus.ui.component.SettingsUnreadableNotice
@@ -349,6 +351,16 @@ class MainActivity : AppCompatActivity() {
      * Falling back to the defaults would do just that, because by default the lock
      * is off.
      *
+     * WHY THE DECISION WAITS FOR THE ACTIVITY TO BE STARTED. Reading the settings
+     * takes a moment, and the user can leave the app during it. Once the Activity
+     * has saved its state, [BiometricPrompt] ignores a call to `authenticate` and
+     * reports nothing back. The gate would stay at [UiGate.BIOMETRIC], a blank
+     * surface without a prompt, and [onStart] would not repeat the call, because
+     * [backgroundedAt] is only set for an authenticated session. [withStarted] runs
+     * its block at once if the Activity is started, and otherwise when it returns.
+     * The whole decision sits inside it, so that [isReauthDueToInactivity] measures
+     * the time up to the return.
+     *
      * @param app The [PotillusApp] singleton that owns the preferences.
      */
     private fun openGate(app: PotillusApp) {
@@ -360,34 +372,36 @@ class MainActivity : AppCompatActivity() {
                 _uiGate.value = UiGate.UNREADABLE
                 return@launch
             }
-            biometricEnabled = settings.biometricEnabled
+            withStarted {
+                biometricEnabled = settings.biometricEnabled
 
-            // Require authentication when a lock is set AND either we have never
-            // authenticated in this process OR the app has been backgrounded longer
-            // than the inactivity threshold. The staleness term is what closes the
-            // warm-start hole: a recreated Activity whose process kept the static
-            // isAuthenticatedThisSession == true must still re-prompt once enough
-            // time has passed (backgroundedAt is process-global — see its KDoc).
-            // No isBiometricAvailable() term here, on purpose: an armed lock on a
-            // device that can no longer authenticate must fail CLOSED (the prompt
-            // errors, the Activity finishes), not open. See STARTUP SEQUENCE 2b.
-            val promptFirst = AppLock.requiresPrompt(
-                lockEnabled = biometricEnabled,
-                lockedByHand = lockedByHand,
-                authenticated = isAuthenticatedThisSession,
-                expired = isReauthDueToInactivity(),
-            )
-            if (promptFirst) {
-                isAuthenticatedThisSession = false
-                backgroundedAt = 0L
-                _uiGate.value = UiGate.BIOMETRIC
-                showBiometricPrompt(app)
-            } else {
-                // Lock off, or already authenticated and still fresh.
-                // Consume any pending background timestamp so a later configuration
-                // change (which skips onStop) cannot read it as stale and re-prompt.
-                backgroundedAt = 0L
-                _uiGate.value = UiGate.READY
+                // Require authentication when a lock is set AND either we have never
+                // authenticated in this process OR the app has been backgrounded longer
+                // than the inactivity threshold. The staleness term is what closes the
+                // warm-start hole: a recreated Activity whose process kept the static
+                // isAuthenticatedThisSession == true must still re-prompt once enough
+                // time has passed (backgroundedAt is process-global — see its KDoc).
+                // No isBiometricAvailable() term here, on purpose: an armed lock on a
+                // device that can no longer authenticate must fail CLOSED (the prompt
+                // errors, the Activity finishes), not open. See STARTUP SEQUENCE 2b.
+                val promptFirst = AppLock.requiresPrompt(
+                    lockEnabled = biometricEnabled,
+                    lockedByHand = lockedByHand,
+                    authenticated = isAuthenticatedThisSession,
+                    expired = isReauthDueToInactivity(),
+                )
+                if (promptFirst) {
+                    isAuthenticatedThisSession = false
+                    backgroundedAt = 0L
+                    _uiGate.value = UiGate.BIOMETRIC
+                    showBiometricPrompt(app)
+                } else {
+                    // Lock off, or already authenticated and still fresh.
+                    // Consume any pending background timestamp so a later configuration
+                    // change (which skips onStop) cannot read it as stale and re-prompt.
+                    backgroundedAt = 0L
+                    _uiGate.value = UiGate.READY
+                }
             }
         }
     }

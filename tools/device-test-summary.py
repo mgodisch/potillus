@@ -24,13 +24,18 @@
 # =============================================================================
 
 """
-device-test-summary.py -- say how many Android device tests ran, and which failed.
+device-test-summary.py -- say how many Android device tests ran, and fail if none did.
 
 WHY
     `connectedDebugAndroidTest` prints "BUILD SUCCESSFUL" and no number. A log
     that says no more cannot tell a full run from one that skipped half of its
     tests, and after a failure the names are easier to find in one place than
     between the stack traces. On iOS xcodebuild prints both by itself.
+
+    "BUILD SUCCESSFUL" does not even say that a test ran. The test engine of the
+    Android Gradle Plugin (read in version 1.0.8) catches every exception of its
+    runner, logs it and ends the run as if it were complete. If adb cannot reach the
+    device, for example, the result file holds no test and Gradle succeeds.
 
 WHAT IT READS
     The Android Gradle Plugin writes one JUnit-style XML file per device,
@@ -49,9 +54,14 @@ WHAT IT PRINTS
         device-test-summary: skipped <class>.<method>
 
 EXIT
-    0 also when tests have failed or no result exists. This is a REPORTING step
-    like tools/kover-summary.py: the test run before it has already failed the
-    target. 1 only when a result file exists and cannot be read.
+    0 when at least one test ran and none failed. 1 in every other case:
+
+    - There is no result file, or none of the tests in it ran. Skipped tests do not
+      count: a run that skips everything has checked nothing.
+    - A test failed. Gradle reports most of these itself, but not a run that breaks
+      off between two tests. For that the engine adds a failed entry with the name
+      `testRunFailed` to the file, and only the file shows it.
+    - A result file cannot be read.
 """
 
 import sys
@@ -80,8 +90,11 @@ def main():
     directory = Path(sys.argv[1]) if len(sys.argv) > 1 else repo_root() / RESULTS
     files = sorted(directory.rglob("TEST-*.xml"))
     if not files:
-        print(f"device-test-summary: no test results below {directory}; no test has run.")
-        return 0
+        print(
+            f"device-test-summary: no test results below {directory}; no test has run.",
+            file=sys.stderr,
+        )
+        return 1
 
     names = {"passed": [], "failed": [], "skipped": []}
     for path in files:
@@ -102,7 +115,13 @@ def main():
         print(f"device-test-summary: FAILED  {name}")
     for name in names["skipped"]:
         print(f"device-test-summary: skipped {name}")
-    return 0
+    if not names["passed"] and not names["failed"]:
+        print(
+            "device-test-summary: no test has run. The output of Gradle above names the cause.",
+            file=sys.stderr,
+        )
+        return 1
+    return 1 if names["failed"] else 0
 
 
 if __name__ == "__main__":

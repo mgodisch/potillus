@@ -181,8 +181,7 @@ security-relevant fix is recorded in the release notes
 ([CHANGELOG.md](CHANGELOG.md)) and in the corresponding GitLab release. Each
 advisory states, to the extent possible, the affected version(s), how a user
 can determine whether they are affected, and the remediation — updating to the
-fixed version, which is distributed through
-[F-Droid](https://f-droid.org/packages/de.godisch.potillus/).
+fixed version through the channel the app was installed from.
 
 ## Scope
 
@@ -197,10 +196,11 @@ Libellus Potionis is maintained by a single volunteer maintainer and follows a
 rolling-release model: only the **latest released version** is supported. Fixes
 ship in a new release rather than being back-ported, so a version stops receiving
 security updates as soon as its successor appears, and users receive fixes by
-updating. Releases are distributed through
-[F-Droid](https://f-droid.org/packages/de.godisch.potillus/) on a best-effort
-basis. Should the project ever be discontinued, that is announced in the README,
-after which no further updates follow.
+updating. Releases are distributed on a best-effort basis through the channels
+named in [README.md](README.md). Each store reviews or builds a release on its own
+schedule, so the same version can arrive at different times. Should the project
+ever be discontinued, that is announced in the README, after which no further
+updates follow.
 
 Bug reports and questions go to the
 [GitLab issue tracker](https://gitlab.com/godisch/potillus/-/issues); suspected

@@ -299,6 +299,10 @@ planned to change.
   The report takes the longest and the current abstinence within its period. The
   Statistics screen takes them from the date set under "Statistics From" up to
   today. The user's guide says so.
+- **The Statistics screen starts with zeros.** Until the database has answered for
+  the first time, both apps show 0.0 g, and Android adds "No data for this period".
+  That state looks the same as a period without entries. How long it is visible has
+  not been measured; it ends with the first answer of the local database.
 
 ## Explicitly out of scope (what the project will not do)
 

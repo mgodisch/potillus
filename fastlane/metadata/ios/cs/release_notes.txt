@@ -1,15 +1,1 @@
-Opraveno: dny pití za měsíc a kalendářní data v PDF zprávách, vzácná ztráta nastavení.
-
-Pruhy limitů jsou modré a zčervenají až nad limitem.
-
-Na začátku měsíce nebo roku teď statistika započítává všechny dny nad 7denními limity a trend před prvním nápojem už neukazuje pokles.
-
-Po změně časového pásma se aplikace hned řídí místním dnem.
-
-Při jazyku „(Systémové)“ jsou záhlaví sloupců v CSV exportu v jazyce aplikace.
-
-Tlačítka nahoře v oknech pro záznam, nápoj a export jsou nyní symboly; názvy oken jsou tak vidět celé.
-
-Alternativní symboly stavu jsou v tmavém režimu lépe vidět.
-
-Dotaz při importu se zavře i klepnutím vedle něj.
+Opraveno: ve vzácných případech export PDF nikdy neskončil a šlo ho zopakovat až po restartu aplikace. Teď se místo toho zobrazí chybové hlášení.

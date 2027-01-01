@@ -40,6 +40,27 @@ apply to it are stated in the accompanying COPYING.md file.
 
 ---
 
+## v0.89.0
+
+Fix start with a lock and PDF export on iOS
+
+### Added
+
+- A test covers a web process that ends during the PDF export on iOS.
+
+### Changed
+
+- The blood alcohol estimate on Android is red at every level.
+- The privacy policy names the notes of an entry and the place of a CSV export.
+- `make report-pdfs-android` turns off the print services of the device during its run.
+
+### Fixed
+
+- The unlock prompt on Android after leaving the app during its start.
+- The PDF export on iOS reports the end of the web process.
+- `make device-tests-android` and `make device-tests-ios` fail if no test has run or the run breaks off.
+- `make ios-sbom` deletes the SBOM of an earlier run first.
+
 ## v0.88.0
 
 Fix report figures, trend and CSV headers

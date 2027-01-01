@@ -1,15 +1,1 @@
-Poprawiono dni picia na miesiąc i daty w raportach PDF oraz rzadką utratę ustawień.
-
-Paski limitów są niebieskie, a czerwone dopiero powyżej limitu.
-
-Na początku miesiąca lub roku statystyka liczy teraz wszystkie dni powyżej limitów 7-dniowych, a trend nie pokazuje już spadku przed pierwszym napojem.
-
-Po zmianie strefy czasowej aplikacja od razu przyjmuje lokalny dzień.
-
-Przy języku „(Systemowy)” nagłówki kolumn w eksporcie CSV są w języku aplikacji.
-
-Przyciski u góry okien wpisu, napoju i eksportu są teraz symbolami, dzięki czemu tytuły widać w całości.
-
-Alternatywne symbole stanu są lepiej widoczne w trybie ciemnym.
-
-Pytanie przy imporcie zamyka się także po stuknięciu obok niego.
+Poprawiono: w rzadkich przypadkach eksport PDF nigdy się nie kończył i można go było powtórzyć dopiero po ponownym uruchomieniu aplikacji. Teraz pojawia się komunikat o błędzie.

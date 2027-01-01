@@ -1,0 +1,3 @@
+Korrigiert: Wer die App bei aktiver biometrischer Sperre schon während des Starts verließ, fand danach einen leeren Bildschirm ohne Entsperrabfrage vor.
+
+Die Promille-Schätzung ist jetzt immer rot. Sie sagt nicht, ob du fahrtüchtig bist.

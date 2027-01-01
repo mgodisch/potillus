@@ -1,0 +1,3 @@
+Opgelost: als je de app tijdens het opstarten verliet terwijl het biometrische slot aanstond, kwam je terug op een leeg scherm zonder ontgrendelverzoek.
+
+De promille-schatting is nu altijd rood. Ze vertelt je niet of je nog mag rijden.

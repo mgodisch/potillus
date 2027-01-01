@@ -1,15 +1,1 @@
-Corrección: días de consumo al mes y fechas en los informes PDF, pérdida ocasional de ajustes.
-
-Las barras de límite son azules, y rojas solo por encima del límite.
-
-Al comienzo de un mes o año cuentan todos los días por encima de los límites de 7 días, y la tendencia ya no muestra un descenso antes de la primera bebida.
-
-Tras un cambio de zona horaria, la aplicación sigue de inmediato el día local.
-
-Con el idioma «(Sistema)», los encabezados de columna de la exportación CSV están en el idioma de la app.
-
-Los botones superiores de las ventanas de entrada, bebida y exportación son ahora símbolos, y los títulos se ven completos.
-
-Los símbolos de estado alternativos se distinguen mejor en modo oscuro.
-
-La pregunta de la importación también se cierra al tocar fuera de ella.
+Corrección: en casos raros, la exportación a PDF no terminaba nunca y solo se podía repetir tras reiniciar la app. Ahora aparece un mensaje de error.

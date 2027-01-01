@@ -1,0 +1,3 @@
+Rättat: Om du lämnade appen medan den startade och det biometriska låset var på kom du tillbaka till en tom skärm utan upplåsning.
+
+Promilleuppskattningen är nu alltid röd. Den talar inte om för dig om du är körduglig.

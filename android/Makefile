@@ -323,6 +323,12 @@ unit-tests: prereq
 # connectedDebugAndroidTest. Needs a CONNECTED device -- it asserts one is attached
 # and wakes it -- so it is kept out of the device-free build layer and out of the
 # `android` umbrella; the root drives it as `device-tests-android`.
+#
+# Gradle's own verdict is not enough. When the test engine cannot reach the device,
+# it logs the exception and ends without a test, and Gradle reports BUILD SUCCESSFUL.
+# device-test-summary.py therefore reads the result files and fails the target if no
+# test has run or one of them failed. It sits here and not in the root target, so
+# that the GitHub workflow, which calls this target directly, is covered too.
 device-tests: prereq
 	# A connected device/emulator (state "device") is required. `set -x` traces the
 	# probe so the adb command is visible at the point it runs; grep aborts here if
@@ -337,7 +343,15 @@ device-tests: prereq
 	adb shell svc power stayon true
 	adb shell input keyevent KEYCODE_WAKEUP
 	adb shell wm dismiss-keyguard
-	./gradlew connectedDebugAndroidTest $(SCREENSHOT_EXCLUDE_FLAG)
+	# The results of an earlier run are deleted first. Without that, a run that ends
+	# before its first test would be judged by the files of the run before it.
+	rm -rf app/build/outputs/androidTest-results
+	# The summary also runs after a failure, to name the failed tests in one place.
+	# `|| status=...` keeps `-e` from ending the recipe before that.
+	status=0
+	./gradlew connectedDebugAndroidTest $(SCREENSHOT_EXCLUDE_FLAG) || status=$$?
+	python3 ../tools/device-test-summary.py || status=$$?
+	exit "$$status"
 
 # ktlintCheck enforces the Kotlin style (otherwise only wired into Gradle's
 # `check`); lintDebug runs Android lint. Both are build-breaking here, so a style

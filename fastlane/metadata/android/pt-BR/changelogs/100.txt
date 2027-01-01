@@ -1,0 +1,3 @@
+Correção: se você saísse do app durante a inicialização com o bloqueio biométrico ativado, ao voltar encontrava uma tela vazia sem o pedido de desbloqueio.
+
+A estimativa de teor alcoólico agora aparece sempre em vermelho. Ela não indica se você está em condições de dirigir.

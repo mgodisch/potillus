@@ -1,15 +1,1 @@
-Opgelost: drinkdagen per maand en datums in PDF-rapporten, zeldzaam verlies van instellingen.
-
-De limietbalken zijn blauw en worden pas boven de limiet rood.
-
-Aan het begin van een maand of jaar tellen nu alle dagen boven de 7-dagenlimieten mee, en de trend toont geen daling meer vóór het eerste drankje.
-
-Na een wisseling van tijdzone volgt de app meteen de lokale dag.
-
-Met de taal “(Systeem)” staan de kolomkoppen in de CSV-export in de taal van de app.
-
-De knoppen boven in de vensters voor invoer, drank en export zijn nu symbolen, zodat de titels volledig te lezen zijn.
-
-De alternatieve statussymbolen zijn beter te zien in de donkere modus.
-
-De vraag bij het importeren sluit ook als je ernaast tikt.
+Opgelost: in zeldzame gevallen werd de PDF-export nooit voltooid en kon je die pas herhalen na het herstarten van de app. Nu verschijnt er een foutmelding.

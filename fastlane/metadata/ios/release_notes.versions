@@ -15,24 +15,24 @@
 # Format: one "<locale> <version>" per line; blank lines and #-comments ignored.
 # Kept OUTSIDE the locale directories on purpose, so fastlane deliver -- which
 # reads only the per-locale folders -- never uploads it to App Store Connect.
-cs 0.88.0
-da 0.88.0
-de-DE 0.88.0
-el 0.88.0
-en-US 0.88.0
-es-ES 0.88.0
-fr-FR 0.88.0
-it 0.88.0
-ja 0.88.0
-ko 0.88.0
-nl-NL 0.88.0
-no 0.88.0
-pl 0.88.0
-pt-BR 0.88.0
-pt-PT 0.88.0
-ro 0.88.0
-ru 0.88.0
-sv 0.88.0
-uk 0.88.0
-zh-Hans 0.88.0
-zh-Hant 0.88.0
+cs 0.89.0
+da 0.89.0
+de-DE 0.89.0
+el 0.89.0
+en-US 0.89.0
+es-ES 0.89.0
+fr-FR 0.89.0
+it 0.89.0
+ja 0.89.0
+ko 0.89.0
+nl-NL 0.89.0
+no 0.89.0
+pl 0.89.0
+pt-BR 0.89.0
+pt-PT 0.89.0
+ro 0.89.0
+ru 0.89.0
+sv 0.89.0
+uk 0.89.0
+zh-Hans 0.89.0
+zh-Hant 0.89.0

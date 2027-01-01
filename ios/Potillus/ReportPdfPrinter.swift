@@ -50,9 +50,10 @@ import WebKit
 //   which is what `PaperSizedRenderer` below does. Same result, no reflection, and
 //   the compiler checks it.
 //
-// This file cannot be unit-tested: it needs a screen, a web engine and a run loop.
-// Everything that can be tested sits outside it — the HTML into `ReportRenderer`,
-// the file name into `ReportJob`.
+// What this file draws cannot be unit-tested: it needs a screen, a web engine and a
+// run loop. Everything that can be tested sits outside it — the HTML into
+// `ReportRenderer`, the file name into `ReportJob`. The one exception is the end of
+// the web process, which `ReportPdfPrinterTests` reports to the delegate by hand.
 // =============================================================================
 
 @MainActor
@@ -349,6 +350,16 @@ extension ReportPdfPrinter: WKNavigationDelegate {
         withError error: Error
     ) {
         continuation?.resume(throwing: Failure.webViewFailed(error.localizedDescription))
+        continuation = nil
+    }
+
+    /// iOS has ended the process that lays out the page, usually for lack of memory.
+    ///
+    /// None of the three methods above is called then. Without this one the caller
+    /// would wait forever, and the export menu would stay disabled until the app is
+    /// started again.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        continuation?.resume(throwing: Failure.webViewFailed("the web content process ended"))
         continuation = nil
     }
 }

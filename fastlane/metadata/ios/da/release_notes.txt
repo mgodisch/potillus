@@ -1,15 +1,1 @@
-Rettet: drikkedage pr. måned og datoer i PDF-rapporter, sjældent tab af indstillinger.
-
-Grænsebjælkerne er blå og bliver først røde over grænsen.
-
-I begyndelsen af en måned eller et år tæller statistikken nu alle dage over 7-dages-grænserne med, og tendensen viser ikke længere et fald før den første drik.
-
-Efter et skift af tidszone følger appen straks den lokale dag.
-
-Med sproget „(System)“ står kolonneoverskrifterne i CSV-eksporten på appens sprog.
-
-Knapperne øverst i vinduerne for post, drik og eksport er nu symboler, så titlerne vises i fuld længde.
-
-De alternative statussymboler er lettere at se i mørk tilstand.
-
-Spørgsmålet ved import lukkes også, når du trykker ved siden af det.
+Rettet: I sjældne tilfælde blev PDF-eksporten aldrig færdig og kunne først gentages efter en genstart af appen. Nu vises der i stedet en fejlmeddelelse.

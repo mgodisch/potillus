@@ -1,0 +1,3 @@
+Opraveno: pokud jste při zapnutém biometrickém zámku opustili aplikaci už během spouštění, zůstala po návratu prázdná obrazovka bez výzvy k odemknutí.
+
+Odhad promile je teď vždy červený. Neříká, zda jste způsobilí řídit.

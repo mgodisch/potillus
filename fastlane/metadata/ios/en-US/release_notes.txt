@@ -1,15 +1,1 @@
-Fixed: drinking days per month and dates in PDF reports, a rare loss of the settings.
-
-The limit bars are blue and turn red only above the limit.
-
-At the start of a month or year, the statistics now count every day over the 7-day limits, and the trend no longer shows a fall before the first drink.
-
-After a change of time zone, the app follows the local day at once.
-
-With the language “(System)”, the column headers in the CSV export are in the language of the app.
-
-The buttons at the top of the entry, drink and export sheets are now symbols, so the titles are shown in full.
-
-The alternative status symbols are easier to see in dark mode.
-
-The import question also closes when you tap beside it.
+Fixed: in rare cases, the PDF export never finished and could only be repeated after restarting the app. The app now shows an error message instead.

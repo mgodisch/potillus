@@ -220,8 +220,9 @@ feature-graphics-existing-android: $(wildcard $(META)/*/images/featureGraphic.pn
 # dialogs, with the file name PRE-FILLED as potillus_report_<locale>.pdf. On a
 # device whose dialogs it does not know, it leaves them open for you to confirm.
 # The test is gated by `-e reportExport true`, so ordinary test runs never open a
-# dialog. Run it on a device whose print stack offers "Save as PDF". To export only
-# some locales: make report-pdfs-android SCREENSHOT_LOCALES="de-DE uk"
+# dialog. Run it on a device whose print stack offers "Save as PDF". The device's
+# print services are off during the run and get their old state back at the end. To
+# export only some locales: make report-pdfs-android SCREENSHOT_LOCALES="de-DE uk"
 report-pdfs-android:
 	# A connected device/emulator (state "device") is required; fail fast BEFORE the
 	# build. `set -x` traces the probe so the adb command is visible AT the point it
@@ -248,6 +249,33 @@ report-pdfs-android:
 	# them but saves "potillus_report_uk (1).pdf" beside them, and the pull below
 	# would then fetch the OLD file under the expected name.
 	adb shell 'rm -f /sdcard/Download/potillus_report_*.pdf'
+	# Turn the print services off for the run. They are what finds printers in the
+	# network, and as soon as one is found, the print dialog may ask for a
+	# destination. ReportExportTest does not choose one: its button would print on
+	# paper if the choice went wrong. "Save as PDF" belongs to the dialog itself, not
+	# to a service, so it stays and is the only destination left.
+	# The setting holds the services that are OFF, as component names joined by ":".
+	# All installed ones go in, because the vendor decides which ones a device has.
+	PRINT_SERVICES="$$(adb shell cmd package query-services --brief -a android.printservice.PrintService | grep -oE '[^[:space:]]+/[^[:space:]]+' | paste -sd: - || true)"
+	PRINT_SERVICES_OFF="$$(adb shell settings get secure disabled_print_services)"
+	# Undo the changes to the device no matter how this recipe exits, Ctrl-C included.
+	# `settings get` prints "null" for a setting that does not exist. Writing that word
+	# back would store it as a value, so the setting is deleted in that case; an empty
+	# one means the same to Android. A failure only warns: the exit status of the run
+	# must stay the one that the recipe ended with.
+	restore_device() {
+	    adb shell svc power stayon false || true
+	    case "$$PRINT_SERVICES_OFF" in
+	        ""|null) adb shell settings delete secure disabled_print_services >/dev/null ;;
+	        *)       adb shell "settings put secure disabled_print_services '$$PRINT_SERVICES_OFF'" ;;
+	    esac || echo "report-pdfs-android: the print services are still off; turn them on in the device's printing settings." >&2
+	}
+	trap restore_device EXIT
+	# The inner quotes are for the device's shell, which parses the command a second
+	# time: a component name may contain a "$$".
+	if [ -n "$$PRINT_SERVICES" ]; then
+	    adb shell "settings put secure disabled_print_services '$$PRINT_SERVICES'"
+	fi
 	# Keep the screen awake: the dialogs cannot be confirmed on a dark one.
 	adb shell svc power stayon true
 	adb shell input keyevent KEYCODE_WAKEUP
@@ -274,7 +302,6 @@ report-pdfs-android:
 	        MISSING="$$MISSING $$loc"
 	    fi
 	done
-	adb shell svc power stayon false || true
 	# Rasterize 07/08 from the freshly pulled PDFs (timestamp-driven), then validate
 	# the report pages against Play's phone-screenshot rules. Deliberately does NOT
 	# cascade the feature graphics: they also need 01 from strand A, so

@@ -1,0 +1,3 @@
+Corectat: dacă părăseai aplicația în timpul pornirii, cu blocarea biometrică activată, la revenire găseai un ecran gol, fără solicitarea de deblocare.
+
+Estimarea BAC este acum întotdeauna roșie. Nu arată dacă ești în stare să conduci.

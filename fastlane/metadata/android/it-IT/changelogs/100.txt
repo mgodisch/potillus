@@ -1,0 +1,3 @@
+Corretto: se uscivi dall’app durante l’avvio con il blocco biometrico attivo, al ritorno trovavi una schermata vuota senza richiesta di sblocco.
+
+La stima del tasso alcolemico ora è sempre in rosso. Non indica se sei in condizione di guidare.

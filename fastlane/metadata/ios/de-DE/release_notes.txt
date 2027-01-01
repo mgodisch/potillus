@@ -1,15 +1,1 @@
-Korrigiert: Trinktage pro Monat und Datumsangaben in PDF-Berichten, seltener Verlust der Einstellungen.
-
-Die Limitbalken sind blau und erst über dem Limit rot.
-
-Am Anfang eines Monats oder Jahres zählt die Statistik jetzt alle Tage über den 7-Tage-Limits mit, und der Trend zeigt vor dem ersten Getränk keinen Rückgang mehr.
-
-Nach einem Wechsel der Zeitzone richtet sich die App sofort nach dem Tag vor Ort.
-
-Bei der Sprache „(System)“ stehen die Spaltenköpfe im CSV-Export in der Sprache der App.
-
-Die Knöpfe oben in den Fenstern für Eintrag, Getränk und Export sind jetzt Symbole; die Titel sind dadurch vollständig zu lesen.
-
-Die alternativen Statussymbole sind im dunklen Modus besser zu erkennen.
-
-Die Frage beim Import schließt sich auch, wenn du daneben tippst.
+Korrigiert: In seltenen Fällen endete der PDF-Export nie und ließ sich erst nach einem Neustart der App wiederholen. Jetzt erscheint stattdessen eine Fehlermeldung.

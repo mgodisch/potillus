@@ -387,24 +387,19 @@ qa-ios:
 
 # device-tests-android: the on-device instrumentation tests (Compose UI /
 # Espresso). Delegates to the android `device-tests` target
-# (connectedDebugAndroidTest), which needs a connected device or emulator.
-#
-# `device-test-summary` is a REPORTING step like those of qa-android: Gradle prints
-# no number of tests. The results of an earlier run are deleted first. Without that,
-# a run that fails before its first test, for want of a device say, would be
-# followed by the numbers of the run before it.
+# (connectedDebugAndroidTest), which needs a connected device or emulator. That
+# target also prints the number of tests and fails if none has run.
 device-tests-android:
 	@log="device-tests-android.log"
 	$(QA_PROLOGUE)
-	rm -rf android/app/build/outputs/androidTest-results
 	qa_step environment bash -c 'uname -a; $(MAKE) --version | sed -n 1p; java -version 2>&1; python3 --version'
 	qa_step device-tests $(MAKE) -C android device-tests
-	qa_step device-test-summary python3 tools/device-test-summary.py
 	$(QA_EPILOGUE)
 
 # device-tests-ios: the iOS counterpart, the app target's XCTests on a simulator.
 # The simulator is the one the screenshot capture uses (IOS_SIM_DEVICE in
-# make/store.mk). No summary step: xcodebuild prints the numbers itself.
+# make/store.mk). The ios target also prints the number of tests and fails if none
+# has run.
 device-tests-ios:
 	@log="device-tests-ios.log"
 	$(QA_PROLOGUE)

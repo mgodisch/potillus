@@ -1,0 +1,3 @@
+Correção: se saísse da app durante o arranque com o bloqueio biométrico ativado, ao regressar encontrava um ecrã vazio sem o pedido de desbloqueio.
+
+A estimativa de teor alcoólico aparece agora sempre a vermelho. Não indica se está em condições de conduzir.

@@ -45,7 +45,7 @@ same change, and the Play Data safety form updated accordingly.
 
 # Privacy Policy — Libellus Potionis
 
-- **Last updated:** 2026-12-30
+- **Last updated:** 2027-01-01
 - **Application:** Libellus Potionis (package `de.godisch.potillus`)
 - **Developer:** Martin A. Godisch — <android@godisch.de> <ios@godisch.de>
 - **Source code:** <https://gitlab.com/godisch/potillus>
@@ -61,7 +61,7 @@ receives, stores, or has any access to your data.
 
 To do its job the app keeps the following **on your device only**:
 
-- Your drink log (beverages, amounts, timestamps).
+- Your drink log (beverages, amounts, timestamps, and any notes you add).
 - Your configured limits (daily grams of pure alcohol, rolling 7-day weekly
   grams, and the maximum number of drinking days per week).
 - On Android, your body weight, if you enter it, used solely for the on-device
@@ -100,7 +100,8 @@ operating system; the app never sees, receives, or stores your biometric data.
 
 The app can, only when you explicitly ask it to, produce:
 
-- a CSV export of your dataset to your device's Downloads folder,
+- a CSV export of your dataset, saved to the Downloads folder on Android and to a
+  place you choose on iOS,
 - a two-page PDF report intended for counseling appointments, and
 - a JSON backup to move data between your own devices.
 

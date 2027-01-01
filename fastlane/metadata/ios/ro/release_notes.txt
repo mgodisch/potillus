@@ -1,15 +1,1 @@
-Corectat: zilele de consum pe lună și datele calendaristice în rapoartele PDF, pierderea rară a setărilor.
-
-Barele limitelor sunt albastre, iar roșii doar peste limită.
-
-La începutul unei luni sau al unui an, statistica numără toate zilele peste limitele pe 7 zile, iar tendința nu mai arată o scădere înainte de prima băutură.
-
-După o schimbare a fusului orar, aplicația urmează imediat ziua locală.
-
-Cu limba „(Sistem)”, antetele coloanelor din exportul CSV sunt în limba aplicației.
-
-Butoanele din partea de sus a ferestrelor pentru înregistrare, băutură și export sunt acum simboluri, iar titlurile se văd în întregime.
-
-Simbolurile de stare alternative se văd mai bine în modul întunecat.
-
-Întrebarea de la import se închide și la atingerea zonei de lângă ea.
+Corectat: în cazuri rare, exportul PDF nu se încheia niciodată și putea fi repetat doar după repornirea aplicației. Acum apare un mesaj de eroare.

@@ -58,7 +58,6 @@ import de.godisch.potillus.l10n.formattingLocale
 import de.godisch.potillus.ui.component.*
 import de.godisch.potillus.ui.theme.dangerTextColor
 import de.godisch.potillus.ui.theme.successColor
-import de.godisch.potillus.ui.theme.warningColor
 
 /**
  * Today tab: the current logical day's entries, running gram total / limit
@@ -413,11 +412,11 @@ fun TodayScreen(
                                         "${bac.fmt1(locale)} ‰",
                                         modifier = Modifier.semantics { hideFromAccessibility() },
                                         style = MaterialTheme.typography.titleLarge,
-                                        color = when {
-                                            bac >= 0.5 -> dangerTextColor()
-                                            bac >= 0.3 -> warningColor()
-                                            else -> successColor()
-                                        },
+                                        // One colour for every level. A green or amber
+                                        // figure would read as "fit to drive", which
+                                        // the estimate cannot tell, and the legal limit
+                                        // differs between countries.
+                                        color = dangerTextColor(),
                                     )
                                 }
                             }

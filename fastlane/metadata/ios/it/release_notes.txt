@@ -1,15 +1,1 @@
-Corretti i giorni di consumo al mese e le date nei rapporti PDF e la rara perdita delle impostazioni.
-
-Le barre dei limiti sono blu e diventano rosse solo oltre il limite.
-
-All’inizio di un mese o anno contano tutti i giorni oltre i limiti di 7 giorni e la tendenza non mostra più un calo prima della prima bevanda.
-
-Dopo un cambio di fuso orario l’app segue subito il giorno locale.
-
-Con la lingua «(Sistema)», le intestazioni delle colonne nell’esportazione CSV sono nella lingua dell’app.
-
-I pulsanti in alto nelle finestre di registrazione, bevanda ed esportazione ora sono simboli, così i titoli si leggono per intero.
-
-I simboli di stato alternativi si distinguono meglio in modalità scura.
-
-La domanda durante l’importazione si chiude anche toccando fuori.
+Corretto: in rari casi l’esportazione PDF non terminava mai e si poteva ripetere solo dopo aver riavviato l’app. Ora compare un messaggio di errore.

@@ -240,9 +240,12 @@ release-android:
 # ios-sbom: the iOS CycloneDX SBOM from Package.resolved, normalized byte-stably by
 # the same sbom-normalize.py the Android SBOM uses. Standalone (build/inspect it
 # without a full release); release-ios invokes it before staging. Not Mac-gated --
-# it only reads Package.resolved with Python.
+# it only reads Package.resolved with Python. The document of an earlier run is
+# deleted first: qa-ios goes on after a failed step, and its sbom-inventory would
+# otherwise list that one.
 ios-sbom:
 	mkdir -p "$(IOS_BUILD_DIR)"
+	rm -f "$(IOS_SBOM)"
 	python3 tools/gen-ios-sbom.py "$(IOS_SBOM)" --version "$(VERSION)"
 	python3 tools/sbom-normalize.py "$(IOS_SBOM)"
 	@echo "ios-sbom: wrote $(IOS_SBOM)"

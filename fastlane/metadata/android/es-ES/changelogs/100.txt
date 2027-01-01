@@ -1,0 +1,3 @@
+Corrección: si salías de la app mientras se iniciaba con el bloqueo biométrico activado, al volver encontrabas una pantalla vacía sin la solicitud de desbloqueo.
+
+La estimación de alcoholemia ahora siempre aparece en rojo. No indica si estás en condiciones de conducir.
