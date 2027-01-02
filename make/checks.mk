@@ -74,13 +74,6 @@ check-report-labels:
 check-fixture-parity:
 	python3 tools/check-fixture-parity.py
 
-# check-report-pdfs: fail if a committed sample report is not two pages. The
-# report is designed as two sheets and the screenshot recipe rasterizes page one
-# and page two of it; a report that grows past the page silently drops its second
-# sheet and leaves a blank screenshot.
-check-report-pdfs:
-	python3 tools/check-report-pdfs.py
-
 # check-l10n: fail if a view holds a user-facing string literal not routed through
 # `Loc.string` -- such a literal would show in the system language, defeating the
 # in-app language picker in that one spot.
@@ -234,10 +227,10 @@ release-check:
 # that needs no device, no Mac and no network.
 check-static: check-ios-static check-ui-string-parity check-bestpractices-levels check-vex \
               check-report-labels check-fixture-parity check-plural-parity \
-              check-report-pdfs check-comment-history
+              check-comment-history
 
 .PHONY: check-headers check-makefile check-comment-history \
-        check-report-paper check-report-labels check-report-pdfs \
+        check-report-paper check-report-labels \
         check-fixture-parity check-l10n \
         check-l10n-parity check-plural-parity \
         check-typography \

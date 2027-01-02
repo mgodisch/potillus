@@ -71,9 +71,9 @@ IOS_SBOM         := $(IOS_BUILD_DIR)/libellus-potionis-ios-sbom.cdx.json
 STAGED_IOS_SBOM  := $(RELEASES_DIR)/$(RELEASE_ID)_$(VERSION_CODE)_ios_sbom.cdx.json
 
 # ── Release gates (presence of the device artifacts) ─────────────────────────
-# A release must ship the store screenshots and the report PDFs, and neither is
-# refreshed automatically (both need a device). These assert every locale's set is
-# present and fail with the capture/export command otherwise. $(1) = calling target.
+# A release must ship the store screenshots, and they are not refreshed automatically
+# (that needs a device). These assert every locale's set is present and fail with the
+# capture command otherwise. $(1) = calling target.
 require-android-screenshots = \
 	missing=""; \
 	for loc in $(SCREENSHOT_LOCALES); do \
@@ -87,20 +87,6 @@ require-android-screenshots = \
 	    for f in $$missing; do echo "    $$f" >&2; done; \
 	    echo "  These are captured on a device and never refreshed automatically." >&2; \
 	    echo "  Capture them first:  make screenshots-android" >&2; \
-	    exit 1; \
-	fi
-
-require-android-report-pdfs = \
-	missing=""; \
-	for loc in $(SCREENSHOT_LOCALES); do \
-	    f="$(REPORT_PDF_DIR)/potillus_report_$$loc.pdf"; \
-	    test -f "$$f" || missing="$$missing $$f"; \
-	done; \
-	if [ -n "$$missing" ]; then \
-	    echo "$(1): required report PDFs are missing:" >&2; \
-	    for f in $$missing; do echo "    $$f" >&2; done; \
-	    echo "  These are exported from the running app and never refreshed automatically." >&2; \
-	    echo "  Export them first:  make report-pdfs-android" >&2; \
 	    exit 1; \
 	fi
 
@@ -208,8 +194,8 @@ cover-check:
 # =============================================================================
 
 # release-android: gate, build, stage. In order it (1) asserts the store
-# screenshots and report PDFs are present, (2) refuses to overwrite an already-
-# staged (possibly published) artifact for this versionCode, (3) runs the read-only
+# screenshots are present, (2) refuses to overwrite an already-staged (possibly
+# published) artifact for this versionCode, (3) runs the read-only
 # invariant gate (tools/release-check.sh --release) and the coverage gate, (4)
 # builds the AAB, APK and SBOM via the Android Makefile, and (5) copies them into
 # releases/ under their canonical names. It never uploads -- that is the fastlane
@@ -217,7 +203,6 @@ cover-check:
 release-android:
 	@$(call require-osv-scanner,release-android)
 	@$(call require-android-screenshots,release-android)
-	@$(call require-android-report-pdfs,release-android)
 	@for f in "$(STAGED_AAB)" "$(STAGED_APK)" "$(STAGED_SBOM)"; do \
 	    if test -e "$$f"; then echo "release-android: staged file '$$f' already exists -- refusing to overwrite a staged release. Remove the releases/ artifacts for this versionCode (or bump versionCode) and re-run." >&2; exit 1; fi; \
 	done

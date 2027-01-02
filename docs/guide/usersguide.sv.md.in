@@ -289,11 +289,9 @@ _{{week}}_, _{{month}}_ eller _{{year}}_. Allt nedanför rättar sig efter det
 valet. _{{week}}_ betyder alltid ett glidande fönster på sju dagar som består
 av idag och de sex dagarna före. Varje beräkning ignorerar poster från före
 datumet _{{stats_from_label}}_ i _{{settings}}_. Finns inga poster i den
-valda perioden {{#android}}visar det första diagrammet gröna bockar,
-avsnitten _{{stats_time_of_day}}_ och _{{stats_category_breakdown}}_ saknas,
-och under _{{stats_weekday}}_ står det ”{{no_data}}”{{/android}}{{#ios}}står
-avsnitten kvar och visar nollor eller ”–”, medan _{{abstinent_days}}_
-fortfarande räknas{{/ios}}.
+valda perioden visar det första diagrammet gröna bockar, och under
+_{{stats_time_of_day}}_, _{{stats_weekday}}_ och
+_{{stats_category_breakdown}}_ står det ”{{no_data}}”.
 
 ### Bakåt i tiden
 

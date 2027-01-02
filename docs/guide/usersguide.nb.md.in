@@ -291,11 +291,9 @@ _{{week}}_, _{{month}}_ eller _{{year}}_. Alt nedenfor retter seg etter det
 valget. _{{week}}_ betyr alltid et glidende vindu på sju dager som består av
 i dag og de seks dagene før. Enhver beregning ser bort fra registreringer fra
 før datoen _{{stats_from_label}}_ i _{{settings}}_. Finnes det ingen
-registreringer i den valgte perioden, {{#android}}viser det første diagrammet
-grønne haker, avsnittene _{{stats_time_of_day}}_ og
-_{{stats_category_breakdown}}_ mangler, og under _{{stats_weekday}}_ står det
-«{{no_data}}»{{/android}}{{#ios}}blir avsnittene stående og viser nuller
-eller «–», mens _{{abstinent_days}}_ fortsatt telles{{/ios}}.
+registreringer i den valgte perioden, viser det første diagrammet grønne
+haker, og under _{{stats_time_of_day}}_, _{{stats_weekday}}_ og
+_{{stats_category_breakdown}}_ står det «{{no_data}}».
 
 ### Tilbake i tid
 

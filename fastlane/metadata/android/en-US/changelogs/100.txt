@@ -1,3 +1,5 @@
 Fixed: if you left the app while it was starting and the biometric lock was on, you came back to an empty screen without the unlock prompt.
 
 The blood alcohol estimate is now always red. It cannot tell you whether you are fit to drive.
+
+For periods without alcohol, Time of Day, Weekday and Categories in the statistics now read: “No data for this period.”

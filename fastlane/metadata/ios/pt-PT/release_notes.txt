@@ -1,1 +1,3 @@
 Correção: em casos raros, a exportação em PDF nunca terminava e só podia ser repetida depois de reiniciar a app. Agora aparece uma mensagem de erro.
+
+Em períodos sem álcool, as estatísticas mostram agora em hora do dia, dia da semana e categorias: «Sem dados para este período.»

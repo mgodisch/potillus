@@ -288,11 +288,9 @@ _{{week}}_, _{{month}}_ albo _{{year}}_. Wszystko poniżej odnosi się do tego
 wyboru. _{{week}}_ oznacza zawsze ruchome okno siedmiu dni złożone z dzisiaj
 i sześciu dni poprzednich. Każde obliczenie pomija wpisy sprzed daty
 _{{stats_from_label}}_ z _{{settings}}_. Jeśli w wybranym okresie nie ma
-wpisów, {{#android}}pierwszy wykres pokazuje zielone znaczniki, brakuje
-sekcji _{{stats_time_of_day}}_ i _{{stats_category_breakdown}}_, a pod
-_{{stats_weekday}}_ stoi „{{no_data}}”{{/android}}{{#ios}}sekcje zostają na
-miejscu i pokazują zera albo „–”, a _{{abstinent_days}}_ liczą się
-dalej{{/ios}}.
+wpisów, pierwszy wykres pokazuje zielone znaczniki, a pod
+_{{stats_time_of_day}}_, _{{stats_weekday}}_ i _{{stats_category_breakdown}}_
+stoi „{{no_data}}”.
 
 ### Cofanie się w czasie
 

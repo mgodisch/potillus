@@ -1,3 +1,5 @@
 Rettet: Hvis du forlod appen, mens den startede, og den biometriske lås var slået til, mødte du bagefter en tom skærm uden oplåsning.
 
 Promille-estimatet er nu altid rødt. Det fortæller dig ikke, om du er egnet til at køre.
+
+For perioder uden alkohol står der nu i statistikken under tidspunkt, ugedag og kategorier: „Ingen data for denne periode.“

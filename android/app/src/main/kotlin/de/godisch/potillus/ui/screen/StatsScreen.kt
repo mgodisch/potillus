@@ -500,87 +500,82 @@ fun StatsScreen(
             }
 
             // ── Time-of-day (hour) bar chart ──────────────────────────────
-            // Placed above the weekday chart and the category donut. Shown only
-            // when at least one hour has consumption in the selected period.
-            if (state.hourBucketAverages.any { it > 0.0 }) {
-                item {
-                    SectionCard {
-                        SectionTitle(stringResource(R.string.stats_time_of_day))
-                        Spacer(Modifier.height(12.dp))
-                        // Resolved here, in composable context, and handed over as
-                        // finished text: the chart takes a list, not a lambda.
-                        val hourSpoken = state.hourBucketAverages.mapIndexed { b, v ->
-                            hourBucketSpoken(b, v, locale)
-                        }
-                        ValueBarChart(
-                            // Eight 3-hour buckets; average grams/day printed above.
-                            values = state.hourBucketAverages,
-                            // The START HOUR, two digits, as iOS labels it: "00",
-                            // "03" … "21". The range form "0–3" needed twice the
-                            // width for the same information, and eight of them
-                            // crowded the axis on a narrow screen. The bucket's
-                            // span stays in the screen-reader text below.
-                            labelFor = { b -> "%02d".format(b * 3) },
-                            showValues = true,
-                            chartLabel = stringResource(R.string.stats_time_of_day),
-                            // The axis shows the start hour; the sentence states
-                            // the whole three-hour span, which is what the bar
-                            // actually covers.
-                            spoken = hourSpoken,
-                        )
+            // Placed above the weekday chart and the category donut. All three stay
+            // in place for a period without alcohol, as on iOS: each chart then shows
+            // the "no data" text on its own. A card that vanished would read as a
+            // missing feature.
+            item {
+                SectionCard {
+                    SectionTitle(stringResource(R.string.stats_time_of_day))
+                    Spacer(Modifier.height(12.dp))
+                    // Resolved here, in composable context, and handed over as
+                    // finished text: the chart takes a list, not a lambda.
+                    val hourSpoken = state.hourBucketAverages.mapIndexed { b, v ->
+                        hourBucketSpoken(b, v, locale)
                     }
+                    ValueBarChart(
+                        // Eight 3-hour buckets; average grams/day printed above.
+                        values = state.hourBucketAverages,
+                        // The START HOUR, two digits, as iOS labels it: "00",
+                        // "03" … "21". The range form "0–3" needed twice the
+                        // width for the same information, and eight of them
+                        // crowded the axis on a narrow screen. The bucket's
+                        // span stays in the screen-reader text below.
+                        labelFor = { b -> "%02d".format(b * 3) },
+                        showValues = true,
+                        chartLabel = stringResource(R.string.stats_time_of_day),
+                        // The axis shows the start hour; the sentence states
+                        // the whole three-hour span, which is what the bar
+                        // actually covers.
+                        spoken = hourSpoken,
+                    )
                 }
             }
 
             // ── Weekday profile bar chart ─────────────────────────────────
-            // Sits between the hour chart and the category donut. Shown only when
-            // at least one weekday occurred as a drink day in the period.
-            if (state.weekdayAverages.any { it != null }) {
-                item {
-                    SectionCard {
-                        SectionTitle(stringResource(R.string.stats_weekday))
-                        Spacer(Modifier.height(12.dp))
-                        // Short weekday names for the axis, in the same rotated
-                        // order as the values (locale's first weekday first).
-                        val weekdayLabels = state.weekdayOrder.map { iso ->
-                            DayOfWeek.of(iso)
-                                .getDisplayName(TextStyle.SHORT, locale).take(2)
-                        }
-                        // The same days written out, for the spoken form. The axis
-                        // has room for two letters; a reader has room for the word.
-                        val weekdaySpoken = state.weekdayOrder.mapIndexed { i, iso ->
-                            // `null`: no such weekday has counted yet, so there is
-                            // no average to speak of. The slot stays empty, too.
-                            val average = state.weekdayAverages.getOrNull(i)
-                            val weekday = DayOfWeek.of(iso).getDisplayName(TextStyle.FULL_STANDALONE, locale)
-                            if (average != null) {
-                                stringResource(R.string.a11y_caption_grams, weekday, average.fmt1(locale))
-                            } else {
-                                stringResource(R.string.a11y_caption_value, weekday, stringResource(R.string.no_data))
-                            }
-                        }
-                        ValueBarChart(
-                            // null (no such weekday counted) → 0.0 ⇒ empty slot.
-                            values = state.weekdayAverages.map { it ?: 0.0 },
-                            labelFor = { i -> weekdayLabels.getOrElse(i) { "" } },
-                            showValues = true,
-                            chartLabel = stringResource(R.string.stats_weekday),
-                            // The full weekday name, not the two-letter axis form:
-                            // "Di" and "Fr" reach a reader as "dei" and "Frau".
-                            spoken = weekdaySpoken,
-                        )
+            // Sits between the hour chart and the category donut.
+            item {
+                SectionCard {
+                    SectionTitle(stringResource(R.string.stats_weekday))
+                    Spacer(Modifier.height(12.dp))
+                    // Short weekday names for the axis, in the same rotated
+                    // order as the values (locale's first weekday first).
+                    val weekdayLabels = state.weekdayOrder.map { iso ->
+                        DayOfWeek.of(iso)
+                            .getDisplayName(TextStyle.SHORT, locale).take(2)
                     }
+                    // The same days written out, for the spoken form. The axis
+                    // has room for two letters; a reader has room for the word.
+                    val weekdaySpoken = state.weekdayOrder.mapIndexed { i, iso ->
+                        // `null`: no such weekday has counted yet, so there is
+                        // no average to speak of. The slot stays empty, too.
+                        val average = state.weekdayAverages.getOrNull(i)
+                        val weekday = DayOfWeek.of(iso).getDisplayName(TextStyle.FULL_STANDALONE, locale)
+                        if (average != null) {
+                            stringResource(R.string.a11y_caption_grams, weekday, average.fmt1(locale))
+                        } else {
+                            stringResource(R.string.a11y_caption_value, weekday, stringResource(R.string.no_data))
+                        }
+                    }
+                    ValueBarChart(
+                        // null (no such weekday counted) → 0.0 ⇒ empty slot.
+                        values = state.weekdayAverages.map { it ?: 0.0 },
+                        labelFor = { i -> weekdayLabels.getOrElse(i) { "" } },
+                        showValues = true,
+                        chartLabel = stringResource(R.string.stats_weekday),
+                        // The full weekday name, not the two-letter axis form:
+                        // "Di" and "Fr" reach a reader as "dei" and "Frau".
+                        spoken = weekdaySpoken,
+                    )
                 }
             }
 
             // ── Category breakdown donut chart ────────────────────────────
-            if (state.categoryBreakdown.isNotEmpty()) {
-                item {
-                    SectionCard {
-                        SectionTitle(stringResource(R.string.stats_category_breakdown))
-                        Spacer(Modifier.height(12.dp))
-                        CategoryDonutChart(data = state.categoryBreakdown)
-                    }
+            item {
+                SectionCard {
+                    SectionTitle(stringResource(R.string.stats_category_breakdown))
+                    Spacer(Modifier.height(12.dp))
+                    CategoryDonutChart(data = state.categoryBreakdown)
                 }
             }
 

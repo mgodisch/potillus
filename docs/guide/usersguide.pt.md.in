@@ -295,11 +295,9 @@ _{{week}}_, _{{month}}_ ou _{{year}}_. Tudo o que está por baixo se refere a
 essa escolha. _{{week}}_ significa sempre uma janela deslizante de sete dias
 formada por hoje e pelos seis dias anteriores. Cada cálculo ignora os
 registos anteriores à data _{{stats_from_label}}_ em _{{settings}}_. Se não
-houver registos no período escolhido, {{#android}}o primeiro gráfico mostra
-vistos verdes, as secções _{{stats_time_of_day}}_ e
-_{{stats_category_breakdown}}_ não aparecem, e em _{{stats_weekday}}_ lê-se
-«{{no_data}}»{{/android}}{{#ios}}as secções ficam onde estão e mostram zeros
-ou «–», enquanto os _{{abstinent_days}}_ continuam a ser contados{{/ios}}.
+houver registos no período escolhido, o primeiro gráfico mostra vistos
+verdes, e em _{{stats_time_of_day}}_, _{{stats_weekday}}_ e
+_{{stats_category_breakdown}}_ lê-se «{{no_data}}».
 
 ### Recuar no tempo
 

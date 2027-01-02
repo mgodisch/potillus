@@ -1,1 +1,3 @@
 Poprawiono: w rzadkich przypadkach eksport PDF nigdy się nie kończył i można go było powtórzyć dopiero po ponownym uruchomieniu aplikacji. Teraz pojawia się komunikat o błędzie.
+
+Dla okresów bez alkoholu statystyki pokazują teraz przy porze dnia, dniu tygodnia i kategoriach: „Brak danych dla tego okresu.”

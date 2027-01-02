@@ -142,7 +142,7 @@ Libellus Potionis には 4 つの画面があります。画面下端のバー�
 
 ## 集計する: 統計
 
-「{{statistics}}」画面は分析します。期間の長さは上で選びます。「{{week}}」「{{month}}」「{{year}}」です。その下のすべてがこの選択に従います。「{{week}}」は常に今日と直前 6 日間からなる移動する 7 日間の窓を指します。どの計算も、「{{settings}}」の「{{stats_from_label}}」より前の記録を無視します。選んだ期間に記録がない場合は、{{#android}}最初のグラフには緑のチェックマークが並び、「{{stats_time_of_day}}」と「{{stats_category_breakdown}}」のセクションは表示されず、「{{stats_weekday}}」には「{{no_data}}」と出ます{{/android}}{{#ios}}各セクションはそのまま残ってゼロまたは「–」を表示し、「{{abstinent_days}}」は引き続き数えられます{{/ios}}。
+「{{statistics}}」画面は分析します。期間の長さは上で選びます。「{{week}}」「{{month}}」「{{year}}」です。その下のすべてがこの選択に従います。「{{week}}」は常に今日と直前 6 日間からなる移動する 7 日間の窓を指します。どの計算も、「{{settings}}」の「{{stats_from_label}}」より前の記録を無視します。選んだ期間に記録がない場合は、最初のグラフには緑のチェックマークが並び、「{{stats_time_of_day}}」「{{stats_weekday}}」「{{stats_category_breakdown}}」には「{{no_data}}」と出ます。
 
 ### 時間をさかのぼる
 

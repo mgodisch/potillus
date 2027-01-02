@@ -1,3 +1,5 @@
 Correção: se você saísse do app durante a inicialização com o bloqueio biométrico ativado, ao voltar encontrava uma tela vazia sem o pedido de desbloqueio.
 
 A estimativa de teor alcoólico agora aparece sempre em vermelho. Ela não indica se você está em condições de dirigir.
+
+Em períodos sem álcool, as estatísticas agora mostram em horário do dia, dia da semana e categorias: “Sem dados para este período.”

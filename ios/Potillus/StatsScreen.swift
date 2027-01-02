@@ -44,7 +44,8 @@ import UniformTypeIdentifiers
 //     yet. The trend row shows a dash.
 //   - A weekday average of `nil`: no such weekday fell in the period. Its bar is
 //     omitted, which is different from a bar of height zero (a dry Tuesday).
-//   - An empty `categoryBreakdown`: nothing was drunk. No empty pie.
+//   - `hasDrinkDays == false`: nothing was drunk. The three breakdowns say so in
+//     words, where their charts would be empty (see `breakdown`).
 // =============================================================================
 
 struct StatsScreen: View {
@@ -317,14 +318,9 @@ struct StatsScreen: View {
     // ── Breakdowns ───────────────────────────────────────────────────────────
 
     private var categories: some View {
-        Section(Loc.string("Categories", locale: locale)) {
+        breakdown(Loc.string("Categories", locale: locale)) {
             // Whole percent that add up to 100, by the rule the PDF report uses too.
             let percents = StatsAggregator.wholePercents(model.state.categoryBreakdown)
-            // Shown even for a period with nothing in it, like the time-of-day and
-            // weekday sections above: an empty ring is "you drank nothing", a
-            // vanished section is "this app has no such feature". The reader cannot
-            // tell the second from a bug. Android hides its card here; that is the
-            // divergence, and it is deliberate.
             VStack(spacing: 12) {
                 // A ring, not a pie: the hole is what makes proportions readable
                 // without a scale. .ratio(0.62) is Android's geometry (a stroke 38 %

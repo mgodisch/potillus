@@ -374,22 +374,22 @@ fun AlcoholBarChart(
 /**
  * A lightweight vertical bar chart for a fixed list of [values] with optional
  * per-bar labels. Used on the Statistics screen for the hour-of-day profile
- * (24 bars) and the weekday profile (7 bars), mirroring the same two charts in
- * the PDF report.
+ * (eight bars of three hours each) and the weekday profile (7 bars). The PDF report
+ * has the same two charts, the first with 24 bars.
  *
  * Unlike [AlcoholBarChart] this chart has NO time axis, NO daily-limit line and
  * NO abstinence ticks. It simply maps each value to a bar whose height is
  * proportional to the largest value in the list. A value ≤ 0 draws NO bar, which
  * is how an empty slot is shown — an hour with no consumption, or a weekday that
- * never occurred as a drink day.
+ * never occurred as a drink day. If that goes for all of them, the "no data" text
+ * takes the place of the chart.
  *
  * Theme colours are captured before the [Canvas] block, because the Canvas lambda
  * is a DrawScope (not a composable scope) and cannot call @Composable helpers
  * (see this file's header note).
  *
  * @param values   One value per bar, in display order. ≤ 0 ⇒ empty slot (no bar).
- * @param labelFor Axis label for a bar index, or "" to leave it blank — used to
- *                 thin the dense 24-hour axis down to every few hours.
+ * @param labelFor Axis label for a bar index, or "" to leave it blank.
  * @param showValues When true, each non-empty bar gets its value printed just
  *                 above it (one decimal). Bar heights then reserve headroom so the
  *                 topmost label is not clipped.

@@ -1,1 +1,3 @@
 Korrigiert: In seltenen Fällen endete der PDF-Export nie und ließ sich erst nach einem Neustart der App wiederholen. Jetzt erscheint stattdessen eine Fehlermeldung.
+
+Für Zeiträume ohne Alkohol steht in der Statistik jetzt bei Tageszeit, Wochentag und Kategorien: „Keine Daten für diesen Zeitraum.“

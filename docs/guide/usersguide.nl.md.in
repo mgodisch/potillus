@@ -297,11 +297,9 @@ periode: _{{week}}_, _{{month}}_ of _{{year}}_. Alles daaronder volgt die
 keuze. _{{week}}_ betekent altijd een voortschrijdend venster van zeven
 dagen, bestaande uit vandaag en de zes dagen ervoor. Elke berekening negeert
 invoer van vóór de datum _{{stats_from_label}}_ in _{{settings}}_. Is er in
-de gekozen periode geen invoer, dan {{#android}}toont de eerste grafiek
-groene vinkjes, ontbreken de secties _{{stats_time_of_day}}_ en
-_{{stats_category_breakdown}}_ en staat er onder _{{stats_weekday}}_
-“{{no_data}}”{{/android}}{{#ios}}blijven de secties staan en tonen ze nullen
-of “–”, terwijl de _{{abstinent_days}}_ blijven meetellen{{/ios}}.
+de gekozen periode geen invoer, dan toont de eerste grafiek groene vinkjes en
+staat er onder _{{stats_time_of_day}}_, _{{stats_weekday}}_ en
+_{{stats_category_breakdown}}_ “{{no_data}}”.
 
 ### Terug in de tijd
 

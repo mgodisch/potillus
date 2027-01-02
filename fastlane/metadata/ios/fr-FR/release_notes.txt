@@ -1,1 +1,3 @@
 Correction : dans de rares cas, l’export PDF ne se terminait jamais et ne pouvait être relancé qu’après un redémarrage de l’appli. Un message d’erreur s’affiche désormais.
+
+Pour les périodes sans alcool, les statistiques affichent désormais sous l’heure de la journée, le jour de la semaine et les catégories : « Aucune donnée pour cette période. »

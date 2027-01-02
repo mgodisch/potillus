@@ -1,3 +1,5 @@
 Opraveno: pokud jste při zapnutém biometrickém zámku opustili aplikaci už během spouštění, zůstala po návratu prázdná obrazovka bez výzvy k odemknutí.
 
 Odhad promile je teď vždy červený. Neříká, zda jste způsobilí řídit.
+
+V obdobích bez alkoholu teď statistiky u denní doby, dne v týdnu a kategorií uvádějí: „Žádná data pro toto období.“

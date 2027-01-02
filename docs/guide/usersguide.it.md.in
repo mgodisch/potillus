@@ -299,11 +299,9 @@ riferisce a quella scelta. _{{week}}_ significa sempre una finestra mobile di
 sette giorni composta da oggi e dai sei giorni precedenti. Ogni calcolo
 ignora le registrazioni anteriori alla data _{{stats_from_label}}_ in
 _{{settings}}_. Se nel periodo scelto non ci sono registrazioni,
-{{#android}}il primo grafico mostra segni di spunta verdi, le sezioni
-_{{stats_time_of_day}}_ e _{{stats_category_breakdown}}_ mancano e sotto
-_{{stats_weekday}}_ compare «{{no_data}}»{{/android}}{{#ios}}le sezioni
-restano al loro posto e mostrano zeri o «–», mentre i _{{abstinent_days}}_
-continuano a essere contati{{/ios}}.
+il primo grafico mostra segni di spunta verdi e sotto
+_{{stats_time_of_day}}_, _{{stats_weekday}}_ e _{{stats_category_breakdown}}_
+compare «{{no_data}}».
 
 ### Tornare indietro nel tempo
 

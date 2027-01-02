@@ -1,1 +1,3 @@
 Corectat: în cazuri rare, exportul PDF nu se încheia niciodată și putea fi repetat doar după repornirea aplicației. Acum apare un mesaj de eroare.
+
+Pentru perioadele fără alcool, statisticile arată acum la ora zilei, ziua săptămânii și categorii: „Nu există date pentru această perioadă.”

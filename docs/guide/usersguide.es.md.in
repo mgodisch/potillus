@@ -300,12 +300,9 @@ arriba: _{{week}}_, _{{month}}_ o _{{year}}_. Todo lo de debajo se refiere a
 esa elección. _{{week}}_ significa siempre una ventana deslizante de siete
 días formada por hoy y los seis días anteriores. Cada cálculo ignora las
 entradas anteriores a la fecha _{{stats_from_label}}_ de _{{settings}}_. Si
-no hay entradas en el período elegido, {{#android}}el primer gráfico muestra
-marcas verdes, faltan las secciones _{{stats_time_of_day}}_ y
-_{{stats_category_breakdown}}_, y en _{{stats_weekday}}_ pone
-«{{no_data}}»{{/android}}{{#ios}}las secciones se quedan donde están y
-muestran ceros o «–», mientras que los _{{abstinent_days}}_ se siguen
-contando{{/ios}}.
+no hay entradas en el período elegido, el primer gráfico muestra marcas
+verdes, y en _{{stats_time_of_day}}_, _{{stats_weekday}}_ y
+_{{stats_category_breakdown}}_ pone «{{no_data}}».
 
 ### Retroceder en el tiempo
 

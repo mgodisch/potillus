@@ -1,3 +1,5 @@
 Correction : si vous quittiez l’appli pendant son démarrage avec le verrouillage biométrique activé, vous retrouviez un écran vide sans demande de déverrouillage.
 
 L’estimation d’alcoolémie s’affiche désormais toujours en rouge. Elle n’indique pas si vous êtes en état de conduire.
+
+Pour les périodes sans alcool, les statistiques affichent désormais sous l’heure de la journée, le jour de la semaine et les catégories : « Aucune donnée pour cette période. »

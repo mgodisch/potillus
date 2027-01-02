@@ -1,1 +1,3 @@
 Corretto: in rari casi l’esportazione PDF non terminava mai e si poteva ripetere solo dopo aver riavviato l’app. Ora compare un messaggio di errore.
+
+Per i periodi senza alcol, nelle statistiche ora sotto orario, giorno della settimana e categorie compare: «Nessun dato per questo periodo.»

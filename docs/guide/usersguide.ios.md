@@ -234,9 +234,9 @@ the top: _7 Days_, _Month_ or _Year_. Everything below refers to
 that choice. _7 Days_ always means a rolling seven-day window made up of
 today and the six days before it. Every calculation ignores entries from
 before the _Statistics From_ date in _Settings_. If there are no
-entries in the chosen period, the
-sections stay where they are and show zeroes or “–”, while the
-_Abstinent Days_ are still counted.
+entries in the chosen period, the first chart shows green check marks, and
+_Time of Day_, _Weekday_ and
+_Categories_ read “No data for this period.”.
 
 ### Moving back through time
 

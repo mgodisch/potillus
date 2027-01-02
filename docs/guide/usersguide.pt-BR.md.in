@@ -295,11 +295,9 @@ _{{week}}_, _{{month}}_ ou _{{year}}_. Tudo o que vem abaixo se refere a essa
 escolha. _{{week}}_ significa sempre uma janela móvel de sete dias formada
 por hoje e pelos seis dias anteriores. Todo cálculo ignora os registros
 anteriores à data _{{stats_from_label}}_ em _{{settings}}_. Se não houver
-registros no período escolhido, {{#android}}o primeiro gráfico mostra marcas
-de seleção verdes, as seções _{{stats_time_of_day}}_ e
-_{{stats_category_breakdown}}_ não aparecem, e em _{{stats_weekday}}_ consta
-“{{no_data}}”{{/android}}{{#ios}}as seções continuam no lugar e mostram zeros
-ou “–”, enquanto os _{{abstinent_days}}_ continuam sendo contados{{/ios}}.
+registros no período escolhido, o primeiro gráfico mostra marcas de seleção
+verdes, e em _{{stats_time_of_day}}_, _{{stats_weekday}}_ e
+_{{stats_category_breakdown}}_ consta “{{no_data}}”.
 
 ### Voltar no tempo
 

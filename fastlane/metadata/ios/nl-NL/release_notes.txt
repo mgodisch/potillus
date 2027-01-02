@@ -1,1 +1,3 @@
 Opgelost: in zeldzame gevallen werd de PDF-export nooit voltooid en kon je die pas herhalen na het herstarten van de app. Nu verschijnt er een foutmelding.
+
+Voor periodes zonder alcohol staat er nu in de statistieken bij tijdstip, weekdag en categorieën: “Geen gegevens voor deze periode.”

@@ -1,1 +1,3 @@
 Opraveno: ve vzácných případech export PDF nikdy neskončil a šlo ho zopakovat až po restartu aplikace. Teď se místo toho zobrazí chybové hlášení.
+
+V obdobích bez alkoholu teď statistiky u denní doby, dne v týdnu a kategorií uvádějí: „Žádná data pro toto období.“

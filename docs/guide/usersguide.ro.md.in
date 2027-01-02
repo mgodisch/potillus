@@ -293,11 +293,9 @@ _{{week}}_, _{{month}}_ sau _{{year}}_. Tot ce urmează dedesubt se referă la
 acea alegere. _{{week}}_ înseamnă mereu o fereastră glisantă de șapte zile
 alcătuită din azi și cele șase zile dinainte. Fiecare calcul ignoră
 înregistrările dinaintea datei _{{stats_from_label}}_ din _{{settings}}_.
-Dacă în perioada aleasă nu există înregistrări, {{#android}}primul grafic
-arată bife verzi, secțiunile _{{stats_time_of_day}}_ și
-_{{stats_category_breakdown}}_ lipsesc, iar la _{{stats_weekday}}_ scrie
-„{{no_data}}”{{/android}}{{#ios}}secțiunile rămân pe loc și arată zerouri sau
-„–”, iar _{{abstinent_days}}_ se numără în continuare{{/ios}}.
+Dacă în perioada aleasă nu există înregistrări, primul grafic arată bife
+verzi, iar la _{{stats_time_of_day}}_, _{{stats_weekday}}_ și
+_{{stats_category_breakdown}}_ scrie „{{no_data}}”.
 
 ### Înapoi în timp
 

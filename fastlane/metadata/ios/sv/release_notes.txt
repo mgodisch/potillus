@@ -1,1 +1,3 @@
 Rättat: I sällsynta fall blev PDF-exporten aldrig klar och kunde bara upprepas efter en omstart av appen. Nu visas ett felmeddelande i stället.
+
+För perioder utan alkohol står det nu i statistiken under tid på dygnet, veckodag och kategorier: ”Ingen data för den här perioden.”

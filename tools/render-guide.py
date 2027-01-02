@@ -165,8 +165,8 @@ MARKER_RE = re.compile(r"\{\{(#|/)([a-z]+)\}\}")
 # resource names, because the two platforms do not always say the same thing in
 # the same place: Android's `export` reads "Data Export" where iOS says "Export",
 # and iOS has a row Android has none of (`device_backup`) while Android has labels
-# iOS never shows (`pure_alcohol`, `no_data`, `select_drink`), which is why those
-# tokens are absent here and must appear only inside an {{#android}} block.
+# iOS never shows (`pure_alcohol`, `select_drink`), which is why those tokens are
+# absent here and must appear only inside an {{#android}} block.
 #
 # EVERY VALUE IS A LABEL THE APP ACTUALLY SHOWS, not merely a catalogue key: a key
 # that no view reads would make the guide name a button the user cannot find. When
@@ -240,6 +240,7 @@ TOKEN_TO_KEY = {
     "stats_time_of_day": "Time of Day",
     "stats_weekday": "Weekday",
     "stats_category_breakdown": "Categories",
+    "no_data": "No data for this period.",
     # Export and backup.
     "export": "Export",
     "export_csv": "Export CSV",

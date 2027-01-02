@@ -278,11 +278,8 @@ _{{month}}_ nebo _{{year}}_. Vše pod tím se řídí touto volbou. _{{week}}_
 znamená vždy klouzavé okno sedmi dní složené z dneška a šesti předchozích
 dnů. Každý výpočet pomíjí záznamy před datem _{{stats_from_label}}_ v
 _{{settings}}_. Nejsou-li ve zvoleném období žádné záznamy,
-{{#android}}ukazuje první graf zelená zatržítka, oddíly
-_{{stats_time_of_day}}_ a _{{stats_category_breakdown}}_ chybějí a pod
-_{{stats_weekday}}_ stojí „{{no_data}}“{{/android}}{{#ios}}zůstávají oddíly
-na místě a ukazují nuly nebo „–“, zatímco _{{abstinent_days}}_ se počítají
-dál{{/ios}}.
+ukazuje první graf zelená zatržítka a pod _{{stats_time_of_day}}_,
+_{{stats_weekday}}_ a _{{stats_category_breakdown}}_ stojí „{{no_data}}“.
 
 ### Zpět v čase
 

@@ -1,3 +1,5 @@
 Rettet: Hvis du forlot appen mens den startet, og den biometriske låsen var på, kom du tilbake til en tom skjerm uten opplåsing.
 
 BAC-estimatet er nå alltid rødt. Det forteller deg ikke om du er kjøreklar.
+
+For perioder uten alkohol står det nå i statistikken under tid på dagen, ukedag og kategorier: «Ingen data for denne perioden.»

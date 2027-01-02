@@ -27,21 +27,42 @@ import Charts
 import SwiftUI
 
 // =============================================================================
-// StatsScreen – the hour and weekday charts
+// StatsScreen – the breakdowns: frame, hour chart and weekday chart
 // =============================================================================
 //
-// Two more chart sections, in an extension for the same length-budget reason as
-// the formatting helpers below (SwiftLint `type_body_length`).
+// The frame that the three breakdowns share, and two of them, in an extension for
+// the same length-budget reason as the formatting helpers below (SwiftLint
+// `type_body_length`). The third, the category ring, is in StatsScreen.swift.
 // =============================================================================
 
 extension StatsScreen {
+
+    /// The section of one breakdown: time of day, weekday or category.
+    ///
+    /// All three split up the alcohol of the period, so without any there is nothing
+    /// to split. The section then stays and says so, as on Android. A vanished section
+    /// would read as a missing feature, and an empty chart leaves open whether it is
+    /// broken. VoiceOver would also read every bar of it, each with 0.0 grams.
+    ///
+    /// `hasDrinkDays` decides for all three: a day counts as a drink day as soon as it
+    /// has any alcohol, so the flag is false exactly when all three are empty.
+    func breakdown(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        Section(title) {
+            if model.state.hasDrinkDays {
+                content()
+            } else {
+                Text(Loc.string("No data for this period.", locale: locale))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
 
     // `timeOfDay` and `weekdays` carry no access modifier: the body that
     // composes them lives in StatsScreen.swift, and `fileprivate` would end
     // at this file. The helpers below them stay fileprivate — they have no
     // caller outside it.
     var timeOfDay: some View {
-        Section(Loc.string("Time of Day", locale: locale)) {
+        breakdown(Loc.string("Time of Day", locale: locale)) {
             Chart(hourPoints) { point in
                 BarMark(
                     x: .value("Hour", point.label),
@@ -92,7 +113,7 @@ extension StatsScreen {
     }
 
     var weekdays: some View {
-        Section(Loc.string("Weekday", locale: locale)) {
+        breakdown(Loc.string("Weekday", locale: locale)) {
             Chart(weekdayPoints) { point in
                 BarMark(
                     x: .value("Weekday", point.label),

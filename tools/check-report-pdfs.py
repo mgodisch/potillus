@@ -23,7 +23,7 @@
 # apply to it are stated in the accompanying COPYING.md file.
 #
 # =============================================================================
-"""check-report-pdfs.py — every committed sample report is two pages.
+"""check-report-pdfs.py — every exported sample report is two pages.
 
 WHY THIS EXISTS
     The report is designed as two sheets and the store screenshots rasterize page
@@ -33,8 +33,9 @@ WHY THIS EXISTS
     blank.
 
     ReportPdfPrinter refuses to hand out a truncated document, which catches
-    it at export time on one platform. This catches it in the repository, on the
-    artefacts that are actually committed, for both.
+    it at export time on iOS. This is the check for Android, where the system's
+    print stack writes the file. `make report-pdfs-android` runs it on the PDFs it
+    has just fetched, before it renders the screenshots from them.
 
 WHAT IT CHECKS AND WHAT IT DOES NOT
     The page count, and only that. Whether the right things are ON those pages
@@ -43,12 +44,11 @@ WHAT IT CHECKS AND WHAT IT DOES NOT
     missing page two is not.
 
 WHY IT PARSES THE BYTES ITSELF
-    `.gitlab-ci.yml` runs the static checks on a pip-free image, so a gate in
-    `check-static` may not import pypdf. The page count sits in the document's
-    page-tree node as `/Count`, which is plain text in every file this project
-    produces. Verified against pypdf over all 21 committed reports and over
-    iOS-produced ones, whose writer is a different program entirely: same number
-    every time.
+    A PDF library would be one more thing to install for a single number. The page
+    count sits in the document's page-tree node as `/Count`, which is plain text in
+    every file this project produces. Verified against pypdf over the reports of all
+    21 locales and over iOS-produced ones, whose writer is a different program
+    entirely: same number every time.
 
     If a future PDF hides its page tree in an object stream, this reports that it
     could not read the count rather than guessing — an unreadable file is a
@@ -87,7 +87,7 @@ def main():
     if not REPORT_DIR.is_dir():
         print(
             f"check-report-pdfs: {REPORT_DIR.relative_to(ROOT)} is missing; "
-            f"the sample reports are a committed store asset.",
+            f"export the reports with 'make report-pdfs-android'.",
             file=sys.stderr,
         )
         return 1

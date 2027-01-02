@@ -314,12 +314,9 @@ haut : _{{week}}_, _{{month}}_ ou _{{year}}_. Tout ce qui suit se rapporte à
 ce choix. _{{week}}_ désigne toujours une fenêtre glissante de sept jours
 composée d’aujourd’hui et des six jours précédents. Chaque calcul ignore les
 entrées antérieures à la date _{{stats_from_label}}_ dans _{{settings}}_.
-S’il n’y a aucune entrée dans la période choisie, {{#android}}le premier
-graphique montre des coches vertes, les sections _{{stats_time_of_day}}_ et
-_{{stats_category_breakdown}}_ sont absentes, et _{{stats_weekday}}_ affiche
-« {{no_data}} »{{/android}}{{#ios}}les sections restent en place et affichent
-des zéros ou « – », tandis que les _{{abstinent_days}}_ continuent d’être
-comptés{{/ios}}.
+S’il n’y a aucune entrée dans la période choisie, le premier graphique montre
+des coches vertes, et _{{stats_time_of_day}}_, _{{stats_weekday}}_ et
+_{{stats_category_breakdown}}_ affichent « {{no_data}} ».
 
 ### Remonter le temps
 

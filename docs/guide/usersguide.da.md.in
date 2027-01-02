@@ -293,11 +293,9 @@ _{{week}}_, _{{month}}_ eller _{{year}}_. Alt nedenunder retter sig efter det
 valg. _{{week}}_ betyder altid et glidende vindue på syv dage, der består af
 i dag og de seks dage før. Enhver beregning ignorerer poster fra før datoen
 _{{stats_from_label}}_ i _{{settings}}_. Er der ingen poster i den valgte
-periode, {{#android}}viser det første diagram grønne flueben, afsnittene
-_{{stats_time_of_day}}_ og _{{stats_category_breakdown}}_ mangler, og under
-_{{stats_weekday}}_ står der „{{no_data}}“{{/android}}{{#ios}}bliver
-afsnittene stående og viser nuller eller „–“, mens _{{abstinent_days}}_
-fortsat tælles{{/ios}}.
+periode, viser det første diagram grønne flueben, og under
+_{{stats_time_of_day}}_, _{{stats_weekday}}_ og
+_{{stats_category_breakdown}}_ står der „{{no_data}}“.
 
 ### Tilbage i tiden
 

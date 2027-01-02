@@ -142,7 +142,7 @@ Libellus Potionis 有四個畫面。透過螢幕下方的列在它們之間切�
 
 ## 結算：統計
 
-「{{statistics}}」畫面負責分析。期間的長度在上方選擇：「{{week}}」「{{month}}」或「{{year}}」。下面的一切都隨這個選擇而定。「{{week}}」始終指由今天與先前六天組成的滑動七天區間。所有計算都會略過「{{settings}}」中「{{stats_from_label}}」之前的記錄。若所選期間內沒有記錄，{{#android}}第一個圖表顯示綠色勾號，「{{stats_time_of_day}}」與「{{stats_category_breakdown}}」兩個區塊不會出現，「{{stats_weekday}}」中會寫著「{{no_data}}」{{/android}}{{#ios}}各區塊仍留在原處並顯示零或「–」，「{{abstinent_days}}」照常計算{{/ios}}。
+「{{statistics}}」畫面負責分析。期間的長度在上方選擇：「{{week}}」「{{month}}」或「{{year}}」。下面的一切都隨這個選擇而定。「{{week}}」始終指由今天與先前六天組成的滑動七天區間。所有計算都會略過「{{settings}}」中「{{stats_from_label}}」之前的記錄。若所選期間內沒有記錄，第一個圖表顯示綠色勾號，「{{stats_time_of_day}}」「{{stats_weekday}}」與「{{stats_category_breakdown}}」中會寫著「{{no_data}}」。
 
 ### 回到過去
 

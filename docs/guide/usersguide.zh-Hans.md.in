@@ -142,7 +142,7 @@ Libellus Potionis 有四个界面。通过屏幕下方的栏在它们之间切�
 
 ## 结算：统计
 
-“{{statistics}}”界面负责分析。时间段的长度在上方选择：“{{week}}”“{{month}}”或“{{year}}”。下面的一切都随这个选择而定。“{{week}}”始终指由今天和此前六天组成的滑动七天窗口。所有计算都会忽略“{{settings}}”中“{{stats_from_label}}”之前的记录。若所选时间段内没有记录，{{#android}}第一个图表显示绿色对勾，“{{stats_time_of_day}}”和“{{stats_category_breakdown}}”两个部分不出现，“{{stats_weekday}}”中会写着“{{no_data}}”{{/android}}{{#ios}}各部分仍留在原处并显示零或“–”，“{{abstinent_days}}”照常计数{{/ios}}。
+“{{statistics}}”界面负责分析。时间段的长度在上方选择：“{{week}}”“{{month}}”或“{{year}}”。下面的一切都随这个选择而定。“{{week}}”始终指由今天和此前六天组成的滑动七天窗口。所有计算都会忽略“{{settings}}”中“{{stats_from_label}}”之前的记录。若所选时间段内没有记录，第一个图表显示绿色对勾，“{{stats_time_of_day}}”“{{stats_weekday}}”和“{{stats_category_breakdown}}”中会写着“{{no_data}}”。
 
 ### 回到过去
 

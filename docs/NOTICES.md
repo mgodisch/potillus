@@ -193,31 +193,22 @@ variants are the work of José Obed and are in the public domain.  See
 <[https://www.gnu.org/graphics/license-logos](https://www.gnu.org/graphics/license-logos)>
 for the originals and terms.
 
-### Device fonts embedded in the sample report PDFs
+### Device fonts visible in the report screenshots
 
-The pre-rendered sample reports under `fastlane/report-pdf/` (one per
-store-listing language, produced on a real device by the `ReportExportTest`
-flow) are written by the device's print stack from what its WebView rendered.
-The template names no typeface — it asks for `sans-serif` — so the device
-chooses, and what reaches the file depends on the script:
+The Android store screenshots `07_report_page_1.png` and
+`08_report_page_2.png` are rendered from sample reports that a device exports.
+The report asks for `sans-serif`, so the device chooses the typeface:
 
-- The seventeen Latin-, Greek- and Cyrillic-script files embed **Roboto**
+- **Roboto** in the seventeen languages with Latin, Greek or Cyrillic script
   (Copyright &copy; The Roboto Project Authors; Apache License 2.0,
-  <[https://github.com/googlefonts/roboto-classic](https://github.com/googlefonts/roboto-classic)>),
-  as `Roboto-Regular` and `Roboto-Bold`.
-- The `ja`, `ko`, `zh-CN` and `zh-TW` files embed **no font program at all**,
-  and **no Roboto**.  Their text is written as Type 3 fonts — glyph drawing
-  procedures held in the page itself — whose descriptors name the
-  script-specific faces `NotoSansCJK{jp,kr,sc,tc}-Regular` (Copyright &copy;
-  Google LLC and Adobe; SIL Open Font License 1.1) but carry no `FontFile`
-  stream.  What these four documents hold are therefore outlines of characters
-  set in **Noto Sans CJK**, not a subset of the face.
+  <[https://github.com/googlefonts/roboto-classic](https://github.com/googlefonts/roboto-classic)>)
+- **Noto Sans CJK** in `ja`, `ko`, `zh-CN` and `zh-TW` (Copyright &copy;
+  Google LLC and Adobe; SIL Open Font License 1.1)
 
-The Roboto license explicitly permits embedding subsets in documents, and the
-Type 3 case does not redistribute a font at all — an outline drawn into a
-document is not the typeface.  All of these PDFs are repository and
-store-listing assets and are **not** distributed inside the application
-package.
+The feature graphics show the first report page as well.  The images contain
+drawn text and no font files, and they are **not** distributed inside the
+application package.  The sample reports themselves are not part of the
+repository.
 
 ### Inter font (build tooling only)
 

@@ -286,11 +286,9 @@ the top: _{{week}}_, _{{month}}_ or _{{year}}_. Everything below refers to
 that choice. _{{week}}_ always means a rolling seven-day window made up of
 today and the six days before it. Every calculation ignores entries from
 before the _{{stats_from_label}}_ date in _{{settings}}_. If there are no
-entries in the chosen period, {{#android}}the first chart shows green check
-marks, _{{stats_time_of_day}}_ and _{{stats_category_breakdown}}_ are
-missing, and _{{stats_weekday}}_ reads “{{no_data}}”{{/android}}{{#ios}}the
-sections stay where they are and show zeroes or “–”, while the
-_{{abstinent_days}}_ are still counted{{/ios}}.
+entries in the chosen period, the first chart shows green check marks, and
+_{{stats_time_of_day}}_, _{{stats_weekday}}_ and
+_{{stats_category_breakdown}}_ read “{{no_data}}”.
 
 ### Moving back through time
 

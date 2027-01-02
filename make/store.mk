@@ -38,8 +38,8 @@
 #    screenshots-app-android    STRAND A: the in-app shots 01..06
 #    report-pdfs-android        STRAND B: the report PDFs, and 07/08 from them
 #    feature-graphics-android   the feature graphics, from 01 and 07
-#  On iOS the app writes its reports during the capture itself. Those PDFs stay
-#  TRANSIENT per project decision, so there is deliberately no report-pdfs-ios.
+#  On iOS the app writes its reports during the capture itself, so there is no
+#  report-pdfs-ios. The PDFs of neither platform are committed.
 #
 #  Nothing here runs automatically: the capture and the PDF export take over a
 #  device, so they run ONLY when invoked by name.
@@ -55,9 +55,8 @@
 SCREENSHOT_LOCALES := $(sort $(notdir $(patsubst %/changelogs,%,$(wildcard fastlane/metadata/android/*/changelogs))))
 
 META               := fastlane/metadata/android
-# The per-locale report PDFs live under report-pdf/android/. The report-pdf/ios/
-# sibling is reserved for a possible future iOS export; today the iOS report PDFs
-# stay transient (produced inside the iOS screenshot run), so it does not exist.
+# The per-locale report PDFs, as report-pdfs-android fetches them from the device.
+# The directory is git-ignored: a fresh checkout has the pages 07/08, not the PDFs.
 REPORT_PDF_DIR     := fastlane/report-pdf/android
 SCREENSHOT_PDF_DPI := 200
 # The instrumentation component: the debug applicationId (de.godisch.potillus + the
@@ -122,27 +121,22 @@ require-rsvg = command -v rsvg-convert >/dev/null 2>&1 || { echo "$(1): 'rsvg-co
 
 # ── Per-locale rules, generated for every store locale via $(eval) ────────────
 
-# report_pdf_sentinel: the per-locale source PDF is a DEVICE artifact -- exporting
-# it needs the app running on a device and its print dialog -- so it is never
-# produced automatically. Without a rule a missing PDF is a cryptic "No rule to
-# make target"; this sentinel replaces that with a friendly hard error naming
-# `make report-pdfs-android`. The recipe only ASSERTS presence: a PDF that exists
-# is up to date and the recipe never fires, so this does not disturb the
-# timestamp-driven rasterization of 07/08 that depends on it.
-define report_pdf_sentinel
-$(call report_src,$(1)):
-	@test -f "$$@" || { \
-	    echo "screenshots-pdf-android: required report PDF '$$@' is missing." >&2; \
-	    echo "  This is a device artifact and is never exported automatically." >&2; \
-	    echo "  Export the per-locale report PDFs first:  make report-pdfs-android" >&2; \
-	    exit 1; \
-	}
-endef
-
 # report_page_rule: rasterize ONE report page. $(1)=locale $(2)=sequence (07|08)
 # $(3)=page number (1|2). 07 = page 1, 08 = page 2, both from the same source PDF.
+#
+# $(wildcard) makes the PDF a prerequisite only where it exists. Without one, a page
+# that is present counts as up to date, so the feature graphics can be rendered from
+# a fresh checkout. Only a page that is missing as well runs the recipe, and that
+# stops with the command that helps: the PDF is a device artifact, which make never
+# exports by itself.
 define report_page_rule
-$(META)/$(1)/images/phoneScreenshots/$(2)_report_page_$(3).png: $(call report_src,$(1))
+$(META)/$(1)/images/phoneScreenshots/$(2)_report_page_$(3).png: $(wildcard $(call report_src,$(1)))
+	@test -n "$$<" || { \
+	    echo "screenshots-pdf-android: '$$@' is missing, and so is its source '$(call report_src,$(1))'." >&2; \
+	    echo "  The report is a device artifact and is never exported automatically." >&2; \
+	    echo "  Export it first:  make report-pdfs-android SCREENSHOT_LOCALES=\"$(1)\"" >&2; \
+	    exit 1; \
+	}
 	@$(call require-pdftoppm,screenshots-pdf-android)
 	@mkdir -p "$$(@D)"
 	@echo "screenshots-pdf-android: $(1) p$(3) <- $$(notdir $$<)"
@@ -182,12 +176,11 @@ $(META)/$(1)/images/featureGraphic.png $(META)/$(1)/images/featureGraphic-4K.png
 	@python3 $(FG_RENDERER) $(1)
 endef
 
-# Instantiate the whole per-locale store pipeline (report sentinel, 07/08, feature
-# graphic) and collect the outputs.
+# Instantiate the whole per-locale store pipeline (07/08, feature graphic) and
+# collect the outputs.
 REPORT_PAGE_PNGS     :=
 FEATURE_GRAPHIC_PNGS :=
 define store_pipeline_rules
-$(call report_pdf_sentinel,$(1))
 $(call report_page_rule,$(1),07,1)
 $(call report_page_rule,$(1),08,2)
 $(call feature_graphic_rule,$(1))
@@ -198,9 +191,9 @@ $(foreach loc,$(SCREENSHOT_LOCALES),$(eval $(call store_pipeline_rules,$(loc))))
 
 # screenshots-pdf-android: rasterize 07/08 from the per-locale PDFs. DEVICE-FREE --
 # it re-renders only the pages whose source PDF changed (real file prerequisites,
-# timestamp-driven) and fails via the sentinel above if a required PDF is absent.
-# Run it on its own to refresh 07/08 without re-exporting, or let report-pdfs-android
-# call it after a fresh export.
+# timestamp-driven). Run it on its own to refresh 07/08 from the PDFs of the last
+# export, or let report-pdfs-android call it after a fresh one. Without a PDF there is
+# nothing to refresh from, and the pages stay as they are.
 screenshots-pdf-android: $(REPORT_PAGE_PNGS)
 
 # feature-graphics-android: render every locale's feature graphic, but ONLY the
@@ -302,6 +295,12 @@ report-pdfs-android:
 	        MISSING="$$MISSING $$loc"
 	    fi
 	done
+	# A report that is not two pages long would leave 08 blank, so that is checked
+	# before anything is rendered. If nothing at all was saved, there is nothing to
+	# check, and the message at the end says what to do.
+	if compgen -G "$(REPORT_PDF_DIR)/*.pdf" >/dev/null; then
+	    python3 tools/check-report-pdfs.py
+	fi
 	# Rasterize 07/08 from the freshly pulled PDFs (timestamp-driven), then validate
 	# the report pages against Play's phone-screenshot rules. Deliberately does NOT
 	# cascade the feature graphics: they also need 01 from strand A, so
@@ -556,7 +555,10 @@ screenshots-ios:
 	#    resolutions -- so the pages must become exactly as big as 01..06 before
 	#    they can be uploaded. See tools/letterbox-ios-report.py for the why.
 	python3 tools/letterbox-ios-report.py "$(IOS_SHOTS)" "$(IOS_SIM_DEVICE)"
-	# 5) ...and prove it, the way the Android steps prove their shots with
+	# 4b) Put git's version back where the new image looks the same. iOS draws the
+	#     glass of the toolbar buttons slightly differently from run to run.
+	python3 tools/keep-unchanged-screenshots.py "$(IOS_SHOTS)"
+	# 5) Prove the sizes, the way the Android steps prove their shots with
 	#    validate-screenshots.py. This is the last chance to catch a bad size
 	#    before App Store Connect does.
 	python3 tools/check-ios-screenshots.py

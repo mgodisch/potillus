@@ -300,9 +300,9 @@ planned to change.
   Statistics screen takes them from the date set under "Statistics From" up to
   today. The user's guide says so.
 - **The Statistics screen starts with zeros.** Until the database has answered for
-  the first time, both apps show 0.0 g, and Android adds "No data for this period".
-  That state looks the same as a period without entries. How long it is visible has
-  not been measured; it ends with the first answer of the local database.
+  the first time, both apps show 0.0 g and "No data for this period". That state
+  looks the same as a period without entries. How long it is visible has not been
+  measured; it ends with the first answer of the local database.
 
 ## Explicitly out of scope (what the project will not do)
 

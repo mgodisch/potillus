@@ -51,8 +51,11 @@ Fix start with a lock and PDF export on iOS
 ### Changed
 
 - The blood alcohol estimate on Android is red at every level.
+- Time of Day, Weekday and Categories in the Statistics read "No data for this period" for a period without alcohol.
 - The privacy policy names the notes of an entry and the place of a CSV export.
 - `make report-pdfs-android` turns off the print services of the device during its run.
+- `make report-pdfs-android` checks the page count of the reports.
+- `make screenshots-ios` keeps the image in git if the new one differs by at most 2 of 255 levels.
 
 ### Fixed
 
@@ -60,6 +63,10 @@ Fix start with a lock and PDF export on iOS
 - The PDF export on iOS reports the end of the web process.
 - `make device-tests-android` and `make device-tests-ios` fail if no test has run or the run breaks off.
 - `make ios-sbom` deletes the SBOM of an earlier run first.
+
+### Removed
+
+- The sample report PDFs in `fastlane/report-pdf/`.
 
 ## v0.88.0
 

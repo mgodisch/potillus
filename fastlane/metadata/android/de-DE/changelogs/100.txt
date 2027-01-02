@@ -1,3 +1,5 @@
 Korrigiert: Wer die App bei aktiver biometrischer Sperre schon während des Starts verließ, fand danach einen leeren Bildschirm ohne Entsperrabfrage vor.
 
 Die Promille-Schätzung ist jetzt immer rot. Sie sagt nicht, ob du fahrtüchtig bist.
+
+Für Zeiträume ohne Alkohol steht in der Statistik jetzt bei Tageszeit, Wochentag und Kategorien: „Keine Daten für diesen Zeitraum.“

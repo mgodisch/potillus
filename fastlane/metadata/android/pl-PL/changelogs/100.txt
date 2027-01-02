@@ -1,3 +1,5 @@
 Poprawiono: po opuszczeniu aplikacji podczas uruchamiania przy włączonej blokadzie biometrycznej po powrocie widać było pusty ekran bez prośby o odblokowanie.
 
 Szacunek promili jest teraz zawsze czerwony. Nie mówi, czy nadajesz się do prowadzenia pojazdu.
+
+Dla okresów bez alkoholu statystyki pokazują teraz przy porze dnia, dniu tygodnia i kategoriach: „Brak danych dla tego okresu.”

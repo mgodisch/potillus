@@ -306,11 +306,8 @@ auf diese Wahl. _{{week}}_ bezieht sich jeweils auf ein gleitendes
 7-Tage-Fenster, bestehend aus dem aktuellen Tag und den sechs vorangegangenen
 Tagen. Alle Berechnungen ignorieren Einträge vor dem _{{stats_from_label}}_
 Datum in _{{settings}}_. Gibt es im gewählten Zeitraum keine Einträge,
-{{#android}}zeigt das erste Diagramm grüne Häkchen, die Abschnitte
-_{{stats_time_of_day}}_ und _{{stats_category_breakdown}}_ fehlen, und unter
-_{{stats_weekday}}_ steht „{{no_data}}“{{/android}}{{#ios}}bleiben die
-Abschnitte stehen und zeigen Nullen oder „–“, während die
-_{{abstinent_days}}_ weiter gezählt werden{{/ios}}.
+zeigt das erste Diagramm grüne Häkchen, und unter _{{stats_time_of_day}}_,
+_{{stats_weekday}}_ und _{{stats_category_breakdown}}_ steht „{{no_data}}“.
 
 ### In der Zeit zurückgehen
 

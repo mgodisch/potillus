@@ -1,1 +1,3 @@
 Fixed: in rare cases, the PDF export never finished and could only be repeated after restarting the app. The app now shows an error message instead.
+
+For periods without alcohol, Time of Day, Weekday and Categories in the statistics now read: “No data for this period.”

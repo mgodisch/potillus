@@ -265,11 +265,10 @@ _{{statistics}}_ 화면은 분석합니다. 기간의 길이는 위에서 고릅
 _{{week}}_, _{{month}}_, _{{year}}_ 입니다. 그 아래의 모든 것이 이 선택을
 따릅니다. _{{week}}_ 은 언제나 오늘과 앞선 6일로 이루어진 움직이는 7일 창을
 가리킵니다. 모든 계산은 _{{settings}}_ 의 _{{stats_from_label}}_ 이전의
-기록을 무시합니다. 고른 기간에 기록이 없으면 {{#android}}첫 그래프에는 초록색
-체크 표시가 나오고, _{{stats_time_of_day}}_ 구역과
-_{{stats_category_breakdown}}_ 구역은 나타나지 않으며, _{{stats_weekday}}_
-에는 “{{no_data}}”라고 나옵니다{{/android}}{{#ios}}각 구역은 그대로 남아 0
-또는 “–”를 보여 주고, _{{abstinent_days}}_ 는 계속 세어집니다{{/ios}}.
+기록을 무시합니다. 고른 기간에 기록이 없으면 첫 그래프에는 초록색 체크 표시가 나오고,
+_{{stats_time_of_day}}_, _{{stats_weekday}}_,
+_{{stats_category_breakdown}}_ 구역에는 “{{no_data}}”라고
+나옵니다.
 
 ### 시간을 거슬러 가기
 
